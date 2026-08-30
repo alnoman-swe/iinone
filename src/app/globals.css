@@ -1,26 +1,256 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Design language: a metrology instrument, not a dashboard.
+  Steps in a calculation are drawn in plotter-pen colours by what they do —
+  red pushes the number up or stops you, blue brings it down, green approves.
+  That convention is used everywhere, so a colour always means the same thing.
+*/
+
+@theme {
+  --color-ground: #e4e7ea;
+  --color-paper: #fcfcfd;
+  --color-panel: #ffffff;
+  --color-ink: #111b26;
+  --color-muted: #5b6773;
+  --color-faint: #8a949e;
+  --color-rule: #c6cdd4;
+  --color-hairline: #dde2e6;
+
+  --color-pen-red: #c2311f;
+  --color-pen-blue: #1d4e89;
+  --color-pen-green: #2f6b3c;
+  --color-pen-amber: #8a5a00;
+
+  --color-wash-red: #fbeeec;
+  --color-wash-blue: #edf2f8;
+  --color-wash-green: #eef4ef;
+  --color-wash-amber: #faf3e4;
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
+  --font-serif: var(--font-spectral), ui-serif, Georgia, serif;
+
+  --radius-panel: 2px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ground);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv05", "ss03";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numbers must line up in every table in this product. */
+.num,
+table.data td,
+table.data th {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-pen-blue);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* A controlled document: white, square, hairline-ruled. */
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-panel);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--color-hairline);
+    background: linear-gradient(var(--color-paper), var(--color-panel));
+  }
+
+  /* Every panel is stamped with the clause that controls it. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .stamp {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-pen-blue);
+    border-color: var(--color-pen-blue);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--color-faint);
+    border-color: var(--color-rule);
+  }
+
+  .btn-quiet {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-rule);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--color-pen-red);
+    border-color: color-mix(in oklab, var(--color-pen-red) 40%, white);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-pen-red);
+    color: white;
+    border-color: var(--color-pen-red);
+  }
+
+  .input {
+    width: 100%;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 2px;
+    background: var(--color-paper);
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .input:focus {
+    background: white;
+  }
+  textarea.input {
+    min-height: 5rem;
+    resize: vertical;
+  }
+
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .help {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    line-height: 1.45;
+  }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  table.data th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+  table.data td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-hairline);
+    vertical-align: top;
+  }
+  table.data tr:last-child td {
+    border-bottom: none;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+/* The strip-chart: each step draws its own magnitude. */
+@keyframes trace {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.trace {
+  transform-origin: left center;
+  animation: trace 480ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace {
+    animation: none;
+  }
+  * {
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white;
+  }
+  .panel {
+    border: none;
+  }
 }

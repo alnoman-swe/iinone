@@ -1,0 +1,169 @@
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+import { addMonths, programme } from "@/lib/schedule";
+import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+
+const PEN_HEX: Record<string, string> = {
+  OVERDUE: "var(--color-pen-red)",
+  DUE_SOON: "var(--color-pen-amber)",
+  SCHEDULED: "var(--color-pen-blue)",
+};
+
+export default async function SchedulePage() {
+  const cycles = await prisma.certificationCycle.findMany({
+    where: { decisionDate: { not: null } },
+    include: { organization: true, auditEvents: true, certificate: true },
+    orderBy: { decisionDate: "asc" },
+  });
+
+  const now = new Date();
+  const start = addMonths(now, -6);
+  const end = addMonths(now, 18);
+  const span = end.getTime() - start.getTime();
+  const pct = (d: Date) => ((d.getTime() - start.getTime()) / span) * 100;
+
+  const rows = cycles.map((c) => {
+    const stage2 = c.auditEvents.find((a) => a.type === "STAGE2");
+    const completed = c.auditEvents
+      .filter((a) => a.type === "SURVEILLANCE" && a.actualEnd)
+      .map((a) => a.actualEnd!);
+    return {
+      cycle: c,
+      items: programme(c.decisionDate!, { anchor: stage2?.actualEnd ?? undefined, completed, now }),
+    };
+  });
+
+  const ticks = Array.from({ length: 9 }, (_, i) => addMonths(start, i * 3));
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <p className="eyebrow">Surveillance horizon</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+          Every certified client on one axis
+        </h1>
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+          Dates are derived from each decision date, so they cannot drift out of step with the
+          record. Anything left of the marked line is already late.
+        </p>
+      </header>
+
+      {rows.length === 0 ? (
+        <section className="panel">
+          <Empty>No certified clients yet. The horizon fills as decisions are granted.</Empty>
+        </section>
+      ) : (
+        <section className="panel overflow-hidden">
+          <div className="panel-head">
+            <h2 className="eyebrow">24-month view</h2>
+            <span className="stamp">6 months back · 18 months forward</span>
+          </div>
+
+          <div className="relative overflow-x-auto">
+            <div className="min-w-[720px]">
+              {/* Axis */}
+              <div className="relative h-7 border-b border-hairline">
+                {ticks.map((t, i) => (
+                  <span
+                    key={i}
+                    className="stamp absolute top-1.5 -translate-x-1/2"
+                    style={{ left: `${pct(t)}%` }}
+                  >
+                    {t.toLocaleDateString("en-GB", { month: "short", year: "2-digit" })}
+                  </span>
+                ))}
+              </div>
+
+              <div className="relative">
+                {/* Today */}
+                <div
+                  className="pointer-events-none absolute inset-y-0 z-10 w-px bg-pen-red"
+                  style={{ left: `${pct(now)}%` }}
+                  aria-hidden
+                />
+
+                {rows.map(({ cycle: c, items }) => (
+                  <div
+                    key={c.id}
+                    className="relative grid grid-cols-[200px_1fr] items-center gap-3 border-b border-hairline last:border-b-0"
+                  >
+                    <Link
+                      href={`/cycles/${c.id}`}
+                      className="truncate px-4 py-3 text-[13px] font-medium hover:underline"
+                    >
+                      {c.organization.name}
+                    </Link>
+
+                    <div className="relative h-11">
+                      <div className="absolute inset-x-0 top-1/2 h-px bg-hairline" />
+                      {items
+                        .filter((i) => i.dueDate >= start && i.dueDate <= end)
+                        .map((item, i) => (
+                          <span
+                            key={i}
+                            title={`${item.label} — ${fmtDate(item.dueDate)} (${item.rule})`}
+                            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
+                            style={{ left: `${pct(item.dueDate)}%` }}
+                          >
+                            <span
+                              className="block h-2.5 w-2.5 rotate-45"
+                              style={{
+                                background:
+                                  item.type === "EXPIRY" ? "transparent" : PEN_HEX[item.status],
+                                border: `1.5px solid ${PEN_HEX[item.status]}`,
+                              }}
+                            />
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4 border-t border-hairline px-4 py-2.5">
+            <span className="stamp">◆ filled = audit due</span>
+            <span className="stamp">◇ hollow = certificate expiry</span>
+            <span className="stamp text-pen-red">| today</span>
+          </div>
+        </section>
+      )}
+
+      {rows.map(({ cycle: c, items }) => (
+        <section key={c.id} className="panel">
+          <div className="panel-head">
+            <h2 className="text-[15px] font-semibold">{c.organization.name}</h2>
+            <span className="stamp">
+              {c.certificate?.number} · certified {fmtDate(c.decisionDate)}
+            </span>
+          </div>
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Due</th>
+                <th className="text-right">Days</th>
+                <th>Status</th>
+                <th>Basis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item, i) => (
+                <tr key={i}>
+                  <td className="font-sans">{item.label}</td>
+                  <td>{fmtDate(item.dueDate)}</td>
+                  <td className="text-right">{item.daysRemaining}</td>
+                  <td>
+                    <Tag pen={STATUS_PEN[item.status] ?? "muted"}>{item.status.replace("_", " ")}</Tag>
+                  </td>
+                  <td className="font-sans text-[12px] text-muted">{item.rule}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  );
+}

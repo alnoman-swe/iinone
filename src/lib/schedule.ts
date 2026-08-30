@@ -1,0 +1,105 @@
+/**
+ * Every date in a certification cycle is derived from the decision date. Nothing
+ * here is stored, so a corrected decision date silently corrects the whole
+ * programme — which is the thing spreadsheets get wrong and then miss a window.
+ */
+
+export type DueStatus = "OVERDUE" | "DUE_SOON" | "SCHEDULED";
+
+export type DueItem = {
+  type: "SURVEILLANCE" | "RECERTIFICATION" | "EXPIRY";
+  label: string;
+  /** The date by which the activity must be complete. */
+  dueDate: Date;
+  status: DueStatus;
+  daysRemaining: number;
+  rule: string;
+};
+
+const DAY = 86_400_000;
+const DUE_SOON_DAYS = 60;
+/** Recertification must be finished before expiry, not started. */
+const RECERT_BUFFER_MONTHS = 3;
+
+export function addMonths(d: Date, n: number): Date {
+  const r = new Date(d.getTime());
+  const day = r.getDate();
+  r.setDate(1);
+  r.setMonth(r.getMonth() + n);
+  r.setDate(Math.min(day, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+  return r;
+}
+
+export const expiryOf = (decisionDate: Date) => addMonths(decisionDate, 36);
+
+const statusFor = (dueDate: Date, now: Date): DueStatus => {
+  const days = Math.ceil((dueDate.getTime() - now.getTime()) / DAY);
+  return days < 0 ? "OVERDUE" : days <= DUE_SOON_DAYS ? "DUE_SOON" : "SCHEDULED";
+};
+
+/**
+ * The full surveillance programme for a certified cycle.
+ * `anchor` is the Stage 2 audit end date if known, otherwise the decision date —
+ * IAF requires the first surveillance within 12 months of the Stage 2 audit.
+ */
+export function programme(
+  decisionDate: Date,
+  opts: { anchor?: Date; completed?: Date[]; now?: Date } = {},
+): DueItem[] {
+  const now = opts.now ?? new Date();
+  const anchor = opts.anchor ?? decisionDate;
+  const expiry = expiryOf(decisionDate);
+
+  const items: DueItem[] = [
+    {
+      type: "SURVEILLANCE",
+      label: "Surveillance audit 1",
+      dueDate: addMonths(anchor, 12),
+      rule: "ISO 17021-1 §9.6.2 — within 12 months of the Stage 2 audit",
+      status: "SCHEDULED",
+      daysRemaining: 0,
+    },
+    {
+      type: "SURVEILLANCE",
+      label: "Surveillance audit 2",
+      dueDate: addMonths(anchor, 24),
+      rule: "ISO 17021-1 §9.6.2 — at least annually thereafter",
+      status: "SCHEDULED",
+      daysRemaining: 0,
+    },
+    {
+      type: "RECERTIFICATION",
+      label: "Recertification audit complete",
+      dueDate: addMonths(expiry, -RECERT_BUFFER_MONTHS),
+      rule: "ISO 17021-1 §9.6.3 — completed before expiry",
+      status: "SCHEDULED",
+      daysRemaining: 0,
+    },
+    {
+      type: "EXPIRY",
+      label: "Certificate expires",
+      dueDate: expiry,
+      rule: "Three-year certification cycle",
+      status: "SCHEDULED",
+      daysRemaining: 0,
+    },
+  ];
+
+  const done = opts.completed?.length ?? 0;
+  return items
+    .filter((item, i) => !(item.type === "SURVEILLANCE" && i < done))
+    .map((item) => ({
+      ...item,
+      status: statusFor(item.dueDate, now),
+      daysRemaining: Math.ceil((item.dueDate.getTime() - now.getTime()) / DAY),
+    }));
+}
+
+export function nextDue(
+  decisionDate: Date | null,
+  opts: { anchor?: Date; completed?: Date[]; now?: Date } = {},
+): DueItem | null {
+  if (!decisionDate) return null;
+  const list = programme(decisionDate, opts);
+  return list.find((i) => i.status !== "SCHEDULED") ?? list[0] ?? null;
+}

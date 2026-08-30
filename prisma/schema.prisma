@@ -1,0 +1,297 @@
+// SQLite for the prototype. The schema is Postgres-compatible: swap the
+// provider and the DATABASE_URL and nothing else changes. Enums are modelled as
+// String because SQLite has none; the allowed values live in src/lib/domain.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id    String @id @default(cuid())
+  name  String
+  email String @unique
+  /// Comma-separated Role codes.
+  roles String
+
+  ownedCycles  CertificationCycle[] @relation("CycleOwner")
+  teamRoles    AuditTeamMember[]
+  reviews      Review[]
+  approvedAprs Apr[]
+  auditLogs    AuditLog[]
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  country      String
+  address      String   @default("")
+  website      String   @default("")
+  sector       String   @default("")
+  naceCode     String   @default("")
+  contactName  String   @default("")
+  contactEmail String   @default("")
+  contactPhone String   @default("")
+  createdAt    DateTime @default(now())
+
+  sites  Site[]
+  cycles CertificationCycle[]
+}
+
+model Site {
+  id             String  @id @default(cuid())
+  organizationId String
+  name           String
+  address        String  @default("")
+  employees      Int
+  isHeadOffice   Boolean @default(false)
+  temporary      Boolean @default(false)
+  processes      String  @default("")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/// The spine. Everything else hangs off one certification cycle.
+model CertificationCycle {
+  id             String   @id @default(cuid())
+  reference      String   @unique
+  organizationId String
+  state          String   @default("LEAD")
+  /// JSON array of SchemeInput.
+  schemes        String   @default("[]")
+  scopeStatement String   @default("")
+  ownerId        String?
+  source         String   @default("")
+  estimatedValue Float    @default(0)
+  decisionDate   DateTime?
+  expiryDate     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User?        @relation("CycleOwner", fields: [ownerId], references: [id])
+  forms        FormRecord[]
+  certificate  Certificate?
+  aprs         Apr[]
+  proposals    Proposal[]
+  auditEvents  AuditEvent[]
+  reviews      Review[]
+  risks        Risk[]
+  documents    Document[]
+  auditLogs    AuditLog[]
+}
+
+/// A form/document definition, editable in the app. Nothing about the shape of
+/// the application, the audit report or any other long document is compiled in.
+model FormTemplate {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  name      String
+  category  String   @default("GENERAL")
+  version   String   @default("1")
+  intro     String   @default("")
+  /// JSON FormSchema: sections -> fields.
+  schema    String
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  records FormRecord[]
+}
+
+/// One filled instance of a template against one cycle. The application, the
+/// audit report and every other document are all rows in this table.
+model FormRecord {
+  id              String    @id @default(cuid())
+  cycleId         String
+  templateKey     String
+  templateVersion String
+  title           String    @default("")
+  /// JSON object keyed by field id.
+  data            String    @default("{}")
+  submittedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  template FormTemplate       @relation(fields: [templateKey], references: [key])
+
+  @@unique([cycleId, templateKey])
+}
+
+/// A versioned manday calculation. Never edited in place — approving freezes it.
+model Apr {
+  id           String    @id @default(cuid())
+  cycleId      String
+  version      Int
+  status       String    @default("DRAFT")
+  /// JSON AuditInput.
+  input        String
+  /// JSON Derivation — the frozen, auditable working.
+  derivation   String
+  /// JSON FeeInput.
+  feeInput     String
+  approvedById String?
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  cycle      CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  approvedBy User?              @relation(fields: [approvedById], references: [id])
+  proposals  Proposal[]
+
+  @@unique([cycleId, version])
+}
+
+model Proposal {
+  id         String    @id @default(cuid())
+  cycleId    String
+  aprId      String
+  version    Int
+  status     String    @default("DRAFT")
+  currency   String    @default("USD")
+  total      Float     @default(0)
+  validUntil DateTime?
+  notes      String    @default("")
+  sentAt     DateTime?
+  decidedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  apr   Apr                @relation(fields: [aprId], references: [id])
+
+  @@unique([cycleId, version])
+}
+
+model AuditEvent {
+  id             String    @id @default(cuid())
+  cycleId        String
+  type           String
+  status         String    @default("PLANNED")
+  mandays        Float     @default(0)
+  plannedStart   DateTime?
+  plannedEnd     DateTime?
+  actualStart    DateTime?
+  actualEnd      DateTime?
+  /// Comma-separated Site ids in the sample for this visit.
+  sampledSiteIds String    @default("")
+  conclusion     String    @default("")
+  recommendation String    @default("")
+  createdAt      DateTime  @default(now())
+
+  cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  team     AuditTeamMember[]
+  findings Finding[]
+  reviews  Review[]
+}
+
+model AuditTeamMember {
+  id           String @id @default(cuid())
+  auditEventId String
+  userId       String
+  role         String
+
+  auditEvent AuditEvent @relation(fields: [auditEventId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([auditEventId, userId])
+}
+
+model Finding {
+  id               String    @id @default(cuid())
+  auditEventId     String
+  reference        String
+  clause           String
+  type             String
+  status           String    @default("OPEN")
+  description      String
+  evidence         String    @default("")
+  correction       String    @default("")
+  rootCause        String    @default("")
+  correctiveAction String    @default("")
+  dueDate          DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime  @default(now())
+
+  auditEvent AuditEvent @relation(fields: [auditEventId], references: [id], onDelete: Cascade)
+}
+
+/// Application review, primary review, technical review and the certification
+/// decision are all the same record with a different type.
+model Review {
+  id           String    @id @default(cuid())
+  cycleId      String
+  auditEventId String?
+  type         String
+  outcome      String    @default("PENDING")
+  reviewerId   String
+  comments     String    @default("")
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  cycle      CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  auditEvent AuditEvent?        @relation(fields: [auditEventId], references: [id])
+  reviewer   User               @relation(fields: [reviewerId], references: [id])
+}
+
+model Certificate {
+  id         String   @id @default(cuid())
+  cycleId    String   @unique
+  number     String   @unique
+  schemes    String
+  scope      String
+  issueDate  DateTime
+  expiryDate DateTime
+  status     String   @default("ACTIVE")
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+}
+
+/// ISO 17021 requires a documented impartiality risk assessment per client.
+model Risk {
+  id          String   @id @default(cuid())
+  cycleId     String
+  category    String
+  description String
+  likelihood  Int      @default(1)
+  impact      Int      @default(1)
+  treatment   String   @default("")
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  cycleId   String
+  type      String
+  title     String
+  version   Int      @default(1)
+  hash      String
+  /// The exact data the document was rendered from.
+  snapshot  String
+  createdAt DateTime @default(now())
+
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+}
+
+/// Append-only. Nothing in this table is ever updated or deleted.
+model AuditLog {
+  id        String   @id @default(cuid())
+  cycleId   String?
+  actorId   String?
+  action    String
+  fromState String   @default("")
+  toState   String   @default("")
+  detail    String   @default("")
+  at        DateTime @default(now())
+
+  cycle CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  actor User?               @relation(fields: [actorId], references: [id])
+}

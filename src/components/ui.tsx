@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Inbox } from "lucide-react";
 
 /** Plotter-pen semantics, used identically everywhere in the product. */
 export const PEN = {
@@ -12,13 +13,14 @@ export const PEN = {
 
 export type Pen = keyof typeof PEN;
 
+/* Each pen's tonal container — the chip's fill. */
 const WASH: Record<Pen, string> = {
   red: "bg-wash-red",
   blue: "bg-wash-blue",
   green: "bg-wash-green",
   amber: "bg-wash-amber",
-  ink: "bg-ground",
-  muted: "bg-ground",
+  ink: "bg-surface-container-low",
+  muted: "bg-surface-container-low",
 };
 
 export function Tag({ pen = "muted", children }: { pen?: Pen; children: ReactNode }) {
@@ -28,14 +30,23 @@ export function Tag({ pen = "muted", children }: { pen?: Pen; children: ReactNod
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="eyebrow mb-1">{label}</div>
+      <div className="eyebrow mb-1.5">{label}</div>
       <div className="text-sm">{children}</div>
     </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="px-4 py-6 text-sm text-muted">{children}</p>;
+  return (
+    <div className="flex items-start gap-4 px-7 pb-8 pt-2">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-secondary-container text-on-secondary-container">
+        <Inbox size={20} strokeWidth={2} aria-hidden />
+      </span>
+      <p className="max-w-prose pt-3 text-sm leading-relaxed text-on-surface-variant">
+        {children}
+      </p>
+    </div>
+  );
 }
 
 export const fmtDate = (d: Date | string | null | undefined) =>

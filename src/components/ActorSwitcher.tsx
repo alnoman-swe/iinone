@@ -1,7 +1,6 @@
 "use client";
 
 import { switchActor } from "@/app/actions";
-import { ROLES, parseRoles } from "@/lib/domain";
 
 export function ActorSwitcher({
   actors,
@@ -20,11 +19,11 @@ export function ActorSwitcher({
         name="actorId"
         defaultValue={current}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="input w-[220px] text-[13px]"
+        className="input h-11 min-h-0 w-[190px] cursor-pointer rounded-full border-b-0 bg-secondary-container px-4 py-0 text-sm font-medium text-on-secondary-container"
       >
         {actors.map((a) => (
           <option key={a.id} value={a.id}>
-            {a.name} — {parseRoles(a.roles).map((r) => ROLES[r]).join(", ")}
+            {a.name}
           </option>
         ))}
       </select>

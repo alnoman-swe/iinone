@@ -22,7 +22,7 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
     return (
       <section className="panel">
         <div className="panel-head">
-          <h2 className="eyebrow">Certificate</h2>
+          <h2 className="panel-title">Certificate</h2>
           <span className="stamp">Issued on the certification decision</span>
         </div>
         <Empty>
@@ -36,6 +36,10 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
   const stage2 = cycle.auditEvents.find((a) => a.type === "STAGE2");
   const due = programme(cert.issueDate, { anchor: stage2?.actualEnd ?? undefined });
   const schemes = cert.schemes.split(",").filter(Boolean);
+  // IAF MD 1 §9.5.3 — a multi-site certificate must name the sites it covers,
+  // on the certificate itself or in an annex referenced from it.
+  const sites = cycle.organization.sites.filter((s) => !s.temporary);
+  const multiSite = sites.length > 1;
 
   return (
     <div className="space-y-4">
@@ -59,22 +63,22 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
           aria-hidden
         />
         <header className="text-center">
-          <div className="font-mono text-xl font-semibold tracking-[0.3em]">GRS</div>
+          <div className="font-mono text-xl font-medium tracking-[0.3em]">IINONE</div>
           <div className="stamp mt-1.5 font-sans">Accredited to ISO/IEC 17021-1</div>
-          <h1 className="mt-8 text-[13px] font-sans font-semibold uppercase tracking-[0.32em] text-muted">
+          <h1 className="mt-8 text-sm font-sans font-medium uppercase tracking-[0.32em] text-muted">
             Certificate of registration
           </h1>
         </header>
 
         <div className="mt-10 text-center">
-          <p className="text-[13px] font-sans text-muted">This is to certify that</p>
+          <p className="text-sm font-sans text-muted">This is to certify that</p>
           <p className="mt-3 text-3xl leading-tight">{cycle.organization.name}</p>
-          <p className="mt-2 whitespace-pre-line text-[14px] text-muted">
+          <p className="mt-2 whitespace-pre-line text-sm text-muted">
             {cycle.organization.address}
             {cycle.organization.country ? `\n${cycle.organization.country}` : ""}
           </p>
 
-          <p className="mx-auto mt-8 max-w-lg text-[13px] font-sans text-muted">
+          <p className="mx-auto mt-8 max-w-lg text-sm font-sans text-muted">
             operates a management system which has been assessed and found to conform to
           </p>
           <ul className="mt-3 space-y-1">
@@ -85,37 +89,83 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
             ))}
           </ul>
 
-          <p className="mx-auto mt-8 max-w-lg text-[13px] font-sans text-muted">
+          <p className="mx-auto mt-8 max-w-lg text-sm font-sans text-muted">
             for the following scope
           </p>
-          <p className="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed">{cert.scope}</p>
+          <p className="mx-auto mt-2 max-w-xl text-base leading-relaxed">{cert.scope}</p>
+
+          {multiSite && (
+            <p className="mx-auto mt-6 max-w-lg text-sm font-sans text-muted">
+              This certificate covers the {sites.length} sites listed in the annex overleaf.
+            </p>
+          )}
         </div>
 
-        <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-rule pt-5 text-center font-sans">
+        <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-outline-variant pt-5 text-center font-sans">
           <div>
             <dt className="eyebrow">Certificate number</dt>
-            <dd className="num mt-1 text-[13px]">{cert.number}</dd>
+            <dd className="num mt-1 text-sm">{cert.number}</dd>
           </div>
           <div>
             <dt className="eyebrow">Issued</dt>
-            <dd className="num mt-1 text-[13px]">{fmtDate(cert.issueDate)}</dd>
+            <dd className="num mt-1 text-sm">{fmtDate(cert.issueDate)}</dd>
           </div>
           <div>
             <dt className="eyebrow">Valid until</dt>
-            <dd className="num mt-1 text-[13px]">{fmtDate(cert.expiryDate)}</dd>
+            <dd className="num mt-1 text-sm">{fmtDate(cert.expiryDate)}</dd>
           </div>
         </dl>
 
-        <p className="mt-8 text-center text-[11px] font-sans leading-relaxed text-faint">
-          This certificate remains the property of GRS and is valid only while the holder maintains
+        <p className="mt-8 text-center text-xs font-sans leading-relaxed text-faint">
+          This certificate remains the property of IINONE and is valid only while the holder maintains
           the certified system and completes the surveillance programme. Its status can be verified
           against the public register using the certificate number above.
         </p>
       </article>
 
+      {multiSite && (
+        <article className="panel mx-auto max-w-[860px] break-before-page px-14 py-14 font-serif">
+          <header className="text-center">
+            <div className="font-mono text-xl font-medium tracking-[0.3em]">IINONE</div>
+            <h1 className="mt-6 text-sm font-sans font-medium uppercase tracking-[0.32em] text-muted">
+              Annex — sites covered
+            </h1>
+            <p className="num mt-2 text-sm font-sans text-muted">{cert.number}</p>
+          </header>
+
+          <table className="data mt-8">
+            <thead>
+              <tr>
+                <th>Site</th>
+                <th>Address</th>
+                <th className="text-right">Employees</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sites.map((s) => (
+                <tr key={s.id}>
+                  <td className="font-sans">
+                    {s.name}
+                    {s.isHeadOffice && <span className="ml-2 stamp">Head office</span>}
+                  </td>
+                  <td className="font-sans text-sm text-muted">{s.address || "—"}</td>
+                  <td className="text-right">{s.employees}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <p className="mt-8 text-center text-xs font-sans leading-relaxed text-faint">
+            This annex forms part of the certificate above and is valid only with it. Sites are
+            audited on a sampling basis under IAF MD 1:2018; all sites are covered across the
+            certification cycle.
+          </p>
+        </article>
+      )}
+
       <section className="no-print panel mx-auto max-w-[860px]">
         <div className="panel-head">
-          <h2 className="eyebrow">Surveillance programme</h2>
+          <h2 className="panel-title">Surveillance programme</h2>
           <span className="stamp">Derived from the decision date</span>
         </div>
         <table className="data">
@@ -135,7 +185,7 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
                 <td className={`text-right ${item.status === "OVERDUE" ? "text-pen-red" : ""}`}>
                   {item.daysRemaining}
                 </td>
-                <td className="font-sans text-[12px] text-muted">{item.rule}</td>
+                <td className="font-sans text-xs text-muted">{item.rule}</td>
               </tr>
             ))}
           </tbody>

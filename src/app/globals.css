@@ -1,221 +1,581 @@
 @import "tailwindcss";
 
 /*
-  Design language: a metrology instrument, not a dashboard.
-  Steps in a calculation are drawn in plotter-pen colours by what they do —
-  red pushes the number up or stops you, blue brings it down, green approves.
-  That convention is used everywhere, so a colour always means the same thing.
+  ============================================================================
+  Material You (Material Design 3) — seed #6750A4
+  ============================================================================
+  Single source of truth for the product's visual language.
+
+  Two layers, deliberately:
+
+    1. MD3 ROLE TOKENS (--color-primary, --color-surface-container, …)
+       The design system's own vocabulary. Reach for these in new work.
+
+    2. PRODUCT SEMANTIC TOKENS (--color-ink, --color-panel, --color-pen-*, …)
+       The vocabulary the 20+ existing components already speak, re-pointed at
+       the roles above. A colour still always means the same thing: primary is
+       the action, error stops you, green approves, amber warns.
+
+  Tailwind's own --radius-* and --shadow-* scales are overridden below, so
+  every rounded-lg / shadow-sm already in the codebase resolves to an MD3
+  value without touching the call site.
 */
 
 @theme {
-  --color-ground: #e4e7ea;
-  --color-paper: #fcfcfd;
-  --color-panel: #ffffff;
-  --color-ink: #111b26;
-  --color-muted: #5b6773;
-  --color-faint: #8a949e;
-  --color-rule: #c6cdd4;
-  --color-hairline: #dde2e6;
+  /* ---- MD3 roles: primary ---- */
+  --color-primary: #6750a4;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #eaddff;
+  --color-on-primary-container: #21005d;
 
-  --color-pen-red: #c2311f;
-  --color-pen-blue: #1d4e89;
-  --color-pen-green: #2f6b3c;
-  --color-pen-amber: #8a5a00;
+  /* ---- MD3 roles: secondary ---- */
+  --color-secondary: #625b71;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #e8def8;
+  --color-on-secondary-container: #1d192b;
 
-  --color-wash-red: #fbeeec;
-  --color-wash-blue: #edf2f8;
-  --color-wash-green: #eef4ef;
-  --color-wash-amber: #faf3e4;
+  /* ---- MD3 roles: tertiary (accents, FABs) ---- */
+  --color-tertiary: #7d5260;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #ffd8e4;
+  --color-on-tertiary-container: #31111d;
 
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
-  --font-serif: var(--font-spectral), ui-serif, Georgia, serif;
+  /* ---- MD3 roles: error ---- */
+  --color-error: #b3261e;
+  --color-on-error: #ffffff;
+  --color-error-container: #f9dedc;
+  --color-on-error-container: #410e0b;
 
-  --radius-panel: 2px;
+  /*
+    Harmonised extended colours. The product needs "approved" and "warning" as
+    distinct meanings, which the baseline scheme has no role for, so they are
+    built the MD3 way: a tone-40 base with a tone-90 container.
+  */
+  --color-success: #406836;
+  --color-on-success: #ffffff;
+  --color-success-container: #c0efb3;
+  --color-on-success-container: #082100;
+
+  --color-warning: #8b5000;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #ffdcc0;
+  --color-on-warning-container: #2c1600;
+
+  /* ---- MD3 roles: surfaces. Never pure white. ---- */
+  --color-surface: #fffbfe;
+  --color-on-surface: #1c1b1f;
+  --color-surface-container: #f3edf7;
+  --color-surface-container-low: #e7e0ec;
+  --color-surface-variant: #e7e0ec;
+  --color-on-surface-variant: #49454f;
+  --color-inverse-surface: #313033;
+  --color-inverse-on-surface: #f4eff4;
+
+  --color-outline: #79747e;
+  --color-outline-variant: #cac4d0;
+
+  /* ==========================================================================
+     Product semantics, re-pointed at the roles above.
+     ========================================================================== */
+
+  /* Surfaces — page is the tinted background, panels step up a tone. */
+  --color-ground: var(--color-surface);
+  --color-paper: var(--color-surface-container-low);
+  --color-panel: var(--color-surface-container);
+
+  /* Ink */
+  --color-ink: var(--color-on-surface);
+  --color-muted: var(--color-on-surface-variant);
+  --color-faint: var(--color-outline);
+
+  --color-rule: var(--color-outline-variant);
+  --color-hairline: var(--color-surface-variant);
+
+  /* Text tier: readable on surfaces and on their own containers. */
+  --color-pen-red: var(--color-error);
+  --color-pen-blue: var(--color-primary);
+  --color-pen-green: var(--color-success);
+  --color-pen-amber: var(--color-warning);
+
+  /* Block tier: solid fills that carry on-colour text. */
+  --color-block-red: var(--color-error);
+  --color-block-blue: var(--color-primary);
+  --color-block-green: var(--color-success);
+  --color-block-amber: #a05f00;
+
+  /* Containers, used as chip and row tints. */
+  --color-wash-red: var(--color-error-container);
+  --color-wash-blue: var(--color-secondary-container);
+  --color-wash-green: var(--color-success-container);
+  --color-wash-amber: var(--color-warning-container);
+
+  /* ---- Type. Roboto is the canonical Material typeface. ---- */
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-serif: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+
+  /* MD3 type scale */
+  --text-display-large: 3.5rem;
+  --text-display-large--line-height: 1.14;
+  --text-display-large--letter-spacing: -0.02em;
+  --text-headline-large: 3rem;
+  --text-headline-large--line-height: 1.2;
+  --text-headline-large--letter-spacing: -0.015em;
+  --text-headline-medium: 2rem;
+  --text-headline-medium--line-height: 1.25;
+  --text-headline-medium--letter-spacing: -0.01em;
+  --text-title-large: 1.5rem;
+  --text-title-large--line-height: 1.33;
+  --text-body-large: 1.25rem;
+  --text-body-large--line-height: 1.6;
+  --text-label-medium: 0.875rem;
+  --text-label-medium--line-height: 1.4;
+  --text-label-medium--letter-spacing: 0.01em;
+  --text-label-small: 0.75rem;
+  --text-label-small--line-height: 1.4;
+  --text-label-small--letter-spacing: 0.02em;
+
+  /*
+    ---- Shape. Overrides Tailwind's scale, so existing rounded-* utilities
+    across the codebase land on MD3 values automatically. ----
+  */
+  --radius-xs: 8px; /* chips, minimal UI */
+  --radius-sm: 12px; /* small / compact cards */
+  --radius-md: 16px; /* default card */
+  --radius-lg: 24px; /* prominent cards */
+  --radius-xl: 28px; /* dialogs, sheets */
+  --radius-2xl: 32px; /* nested content cards */
+  --radius-3xl: 48px; /* hero and major containers */
+  --radius-panel: 24px;
+
+  /*
+    ---- Elevation. Soft and diffuse: large blur, minimal spread, near-black
+    at low opacity. Depth comes mostly from the tonal surfaces. ----
+  */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.1), 0 1px 3px 1px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 1px 2px 0 rgb(0 0 0 / 0.1), 0 2px 6px 2px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 4px 8px 3px rgb(0 0 0 / 0.08);
+  --shadow-xl: 0 2px 3px 0 rgb(0 0 0 / 0.1), 0 6px 10px 4px rgb(0 0 0 / 0.09);
+
+  /* ---- Motion. "Emphasized decelerate" — confident, never bouncy. ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
 }
 
 html {
-  background: var(--color-ground);
+  background: var(--color-surface);
 }
 
 body {
-  background: var(--color-ground);
-  color: var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
   font-family: var(--font-sans);
-  font-feature-settings: "cv05", "ss03";
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+  Headings sit at Medium (500), never Bold. Material You's friendliness comes
+  from size and space carrying the hierarchy, not weight.
+*/
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 /* Numbers must line up in every table in this product. */
 .num,
 table.data td,
 table.data th {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-pen-blue);
+:where(a, button, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
 @layer components {
-  /* A controlled document: white, square, hairline-ruled. */
+  /* ==========================================================================
+     Surfaces
+     ========================================================================== */
+
+  /*
+    A card is a tonal surface, not a white rectangle with a border. Separation
+    comes from the tone step (surface → surface-container) with elevation 1
+    only as reinforcement.
+  */
   .panel {
-    background: var(--color-panel);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-panel);
+    background: var(--color-surface-container);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  /* Opt-in lift for panels that are actually clickable. */
+  .panel-interactive {
+    transition: box-shadow 300ms var(--ease-standard),
+      transform 300ms var(--ease-standard);
+  }
+  .panel-interactive:hover {
+    box-shadow: var(--shadow-md);
+    transform: scale(1.02);
+  }
+  .panel-interactive:active {
+    transform: scale(0.99);
   }
 
   .panel-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.625rem 1rem;
-    border-bottom: 1px solid var(--color-hairline);
-    background: linear-gradient(var(--color-paper), var(--color-panel));
+    gap: 1.5rem;
+    padding: 1.5rem 1.75rem 1rem;
   }
 
-  /* Every panel is stamped with the clause that controls it. */
+  /* The standard interior. MD3 asks for generous padding; this is it. */
+  .panel-body {
+    padding: 0 1.75rem 1.5rem;
+  }
+
+  /* Card title — MD3 Title Large, trimmed for a dense product. */
+  .panel-title {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: var(--color-on-surface);
+  }
+
+  /* Page heading — MD3 Headline Medium. One per screen. */
+  .page-title {
+    font-size: 2rem;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-on-surface);
+  }
+
+  /* A micro-label above a value. Never a heading. */
   .eyebrow {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: var(--color-on-surface-variant);
   }
 
+  /* A margin note: findable, not readable-first. */
   .stamp {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-faint);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--color-outline);
     white-space: nowrap;
   }
 
+  /* ==========================================================================
+     Buttons — pill-shaped, always, with a true MD3 state layer
+     ==========================================================================
+     The overlay is currentColor, so every variant gets a correctly-tinted
+     hover and press state from one rule instead of four hand-picked colours.
+  */
   .btn {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--color-ink);
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-size: 0.8125rem;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding-inline: 1.5rem;
+    border: none;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 0.875rem;
     font-weight: 500;
-    line-height: 1.2;
-    border-radius: 2px;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background 120ms ease, color 120ms ease;
+    transition: box-shadow 300ms var(--ease-standard),
+      transform 200ms var(--ease-standard);
+  }
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-standard);
   }
   .btn:hover:not(:disabled) {
-    background: var(--color-pen-blue);
-    border-color: var(--color-pen-blue);
+    box-shadow: var(--shadow-md);
+  }
+  .btn:hover:not(:disabled)::after {
+    opacity: 0.08;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.95);
+    box-shadow: none;
+  }
+  .btn:active:not(:disabled)::after {
+    opacity: 0.12;
   }
   .btn:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
-    background: transparent;
-    color: var(--color-faint);
-    border-color: var(--color-rule);
+    box-shadow: none;
+    pointer-events: none;
   }
 
+  /* Tonal — the secondary action. */
   .btn-quiet {
-    background: transparent;
-    color: var(--color-ink);
-    border-color: var(--color-rule);
-  }
-  .btn-quiet:hover:not(:disabled) {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    border-color: var(--color-ink);
+    background: var(--color-secondary-container);
+    color: var(--color-on-secondary-container);
   }
 
+  /* Outlined error — destructive, but not shouting until you touch it. */
   .btn-danger {
     background: transparent;
-    color: var(--color-pen-red);
-    border-color: color-mix(in oklab, var(--color-pen-red) 40%, white);
+    color: var(--color-error);
+    border: 1px solid var(--color-outline);
   }
   .btn-danger:hover:not(:disabled) {
-    background: var(--color-pen-red);
-    color: white;
-    border-color: var(--color-pen-red);
+    border-color: var(--color-error);
+    box-shadow: var(--shadow-sm);
   }
 
+  /* For use on a filled primary/tertiary surface. */
+  .btn-invert {
+    background: var(--color-surface);
+    color: var(--color-primary);
+  }
+
+  /* Ghost — lowest emphasis. */
+  .btn-text {
+    background: transparent;
+    color: var(--color-primary);
+    padding-inline: 1rem;
+  }
+  .btn-text:hover:not(:disabled) {
+    box-shadow: none;
+  }
+
+  .btn-lg {
+    height: 3rem;
+    padding-inline: 2rem;
+    font-size: 1rem;
+  }
+
+  .btn-sm {
+    height: 2.25rem;
+    padding-inline: 1rem;
+  }
+
+  /* Floating action button. Tertiary, generous target, strong elevation. */
+  .fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    padding-inline: 1.25rem;
+    border: none;
+    border-radius: var(--radius-xl);
+    background: var(--color-tertiary-container);
+    color: var(--color-on-tertiary-container);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: box-shadow 300ms var(--ease-standard),
+      transform 200ms var(--ease-standard);
+  }
+  .fab:hover {
+    box-shadow: var(--shadow-xl);
+  }
+  .fab:active {
+    transform: scale(0.95);
+  }
+
+  /* ==========================================================================
+     Inputs — MD3 filled text field
+     ==========================================================================
+     Rounded at the top, square at the bottom, sitting on a 2px indicator that
+     turns primary on focus. The shape itself says "this is where you type".
+  */
   .input {
     width: 100%;
-    padding: 0.4rem 0.55rem;
-    border: 1px solid var(--color-rule);
-    border-radius: 2px;
-    background: var(--color-paper);
-    font-size: 0.875rem;
-    color: var(--color-ink);
+    min-height: 3.5rem;
+    padding: 1rem;
+    border: none;
+    border-bottom: 2px solid var(--color-outline);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--color-surface-container-low);
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--color-on-surface);
+    transition: border-color 200ms var(--ease-standard),
+      background-color 200ms var(--ease-standard);
+  }
+  .input:hover:not(:focus) {
+    background: color-mix(in srgb, var(--color-on-surface) 4%, var(--color-surface-container-low));
   }
   .input:focus {
-    background: white;
+    border-bottom-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+  .input::placeholder {
+    color: color-mix(in srgb, var(--color-on-surface) 50%, transparent);
+  }
+  select.input {
+    cursor: pointer;
   }
   textarea.input {
-    min-height: 5rem;
+    min-height: 6.5rem;
+    padding-block: 1rem;
+    line-height: 1.5;
     resize: vertical;
   }
 
+  /*
+    MD3's density scale. The standard 56px field is right for a page-level
+    form, but this product also edits records inline inside 290px board cards,
+    where a full-height field would break the card. Same filled shape, one
+    density step down.
+  */
+  .input-dense {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border-bottom-width: 1px;
+  }
+  select.input-dense {
+    padding-block: 0.5rem;
+  }
+  textarea.input-dense {
+    min-height: 4rem;
+    padding-block: 0.5rem;
+  }
+
+  /* Label sits above the field, not inside it — the fields are dense here. */
   .label {
     display: block;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    margin-bottom: 0.25rem;
+    letter-spacing: 0.02em;
+    color: var(--color-on-surface-variant);
+    margin-bottom: 0.375rem;
   }
 
   .help {
     font-size: 0.75rem;
-    color: var(--color-muted);
-    line-height: 1.45;
+    color: var(--color-on-surface-variant);
+    line-height: 1.5;
   }
 
+  /* ==========================================================================
+     Data
+     ========================================================================== */
   table.data {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
   table.data th {
     text-align: left;
-    font-weight: 600;
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-muted);
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-outline);
+    padding: 0.75rem 1.75rem;
+    border-bottom: 1px solid var(--color-outline-variant);
     white-space: nowrap;
   }
   table.data td {
-    padding: 0.5rem 0.75rem;
+    padding: 1rem 1.75rem;
     border-bottom: 1px solid var(--color-hairline);
     vertical-align: top;
   }
-  table.data tr:last-child td {
+  /* Row hover is a state layer, not a colour swap. */
+  table.data tbody tr {
+    transition: background-color 200ms var(--ease-standard);
+  }
+  table.data tbody tr:hover {
+    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  }
+  table.data tbody tr:last-child td {
     border-bottom: none;
   }
 
+  /* An MD3 chip. Tonal container, pill, label-small. */
   .tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.1rem 0.4rem;
-    border: 1px solid currentColor;
-    border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.06em;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
   }
+
+  /* ==========================================================================
+     Atmosphere
+     ==========================================================================
+     The signature organic shape: a blurred, tinted mass positioned partly
+     off-canvas behind content. Always aria-hidden — it carries no meaning.
+  */
+  .aura {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.45;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+/*
+  Entrance: content rises and resolves out of a blur as it scrolls in.
+  Scroll-driven, so it is native CSS — no observer, no library. Browsers
+  without animation-timeline simply play it once on load.
+*/
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    filter: blur(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.reveal {
+  animation: reveal-up 500ms var(--ease-standard) both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 25%;
 }
 
 /* The strip-chart: each step draws its own magnitude. */
@@ -230,20 +590,30 @@ table.data th {
 
 .trace {
   transform-origin: left center;
-  animation: trace 480ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: trace 480ms var(--ease-standard) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trace {
+  .trace,
+  .reveal {
     animation: none;
   }
-  * {
-    transition-duration: 1ms !important;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .btn:active:not(:disabled),
+  .fab:active,
+  .panel-interactive:hover,
+  .panel-interactive:active {
+    transform: none;
   }
 }
 
 @media print {
-  .no-print {
+  .no-print,
+  .aura {
     display: none !important;
   }
   html,
@@ -251,6 +621,11 @@ table.data th {
     background: white;
   }
   .panel {
-    border: none;
+    box-shadow: none;
+    border: 1px solid var(--color-outline-variant);
+    background: white;
+  }
+  table.data th {
+    background: white;
   }
 }

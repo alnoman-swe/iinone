@@ -1,29 +1,35 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { createCycle } from "@/app/actions";
 import { SCHEME_NAMES } from "@/lib/domain";
 
-export function NewCycleForm() {
+export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string; trigger?: string }) {
   const [open, setOpen] = useState(false);
 
   if (!open) {
     return (
-      <button className="btn" onClick={() => setOpen(true)}>
+      <button className={trigger} onClick={() => setOpen(true)}>
+        <Plus size={16} strokeWidth={3} aria-hidden />
         Add a lead
       </button>
     );
   }
 
   return (
-    <div className="panel w-full max-w-xl">
+    <div className="w-full max-w-xl rounded-xl bg-surface-container shadow-lg">
       <div className="panel-head">
-        <h2 className="eyebrow">New lead</h2>
-        <button className="stamp hover:text-ink" onClick={() => setOpen(false)}>
+        <h2 className="panel-title">New lead</h2>
+        <button
+          className="-mr-2 rounded-full px-4 py-2 text-sm font-medium text-primary transition-colors duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-primary/10 active:scale-95"
+          onClick={() => setOpen(false)}
+        >
           Close
         </button>
       </div>
-      <form action={createCycle} className="grid gap-3 p-4 sm:grid-cols-2">
+      <form action={createCycle} className="grid gap-5 px-7 pb-7 sm:grid-cols-2">
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <div className="sm:col-span-2">
           <label className="label" htmlFor="name">
             Registered name
@@ -66,12 +72,37 @@ export function NewCycleForm() {
           </label>
           <input id="estimatedValue" name="estimatedValue" type="number" min={0} className="input" />
         </div>
+        <div>
+          <label className="label" htmlFor="source">
+            Where it came from
+          </label>
+          <input id="source" name="source" className="input" placeholder="Referral, tender, website" />
+        </div>
+        <div className="grid grid-cols-[1fr_140px] gap-3 sm:col-span-2">
+          <div>
+            <label className="label" htmlFor="nextAction">
+              Next action
+            </label>
+            <input
+              id="nextAction"
+              name="nextAction"
+              className="input"
+              placeholder="Send the application pack"
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="nextActionAt">
+              By
+            </label>
+            <input id="nextActionAt" name="nextActionAt" type="date" className="input" />
+          </div>
+        </div>
         <fieldset className="sm:col-span-2">
           <legend className="label">Standards of interest</legend>
-          <div className="flex flex-wrap gap-3">
+          <div className="mt-1 flex flex-wrap gap-2">
             {Object.entries(SCHEME_NAMES).map(([id, name]) => (
-              <label key={id} className="flex items-center gap-1.5 text-[13px]">
-                <input type="checkbox" name="standards" value={id} className="accent-pen-blue" />
+              <label key={id} className="flex cursor-pointer items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm transition-colors duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-primary/10">
+                <input type="checkbox" name="standards" value={id} className="accent-primary" />
                 {name}
               </label>
             ))}

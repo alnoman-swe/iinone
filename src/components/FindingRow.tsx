@@ -24,17 +24,17 @@ export function FindingRow({ finding: f }: { finding: FindingView }) {
   const overdue = f.dueDate && f.status !== "CLOSED" && new Date(f.dueDate) < new Date();
 
   return (
-    <li className="px-4 py-3">
+    <li className="px-7 py-4">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         className="flex w-full items-baseline gap-3 text-left"
       >
-        <span className="num shrink-0 text-[12px] text-muted">{f.reference}</span>
+        <span className="num shrink-0 text-xs text-muted">{f.reference}</span>
         <Tag pen={FINDING_PEN[f.type] ?? "muted"}>
           {FINDING_TYPES[f.type as keyof typeof FINDING_TYPES] ?? f.type}
         </Tag>
-        <span className="min-w-0 flex-1 text-[13px]">{f.description}</span>
+        <span className="min-w-0 flex-1 text-sm">{f.description}</span>
         <Tag pen={STATUS_PEN[f.status] ?? "muted"}>
           {FINDING_STATES[f.status as keyof typeof FINDING_STATES] ?? f.status}
         </Tag>
@@ -51,9 +51,9 @@ export function FindingRow({ finding: f }: { finding: FindingView }) {
       </div>
 
       {open && (
-        <form action={updateFinding.bind(null, f.id)} className="mt-3 grid gap-3 border-l-2 border-hairline pl-4">
+        <form action={updateFinding.bind(null, f.id)} className="mt-3 grid gap-3 border-l-2 border-outline-variant/60 pl-4">
           {f.evidence && (
-            <p className="text-[13px] text-muted">
+            <p className="text-sm text-muted">
               <span className="eyebrow mr-2">Evidence</span>
               {f.evidence}
             </p>

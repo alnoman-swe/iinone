@@ -72,8 +72,16 @@ model CertificationCycle {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  owner        User?        @relation("CycleOwner", fields: [ownerId], references: [id])
+  // --- Sales pipeline. Commercial position, separate from `state` above.
+  stageId        String?
+  stageEnteredAt DateTime?
+  nextAction     String    @default("")
+  nextActionAt   DateTime?
+  lostReason     String    @default("")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User?         @relation("CycleOwner", fields: [ownerId], references: [id])
+  stage        PipelineStage? @relation(fields: [stageId], references: [id])
   forms        FormRecord[]
   certificate  Certificate?
   aprs         Apr[]
@@ -83,6 +91,33 @@ model CertificationCycle {
   risks        Risk[]
   documents    Document[]
   auditLogs    AuditLog[]
+}
+
+/// A column on the sales board. Fully user-defined: sales teams name their own
+/// funnel. Deliberately NOT the same thing as CertificationCycle.state, which is
+/// the accredited lifecycle and must never be editable by staff.
+model PipelineStage {
+  id          String  @id @default(cuid())
+  name        String
+  order       Int
+  /// Chance of winning once a lead reaches this column, for the weighted forecast.
+  probability Int     @default(0)
+  /// Pen colour key: blue, green, amber, red, muted.
+  pen         String  @default("blue")
+  /// OPEN keeps the lead on the board; WON and LOST close it.
+  kind        String  @default("OPEN")
+  /// Blank means commercial only. Otherwise the lifecycle state that landing
+  /// here drives, through the normal guarded transition.
+  mapsToState String  @default("")
+  /// Warn above this many cards. 0 means no limit.
+  wipLimit    Int     @default(0)
+  /// Flag a lead that has sat here this many days. 0 means never.
+  staleAfter  Int     @default(0)
+  guidance    String  @default("")
+  archived    Boolean @default(false)
+  createdAt   DateTime @default(now())
+
+  cycles CertificationCycle[]
 }
 
 /// A form/document definition, editable in the app. Nothing about the shape of

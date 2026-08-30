@@ -26,7 +26,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
     return (
       <section className="panel">
         <div className="panel-head">
-          <h2 className="eyebrow">Proposal</h2>
+          <h2 className="panel-title">Proposal</h2>
         </div>
         <Empty>
           Approve an audit programme first. The proposal is generated from it, so its figures can
@@ -64,7 +64,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
       <article className="panel mx-auto max-w-[860px] px-10 py-10">
         <header className="flex items-start justify-between border-b-2 border-ink pb-5">
           <div>
-            <div className="font-mono text-lg font-semibold tracking-[0.2em]">GRS</div>
+            <div className="font-mono text-lg font-medium tracking-[0.2em]">IINONE</div>
             <div className="stamp mt-1">Certification body · accredited to ISO/IEC 17021-1</div>
           </div>
           <div className="text-right">
@@ -80,13 +80,13 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
         <section className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
             <div className="eyebrow mb-1.5">Prepared for</div>
-            <p className="text-[15px] font-medium">{cycle.organization.name}</p>
-            <p className="mt-0.5 whitespace-pre-line text-[13px] text-muted">
+            <p className="text-base font-medium">{cycle.organization.name}</p>
+            <p className="mt-0.5 whitespace-pre-line text-sm text-muted">
               {cycle.organization.address}
               {cycle.organization.country ? `\n${cycle.organization.country}` : ""}
             </p>
             {cycle.organization.contactName && (
-              <p className="mt-2 text-[13px]">
+              <p className="mt-2 text-sm">
                 Attn: {cycle.organization.contactName}
                 <br />
                 <span className="text-muted">{cycle.organization.contactEmail}</span>
@@ -95,9 +95,9 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
           </div>
           <div>
             <div className="eyebrow mb-1.5">Certification sought</div>
-            <ul className="space-y-1 text-[13px]">
+            <ul className="space-y-1 text-sm">
               {schemes.map((s) => (
-                <li key={s.scheme} className="flex justify-between border-b border-hairline pb-1">
+                <li key={s.scheme} className="flex justify-between border-b border-outline-variant/60 pb-1">
                   <span>{SCHEME_NAMES[s.scheme] ?? s.scheme}</span>
                   <span className="num text-muted">3-year cycle</span>
                 </li>
@@ -108,12 +108,12 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
 
         <section className="mt-6">
           <div className="eyebrow mb-1.5">Scope of certification</div>
-          <p className="text-[14px] leading-relaxed">{cycle.scopeStatement || "To be confirmed."}</p>
+          <p className="text-sm leading-relaxed">{cycle.scopeStatement || "To be confirmed."}</p>
         </section>
 
         <section className="mt-6">
           <div className="eyebrow mb-2">Audit programme</div>
-          <table className="data border border-rule">
+          <table className="data overflow-hidden rounded-2xl bg-surface-container-low">
             <thead>
               <tr>
                 <th>Year</th>
@@ -132,10 +132,10 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
                 </tr>
               ))}
               <tr>
-                <td colSpan={3} className="font-sans font-semibold">
+                <td colSpan={3} className="font-sans font-medium">
                   Total over the three-year cycle
                 </td>
-                <td className="text-right text-[15px] font-semibold">
+                <td className="text-right text-base font-medium">
                   {fmtMoney(fees.total, fees.currency)}
                 </td>
               </tr>
@@ -153,14 +153,14 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
           <p className="help mb-2">
             The audit duration was derived as follows. Each line cites the rule that produced it.
           </p>
-          <div className="border border-rule">
+          <div className="overflow-hidden rounded-2xl bg-surface-container-low">
             <Derivation derivation={derivation} dense />
           </div>
         </section>
 
-        <section className="mt-8 grid gap-8 border-t border-rule pt-6 sm:grid-cols-2">
+        <section className="mt-8 grid gap-8 border-t border-outline-variant pt-6 sm:grid-cols-2">
           <div>
-            <div className="eyebrow mb-6">For and on behalf of GRS</div>
+            <div className="eyebrow mb-6">For and on behalf of IINONE</div>
             <div className="border-b border-ink" />
             <div className="stamp mt-1">Signature and date</div>
           </div>

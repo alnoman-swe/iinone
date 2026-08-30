@@ -178,7 +178,7 @@ export function computeScheme(input: AuditInput, s: SchemeInput): Derivation {
   if (rounded !== round(v)) {
     v = push(
       steps,
-      { rule: "GRS quoting policy", label: "Rounded to nearest half day", op: "note" },
+      { rule: "IINONE quoting policy", label: "Rounded to nearest half day", op: "note" },
       v,
       rounded,
     );
@@ -187,9 +187,37 @@ export function computeScheme(input: AuditInput, s: SchemeInput): Derivation {
   return { scheme: s.scheme, steps, initial: rounded, stages: split(rounded), warnings };
 }
 
-/** Deterministic sample: largest sites first, head office already excluded. */
-function pickSample(sites: Site[], n: number): Site[] {
-  return [...sites].sort((a, b) => b.employees - a.employees || a.id.localeCompare(b.id)).slice(0, n);
+/**
+ * Deterministic sample: sites visited least often in this cycle first, then the
+ * largest. IAF MD 1 §9.1.2 wants every site seen across the certification
+ * cycle, so `seen` (site ids already sampled on earlier visits) rotates the
+ * selection instead of hitting the same big satellites every time.
+ */
+function pickSample(sites: Site[], n: number, seen: string[] = []): Site[] {
+  const times = (id: string) => seen.filter((x) => x === id).length;
+  return [...sites]
+    .sort(
+      (a, b) =>
+        times(a.id) - times(b.id) || b.employees - a.employees || a.id.localeCompare(b.id),
+    )
+    .slice(0, n);
+}
+
+/**
+ * Which sites a given visit covers. The head office is audited every time; the
+ * satellites are sampled √x, reduced for surveillance and recertification.
+ * Temporary sites are outside the sample (IAF MD 1 §9.1).
+ *
+ * Single-site clients fall out of this naturally: no satellites, so the sample
+ * is just the one site.
+ */
+export function siteSample(sites: Site[], stage: AuditStage = "STAGE2", seen: string[] = []): Site[] {
+  const permanent = sites.filter((x) => !x.temporary);
+  const satellites = permanent.filter((x) => !x.isHeadOffice);
+  return [
+    ...permanent.filter((x) => x.isHeadOffice),
+    ...pickSample(satellites, sampleSize(satellites.length, stage), seen),
+  ];
 }
 
 function split(initial: number): Record<AuditStage, number> {

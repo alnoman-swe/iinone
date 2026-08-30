@@ -59,7 +59,7 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-[13px] leading-relaxed text-muted">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted">
           Every figure below is derived, not typed. Change an input and the trace on the right
           rebuilds itself, each step stamped with the clause that produced it.
         </p>
@@ -90,7 +90,7 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
       {cycle.aprs.length > 1 && (
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Version history</h2>
+            <h2 className="panel-title">Version history</h2>
             <span className="stamp">Approved versions are frozen</span>
           </div>
           <table className="data">

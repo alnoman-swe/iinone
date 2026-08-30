@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iinone System Requirements</title>
+<style>
+  :root{
+    --paper:#F6F7F9; --surface:#FFFFFF; --ink:#171B21; --muted:#5B6472; --faint:#8B93A0;
+    --hairline:#DCE1E7; --hairline-strong:#C7CDD5;
+    --accent:#1D4E89; --accent-soft:#E8EEF6; --accent-ink:#0F3A6B;
+    --green:#23744F; --green-soft:#E6F2EC;
+    --amber:#8A5A12; --amber-soft:#FBF0DD;
+    --red:#A3281B; --red-soft:#FBEAE7;
+    --serif:'Spectral',Georgia,'Iowan Old Style',serif;
+    --sans:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;
+    --mono:'IBM Plex Mono','SFMono-Regular',Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#14171C; --surface:#1B1F26; --ink:#E9EBEE; --muted:#9AA3AF; --faint:#6B7280;
+      --hairline:#2B313B; --hairline-strong:#3A414D;
+      --accent:#7CA6DA; --accent-soft:#1E2A3B; --accent-ink:#BBD3EF;
+      --green:#74C39A; --green-soft:#16261D;
+      --amber:#E0B268; --amber-soft:#2B2313;
+      --red:#E6968A; --red-soft:#2C1815;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#14171C; --surface:#1B1F26; --ink:#E9EBEE; --muted:#9AA3AF; --faint:#6B7280;
+    --hairline:#2B313B; --hairline-strong:#3A414D;
+    --accent:#7CA6DA; --accent-soft:#1E2A3B; --accent-ink:#BBD3EF;
+    --green:#74C39A; --green-soft:#16261D;
+    --amber:#E0B268; --amber-soft:#2B2313;
+    --red:#E6968A; --red-soft:#2C1815;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:var(--serif); font-weight:600; text-wrap:balance; color:var(--ink); line-height:1.22;}
+  a{color:var(--accent-ink);}
+  a:focus-visible, button:focus-visible, .toc a:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .num, .mono{font-family:var(--mono); font-variant-numeric:tabular-nums;}
+  .eyebrow{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.11em; text-transform:uppercase;
+    color:var(--faint);
+  }
+
+  /* ---- shell ---- */
+  .shell{max-width:1220px; margin:0 auto; padding:0 24px 96px;}
+  .layout{display:grid; grid-template-columns:1fr; gap:0;}
+  @media (min-width:1100px){
+    .layout{grid-template-columns:230px minmax(0,760px); gap:56px; justify-content:center;}
+  }
+
+  /* ---- cover / title block ---- */
+  .cover{
+    max-width:760px; margin:0 auto; padding:56px 0 34px;
+    border-bottom:2px solid var(--ink);
+  }
+  .cover .mark{display:flex; align-items:baseline; gap:12px;}
+  .cover .mark .glyph{font-family:var(--mono); font-weight:600; font-size:18px; letter-spacing:.24em;}
+  .cover .mark .sub{font-size:11px; color:var(--muted); letter-spacing:.03em;}
+  .cover h1{font-size:38px; margin:22px 0 6px; letter-spacing:-.01em;}
+  .cover .dek{font-size:15.5px; color:var(--muted); max-width:56ch; line-height:1.55;}
+  .cover .meta{
+    display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:26px; padding-top:16px;
+    border-top:1px solid var(--hairline); font-size:12.5px; color:var(--muted);
+  }
+  .cover .meta b{color:var(--ink); font-weight:600;}
+
+  /* ---- TOC ---- */
+  .toc{display:none;}
+  @media (min-width:1100px){
+    .toc{display:block; position:sticky; top:28px; align-self:start; padding-top:206px; max-height:calc(100vh - 56px); overflow-y:auto;}
+  }
+  .toc ol{list-style:none; margin:0; padding:0; border-left:1px solid var(--hairline);}
+  .toc li{margin:0;}
+  .toc a{
+    display:block; padding:5px 0 5px 14px; font-size:12.5px; color:var(--muted);
+    text-decoration:none; border-left:2px solid transparent; margin-left:-1px;
+    transition:color .12s ease, border-color .12s ease;
+  }
+  .toc a.sub{padding-left:26px; font-size:11.5px;}
+  .toc a:hover{color:var(--ink);}
+  .toc a.active{color:var(--accent-ink); border-left-color:var(--accent); font-weight:500;}
+
+  /* ---- article ---- */
+  article{max-width:760px; padding-top:40px;}
+  section{padding:40px 0; border-bottom:1px solid var(--hairline);}
+  section:last-of-type{border-bottom:none;}
+  .kicker{display:flex; align-items:baseline; gap:10px; margin-bottom:4px;}
+  .kicker .n{font-family:var(--mono); font-size:12px; color:var(--accent-ink); font-weight:600;}
+  h2{font-size:25px; margin:0 0 14px;}
+  h3{font-size:17px; margin:30px 0 10px; color:var(--ink);}
+  h3 .n{font-family:var(--mono); font-size:12px; color:var(--faint); font-weight:500; margin-right:8px;}
+  p{margin:0 0 13px; max-width:66ch;}
+  .lede{font-size:16px; color:var(--muted); max-width:64ch;}
+  ul.reqs{list-style:none; margin:14px 0 0; padding:0; display:grid; gap:10px;}
+  ul.reqs li{
+    display:grid; grid-template-columns:64px 1fr; gap:12px; align-items:baseline;
+    padding:10px 0; border-top:1px solid var(--hairline);
+  }
+  ul.reqs li:first-child{border-top:none;}
+  ul.reqs .id{font-family:var(--mono); font-size:11px; color:var(--accent-ink); white-space:nowrap;}
+  ul.reqs .body{font-size:13.6px; line-height:1.55; color:var(--ink);}
+  ul.reqs .body b{font-weight:600;}
+  ul.plain{margin:10px 0 14px; padding-left:20px;}
+  ul.plain li{margin-bottom:6px; font-size:14px;}
+
+  /* ---- tables ---- */
+  .table-wrap{overflow-x:auto; margin:16px 0; border:1px solid var(--hairline);}
+  table{width:100%; border-collapse:collapse; font-size:13px; background:var(--surface);}
+  th{
+    text-align:left; font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--faint); font-weight:500; padding:8px 12px; border-bottom:1px solid var(--hairline-strong);
+    white-space:nowrap; background:var(--paper);
+  }
+  td{padding:8px 12px; border-bottom:1px solid var(--hairline); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.num{text-align:right;}
+  .group-row td{
+    background:var(--accent-soft); font-family:var(--mono); font-size:10.5px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--accent-ink); font-weight:600; padding:6px 12px;
+  }
+
+  .pill{
+    display:inline-block; padding:1.5px 8px; border-radius:99px; font-size:10.5px; font-weight:600;
+    font-family:var(--mono); letter-spacing:.02em; white-space:nowrap; border:1px solid transparent;
+  }
+  .pill.blue{background:var(--accent-soft); color:var(--accent-ink); border-color:var(--accent);}
+  .pill.green{background:var(--green-soft); color:var(--green); border-color:var(--green);}
+  .pill.amber{background:var(--amber-soft); color:var(--amber); border-color:var(--amber);}
+  .pill.red{background:var(--red-soft); color:var(--red); border-color:var(--red);}
+  .pill.muted{background:var(--paper); color:var(--muted); border-color:var(--hairline-strong);}
+
+  /* ---- figures ---- */
+  figure{margin:22px 0 8px;}
+  figure svg{max-width:100%; height:auto; display:block;}
+  figcaption{font-size:12px; color:var(--muted); margin-top:9px; max-width:62ch; line-height:1.5;}
+  .dg-node rect{fill:var(--surface); stroke:currentColor; stroke-opacity:.5; stroke-width:1.1;}
+  .dg-node.hub rect{fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.4;}
+  .dg-node.end rect{stroke-dasharray:2.5 2.5; stroke-opacity:.55;}
+  .dg-node text{fill:currentColor; font-family:var(--sans); font-size:11px; font-weight:500;}
+  .dg-node .sub{fill:var(--faint); font-size:9px; font-weight:400;}
+  .dg-edge{stroke:currentColor; stroke-opacity:.45; fill:none; stroke-width:1.2;}
+  .dg-edge.dashed{stroke-dasharray:4 3; stroke-opacity:.4;}
+  .dg-edge.warn{stroke:var(--red); stroke-opacity:.7;}
+  .dg-edge.ok{stroke:var(--green); stroke-opacity:.65;}
+  .dg-label{font-family:var(--mono); font-size:9.5px; fill:var(--muted);}
+  .dg-legend{font-family:var(--mono); font-size:9.5px; fill:var(--faint);}
+  .dg-arrow{fill:currentColor; opacity:.55;}
+
+  .callout{
+    background:var(--surface); border:1px solid var(--hairline); border-left:3px solid var(--accent);
+    padding:14px 16px; font-size:13.5px; margin:18px 0; line-height:1.55;
+  }
+  .callout b{color:var(--ink);}
+
+  .glossary{display:grid; grid-template-columns:1fr; gap:0; margin:14px 0;}
+  .glossary dt{font-family:var(--mono); font-size:12px; font-weight:600; color:var(--accent-ink); padding-top:10px;}
+  .glossary dd{margin:2px 0 0; font-size:13.5px; color:var(--muted); padding-bottom:0;}
+
+  .runbook{counter-reset:step; list-style:none; margin:18px 0 0; padding:0;}
+  .runbook > li{
+    counter-increment:step; position:relative; padding:16px 0 16px 46px; border-top:1px solid var(--hairline);
+  }
+  .runbook > li:first-child{border-top:none;}
+  .runbook > li::before{
+    content:counter(step,decimal-leading-zero); position:absolute; left:0; top:16px;
+    font-family:var(--mono); font-size:12px; color:var(--accent-ink); font-weight:600;
+    border:1px solid var(--accent); border-radius:50%; width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .runbook .who{font-size:11px; font-family:var(--mono); text-transform:uppercase; letter-spacing:.05em; color:var(--faint); margin-bottom:3px;}
+  .runbook .step-title{font-weight:600; font-size:14.5px; margin-bottom:4px;}
+  .runbook p{font-size:13.5px; margin-bottom:6px;}
+  .runbook .unlock{font-size:12.5px; color:var(--green); font-style:italic;}
+
+  code{font-family:var(--mono); font-size:.92em; background:var(--accent-soft); color:var(--accent-ink); padding:1px 5px; border-radius:3px;}
+
+  footer.doc-end{max-width:760px; margin:0 auto; padding:30px 0 0; font-size:12px; color:var(--faint);}
+
+  @media (max-width:640px){
+    .cover h1{font-size:29px;}
+    ul.reqs li{grid-template-columns:1fr;}
+    ul.reqs .id{color:var(--accent-ink);}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <div class="cover">
+    <div class="mark">
+      <span class="glyph">IINONE</span>
+      <span class="sub">Certification body &middot; accredited to ISO/IEC 17021&#8209;1</span>
+    </div>
+    <h1>System Requirements Specification</h1>
+    <p class="dek">iinone — the lifecycle CRM that runs a certification client from first enquiry through
+      certificate and every renewal after it. This document describes what the system does, who does each
+      part of it, and the exact sequence of screens that takes one client all the way through.</p>
+    <div class="meta">
+      <span><b>Version</b> 1.0</span>
+      <span><b>Date</b> 30 Aug 2026</span>
+      <span><b>Status</b> Draft — prototype system</span>
+      <span><b>Scheme coverage</b> ISO 9001 &middot; 14001 &middot; 45001 &middot; 22000 &middot; 27001 &middot; 20000&#8209;1</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Table of contents">
+      <ol id="toc-list">
+        <li><a href="#intro" class="sub">1&ensp;Introduction</a></li>
+        <li><a href="#overview" class="sub">2&ensp;System overview</a></li>
+        <li><a href="#actors" class="sub">3&ensp;Actors &amp; roles</a></li>
+        <li><a href="#data-model" class="sub">4&ensp;Data model</a></li>
+        <li><a href="#fr" class="sub">5&ensp;Functional requirements</a></li>
+        <li><a href="#fr-pipe" class="sub" style="padding-left:26px;font-size:11.5px;">5.1 Pipeline</a></li>
+        <li><a href="#fr-doc" class="sub" style="padding-left:26px;font-size:11.5px;">5.2 Documents</a></li>
+        <li><a href="#fr-apr" class="sub" style="padding-left:26px;font-size:11.5px;">5.3 Audit programme</a></li>
+        <li><a href="#fr-prop" class="sub" style="padding-left:26px;font-size:11.5px;">5.4 Proposal &amp; fees</a></li>
+        <li><a href="#fr-risk" class="sub" style="padding-left:26px;font-size:11.5px;">5.5 Contract</a></li>
+        <li><a href="#fr-audit" class="sub" style="padding-left:26px;font-size:11.5px;">5.6 Audits</a></li>
+        <li><a href="#fr-rev" class="sub" style="padding-left:26px;font-size:11.5px;">5.7 Reviews</a></li>
+        <li><a href="#fr-cert" class="sub" style="padding-left:26px;font-size:11.5px;">5.8 Certificate</a></li>
+        <li><a href="#fr-surv" class="sub" style="padding-left:26px;font-size:11.5px;">5.9 Surveillance</a></li>
+        <li><a href="#fr-log" class="sub" style="padding-left:26px;font-size:11.5px;">5.10 Audit trail</a></li>
+        <li><a href="#lifecycle" class="sub">6&ensp;Lifecycle state machine</a></li>
+        <li><a href="#runbook" class="sub">7&ensp;Running one cycle end to end</a></li>
+        <li><a href="#nfr" class="sub">8&ensp;Non-functional requirements</a></li>
+        <li><a href="#gaps" class="sub">9&ensp;Known simplifications</a></li>
+      </ol>
+    </nav>
+
+    <article>
+
+      <!-- 1 -->
+      <section id="intro">
+        <div class="kicker"><span class="n">1</span></div>
+        <h2>Introduction</h2>
+        <p class="lede">iinone is a certification body accredited to ISO/IEC 17021&#8209;1. Before this system,
+          running a client meant a large Word application form, a hand-assembled Word proposal, and a manday
+          spreadsheet whose totals were copy-pasted into quotes — four documents, none of them able to check
+          each other, each retyped by whoever needed the client's details next.</p>
+        <p>This system replaces that with one record per client relationship, every downstream
+          document generated or filled against it, every accreditation rule enforced at the point of action
+          rather than by whoever remembers the checklist. This specification covers what the system does
+          (§5), the rules that govern movement through a certification (§6), and — because a system shaped
+          like this is easy to under-use — the exact sequence that exercises every part of it on one client
+          (§7).</p>
+        <h3><span class="n">1.1</span>In scope</h3>
+        <p>The sales pipeline; dynamic document templates and records; the audit-programme (manday) engine;
+          proposal and fee generation; audit execution, team assignment and findings; the review chain and
+          the certification decision; certificate issuance; surveillance and recertification scheduling; and
+          an append-only record of everything that happened, to whom, and by whom.</p>
+        <h3><span class="n">1.2</span>Out of scope</h3>
+        <p>Real authentication (the prototype substitutes a role switcher — see §8), invoicing and payment
+          collection, client-facing self-service, and electronic signature. These are not designed against in
+          the current schema.</p>
+      </section>
+
+      <!-- 2 -->
+      <section id="overview">
+        <div class="kicker"><span class="n">2</span></div>
+        <h2>System overview</h2>
+        <p>Everything in a certification relationship hangs off one row: the <b>certification cycle</b>. Its
+          forms, its audit programme, its proposals, its audits and findings, its reviews, its certificate and
+          its risk register are all rows that carry the cycle's id — never modelled as separate subsystems
+          that have to be kept in sync by hand.</p>
+        <p>Two lifecycles run against that same row, deliberately kept apart:</p>
+        <ul class="plain">
+          <li><b>Commercial</b> — a sales board (<code>PipelineStage</code>) that Business Development names
+            and edits itself: columns, win probability per column, WIP limits, staleness thresholds.</li>
+          <li><b>Accredited</b> — the ISO 17021 lifecycle (<code>CertificationCycle.state</code>), fixed and
+            moved only through the guarded transitions in §6. Nobody edits this one from a settings screen.</li>
+        </ul>
+        <p>A pipeline column can be flagged to drive a real lifecycle state. Dropping a card there fires that
+          transition through its normal guard before the card is allowed to land — moving a card commercially
+          can have an accreditation consequence, but it can never skip one.</p>
+        <div class="callout">No authentication exists yet. Identity comes from a cookie the header's role
+          switcher sets, standing in for a login so that role-gating and the independence rules in §5.7 can be
+          demonstrated by changing who you are signed in as.</div>
+        <p>Documents — the application, the audit report, the proposal, the certificate — render from
+          structured data to a formatted HTML view with its own print stylesheet, then to PDF via the
+          browser's own Print dialog. None of them round-trip through Word. The database is SQLite for this
+          prototype; the schema is written Postgres-compatible, so moving to production is a provider swap,
+          not a rewrite.</p>
+      </section>
+
+      <!-- 3 -->
+      <section id="actors">
+        <div class="kicker"><span class="n">3</span></div>
+        <h2>Actors &amp; roles</h2>
+        <p>Every action in the system is checked against the signed-in user's full set of roles — a person
+          can hold more than one. Two of ISO 17021's independence rules are enforced by the workflow itself,
+          not left to a reviewer's memory: whoever audited a client may not review or decide on their own
+          work, and the decision maker may not be whoever did the technical review.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>Name</th><th>Acts principally at</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">SALES</td><td>Business Development</td><td>Runs the pipeline; converts leads; records proposal dispatch and client acceptance</td></tr>
+              <tr><td class="mono">APP_REVIEWER</td><td>Application Reviewer</td><td>Reviews the incoming application; may also build the audit programme</td></tr>
+              <tr><td class="mono">SCHEME_MANAGER</td><td>Scheme Manager</td><td>Approves the audit programme; hands Stage&nbsp;1 to Stage&nbsp;2; opens surveillance and recertification</td></tr>
+              <tr><td class="mono">AUDITOR</td><td>Auditor / Team Leader</td><td>Executes and closes out Stage&nbsp;1, Stage&nbsp;2 and surveillance audits; raises findings</td></tr>
+              <tr><td class="mono">TECHNICAL_REVIEWER</td><td>Technical Reviewer</td><td>Independent review before the decision — barred if on the audit team</td></tr>
+              <tr><td class="mono">DECISION_MAKER</td><td>Certification Decision Maker</td><td>Grants, refuses, suspends or withdraws certification — barred if on the audit team or was the technical reviewer</td></tr>
+              <tr><td class="mono">ADMIN</td><td>Certification Administrator</td><td>Backstops Sales and Scheme Manager actions across the register</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section id="data-model">
+        <div class="kicker"><span class="n">4</span></div>
+        <h2>Data model — the spine</h2>
+        <p>Seventeen tables, but one architectural rule: <b>nothing links two satellite tables to each other
+          directly.</b> A finding belongs to an audit event, an audit event belongs to the cycle, a review
+          belongs to the cycle — the cycle id is the only join anything needs.</p>
+
+        <figure role="img" aria-label="Diagram: CertificationCycle sits at the centre with Organization feeding into it, and eight satellite tables — FormRecord, Apr, Proposal, AuditEvent, Review, Risk, Certificate, AuditLog — each connected only to the cycle, not to each other.">
+          <svg viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowSpine" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,0 L8,4 L0,8 Z" class="dg-arrow"></path>
+              </marker>
+            </defs>
+
+            <!-- inbound: organization -->
+            <g class="dg-node">
+              <rect x="40" y="20" width="140" height="38" rx="6"></rect>
+              <text x="110" y="43" text-anchor="middle">Organization</text>
+            </g>
+            <line x1="110" y1="58" x2="110" y2="122" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+            <text x="118" y="94" class="dg-label">owns</text>
+
+            <!-- hub -->
+            <g class="dg-node hub">
+              <rect x="30" y="125" width="160" height="50" rx="7"></rect>
+              <text x="110" y="147" text-anchor="middle" font-weight="600">CertificationCycle</text>
+              <text x="110" y="162" text-anchor="middle" class="sub">the spine — one row per client relationship</text>
+            </g>
+
+            <!-- 8 spokes fanning from hub right edge -->
+            <!-- row A (top) -->
+            <g>
+              <line x1="190" y1="150" x2="280" y2="38" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="280" y="20" width="130" height="36" rx="6"></rect><text x="345" y="43" text-anchor="middle">FormRecord</text></g>
+
+              <line x1="190" y1="150" x2="440" y2="38" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="440" y="20" width="130" height="36" rx="6"></rect><text x="505" y="43" text-anchor="middle">Apr</text></g>
+
+              <line x1="190" y1="150" x2="600" y2="38" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="600" y="20" width="130" height="36" rx="6"></rect><text x="665" y="43" text-anchor="middle">Proposal</text></g>
+
+              <line x1="190" y1="150" x2="760" y2="38" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="760" y="20" width="130" height="36" rx="6"></rect><text x="825" y="43" text-anchor="middle">AuditEvent</text></g>
+            </g>
+
+            <!-- row B (bottom) -->
+            <g>
+              <line x1="190" y1="150" x2="280" y2="248" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="280" y="230" width="130" height="36" rx="6"></rect><text x="345" y="253" text-anchor="middle">Review</text></g>
+
+              <line x1="190" y1="150" x2="440" y2="248" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="440" y="230" width="130" height="36" rx="6"></rect><text x="505" y="253" text-anchor="middle">Risk</text></g>
+
+              <line x1="190" y1="150" x2="600" y2="248" class="dg-edge" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="600" y="230" width="130" height="36" rx="6"></rect><text x="665" y="253" text-anchor="middle">Certificate</text></g>
+
+              <line x1="190" y1="150" x2="760" y2="248" class="dg-edge dashed" marker-end="url(#arrowSpine)"></line>
+              <g class="dg-node"><rect x="760" y="230" width="130" height="36" rx="6"></rect><text x="825" y="253" text-anchor="middle">AuditLog</text></g>
+            </g>
+          </svg>
+          <figcaption><b>Figure 1.</b> Every certification-relevant record keys off one <code>CertificationCycle</code>
+            row. <code>Organization</code>/<code>Site</code> sit upstream of it; <code>Finding</code> and
+            <code>AuditTeamMember</code> hang one level further out, off <code>AuditEvent</code>, but never
+            reach across to another satellite directly. The dashed line to <code>AuditLog</code> marks it as
+            append-only — every other spoke can be updated in place, this one is only ever inserted into.</figcaption>
+        </figure>
+
+        <h3><span class="n">4.1</span>Documents are data, not code</h3>
+        <p>The one deliberate exception to "fixed in code": <code>FormTemplate</code> holds the schema for
+          every long document — sections, fields, field types, required-ness, conditional visibility —
+          and <code>FormRecord</code> holds one filled instance per cycle. The application form and the
+          audit report are both just rows in these two tables, edited through the builder at <code>/forms</code>,
+          rendered by one shared component. A wording change is a form edit, not a deploy.</p>
+      </section>
+
+      <!-- 5 -->
+      <section id="fr">
+        <div class="kicker"><span class="n">5</span></div>
+        <h2>Functional requirements</h2>
+        <p class="lede">Grouped by the module each behaviour lives in, in the order a cycle normally
+          encounters them.</p>
+
+        <h3 id="fr-pipe"><span class="n">5.1</span>Sales pipeline</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;PIPE&#8209;1</span><span class="body">Columns are entirely user-defined — name, order, win probability, pen colour, WIP limit, staleness threshold, guidance text — created, reordered and archived with no deploy.</span></li>
+          <li><span class="id">FR&#8209;PIPE&#8209;2</span><span class="body">A card is <b>stale</b> when its next-action date has passed, or it has sat in an open column longer than that column's threshold. The board totals a live "needs chasing" count.</span></li>
+          <li><span class="id">FR&#8209;PIPE&#8209;3</span><span class="body">Pipeline value is reported two ways: open value (sum of estimate) and a weighted forecast (estimate &times; column probability). Won cards count as revenue, not pipeline.</span></li>
+          <li><span class="id">FR&#8209;PIPE&#8209;4</span><span class="body">Dropping a card on a column flagged to map to a lifecycle state fires that real transition, through its normal guard, before the card is allowed to land. A blocked move leaves the card where it was and states why.</span></li>
+          <li><span class="id">FR&#8209;PIPE&#8209;5</span><span class="body">Only Business Development or an Administrator may move a card or edit lead detail. Won/Lost cards fall off the board 60 days after closing.</span></li>
+        </ul>
+
+        <h3 id="fr-doc"><span class="n">5.2</span>Dynamic documents</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;DOC&#8209;1</span><span class="body">Every long-form document — application, audit report, and anything added later — is one <code>FormTemplate</code> with any number of filled <code>FormRecord</code>s. No document's shape is compiled into the app.</span></li>
+          <li><span class="id">FR&#8209;DOC&#8209;2</span><span class="body">The builder supports ten field types (short/long/rich text, number, date, single/multi-select, confirmation, repeating table, static guidance note), required flags, help text, and visibility conditioned on another field's answer.</span></li>
+          <li><span class="id">FR&#8209;DOC&#8209;3</span><span class="body">A record opens as a "Fill in" editor or a formatted "Read as document" view with its own print styling. Completeness counts only the fields currently visible — a question hidden by a condition never blocks completion.</span></li>
+          <li><span class="id">FR&#8209;DOC&#8209;4</span><span class="body">Submitting the Application record specifically fires <code>APPLICATION &rarr; APPLICATION_REVIEW</code> automatically. A submitted record can be reopened for editing, clearing its submitted timestamp.</span></li>
+          <li><span class="id">FR&#8209;DOC&#8209;5</span><span class="body">A new Application record prefills from data the CRM already holds — organization name, address, contact, standards sought — so nothing already known is retyped.</span></li>
+        </ul>
+
+        <h3 id="fr-apr"><span class="n">5.3</span>Audit programme &amp; mandays</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;APR&#8209;1</span><span class="body">Duration is derived, never typed. Per scheme: a base-days table by effective headcount (clause-cited to the standard's own IAF table); a multi-site addition sampling &radic;(satellite sites), rounded up, largest sites first (IAF&nbsp;MD&nbsp;1 &sect;9.1.2); a non-identical-shift uplift; named increase/reduction adjustments, capped at a combined 30% reduction (IAF&nbsp;MD&nbsp;5 &sect;9.1.4).</span></li>
+          <li><span class="id">FR&#8209;APR&#8209;2</span><span class="body">Multiple schemes sum, then — for an integrated audit — an integration reduction applies (default 20%, IAF&nbsp;MD&nbsp;11 &sect;6.3), floored so the combined duration never falls below the largest single-scheme figure.</span></li>
+          <li><span class="id">FR&#8209;APR&#8209;3</span><span class="body">The total splits into Stage&nbsp;1 (30%), Stage&nbsp;2 (the remainder), Surveillance (&#8531; per visit) and Recertification (&#8532;) — each independently overridable, but only with a typed justification, itself recorded as a trace step.</span></li>
+          <li><span class="id">FR&#8209;APR&#8209;4</span><span class="body">Every step is kept as an auditable, rule-cited trace (rule &middot; label &middot; before/after value). The same trace prints on the proposal under "Basis of calculation." An unverified base-days table raises a visible warning until confirmed against a controlled copy of the standard.</span></li>
+          <li><span class="id">FR&#8209;APR&#8209;5</span><span class="body">An APR is a version, not a field. Saving a draft overwrites it; once approved it is frozen and the next save opens a new version. Only a Scheme Manager may approve.</span></li>
+        </ul>
+
+        <h3 id="fr-prop"><span class="n">5.4</span>Proposal &amp; fees</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;PROP&#8209;1</span><span class="body">A proposal can only be generated from an <i>approved</i> APR. Its figures are computed from that APR's frozen derivation, so they cannot drift from the number that was actually approved.</span></li>
+          <li><span class="id">FR&#8209;PROP&#8209;2</span><span class="body">Priced over the full three-year cycle (initial audit plus two surveillance years, at a configured annual increase), versioned like the APR, carrying a validity date (60 days from creation by default).</span></li>
+          <li><span class="id">FR&#8209;PROP&#8209;3</span><span class="body">Status moves Draft &rarr; Sent &rarr; Accepted/Declined, each transition timestamped.</span></li>
+        </ul>
+
+        <h3 id="fr-risk"><span class="n">5.5</span>Contract &amp; impartiality</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;RISK&#8209;1</span><span class="body">A cycle cannot move to Contracted without at least one recorded impartiality risk entry (ISO&nbsp;17021&#8209;1 &sect;5.2) — category, likelihood &times; impact, and how it is treated.</span></li>
+          <li><span class="id">FR&#8209;RISK&#8209;2</span><span class="body">A cycle also cannot move to Contracted until a proposal has actually been sent or accepted.</span></li>
+        </ul>
+
+        <h3 id="fr-audit"><span class="n">5.6</span>Audits &amp; findings</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;AUDIT&#8209;1</span><span class="body">An audit event (Stage&nbsp;1, Stage&nbsp;2, Surveillance, Recertification, or Special/short-notice) is planned with its manday figure pulled straight from the approved APR's stage split, and a team assigned per member with a role (team leader, auditor, technical expert, observer).</span></li>
+          <li><span class="id">FR&#8209;AUDIT&#8209;2</span><span class="body">Completing an audit records actual start/end dates, a conclusion and a recommendation.</span></li>
+          <li><span class="id">FR&#8209;AUDIT&#8209;3</span><span class="body">A finding is Major, Minor, or an Opportunity for Improvement — auto-numbered per audit (S1&#8209;01, S2&#8209;01, SV&#8209;01&hellip;) and auto-dated for closure (Major +60 days, Minor +90 days, OFI none). Closing one records correction, root cause and corrective action.</span></li>
+          <li><span class="id">FR&#8209;AUDIT&#8209;4</span><span class="body">An open Major blocks every downstream gate — Stage&nbsp;1&rarr;2, technical review, the decision, closing surveillance, lifting a suspension — until it is Closed.</span></li>
+        </ul>
+
+        <h3 id="fr-rev"><span class="n">5.7</span>Reviews &amp; the decision</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;REV&#8209;1</span><span class="body">Application review, primary review, technical review and the certification decision are one underlying record type, distinguished only by <code>type</code>, each with an outcome and comments attributed to the signed-in reviewer.</span></li>
+          <li><span class="id">FR&#8209;REV&#8209;2</span><span class="body">A member of the audit team may not carry out the technical review or the decision on that cycle (ISO&nbsp;17021&#8209;1 &sect;9.5) — enforced in the transition itself and surfaced as a warning banner on the Audits tab.</span></li>
+          <li><span class="id">FR&#8209;REV&#8209;3</span><span class="body">The decision may not be taken by whoever did the technical review, even holding the Decision Maker role.</span></li>
+        </ul>
+
+        <h3 id="fr-cert"><span class="n">5.8</span>Certificate</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;CERT&#8209;1</span><span class="body">Granting certification issues a certificate automatically — numbered <code>IINONE/{scheme}/{year}/{seq}</code> from a running register count — and stamps a 36&#8209;month expiry from the decision date.</span></li>
+          <li><span class="id">FR&#8209;CERT&#8209;2</span><span class="body">Suspending or withdrawing a certified cycle updates the certificate's own status field to match, independent of the cycle's lifecycle state.</span></li>
+          <li><span class="id">FR&#8209;CERT&#8209;3</span><span class="body">The certificate renders as a print-ready document; its status is readable from the register by certificate number at any time.</span></li>
+        </ul>
+
+        <h3 id="fr-surv"><span class="n">5.9</span>Surveillance &amp; recertification</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;SURV&#8209;1</span><span class="body">Every future date is computed, never stored: Surveillance&nbsp;1 at +12 months and Surveillance&nbsp;2 at +24 months from the Stage&nbsp;2 end date (or the decision date if none recorded); Recertification due 3 months before expiry; expiry at +36 months from the decision date.</span></li>
+          <li><span class="id">FR&#8209;SURV&#8209;2</span><span class="body">A due item is Overdue, Due Soon (within 60 days), or Scheduled — the register's attention panel and the global Surveillance horizon page read off the same calculation.</span></li>
+          <li><span class="id">FR&#8209;SURV&#8209;3</span><span class="body">Surveillance and recertification audits follow the identical plan &rarr; assign &rarr; complete &rarr; findings sequence as Stage&nbsp;1/2. Closing either is blocked while a Major is open; recertification carries the same impartiality bar as the original decision.</span></li>
+          <li><span class="id">FR&#8209;SURV&#8209;4</span><span class="body">A certified cycle can be suspended (reversible) or withdrawn (terminal) by the Decision Maker at any point.</span></li>
+        </ul>
+
+        <h3 id="fr-log"><span class="n">5.10</span>Audit trail</h3>
+        <ul class="reqs">
+          <li><span class="id">FR&#8209;LOG&#8209;1</span><span class="body">Every state transition, form submission, APR/proposal version, team change, finding change and review is written to an append-only log with actor, timestamp and — for transitions — the from/to state.</span></li>
+          <li><span class="id">FR&#8209;LOG&#8209;2</span><span class="body">There is no edit or delete path for a log entry anywhere in the system. The cycle's Overview tab shows its most recent 25.</span></li>
+        </ul>
+      </section>
+
+      <!-- 6 -->
+      <section id="lifecycle">
+        <div class="kicker"><span class="n">6</span></div>
+        <h2>Lifecycle state machine</h2>
+        <p>Sixteen states, twenty-six guarded transitions. Every button that moves a cycle checks the actor's
+          role first, then a rule specific to that move — an unsent proposal cannot be "accepted," an
+          unclosed Major cannot pass a technical review. A blocked move is shown greyed out with the reason
+          attached, never silently hidden.</p>
+
+        <figure role="img" aria-label="Diagram: the certification lifecycle runs Lead, Application, Application review, APR, Proposal, Contracted, then Stage 1, Stage 2, Technical review, Decision, Certified. Lead, Application review, Proposal and Decision can each branch off to a terminal Refused state. From Certified the cycle loops through Surveillance and Recertification and back to Certified, with a side path to Suspended — which can be lifted back to Certified or escalated to Withdrawn.">
+          <svg viewBox="0 0 1180 570" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowLc" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L8,4 L0,8 Z" class="dg-arrow"></path>
+              </marker>
+            </defs>
+
+            <!-- ROW 1 : Lead -> Contracted -->
+            <g class="dg-node"><rect x="32" y="54" width="132" height="46" rx="7"></rect><text x="98" y="82" text-anchor="middle">Lead</text></g>
+            <g class="dg-node"><rect x="222" y="54" width="132" height="46" rx="7"></rect><text x="288" y="82" text-anchor="middle">Application</text></g>
+            <g class="dg-node"><rect x="412" y="54" width="132" height="46" rx="7"></rect><text x="478" y="76" text-anchor="middle">Application</text><text x="478" y="90" text-anchor="middle">review</text></g>
+            <g class="dg-node"><rect x="602" y="54" width="132" height="46" rx="7"></rect><text x="668" y="82" text-anchor="middle">APR</text></g>
+            <g class="dg-node"><rect x="792" y="54" width="132" height="46" rx="7"></rect><text x="858" y="82" text-anchor="middle">Proposal</text></g>
+            <g class="dg-node"><rect x="982" y="54" width="132" height="46" rx="7"></rect><text x="1048" y="82" text-anchor="middle">Contracted</text></g>
+
+            <line x1="164" y1="77" x2="222" y2="77" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="193" y="70" text-anchor="middle" class="dg-label">convert</text>
+            <line x1="354" y1="77" x2="412" y2="77" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="383" y="70" text-anchor="middle" class="dg-label">submit</text>
+            <line x1="544" y1="77" x2="602" y2="77" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="573" y="70" text-anchor="middle" class="dg-label">accept</text>
+            <line x1="734" y1="77" x2="792" y2="77" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="763" y="70" text-anchor="middle" class="dg-label">issue</text>
+            <line x1="924" y1="77" x2="982" y2="77" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="953" y="70" text-anchor="middle" class="dg-label">sign</text>
+
+            <!-- connector down to row 2 -->
+            <line x1="1048" y1="100" x2="1048" y2="290" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="1058" y="200" class="dg-label">start</text>
+
+            <!-- REFUSED, terminal, gathers dashed lines -->
+            <g class="dg-node end"><rect x="490" y="170" width="132" height="42" rx="7"></rect><text x="556" y="196" text-anchor="middle">Refused</text></g>
+            <line x1="98" y1="100" x2="524" y2="170" class="dg-edge dashed warn" marker-end="url(#arrowLc)"></line>
+            <line x1="478" y1="100" x2="552" y2="170" class="dg-edge dashed warn" marker-end="url(#arrowLc)"></line>
+            <line x1="858" y1="100" x2="590" y2="170" class="dg-edge dashed warn" marker-end="url(#arrowLc)"></line>
+            <line x1="478" y1="290" x2="542" y2="212" class="dg-edge dashed warn" marker-end="url(#arrowLc)"></line>
+
+            <!-- ROW 2 : Stage1 -> Certified, right to left -->
+            <g class="dg-node"><rect x="982" y="290" width="132" height="46" rx="7"></rect><text x="1048" y="318" text-anchor="middle">Stage 1</text></g>
+            <g class="dg-node"><rect x="792" y="290" width="132" height="46" rx="7"></rect><text x="858" y="318" text-anchor="middle">Stage 2</text></g>
+            <g class="dg-node"><rect x="602" y="290" width="132" height="46" rx="7"></rect><text x="668" y="312" text-anchor="middle">Technical</text><text x="668" y="326" text-anchor="middle">review</text></g>
+            <g class="dg-node"><rect x="412" y="290" width="132" height="46" rx="7"></rect><text x="478" y="318" text-anchor="middle">Decision</text></g>
+            <g class="dg-node hub"><rect x="222" y="290" width="132" height="46" rx="7"></rect><text x="288" y="318" text-anchor="middle" font-weight="600">Certified</text></g>
+
+            <line x1="982" y1="313" x2="924" y2="313" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="953" y="304" text-anchor="middle" class="dg-label">complete</text>
+            <line x1="792" y1="313" x2="734" y2="313" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="763" y="304" text-anchor="middle" class="dg-label">submit</text>
+            <line x1="602" y1="313" x2="544" y2="313" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="573" y="304" text-anchor="middle" class="dg-label">passed</text>
+            <line x1="412" y1="313" x2="354" y2="313" class="dg-edge" marker-end="url(#arrowLc)"></line>
+            <text x="383" y="304" text-anchor="middle" class="dg-label">grant</text>
+
+            <!-- technical review can bounce back to stage 2 -->
+            <path d="M 700 336 Q 730 366 792 336" class="dg-edge dashed" marker-end="url(#arrowLc)"></path>
+            <text x="740" y="368" text-anchor="middle" class="dg-label">return</text>
+
+            <!-- legend, in the dead column under Lead -->
+            <g>
+              <text x="20" y="298" class="dg-legend" font-weight="600">Key</text>
+              <line x1="20" y1="312" x2="46" y2="312" class="dg-edge"></line>
+              <text x="52" y="316" class="dg-legend">guarded move</text>
+              <line x1="20" y1="330" x2="46" y2="330" class="dg-edge dashed warn"></line>
+              <text x="52" y="334" class="dg-legend">terminal / destructive</text>
+              <text x="20" y="352" class="dg-legend">full role &amp; guard list: &sect;6 table</text>
+            </g>
+
+            <!-- post-certification loop -->
+            <path d="M 240 336 Q 288 400 336 336" class="dg-edge ok" marker-end="url(#arrowLc)"></path>
+            <text x="288" y="418" text-anchor="middle" class="dg-label">surveillance / recertification</text>
+            <text x="288" y="430" text-anchor="middle" class="dg-legend">reopen &#8594; close/grant, no open majors</text>
+
+            <line x1="240" y1="336" x2="130" y2="440" class="dg-edge dashed warn" marker-end="url(#arrowLc)"></line>
+            <text x="176" y="392" text-anchor="middle" class="dg-label">suspend</text>
+            <g class="dg-node"><rect x="60" y="440" width="140" height="42" rx="7"></rect><text x="130" y="466" text-anchor="middle">Suspended</text></g>
+
+            <path d="M 200 452 Q 214 400 222 330" class="dg-edge ok" marker-end="url(#arrowLc)"></path>
+            <text x="228" y="400" class="dg-label">lift</text>
+
+            <line x1="130" y1="482" x2="130" y2="520" class="dg-edge dashed warn" marker-end="url(#arrowLc)"></line>
+            <text x="140" y="504" class="dg-label">withdraw</text>
+            <g class="dg-node end"><rect x="60" y="520" width="140" height="42" rx="7"></rect><text x="130" y="546" text-anchor="middle">Withdrawn</text></g>
+          </svg>
+          <figcaption><b>Figure 2.</b> The main path, left to right then wrapping at Contracted &rarr; Stage&nbsp;1.
+            Refused, Suspended and Withdrawn are terminal or near-terminal side states (dashed). Certified is
+            not an end state — the solid loop below it is the steady-state client, reopened for surveillance
+            or recertification and closed straight back to Certified. Certification and Recertification can
+            also be withdrawn directly, and Surveillance can also suspend directly — both omitted here for
+            legibility and listed in full in the table below.</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>From</th><th>Action</th><th>To</th><th>Role</th><th>Required first</th></tr></thead>
+            <tbody>
+              <tr class="group-row"><td colspan="5">Origination</td></tr>
+              <tr><td>Lead</td><td>Convert to application</td><td>Application</td><td class="mono">SALES, ADMIN</td><td>&mdash;</td></tr>
+              <tr><td>Lead</td><td>Mark lost</td><td><span class="pill red">Refused</span></td><td class="mono">SALES, ADMIN</td><td>&mdash;</td></tr>
+
+              <tr class="group-row"><td colspan="5">Application</td></tr>
+              <tr><td>Application</td><td>Submit application</td><td>Application review</td><td class="mono">SALES, ADMIN</td><td>Application form started</td></tr>
+              <tr><td>Application review</td><td>Accept application</td><td>APR</td><td class="mono">APP_REVIEWER, SCHEME_MANAGER</td><td>Application review recorded as Approved</td></tr>
+              <tr><td>Application review</td><td>Return for more information</td><td>Application</td><td class="mono">APP_REVIEWER, SCHEME_MANAGER</td><td>&mdash;</td></tr>
+              <tr><td>Application review</td><td>Decline application</td><td><span class="pill red">Refused</span></td><td class="mono">SCHEME_MANAGER</td><td>&mdash;</td></tr>
+
+              <tr class="group-row"><td colspan="5">Commercial</td></tr>
+              <tr><td>APR</td><td>Issue proposal</td><td>Proposal</td><td class="mono">SCHEME_MANAGER, SALES</td><td>An APR approved</td></tr>
+              <tr><td>Proposal</td><td>Record acceptance</td><td>Contracted</td><td class="mono">SALES, ADMIN</td><td>Proposal Sent/Accepted &amp; impartiality risk recorded</td></tr>
+              <tr><td>Proposal</td><td>Proposal declined</td><td><span class="pill red">Refused</span></td><td class="mono">SALES</td><td>&mdash;</td></tr>
+
+              <tr class="group-row"><td colspan="5">Execution</td></tr>
+              <tr><td>Contracted</td><td>Start Stage 1</td><td>Stage 1</td><td class="mono">SCHEME_MANAGER, ADMIN</td><td>Stage 1 audit planned</td></tr>
+              <tr><td>Stage 1</td><td>Proceed to Stage 2</td><td>Stage 2</td><td class="mono">AUDITOR, SCHEME_MANAGER</td><td>Stage 1 Complete &amp; no open Stage 1 Majors</td></tr>
+              <tr><td>Stage 2</td><td>Submit for technical review</td><td>Technical review</td><td class="mono">AUDITOR, SCHEME_MANAGER</td><td>Stage 2 Complete</td></tr>
+
+              <tr class="group-row"><td colspan="5">Decision</td></tr>
+              <tr><td>Technical review</td><td>Technical review passed</td><td>Decision</td><td class="mono">TECHNICAL_REVIEWER</td><td>Not on audit team &amp; no open Majors</td></tr>
+              <tr><td>Technical review</td><td>Return to audit team</td><td>Stage 2</td><td class="mono">TECHNICAL_REVIEWER</td><td>&mdash;</td></tr>
+              <tr><td>Decision</td><td>Grant certification</td><td><span class="pill green">Certified</span></td><td class="mono">DECISION_MAKER</td><td>Independence &amp; no open Majors &amp; technical review Approved</td></tr>
+              <tr><td>Decision</td><td>Refuse certification</td><td><span class="pill red">Refused</span></td><td class="mono">DECISION_MAKER</td><td>&mdash;</td></tr>
+
+              <tr class="group-row"><td colspan="5">Post-certification</td></tr>
+              <tr><td>Certified</td><td>Open surveillance audit</td><td>Surveillance</td><td class="mono">SCHEME_MANAGER, ADMIN</td><td>&mdash;</td></tr>
+              <tr><td>Surveillance</td><td>Close surveillance</td><td>Certified</td><td class="mono">DECISION_MAKER, SCHEME_MANAGER</td><td>No open Majors</td></tr>
+              <tr><td>Surveillance</td><td>Suspend certificate</td><td><span class="pill amber">Suspended</span></td><td class="mono">DECISION_MAKER</td><td>&mdash;</td></tr>
+              <tr><td>Certified</td><td>Open recertification</td><td>Recertification</td><td class="mono">SCHEME_MANAGER, ADMIN</td><td>&mdash;</td></tr>
+              <tr><td>Recertification</td><td>Grant recertification</td><td>Certified</td><td class="mono">DECISION_MAKER</td><td>Independence &amp; no open Majors</td></tr>
+              <tr><td>Recertification</td><td>Do not recertify</td><td><span class="pill red">Withdrawn</span></td><td class="mono">DECISION_MAKER</td><td>&mdash;</td></tr>
+              <tr><td>Certified</td><td>Suspend certificate</td><td><span class="pill amber">Suspended</span></td><td class="mono">DECISION_MAKER</td><td>&mdash;</td></tr>
+              <tr><td>Certified</td><td>Withdraw certificate</td><td><span class="pill red">Withdrawn</span></td><td class="mono">DECISION_MAKER</td><td>&mdash;</td></tr>
+              <tr><td>Suspended</td><td>Lift suspension</td><td>Certified</td><td class="mono">DECISION_MAKER</td><td>No open Majors</td></tr>
+              <tr><td>Suspended</td><td>Withdraw certificate</td><td><span class="pill red">Withdrawn</span></td><td class="mono">DECISION_MAKER</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section id="runbook">
+        <div class="kicker"><span class="n">7</span></div>
+        <h2>Running one cycle end to end</h2>
+        <p class="lede">Every screen in the system, exercised once, in the order a real client passes through
+          them. Do this on one cycle and you have used 100% of what the CRM does.</p>
+        <div class="callout">There is no login. Use the role switcher in the header to become each actor
+          named below before doing their step — this is also how the independence rules in §5.7 are
+          demonstrated: try skipping ahead as the wrong role and the transition will not offer itself.</div>
+
+        <h3><span class="n">7.1</span>Lead to certificate</h3>
+        <ol class="runbook">
+          <li>
+            <div class="who">Business Development &middot; Pipeline</div>
+            <div class="step-title">Create the lead</div>
+            <p>"New lead": organization name, sector, standards sought, estimated value, source, next action
+              and date. It lands in the first open column.</p>
+            <span class="unlock">Unlocks &rarr; a card on the board, worked like any deal.</span>
+          </li>
+          <li>
+            <div class="who">Business Development &middot; Pipeline</div>
+            <div class="step-title">Work the board</div>
+            <p>Drag the card through the qualifying columns, editing lead detail and next-action dates as it
+              moves. Watch the "needs chasing" count for anything overdue.</p>
+          </li>
+          <li>
+            <div class="who">Business Development &middot; Pipeline</div>
+            <div class="step-title">Convert</div>
+            <p>Move the card into the column that maps to <code>APPLICATION</code>. This is a lifecycle
+              transition, not just a board move — it is guarded like every other.</p>
+            <span class="unlock">Unlocks &rarr; the cycle now runs on the accredited lifecycle.</span>
+          </li>
+          <li>
+            <div class="who">Business Development &middot; Documents tab</div>
+            <div class="step-title">Start and submit the application</div>
+            <p>"Start" the Application for Certification template; fill the nine sections (scope, size and
+              sites, management-system status, scheme-specific questions, legal, outsourcing, logistics,
+              declaration); "Submit application."</p>
+            <span class="unlock">Unlocks &rarr; <code>APPLICATION_REVIEW</code>, automatically.</span>
+          </li>
+          <li>
+            <div class="who">Application Reviewer / Scheme Manager &middot; Overview tab</div>
+            <div class="step-title">Review the application</div>
+            <p>Record a review (type Application, outcome Approved). Somewhere before contracting, also log
+              the impartiality risk assessment here — category, likelihood &times; impact, treatment.</p>
+          </li>
+          <li>
+            <div class="who">Application Reviewer / Scheme Manager &middot; header bar</div>
+            <div class="step-title">Accept the application</div>
+            <p>"Accept application" moves the cycle to <code>APR</code>.</p>
+          </li>
+          <li>
+            <div class="who">Scheme Manager / Application Reviewer &middot; Audit programme tab</div>
+            <div class="step-title">Build and approve the APR</div>
+            <p>Enter sites, shifts, adjustments and integration in the workbench; watch the derivation trace
+              rebuild live. Save to draft v1, then "Approve" — this freezes it.</p>
+            <span class="unlock">Unlocks &rarr; a proposal can now be generated.</span>
+          </li>
+          <li>
+            <div class="who">Scheme Manager / Business Development &middot; header bar &rarr; Proposal tab</div>
+            <div class="step-title">Issue and send the proposal</div>
+            <p>"Issue proposal" moves to <code>PROPOSAL</code>; on the Proposal tab, generate it from the
+              approved APR (fees compute automatically), mark it Sent, then Accepted once the client agrees.</p>
+          </li>
+          <li>
+            <div class="who">Business Development / Admin &middot; header bar</div>
+            <div class="step-title">Record acceptance</div>
+            <p>"Record acceptance" moves to <code>CONTRACTED</code> — blocked until the impartiality risk
+              from step&nbsp;5 exists.</p>
+          </li>
+          <li>
+            <div class="who">Scheme Manager / Admin &middot; Audits &amp; findings tab</div>
+            <div class="step-title">Plan, run and close Stage 1</div>
+            <p>Plan the Stage&nbsp;1 audit (mandays pulled from the approved APR); appoint the team; after the
+              visit, report it complete with a conclusion; raise any findings by clause. Close any Majors,
+              then "Stage 1 complete, proceed to Stage 2."</p>
+          </li>
+          <li>
+            <div class="who">Scheme Manager / Admin &middot; Audits &amp; findings tab</div>
+            <div class="step-title">Plan, run and close Stage 2</div>
+            <p>Same pattern as Stage&nbsp;1. Then "Submit for technical review."</p>
+          </li>
+          <li>
+            <div class="who">Technical Reviewer &middot; header bar</div>
+            <div class="step-title">Technical review</div>
+            <p>Signed in as someone <i>not</i> on the audit team, with no Majors still open: "Technical review
+              passed" moves to <code>DECISION</code>. ("Return to audit team" sends it back to Stage&nbsp;2
+              instead.)</p>
+          </li>
+          <li>
+            <div class="who">Decision Maker &middot; header bar</div>
+            <div class="step-title">Grant certification</div>
+            <p>Signed in as someone who was neither on the audit team nor the technical reviewer: "Grant
+              certification."</p>
+            <span class="unlock">Unlocks &rarr; the cycle moves to <code>CERTIFIED</code>; a numbered certificate
+              is issued automatically and the Certificate tab renders it, with the surveillance programme
+              already calculated beneath it.</span>
+          </li>
+        </ol>
+
+        <h3><span class="n">7.2</span>Keeping a certified client alive</h3>
+        <ol class="runbook" style="counter-reset:step 13;">
+          <li>
+            <div class="who">Scheme Manager / Admin &middot; header bar, from Certified</div>
+            <div class="step-title">Open Surveillance 1 as it comes due</div>
+            <p>Watch the Surveillance horizon page or the register's "Needs attention" panel for the due date
+              (12 months from the Stage&nbsp;2 end date). "Open surveillance audit," then plan &middot; assign
+              &middot; complete &middot; findings, exactly as in Stage&nbsp;1/2.</p>
+          </li>
+          <li>
+            <div class="who">Decision Maker / Scheme Manager</div>
+            <div class="step-title">Close it</div>
+            <p>"Close surveillance" returns to <code>CERTIFIED</code>, blocked while a Major is open. Repeat
+              for Surveillance&nbsp;2 at the 24&#8209;month mark.</p>
+          </li>
+          <li>
+            <div class="who">Scheme Manager / Admin, then Decision Maker</div>
+            <div class="step-title">Recertify before expiry</div>
+            <p>"Open recertification" ahead of the due date (3 months before the 3&#8209;year expiry); once
+              complete, "Grant recertification" — under the same independence bar as the original decision —
+              resets the cycle to a fresh Certified term.</p>
+          </li>
+          <li>
+            <div class="who">Decision Maker &middot; only if something goes wrong</div>
+            <div class="step-title">Suspend, lift, or withdraw</div>
+            <p>"Suspend certificate" from Certified or Surveillance; "Lift suspension" once clear (no open
+              Majors); "Withdraw certificate" is the one path with no way back.</p>
+          </li>
+        </ol>
+
+        <h3><span class="n">7.3</span>The part that isn't per-cycle</h3>
+        <p>Templates (<code>/forms</code>) are edited once and apply to every future cycle: adding a field,
+          changing a question's wording, or publishing an entirely new document type (a client survey, a
+          witness-audit report) is a template edit, not a code change. Exercising the builder at least once
+          — adding a field to an existing template, or publishing a new one — is the step that proves the
+          "no Word file, no deploy" promise this system was built on. Two whole-register views round out full
+          usage: the <b>Surveillance horizon</b> (<code>/schedule</code>) and the <b>corrective-action
+          register</b> (<code>/findings</code>), both read across every cycle at once rather than one at a
+          time.</p>
+      </section>
+
+      <!-- 8 -->
+      <section id="nfr">
+        <div class="kicker"><span class="n">8</span></div>
+        <h2>Non-functional requirements</h2>
+        <div class="glossary">
+          <dt>Portability</dt>
+          <dd>SQLite in this prototype; the schema is written Postgres-compatible — moving to production is a
+            provider and connection-string change, not a rewrite.</dd>
+          <dt>Identity</dt>
+          <dd>No authentication exists. A cookie set by the header's role switcher stands in for a session;
+            replacing the one function that reads it is the entire integration point for real auth or SSO.</dd>
+          <dt>Traceability</dt>
+          <dd>An append-only log plus frozen APR and certificate versions mean nothing material can be
+            silently edited after the fact — a correction opens a new version rather than overwriting the old
+            one.</dd>
+          <dt>Document rendering</dt>
+          <dd>HTML plus a print stylesheet, PDF via the browser's own Print dialog. No external
+            document-generation service, no Word round-trip.</dd>
+          <dt>Date integrity</dt>
+          <dd>Every date that matters — expiry, surveillance due, recertification due — is computed from the
+            decision date at read time, never stored. Correcting a decision date corrects the whole downstream
+            programme instantly, rather than requiring every derived date to be found and fixed by hand.</dd>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section id="gaps">
+        <div class="kicker"><span class="n">9</span></div>
+        <h2>Known simplifications</h2>
+        <p>Deliberate, and each one named in the code at the point it was made:</p>
+        <ul class="plain">
+          <li><b>Multi-site sampling</b> adds a flat 50% share of a sampled site's own table duration, rather
+            than an independent full MD&nbsp;5 computation per site. Flagged for revisit if an accreditation
+            body challenges the sampling model.</li>
+          <li><b>Rendered-document snapshots</b> — a versioned, hash-verified copy of a document as it stood
+            when submitted — are modelled in the schema (<code>Document</code>) but nothing currently writes
+            to that table. Today's "Read as document" view renders the live <code>FormRecord</code> directly;
+            a durable snapshot per submission is designed for, not yet built.</li>
+          <li><b>Authentication</b> is a role switcher, not a security boundary — sufficient to demonstrate
+            role-gating and the independence rules in §5.7, not to run against a real client.</li>
+        </ul>
+      </section>
+
+    </article>
+  </div>
+
+  <footer class="doc-end">iinone &middot; System Requirements Specification &middot; v1.0</footer>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc-list a'));
+    var map = links.map(function (a) {
+      return { link: a, target: document.getElementById(a.getAttribute('href').slice(1)) };
+    }).filter(function (m) { return m.target; });
+
+    function onScroll() {
+      var y = window.scrollY + 140;
+      var current = map[0];
+      for (var i = 0; i < map.length; i++) {
+        if (map[i].target.offsetTop <= y) current = map[i];
+      }
+      links.forEach(function (a) { a.classList.remove('active'); });
+      if (current) current.link.classList.add('active');
+    }
+    document.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+</body>
+</html>

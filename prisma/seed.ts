@@ -2,6 +2,8 @@ import { prisma } from "../src/lib/db.ts";
 import { computeAudit } from "../src/lib/manday/index.ts";
 import { computeFees, type FeeInput } from "../src/lib/manday/fees.ts";
 import type { AuditInput } from "../src/lib/manday/types.ts";
+import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
+import { DEFAULT_STAGES } from "../src/lib/pipeline.ts";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
@@ -56,9 +58,9 @@ async function reset() {
   await prisma.auditEvent.deleteMany();
   await prisma.proposal.deleteMany();
   await prisma.apr.deleteMany();
-  await prisma.application.deleteMany();
   await prisma.formRecord.deleteMany();
   await prisma.certificationCycle.deleteMany();
+  await prisma.pipelineStage.deleteMany();
   await prisma.formTemplate.deleteMany();
   await prisma.site.deleteMany();
   await prisma.organization.deleteMany();
@@ -68,6 +70,12 @@ async function reset() {
 async function main() {
   await reset();
   await seedTemplates();
+
+  const stages = await Promise.all(
+    DEFAULT_STAGES.map((data) => prisma.pipelineStage.create({ data })),
+  );
+  const stageByName = new Map(stages.map((s) => [s.name, s]));
+  const stageId = (name: string) => stageByName.get(name)!.id;
 
   const users = await Promise.all(
     [
@@ -105,12 +113,16 @@ async function main() {
 
   await prisma.certificationCycle.create({
     data: {
-      reference: "GRS-2026-0031",
+      reference: "IINONE-2026-0031",
       organizationId: meghna.id,
       state: "LEAD",
       ownerId: sara.id,
       source: "Referral from existing client",
       estimatedValue: 24000,
+      stageId: stageId("Quote discussed"),
+      stageEnteredAt: d("2026-08-14"),
+      nextAction: "Call Anwar to confirm the Gazipur headcount before quoting",
+      nextActionAt: d("2026-08-26"),
       schemes: JSON.stringify([{ scheme: "ISO9001" }, { scheme: "ISO14001" }]),
       scopeStatement: "Manufacture of knitted fabric and garments.",
       auditLogs: {
@@ -157,12 +169,14 @@ async function main() {
 
   const bengalCycle = await prisma.certificationCycle.create({
     data: {
-      reference: "GRS-2025-0114",
+      reference: "IINONE-2025-0114",
       organizationId: bengal.id,
       state: "STAGE2",
       ownerId: sara.id,
       source: "Inbound enquiry",
       estimatedValue: 31000,
+      stageId: stageId("Converted"),
+      stageEnteredAt: d("2026-08-05"),
       schemes: JSON.stringify(bengalInput.schemes),
       scopeStatement:
         "Processing and packing of ready-to-eat frozen vegetable and pulse products.",
@@ -238,7 +252,7 @@ async function main() {
           {
             category: "IMPARTIALITY",
             description:
-              "Applicant used SafeFood Consulting BD to build the system. No GRS personnel are connected to that consultancy.",
+              "Applicant used SafeFood Consulting BD to build the system. No IINONE personnel are connected to that consultancy.",
             likelihood: 2,
             impact: 4,
             treatment:
@@ -384,12 +398,56 @@ async function main() {
     },
   });
 
+  await prisma.formRecord.create({
+    data: {
+      cycleId: bengalCycle.id,
+      templateKey: "audit-report",
+      templateVersion: AUDIT_REPORT_FORM.version,
+      title: "Audit Report",
+      data: JSON.stringify({
+        auditType: "Stage 2",
+        auditDates: "10–13 August 2026",
+        standards: "ISO 9001:2015 and ISO 22000:2018 (combined)",
+        sitesVisited: [
+          { site: "Bhaluka processing plant", date: "2026-08-10", employees: 210 },
+          { site: "Cold store, Mymensingh", date: "2026-08-13", employees: 24 },
+        ],
+        team: [
+          { name: "Kamal Uddin", role: "Team leader", areas: "HACCP, production, management system" },
+          { name: "Nadia Islam", role: "Auditor", areas: "Purchasing, cold chain, despatch" },
+        ],
+        plan: [
+          { time: "09:00", process: "Opening meeting", auditee: "Senior management", auditor: "KU" },
+          { time: "09:30", process: "Intake and washing", auditee: "Production manager", auditor: "KU" },
+          { time: "13:00", process: "Blast freezing CCP", auditee: "Shift supervisor", auditor: "KU" },
+          { time: "15:00", process: "Cold chain and despatch", auditee: "Logistics lead", auditor: "NI" },
+        ],
+        executiveSummary:
+          "The management system is **broadly effective** and the combined ISO 9001 / ISO 22000 scope was audited in full across both sites.\n\nThe organisation has clearly invested in the food safety team since Stage 1, and the hazard analysis extended to the pulse line has been implemented well. Traceability was demonstrated end to end during a mock recall completed in under two hours.\n\nOne area let the system down. Monitoring records at the blast-freezing CCP were incomplete for nine of the thirty production days sampled. No product was released against the missing records, so there is no evidence of a food safety failure, but the control itself was not demonstrably operating.",
+        effectiveness:
+          "The system meets the requirements of both standards with the exception noted.\n\n- Management review is genuine rather than a paper exercise; actions from the last review were traced to completion.\n- Internal audit covers the full scope but leans heavily on document review over process observation.\n- Competence records for the HACCP team are complete and current.",
+        internalAudit:
+          "A full internal audit cycle was completed in May 2026 by two trained auditors. Coverage was complete. *Recommendation:* increase the proportion of time spent observing operations at the CCPs.",
+        changes:
+          "A new pulse-based ready meal line was commissioned in March 2026. It is included in the scope and has been through hazard analysis.",
+        marksUsed: "No",
+        recommendation: "Recommend certification once findings are closed",
+        rationale:
+          "The major non-conformity at the freezing CCP must be closed with verified evidence before a certification decision can be taken. All other requirements are met.\n\nOnce the corrective action has been verified, the audit team recommends certification for the full combined scope.",
+        nextAuditFocus:
+          "1. Effectiveness of the CCP monitoring countersignature introduced in response to S2-01\n2. Calibration control across all monitoring equipment\n3. The new pulse line under normal production conditions",
+        leadAuditor: "Kamal Uddin",
+        reportDate: "2026-08-17",
+      }),
+    },
+  });
+
   await prisma.document.createMany({
     data: [
       {
         cycleId: bengalCycle.id,
         type: "PROPOSAL",
-        title: "Proposal GRS-2025-0114 v1",
+        title: "Proposal IINONE-2025-0114 v1",
         hash: "seed-proposal-1",
         snapshot: JSON.stringify({ total: bengalFees.total, currency: bengalFees.currency }),
         createdAt: d("2026-03-20"),
@@ -438,7 +496,7 @@ async function main() {
 
   const deltaCycle = await prisma.certificationCycle.create({
     data: {
-      reference: "GRS-2025-0042",
+      reference: "IINONE-2025-0042",
       organizationId: delta.id,
       state: "CERTIFIED",
       ownerId: sara.id,
@@ -463,7 +521,7 @@ async function main() {
       risks: {
         create: {
           category: "IMPARTIALITY",
-          description: "No prior GRS relationship. No consultancy provided by GRS.",
+          description: "No prior IINONE relationship. No consultancy provided by IINONE.",
           likelihood: 1,
           impact: 3,
           treatment: "Standard impartiality declaration signed by the audit team.",
@@ -472,7 +530,7 @@ async function main() {
       },
       certificate: {
         create: {
-          number: "GRS/IS/2025/0042",
+          number: "IINONE/IS/2025/0042",
           schemes: "ISO27001",
           scope:
             "Provision of custom software development and managed hosting services, in accordance with the Statement of Applicability v4.2 dated 2025-01-30.",
@@ -557,6 +615,156 @@ async function main() {
       },
     ],
   });
+
+  // ------------------------------------------------- Open leads for the board
+  const openLeads = [
+    {
+      name: "Padma Pharmaceuticals Ltd",
+      sector: "Pharmaceutical manufacturing",
+      country: "Bangladesh",
+      contactName: "Dr. Nasrin Haque",
+      contactEmail: "nasrin@padmapharma.example",
+      employees: 420,
+      stage: "New enquiry",
+      enteredDaysAgo: 2,
+      value: 38000,
+      source: "Website enquiry",
+      standards: ["ISO9001", "ISO14001"],
+      nextAction: "Send the application pack and qualification questions",
+      nextActionInDays: 2,
+      owner: sara.id,
+    },
+    {
+      name: "Jamuna Steel Works Ltd",
+      sector: "Metal fabrication",
+      country: "Bangladesh",
+      contactName: "Tofazzal Hossain",
+      contactEmail: "tofazzal@jamunasteel.example",
+      employees: 260,
+      stage: "New enquiry",
+      enteredDaysAgo: 11,
+      value: 26000,
+      source: "Trade show — Dhaka Industrial Expo",
+      standards: ["ISO45001"],
+      nextAction: "First call — no contact made yet",
+      nextActionInDays: -4,
+      owner: sara.id,
+    },
+    {
+      name: "Karnaphuli Logistics Ltd",
+      sector: "Freight and warehousing",
+      country: "Bangladesh",
+      contactName: "Rubel Ahmed",
+      contactEmail: "rubel@karnaphuli.example",
+      employees: 180,
+      stage: "Contacted",
+      enteredDaysAgo: 6,
+      value: 19500,
+      source: "Referral from Delta Systems",
+      standards: ["ISO9001"],
+      nextAction: "Scoping call with the operations director",
+      nextActionInDays: 3,
+      owner: sara.id,
+    },
+    {
+      name: "Sundarban Seafoods Ltd",
+      sector: "Seafood processing and export",
+      country: "Bangladesh",
+      contactName: "Farida Yasmin",
+      contactEmail: "farida@sundarbanseafoods.example",
+      employees: 540,
+      stage: "Qualified",
+      enteredDaysAgo: 9,
+      value: 47000,
+      source: "Buyer requirement — EU importer",
+      standards: ["ISO22000", "ISO9001"],
+      nextAction: "Confirm food chain category and HACCP study count",
+      nextActionInDays: 1,
+      owner: sara.id,
+    },
+    {
+      name: "Titas Gas Distribution Ltd",
+      sector: "Utilities",
+      country: "Bangladesh",
+      contactName: "Shafiqur Rahman",
+      contactEmail: "shafiq@titasgas.example",
+      employees: 1250,
+      stage: "Qualified",
+      enteredDaysAgo: 34,
+      value: 72000,
+      source: "Public tender",
+      standards: ["ISO9001", "ISO14001", "ISO45001"],
+      nextAction: "Chase the tender clarification response",
+      nextActionInDays: -9,
+      owner: imran.id,
+    },
+    {
+      name: "Bashundhara Paper Mills Ltd",
+      sector: "Paper manufacturing",
+      country: "Bangladesh",
+      contactName: "Mizanur Rahman",
+      contactEmail: "mizan@bashundharapaper.example",
+      employees: 830,
+      stage: "Quote discussed",
+      enteredDaysAgo: 5,
+      value: 54000,
+      source: "Existing client group",
+      standards: ["ISO14001"],
+      nextAction: "Board sign-off expected; hold the quote open",
+      nextActionInDays: 8,
+      owner: sara.id,
+    },
+    {
+      name: "Rupali Garments Ltd",
+      sector: "Apparel manufacturing",
+      country: "Bangladesh",
+      contactName: "Salma Begum",
+      contactEmail: "salma@rupaligarments.example",
+      employees: 310,
+      stage: "Lost",
+      enteredDaysAgo: 21,
+      value: 22000,
+      source: "Cold outreach",
+      standards: ["ISO9001"],
+      lostReason: "Went to an incumbent body already auditing their parent group on price.",
+      owner: sara.id,
+    },
+  ];
+
+  let seq = 40;
+  for (const l of openLeads) {
+    const org = await prisma.organization.create({
+      data: {
+        name: l.name,
+        country: l.country,
+        sector: l.sector,
+        contactName: l.contactName,
+        contactEmail: l.contactEmail,
+        sites: { create: { name: "Head office", employees: l.employees, isHeadOffice: true } },
+      },
+    });
+
+    await prisma.certificationCycle.create({
+      data: {
+        reference: `IINONE-2026-${String((seq += 1)).padStart(4, "0")}`,
+        organizationId: org.id,
+        state: l.stage === "Lost" ? "REFUSED" : "LEAD",
+        ownerId: l.owner,
+        source: l.source,
+        estimatedValue: l.value,
+        schemes: JSON.stringify(l.standards.map((scheme) => ({ scheme }))),
+        stageId: stageId(l.stage),
+        stageEnteredAt: new Date(Date.now() - l.enteredDaysAgo * 86_400_000),
+        nextAction: l.nextAction ?? "",
+        nextActionAt:
+          l.nextActionInDays === undefined
+            ? null
+            : new Date(Date.now() + l.nextActionInDays * 86_400_000),
+        lostReason: l.lostReason ?? "",
+        auditLogs: { create: { actorId: l.owner, action: "Lead created", toState: "LEAD" } },
+      },
+    });
+  }
 
   const counts = {
     users: users.length,

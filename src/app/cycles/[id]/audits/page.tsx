@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@/lib/domain";
 import { impartialityBlock } from "@/lib/workflow";
-import { addFinding, assignTeamMember, completeAudit, planAudit, removeTeamMember } from "@/app/actions";
+import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";
 import { FindingRow } from "@/components/FindingRow";
-import { Empty, fmtDate, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
 
 export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
@@ -14,6 +14,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
     prisma.certificationCycle.findUnique({
       where: { id },
       include: {
+        organization: { include: { sites: true } },
         auditEvents: {
           orderBy: { createdAt: "asc" },
           include: {
@@ -35,11 +36,13 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
   if (!cycle) notFound();
 
   const conflict = impartialityBlock({ cycle, actor }, "TECHNICAL");
+  const siteName = new Map(cycle.organization.sites.map((s) => [s.id, s.name]));
+  const multiSite = cycle.organization.sites.filter((s) => !s.temporary).length > 1;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-[13px] leading-relaxed text-muted">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted">
           Findings raised here drive the gates on this cycle. A major non-conformity blocks the
           certification decision until it is closed.
         </p>
@@ -47,7 +50,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
       </div>
 
       {conflict && (
-        <p className="panel border-pen-amber bg-wash-amber px-4 py-2.5 text-[13px] text-pen-amber">
+        <p className="panel border-pen-amber bg-wash-amber px-7 py-3.5 text-sm text-pen-amber">
           You are on the audit team for this cycle, so you cannot carry out its technical review or
           certification decision.
         </p>
@@ -63,7 +66,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
         <section key={event.id} className="panel">
           <div className="panel-head">
             <h2 className="flex items-baseline gap-2.5">
-              <span className="text-[15px] font-semibold">
+              <span className="text-base font-medium">
                 {AUDIT_TYPES[event.type as keyof typeof AUDIT_TYPES] ?? event.type}
               </span>
               <Tag pen={STATUS_PEN[event.status] ?? "muted"}>{event.status}</Tag>
@@ -73,6 +76,20 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
             </span>
           </div>
 
+          {multiSite && (
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-outline-variant/60 px-4 py-2">
+              <span className="eyebrow">Sites sampled</span>
+              <span className="text-sm">
+                {event.sampledSiteIds
+                  .split(",")
+                  .filter(Boolean)
+                  .map((sid) => siteName.get(sid) ?? sid)
+                  .join(", ") || "—"}
+              </span>
+              <span className="stamp">IAF MD 1 §9.1.2</span>
+            </div>
+          )}
+
           <div className="grid gap-px bg-hairline md:grid-cols-2">
             <div className="bg-panel p-4">
               <div className="eyebrow mb-2">Audit team</div>
@@ -81,7 +98,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               ) : (
                 <ul className="space-y-1.5">
                   {event.team.map((m) => (
-                    <li key={m.id} className="flex items-center justify-between gap-2 text-[13px]">
+                    <li key={m.id} className="flex items-center justify-between gap-2 text-sm">
                       <span>
                         {m.user.name}
                         <span className="ml-2 stamp">
@@ -126,9 +143,9 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               <div className="eyebrow mb-2">Conclusion</div>
               {event.status === "COMPLETE" ? (
                 <>
-                  <p className="text-[13px] leading-relaxed">{event.conclusion || "—"}</p>
+                  <p className="text-sm leading-relaxed">{event.conclusion || "—"}</p>
                   {event.recommendation && (
-                    <p className="mt-2 border-l-2 border-pen-green pl-2 text-[13px] text-muted">
+                    <p className="mt-2 border-l-2 border-pen-green pl-2 text-sm text-muted">
                       {event.recommendation}
                     </p>
                   )}
@@ -159,16 +176,16 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
             </div>
           </div>
 
-          <div className="border-t border-hairline">
-            <div className="flex items-baseline justify-between px-4 py-2">
+          <div className="border-t border-outline-variant/60">
+            <div className="flex items-baseline justify-between px-7 py-3">
               <span className="eyebrow">Findings</span>
               <span className="stamp">{event.findings.length} raised</span>
             </div>
 
             {event.findings.length === 0 ? (
-              <p className="px-4 pb-3 text-[13px] text-muted">Nothing raised on this audit.</p>
+              <p className="px-4 pb-3 text-sm text-muted">Nothing raised on this audit.</p>
             ) : (
-              <ul className="divide-y divide-hairline border-t border-hairline">
+              <ul className="divide-y divide-outline-variant/60 border-t border-outline-variant/60">
                 {event.findings.map((f) => (
                   <FindingRow
                     key={f.id}
@@ -192,7 +209,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
 
             <form
               action={addFinding.bind(null, event.id)}
-              className="grid gap-2 border-t border-hairline p-4 sm:grid-cols-[120px_160px_1fr_auto]"
+              className="grid gap-2 bg-ground p-7 sm:grid-cols-[120px_160px_1fr_auto]"
             >
               <select name="type" className="input" aria-label="Finding type">
                 {Object.entries(FINDING_TYPES).map(([k, v]) => (

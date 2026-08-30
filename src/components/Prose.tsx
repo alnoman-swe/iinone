@@ -21,11 +21,11 @@ export function Prose({ text, className = "" }: { text: string; className?: stri
   if (blocks.length === 0) return <p className="text-faint">—</p>;
 
   return (
-    <div className={`text-[14px] ${className}`}>
+    <div className={`text-sm ${className}`}>
       {blocks.map((b, i) => {
         if (b.kind === "heading") {
           return (
-            <p key={i} className={`mt-4 mb-1 font-semibold ${HEADING_SIZE[b.level]}`}>
+            <p key={i} className={`mt-4 mb-1 font-medium ${HEADING_SIZE[b.level]}`}>
               {spans(b.spans)}
             </p>
           );

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   ["", "Overview"],
-  ["/application", "Application"],
+  ["/documents", "Documents"],
   ["/apr", "Audit programme"],
   ["/proposal", "Proposal"],
   ["/audits", "Audits & findings"],
@@ -17,18 +17,19 @@ export function CycleTabs({ id }: { id: string }) {
   const base = `/cycles/${id}`;
 
   return (
-    <nav className="no-print flex gap-px overflow-x-auto border-b border-rule">
+    <nav className="no-print flex gap-2 overflow-x-auto rounded-full bg-surface-container p-2">
       {TABS.map(([suffix, label]) => {
         const href = `${base}${suffix}`;
-        const active = pathname === href;
+        const active = suffix === "" ? pathname === href : pathname.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
-            className={`whitespace-nowrap border-b-2 px-3.5 py-2 text-[13px] ${
+            aria-current={active ? "page" : undefined}
+            className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] active:scale-95 ${
               active
-                ? "border-ink font-medium text-ink"
-                : "border-transparent text-muted hover:text-ink"
+                ? "bg-primary text-on-primary shadow-sm"
+                : "text-on-surface-variant hover:bg-primary/10 hover:text-on-surface"
             }`}
           >
             {label}

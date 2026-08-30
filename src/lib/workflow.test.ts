@@ -137,6 +137,27 @@ test("offers always list every transition, blocked ones included", () => {
   assert.equal(list.filter((o) => o.blockedBy === null).length, 2);
 });
 
+test("an application cannot be submitted before the form is started", () => {
+  const without = ctx({ state: "APPLICATION" }, "u1", ["SALES"]);
+  assert.match(check(without, "APPLICATION_REVIEW") ?? "", /No application form/);
+
+  const started = ctx(
+    { state: "APPLICATION", forms: [{ templateKey: "application", submittedAt: null }] },
+    "u1",
+    ["SALES"],
+  );
+  assert.equal(check(started, "APPLICATION_REVIEW"), null);
+});
+
+test("a different template does not satisfy the application gate", () => {
+  const c = ctx(
+    { state: "APPLICATION", forms: [{ templateKey: "audit-report", submittedAt: null }] },
+    "u1",
+    ["SALES"],
+  );
+  assert.match(check(c, "APPLICATION_REVIEW") ?? "", /No application form/);
+});
+
 test("terminal states offer nothing", () => {
   assert.equal(offers(ctx({ state: "WITHDRAWN" }, "u1", ["ADMIN"])).length, 0);
 });

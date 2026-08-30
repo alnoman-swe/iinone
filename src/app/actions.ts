@@ -9,9 +9,9 @@ import { currentActor } from "@/lib/session";
 import { APPLICATION_KEY, check, type Ctx, type WorkflowCycle } from "@/lib/workflow";
 import { emptySchema, slug, type FormSchema } from "@/lib/forms";
 import type { State } from "@/lib/domain";
-import { computeAudit } from "@/lib/manday";
+import { computeAudit, siteSample } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
-import type { AuditInput } from "@/lib/manday/types";
+import type { AuditInput, AuditStage } from "@/lib/manday/types";
 import { expiryOf } from "@/lib/schedule";
 
 const WORKFLOW_INCLUDE = {
@@ -74,7 +74,7 @@ async function issueCertificate(cycleId: string) {
   await prisma.certificate.create({
     data: {
       cycleId,
-      number: `GRS/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
+      number: `IINONE/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
       schemes: schemes.map((s) => s.scheme).join(","),
       scope: cycle.scopeStatement,
       issueDate,
@@ -101,6 +101,140 @@ export async function moveCycle(cycleId: string, to: State) {
   }
 
   refresh(cycleId);
+  return { ok: true };
+}
+
+// ------------------------------------------------------------ sales pipeline
+
+const canSell = (roles: string[]) => roles.includes("SALES") || roles.includes("ADMIN");
+
+/**
+ * Moving a card is a commercial act, but when the column maps to a lifecycle
+ * state it drives the real transition through the same guards as everything
+ * else. A blocked transition leaves the card where it was and says why.
+ */
+export async function moveLead(cycleId: string, stageId: string) {
+  const actor = await currentActor();
+  if (!canSell(actor.roles)) {
+    return { error: "Only Business Development or an administrator can move leads." };
+  }
+
+  const [stage, cycle] = await Promise.all([
+    prisma.pipelineStage.findUniqueOrThrow({ where: { id: stageId } }),
+    prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } }),
+  ]);
+  if (cycle.stageId === stageId) return { ok: true };
+
+  if (stage.mapsToState && stage.mapsToState !== cycle.state) {
+    const result = await moveCycle(cycleId, stage.mapsToState as State);
+    if ("error" in result && result.error) return result;
+  }
+
+  await prisma.certificationCycle.update({
+    where: { id: cycleId },
+    data: { stageId, stageEnteredAt: new Date() },
+  });
+  await log(cycleId, `Moved to ${stage.name} on the sales board`);
+
+  revalidatePath("/pipeline");
+  refresh(cycleId);
+  return { ok: true };
+}
+
+export async function updateLead(cycleId: string, _prev: unknown, formData: FormData) {
+  const actor = await currentActor();
+  if (!canSell(actor.roles)) {
+    return { error: "Only Business Development or an administrator can edit leads." };
+  }
+
+  const nextActionAt = String(formData.get("nextActionAt") ?? "");
+  const cycle = await prisma.certificationCycle.update({
+    where: { id: cycleId },
+    data: {
+      ownerId: String(formData.get("ownerId") ?? "") || null,
+      estimatedValue: Number(formData.get("estimatedValue") ?? 0),
+      source: String(formData.get("source") ?? ""),
+      nextAction: String(formData.get("nextAction") ?? ""),
+      nextActionAt: nextActionAt ? new Date(nextActionAt) : null,
+      lostReason: String(formData.get("lostReason") ?? ""),
+      scopeStatement: String(formData.get("scopeStatement") ?? ""),
+      schemes: JSON.stringify(formData.getAll("standards").map((s) => ({ scheme: String(s) }))),
+    },
+  });
+
+  await prisma.organization.update({
+    where: { id: cycle.organizationId },
+    data: {
+      contactName: String(formData.get("contactName") ?? ""),
+      contactEmail: String(formData.get("contactEmail") ?? ""),
+      contactPhone: String(formData.get("contactPhone") ?? ""),
+    },
+  });
+
+  await log(cycleId, "Lead details updated");
+  revalidatePath("/pipeline");
+  refresh(cycleId);
+  return { saved: new Date().toISOString() };
+}
+
+export async function createStage(formData: FormData) {
+  const last = await prisma.pipelineStage.findFirst({ orderBy: { order: "desc" } });
+  await prisma.pipelineStage.create({
+    data: {
+      name: String(formData.get("name") ?? "New column").trim() || "New column",
+      order: (last?.order ?? 0) + 1,
+      probability: Number(formData.get("probability") ?? 0),
+      pen: String(formData.get("pen") ?? "blue"),
+      kind: String(formData.get("kind") ?? "OPEN"),
+    },
+  });
+  revalidatePath("/pipeline", "layout");
+}
+
+export async function updateStage(id: string, formData: FormData) {
+  await prisma.pipelineStage.update({
+    where: { id },
+    data: {
+      name: String(formData.get("name") ?? "").trim() || "Untitled",
+      probability: Math.min(100, Math.max(0, Number(formData.get("probability") ?? 0))),
+      pen: String(formData.get("pen") ?? "blue"),
+      kind: String(formData.get("kind") ?? "OPEN"),
+      mapsToState: String(formData.get("mapsToState") ?? ""),
+      wipLimit: Math.max(0, Number(formData.get("wipLimit") ?? 0)),
+      staleAfter: Math.max(0, Number(formData.get("staleAfter") ?? 0)),
+      guidance: String(formData.get("guidance") ?? ""),
+    },
+  });
+  revalidatePath("/pipeline", "layout");
+}
+
+/** Swaps order with the neighbour, so the board never has duplicate positions. */
+export async function reorderStage(id: string, direction: "up" | "down") {
+  const stages = await prisma.pipelineStage.findMany({
+    where: { archived: false },
+    orderBy: { order: "asc" },
+  });
+  const i = stages.findIndex((s) => s.id === id);
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= stages.length) return;
+
+  await prisma.$transaction([
+    prisma.pipelineStage.update({ where: { id: stages[i].id }, data: { order: stages[j].order } }),
+    prisma.pipelineStage.update({ where: { id: stages[j].id }, data: { order: stages[i].order } }),
+  ]);
+  revalidatePath("/pipeline", "layout");
+}
+
+export async function archiveStage(id: string) {
+  const held = await prisma.certificationCycle.count({ where: { stageId: id } });
+  if (held > 0) {
+    return { error: `${held} lead(s) sit in this column. Move them out before removing it.` };
+  }
+  const remaining = await prisma.pipelineStage.count({ where: { archived: false } });
+  if (remaining <= 1) return { error: "The board needs at least one column." };
+
+  await prisma.pipelineStage.update({ where: { id }, data: { archived: true } });
+  revalidatePath("/pipeline", "layout");
   return { ok: true };
 }
 
@@ -304,16 +438,88 @@ export async function addRisk(cycleId: string, formData: FormData) {
 }
 
 export async function planAudit(cycleId: string, type: string) {
-  const apr = await prisma.apr.findFirst({
-    where: { cycleId, status: "APPROVED" },
-    orderBy: { version: "desc" },
-  });
+  const [apr, cycle] = await Promise.all([
+    prisma.apr.findFirst({
+      where: { cycleId, status: "APPROVED" },
+      orderBy: { version: "desc" },
+    }),
+    prisma.certificationCycle.findUniqueOrThrow({
+      where: { id: cycleId },
+      include: { organization: { include: { sites: true } }, auditEvents: true },
+    }),
+  ]);
   const stages = apr ? JSON.parse(apr.derivation).stages : null;
 
+  // Which sites this visit covers. Single-site clients get their one site;
+  // multi-site clients get the head office plus a rotated √x sample, so the
+  // whole estate is seen across the certification cycle.
+  const seen = cycle.auditEvents.flatMap((a) => a.sampledSiteIds.split(",").filter(Boolean));
+  const stage = type === "SPECIAL" ? "STAGE2" : (type as AuditStage);
+  const sample = siteSample(cycle.organization.sites, stage, seen);
+
   await prisma.auditEvent.create({
-    data: { cycleId, type, mandays: stages?.[type] ?? 0 },
+    data: {
+      cycleId,
+      type,
+      mandays: stages?.[type] ?? 0,
+      sampledSiteIds: sample.map((x) => x.id).join(","),
+    },
   });
-  await log(cycleId, `${type} audit planned`);
+  await log(
+    cycleId,
+    `${type} audit planned`,
+    "",
+    "",
+    sample.length > 1 ? `Sites sampled: ${sample.map((x) => x.name).join(", ")}` : "",
+  );
+  refresh(cycleId);
+}
+
+// ------------------------------------------------------------------- sites
+
+/**
+ * Sites drive the manday calculation and the multi-site sample, so they are
+ * editable right up to the point an APR is approved and frozen.
+ */
+export async function addSite(cycleId: string, formData: FormData) {
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return;
+
+  const [cycle, headOffices] = await Promise.all([
+    prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } }),
+    prisma.site.count({
+      where: { organization: { cycles: { some: { id: cycleId } } }, isHeadOffice: true },
+    }),
+  ]);
+
+  const kind = String(formData.get("kind") ?? "SATELLITE");
+  await prisma.site.create({
+    data: {
+      organizationId: cycle.organizationId,
+      name,
+      address: String(formData.get("address") ?? ""),
+      employees: Math.max(0, Number(formData.get("employees") ?? 0)),
+      // Exactly one head office, or the sample has nothing to hang off.
+      isHeadOffice: kind === "HEAD_OFFICE" && headOffices === 0,
+      temporary: kind === "TEMPORARY",
+      processes: String(formData.get("processes") ?? ""),
+    },
+  });
+  await log(cycleId, `Site added: ${name}`);
+  refresh(cycleId);
+}
+
+export async function removeSite(cycleId: string, siteId: string) {
+  const site = await prisma.site.findUniqueOrThrow({ where: { id: siteId } });
+  const remaining = await prisma.site.count({
+    where: { organizationId: site.organizationId, id: { not: siteId } },
+  });
+  // The last site can never go: the manday tables need a headcount to sit on.
+  // The UI hides the button too; this is the guard that actually holds.
+  if (remaining === 0) return;
+
+  await prisma.site.delete({ where: { id: siteId } });
+  await log(cycleId, `Site removed: ${site.name}`);
   refresh(cycleId);
 }
 
@@ -437,17 +643,27 @@ export async function createCycle(formData: FormData) {
   });
 
   const year = new Date().getFullYear();
-  const seq = (await prisma.certificationCycle.count()) + 1;
+  const [seq, firstStage] = await Promise.all([
+    prisma.certificationCycle.count(),
+    prisma.pipelineStage.findFirst({ where: { archived: false }, orderBy: { order: "asc" } }),
+  ]);
+
+  const nextActionAt = String(formData.get("nextActionAt") ?? "");
   const cycle = await prisma.certificationCycle.create({
     data: {
-      reference: `GRS-${year}-${String(seq).padStart(4, "0")}`,
+      reference: `IINONE-${year}-${String(seq + 1).padStart(4, "0")}`,
       organizationId: org.id,
       ownerId: actor.id,
       source: String(formData.get("source") ?? ""),
       estimatedValue: Number(formData.get("estimatedValue") ?? 0),
       schemes: JSON.stringify(formData.getAll("standards").map((s) => ({ scheme: String(s) }))),
+      stageId: firstStage?.id ?? null,
+      stageEnteredAt: firstStage ? new Date() : null,
+      nextAction: String(formData.get("nextAction") ?? ""),
+      nextActionAt: nextActionAt ? new Date(nextActionAt) : null,
     },
   });
   await log(cycle.id, "Lead created", "", "LEAD");
-  redirect(`/cycles/${cycle.id}`);
+  revalidatePath("/pipeline");
+  redirect(String(formData.get("returnTo") ?? `/cycles/${cycle.id}`));
 }

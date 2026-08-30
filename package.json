@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test --experimental-strip-types \"src/**/*.test.ts\"",
-    "db": "prisma db push --skip-generate && prisma generate && node --experimental-strip-types prisma/seed.ts"
+    "db": "prisma db push && prisma generate && npm run seed",
+    "seed": "node --experimental-strip-types --no-warnings prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.0",
     "@prisma/client": "^7.10.0",
+    "lucide-react": "^1.37.0",
     "next": "16.3.3",
     "react": "19.2.8",
     "react-dom": "19.2.8"

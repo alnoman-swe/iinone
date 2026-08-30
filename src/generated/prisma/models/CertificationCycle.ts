@@ -48,6 +48,11 @@ export type CertificationCycleMinAggregateOutputType = {
   expiryDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  stageId: string | null
+  stageEnteredAt: Date | null
+  nextAction: string | null
+  nextActionAt: Date | null
+  lostReason: string | null
 }
 
 export type CertificationCycleMaxAggregateOutputType = {
@@ -64,6 +69,11 @@ export type CertificationCycleMaxAggregateOutputType = {
   expiryDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  stageId: string | null
+  stageEnteredAt: Date | null
+  nextAction: string | null
+  nextActionAt: Date | null
+  lostReason: string | null
 }
 
 export type CertificationCycleCountAggregateOutputType = {
@@ -80,6 +90,11 @@ export type CertificationCycleCountAggregateOutputType = {
   expiryDate: number
   createdAt: number
   updatedAt: number
+  stageId: number
+  stageEnteredAt: number
+  nextAction: number
+  nextActionAt: number
+  lostReason: number
   _all: number
 }
 
@@ -106,6 +121,11 @@ export type CertificationCycleMinAggregateInputType = {
   expiryDate?: true
   createdAt?: true
   updatedAt?: true
+  stageId?: true
+  stageEnteredAt?: true
+  nextAction?: true
+  nextActionAt?: true
+  lostReason?: true
 }
 
 export type CertificationCycleMaxAggregateInputType = {
@@ -122,6 +142,11 @@ export type CertificationCycleMaxAggregateInputType = {
   expiryDate?: true
   createdAt?: true
   updatedAt?: true
+  stageId?: true
+  stageEnteredAt?: true
+  nextAction?: true
+  nextActionAt?: true
+  lostReason?: true
 }
 
 export type CertificationCycleCountAggregateInputType = {
@@ -138,6 +163,11 @@ export type CertificationCycleCountAggregateInputType = {
   expiryDate?: true
   createdAt?: true
   updatedAt?: true
+  stageId?: true
+  stageEnteredAt?: true
+  nextAction?: true
+  nextActionAt?: true
+  lostReason?: true
   _all?: true
 }
 
@@ -241,6 +271,11 @@ export type CertificationCycleGroupByOutputType = {
   expiryDate: Date | null
   createdAt: Date
   updatedAt: Date
+  stageId: string | null
+  stageEnteredAt: Date | null
+  nextAction: string
+  nextActionAt: Date | null
+  lostReason: string
   _count: CertificationCycleCountAggregateOutputType | null
   _avg: CertificationCycleAvgAggregateOutputType | null
   _sum: CertificationCycleSumAggregateOutputType | null
@@ -280,8 +315,14 @@ export type CertificationCycleWhereInput = {
   expiryDate?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificationCycle"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CertificationCycle"> | Date | string
+  stageId?: Prisma.StringNullableFilter<"CertificationCycle"> | string | null
+  stageEnteredAt?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
+  nextAction?: Prisma.StringFilter<"CertificationCycle"> | string
+  nextActionAt?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
+  lostReason?: Prisma.StringFilter<"CertificationCycle"> | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  stage?: Prisma.XOR<Prisma.PipelineStageNullableScalarRelationFilter, Prisma.PipelineStageWhereInput> | null
   forms?: Prisma.FormRecordListRelationFilter
   certificate?: Prisma.XOR<Prisma.CertificateNullableScalarRelationFilter, Prisma.CertificateWhereInput> | null
   aprs?: Prisma.AprListRelationFilter
@@ -307,8 +348,14 @@ export type CertificationCycleOrderByWithRelationInput = {
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stageEnteredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAction?: Prisma.SortOrder
+  nextActionAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lostReason?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   owner?: Prisma.UserOrderByWithRelationInput
+  stage?: Prisma.PipelineStageOrderByWithRelationInput
   forms?: Prisma.FormRecordOrderByRelationAggregateInput
   certificate?: Prisma.CertificateOrderByWithRelationInput
   aprs?: Prisma.AprOrderByRelationAggregateInput
@@ -337,8 +384,14 @@ export type CertificationCycleWhereUniqueInput = Prisma.AtLeast<{
   expiryDate?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificationCycle"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CertificationCycle"> | Date | string
+  stageId?: Prisma.StringNullableFilter<"CertificationCycle"> | string | null
+  stageEnteredAt?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
+  nextAction?: Prisma.StringFilter<"CertificationCycle"> | string
+  nextActionAt?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
+  lostReason?: Prisma.StringFilter<"CertificationCycle"> | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  stage?: Prisma.XOR<Prisma.PipelineStageNullableScalarRelationFilter, Prisma.PipelineStageWhereInput> | null
   forms?: Prisma.FormRecordListRelationFilter
   certificate?: Prisma.XOR<Prisma.CertificateNullableScalarRelationFilter, Prisma.CertificateWhereInput> | null
   aprs?: Prisma.AprListRelationFilter
@@ -364,6 +417,11 @@ export type CertificationCycleOrderByWithAggregationInput = {
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stageEnteredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAction?: Prisma.SortOrder
+  nextActionAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lostReason?: Prisma.SortOrder
   _count?: Prisma.CertificationCycleCountOrderByAggregateInput
   _avg?: Prisma.CertificationCycleAvgOrderByAggregateInput
   _max?: Prisma.CertificationCycleMaxOrderByAggregateInput
@@ -388,6 +446,11 @@ export type CertificationCycleScalarWhereWithAggregatesInput = {
   expiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"CertificationCycle"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CertificationCycle"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CertificationCycle"> | Date | string
+  stageId?: Prisma.StringNullableWithAggregatesFilter<"CertificationCycle"> | string | null
+  stageEnteredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CertificationCycle"> | Date | string | null
+  nextAction?: Prisma.StringWithAggregatesFilter<"CertificationCycle"> | string
+  nextActionAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CertificationCycle"> | Date | string | null
+  lostReason?: Prisma.StringWithAggregatesFilter<"CertificationCycle"> | string
 }
 
 export type CertificationCycleCreateInput = {
@@ -402,8 +465,13 @@ export type CertificationCycleCreateInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -429,6 +497,11 @@ export type CertificationCycleUncheckedCreateInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -452,8 +525,13 @@ export type CertificationCycleUpdateInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -479,6 +557,11 @@ export type CertificationCycleUncheckedUpdateInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -504,6 +587,11 @@ export type CertificationCycleCreateManyInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
 }
 
 export type CertificationCycleUpdateManyMutationInput = {
@@ -518,6 +606,10 @@ export type CertificationCycleUpdateManyMutationInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type CertificationCycleUncheckedUpdateManyInput = {
@@ -534,6 +626,11 @@ export type CertificationCycleUncheckedUpdateManyInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type CertificationCycleListRelationFilter = {
@@ -560,6 +657,11 @@ export type CertificationCycleCountOrderByAggregateInput = {
   expiryDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stageId?: Prisma.SortOrder
+  stageEnteredAt?: Prisma.SortOrder
+  nextAction?: Prisma.SortOrder
+  nextActionAt?: Prisma.SortOrder
+  lostReason?: Prisma.SortOrder
 }
 
 export type CertificationCycleAvgOrderByAggregateInput = {
@@ -580,6 +682,11 @@ export type CertificationCycleMaxOrderByAggregateInput = {
   expiryDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stageId?: Prisma.SortOrder
+  stageEnteredAt?: Prisma.SortOrder
+  nextAction?: Prisma.SortOrder
+  nextActionAt?: Prisma.SortOrder
+  lostReason?: Prisma.SortOrder
 }
 
 export type CertificationCycleMinOrderByAggregateInput = {
@@ -596,6 +703,11 @@ export type CertificationCycleMinOrderByAggregateInput = {
   expiryDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stageId?: Prisma.SortOrder
+  stageEnteredAt?: Prisma.SortOrder
+  nextAction?: Prisma.SortOrder
+  nextActionAt?: Prisma.SortOrder
+  lostReason?: Prisma.SortOrder
 }
 
 export type CertificationCycleSumOrderByAggregateInput = {
@@ -710,6 +822,48 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type CertificationCycleCreateNestedManyWithoutStageInput = {
+  create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput> | Prisma.CertificationCycleCreateWithoutStageInput[] | Prisma.CertificationCycleUncheckedCreateWithoutStageInput[]
+  connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutStageInput | Prisma.CertificationCycleCreateOrConnectWithoutStageInput[]
+  createMany?: Prisma.CertificationCycleCreateManyStageInputEnvelope
+  connect?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+}
+
+export type CertificationCycleUncheckedCreateNestedManyWithoutStageInput = {
+  create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput> | Prisma.CertificationCycleCreateWithoutStageInput[] | Prisma.CertificationCycleUncheckedCreateWithoutStageInput[]
+  connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutStageInput | Prisma.CertificationCycleCreateOrConnectWithoutStageInput[]
+  createMany?: Prisma.CertificationCycleCreateManyStageInputEnvelope
+  connect?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+}
+
+export type CertificationCycleUpdateManyWithoutStageNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput> | Prisma.CertificationCycleCreateWithoutStageInput[] | Prisma.CertificationCycleUncheckedCreateWithoutStageInput[]
+  connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutStageInput | Prisma.CertificationCycleCreateOrConnectWithoutStageInput[]
+  upsert?: Prisma.CertificationCycleUpsertWithWhereUniqueWithoutStageInput | Prisma.CertificationCycleUpsertWithWhereUniqueWithoutStageInput[]
+  createMany?: Prisma.CertificationCycleCreateManyStageInputEnvelope
+  set?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  disconnect?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  delete?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  connect?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  update?: Prisma.CertificationCycleUpdateWithWhereUniqueWithoutStageInput | Prisma.CertificationCycleUpdateWithWhereUniqueWithoutStageInput[]
+  updateMany?: Prisma.CertificationCycleUpdateManyWithWhereWithoutStageInput | Prisma.CertificationCycleUpdateManyWithWhereWithoutStageInput[]
+  deleteMany?: Prisma.CertificationCycleScalarWhereInput | Prisma.CertificationCycleScalarWhereInput[]
+}
+
+export type CertificationCycleUncheckedUpdateManyWithoutStageNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput> | Prisma.CertificationCycleCreateWithoutStageInput[] | Prisma.CertificationCycleUncheckedCreateWithoutStageInput[]
+  connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutStageInput | Prisma.CertificationCycleCreateOrConnectWithoutStageInput[]
+  upsert?: Prisma.CertificationCycleUpsertWithWhereUniqueWithoutStageInput | Prisma.CertificationCycleUpsertWithWhereUniqueWithoutStageInput[]
+  createMany?: Prisma.CertificationCycleCreateManyStageInputEnvelope
+  set?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  disconnect?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  delete?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  connect?: Prisma.CertificationCycleWhereUniqueInput | Prisma.CertificationCycleWhereUniqueInput[]
+  update?: Prisma.CertificationCycleUpdateWithWhereUniqueWithoutStageInput | Prisma.CertificationCycleUpdateWithWhereUniqueWithoutStageInput[]
+  updateMany?: Prisma.CertificationCycleUpdateManyWithWhereWithoutStageInput | Prisma.CertificationCycleUpdateManyWithWhereWithoutStageInput[]
+  deleteMany?: Prisma.CertificationCycleScalarWhereInput | Prisma.CertificationCycleScalarWhereInput[]
 }
 
 export type CertificationCycleCreateNestedOneWithoutFormsInput = {
@@ -852,7 +1006,12 @@ export type CertificationCycleCreateWithoutOwnerInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -877,6 +1036,11 @@ export type CertificationCycleUncheckedCreateWithoutOwnerInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -930,6 +1094,11 @@ export type CertificationCycleScalarWhereInput = {
   expiryDate?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificationCycle"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CertificationCycle"> | Date | string
+  stageId?: Prisma.StringNullableFilter<"CertificationCycle"> | string | null
+  stageEnteredAt?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
+  nextAction?: Prisma.StringFilter<"CertificationCycle"> | string
+  nextActionAt?: Prisma.DateTimeNullableFilter<"CertificationCycle"> | Date | string | null
+  lostReason?: Prisma.StringFilter<"CertificationCycle"> | string
 }
 
 export type CertificationCycleCreateWithoutOrganizationInput = {
@@ -944,7 +1113,12 @@ export type CertificationCycleCreateWithoutOrganizationInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -969,6 +1143,11 @@ export type CertificationCycleUncheckedCreateWithoutOrganizationInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1005,6 +1184,89 @@ export type CertificationCycleUpdateManyWithWhereWithoutOrganizationInput = {
   data: Prisma.XOR<Prisma.CertificationCycleUpdateManyMutationInput, Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationInput>
 }
 
+export type CertificationCycleCreateWithoutStageInput = {
+  id?: string
+  reference: string
+  state?: string
+  schemes?: string
+  scopeStatement?: string
+  source?: string
+  estimatedValue?: number
+  decisionDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
+  organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
+  certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
+  aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutCycleInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutCycleInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
+  risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
+}
+
+export type CertificationCycleUncheckedCreateWithoutStageInput = {
+  id?: string
+  reference: string
+  organizationId: string
+  state?: string
+  schemes?: string
+  scopeStatement?: string
+  ownerId?: string | null
+  source?: string
+  estimatedValue?: number
+  decisionDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
+  forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
+  certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
+  aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCycleInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutCycleInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
+  risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
+}
+
+export type CertificationCycleCreateOrConnectWithoutStageInput = {
+  where: Prisma.CertificationCycleWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput>
+}
+
+export type CertificationCycleCreateManyStageInputEnvelope = {
+  data: Prisma.CertificationCycleCreateManyStageInput | Prisma.CertificationCycleCreateManyStageInput[]
+}
+
+export type CertificationCycleUpsertWithWhereUniqueWithoutStageInput = {
+  where: Prisma.CertificationCycleWhereUniqueInput
+  update: Prisma.XOR<Prisma.CertificationCycleUpdateWithoutStageInput, Prisma.CertificationCycleUncheckedUpdateWithoutStageInput>
+  create: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput>
+}
+
+export type CertificationCycleUpdateWithWhereUniqueWithoutStageInput = {
+  where: Prisma.CertificationCycleWhereUniqueInput
+  data: Prisma.XOR<Prisma.CertificationCycleUpdateWithoutStageInput, Prisma.CertificationCycleUncheckedUpdateWithoutStageInput>
+}
+
+export type CertificationCycleUpdateManyWithWhereWithoutStageInput = {
+  where: Prisma.CertificationCycleScalarWhereInput
+  data: Prisma.XOR<Prisma.CertificationCycleUpdateManyMutationInput, Prisma.CertificationCycleUncheckedUpdateManyWithoutStageInput>
+}
+
 export type CertificationCycleCreateWithoutFormsInput = {
   id?: string
   reference: string
@@ -1017,8 +1279,13 @@ export type CertificationCycleCreateWithoutFormsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutCycleInput
@@ -1043,6 +1310,11 @@ export type CertificationCycleUncheckedCreateWithoutFormsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCycleInput
@@ -1081,8 +1353,13 @@ export type CertificationCycleUpdateWithoutFormsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutCycleNestedInput
@@ -1107,6 +1384,11 @@ export type CertificationCycleUncheckedUpdateWithoutFormsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCycleNestedInput
@@ -1129,8 +1411,13 @@ export type CertificationCycleCreateWithoutAprsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutCycleInput
@@ -1155,6 +1442,11 @@ export type CertificationCycleUncheckedCreateWithoutAprsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCycleInput
@@ -1193,8 +1485,13 @@ export type CertificationCycleUpdateWithoutAprsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutCycleNestedInput
@@ -1219,6 +1516,11 @@ export type CertificationCycleUncheckedUpdateWithoutAprsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCycleNestedInput
@@ -1241,8 +1543,13 @@ export type CertificationCycleCreateWithoutProposalsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -1267,6 +1574,11 @@ export type CertificationCycleUncheckedCreateWithoutProposalsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1305,8 +1617,13 @@ export type CertificationCycleUpdateWithoutProposalsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -1331,6 +1648,11 @@ export type CertificationCycleUncheckedUpdateWithoutProposalsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -1353,8 +1675,13 @@ export type CertificationCycleCreateWithoutAuditEventsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -1379,6 +1706,11 @@ export type CertificationCycleUncheckedCreateWithoutAuditEventsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1417,8 +1749,13 @@ export type CertificationCycleUpdateWithoutAuditEventsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -1443,6 +1780,11 @@ export type CertificationCycleUncheckedUpdateWithoutAuditEventsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -1465,8 +1807,13 @@ export type CertificationCycleCreateWithoutReviewsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -1491,6 +1838,11 @@ export type CertificationCycleUncheckedCreateWithoutReviewsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1529,8 +1881,13 @@ export type CertificationCycleUpdateWithoutReviewsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -1555,6 +1912,11 @@ export type CertificationCycleUncheckedUpdateWithoutReviewsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -1577,8 +1939,13 @@ export type CertificationCycleCreateWithoutCertificateInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutCycleInput
@@ -1603,6 +1970,11 @@ export type CertificationCycleUncheckedCreateWithoutCertificateInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCycleInput
@@ -1641,8 +2013,13 @@ export type CertificationCycleUpdateWithoutCertificateInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutCycleNestedInput
@@ -1667,6 +2044,11 @@ export type CertificationCycleUncheckedUpdateWithoutCertificateInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCycleNestedInput
@@ -1689,8 +2071,13 @@ export type CertificationCycleCreateWithoutRisksInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -1715,6 +2102,11 @@ export type CertificationCycleUncheckedCreateWithoutRisksInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1753,8 +2145,13 @@ export type CertificationCycleUpdateWithoutRisksInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -1779,6 +2176,11 @@ export type CertificationCycleUncheckedUpdateWithoutRisksInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -1801,8 +2203,13 @@ export type CertificationCycleCreateWithoutDocumentsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -1827,6 +2234,11 @@ export type CertificationCycleUncheckedCreateWithoutDocumentsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1865,8 +2277,13 @@ export type CertificationCycleUpdateWithoutDocumentsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -1891,6 +2308,11 @@ export type CertificationCycleUncheckedUpdateWithoutDocumentsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -1913,8 +2335,13 @@ export type CertificationCycleCreateWithoutAuditLogsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
   forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
@@ -1939,6 +2366,11 @@ export type CertificationCycleUncheckedCreateWithoutAuditLogsInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
   forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
   aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
@@ -1977,8 +2409,13 @@ export type CertificationCycleUpdateWithoutAuditLogsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -2003,6 +2440,11 @@ export type CertificationCycleUncheckedUpdateWithoutAuditLogsInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -2026,6 +2468,11 @@ export type CertificationCycleCreateManyOwnerInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
 }
 
 export type CertificationCycleUpdateWithoutOwnerInput = {
@@ -2040,7 +2487,12 @@ export type CertificationCycleUpdateWithoutOwnerInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -2065,6 +2517,11 @@ export type CertificationCycleUncheckedUpdateWithoutOwnerInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -2089,6 +2546,11 @@ export type CertificationCycleUncheckedUpdateManyWithoutOwnerInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type CertificationCycleCreateManyOrganizationInput = {
@@ -2104,6 +2566,11 @@ export type CertificationCycleCreateManyOrganizationInput = {
   expiryDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
 }
 
 export type CertificationCycleUpdateWithoutOrganizationInput = {
@@ -2118,7 +2585,12 @@ export type CertificationCycleUpdateWithoutOrganizationInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
   forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
@@ -2143,6 +2615,11 @@ export type CertificationCycleUncheckedUpdateWithoutOrganizationInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
   forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
   aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
@@ -2167,6 +2644,109 @@ export type CertificationCycleUncheckedUpdateManyWithoutOrganizationInput = {
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type CertificationCycleCreateManyStageInput = {
+  id?: string
+  reference: string
+  organizationId: string
+  state?: string
+  schemes?: string
+  scopeStatement?: string
+  ownerId?: string | null
+  source?: string
+  estimatedValue?: number
+  decisionDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
+}
+
+export type CertificationCycleUpdateWithoutStageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeStatement?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
+  certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
+  aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutCycleNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutCycleNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
+  risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
+}
+
+export type CertificationCycleUncheckedUpdateWithoutStageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeStatement?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
+  forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
+  certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
+  aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCycleNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutCycleNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
+  risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
+}
+
+export type CertificationCycleUncheckedUpdateManyWithoutStageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeStatement?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -2277,8 +2857,14 @@ export type CertificationCycleSelect<ExtArgs extends runtime.Types.Extensions.In
   expiryDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stageId?: boolean
+  stageEnteredAt?: boolean
+  nextAction?: boolean
+  nextActionAt?: boolean
+  lostReason?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.CertificationCycle$ownerArgs<ExtArgs>
+  stage?: boolean | Prisma.CertificationCycle$stageArgs<ExtArgs>
   forms?: boolean | Prisma.CertificationCycle$formsArgs<ExtArgs>
   certificate?: boolean | Prisma.CertificationCycle$certificateArgs<ExtArgs>
   aprs?: boolean | Prisma.CertificationCycle$aprsArgs<ExtArgs>
@@ -2305,8 +2891,14 @@ export type CertificationCycleSelectCreateManyAndReturn<ExtArgs extends runtime.
   expiryDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stageId?: boolean
+  stageEnteredAt?: boolean
+  nextAction?: boolean
+  nextActionAt?: boolean
+  lostReason?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.CertificationCycle$ownerArgs<ExtArgs>
+  stage?: boolean | Prisma.CertificationCycle$stageArgs<ExtArgs>
 }, ExtArgs["result"]["certificationCycle"]>
 
 export type CertificationCycleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2323,8 +2915,14 @@ export type CertificationCycleSelectUpdateManyAndReturn<ExtArgs extends runtime.
   expiryDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stageId?: boolean
+  stageEnteredAt?: boolean
+  nextAction?: boolean
+  nextActionAt?: boolean
+  lostReason?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.CertificationCycle$ownerArgs<ExtArgs>
+  stage?: boolean | Prisma.CertificationCycle$stageArgs<ExtArgs>
 }, ExtArgs["result"]["certificationCycle"]>
 
 export type CertificationCycleSelectScalar = {
@@ -2341,12 +2939,18 @@ export type CertificationCycleSelectScalar = {
   expiryDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stageId?: boolean
+  stageEnteredAt?: boolean
+  nextAction?: boolean
+  nextActionAt?: boolean
+  lostReason?: boolean
 }
 
-export type CertificationCycleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "organizationId" | "state" | "schemes" | "scopeStatement" | "ownerId" | "source" | "estimatedValue" | "decisionDate" | "expiryDate" | "createdAt" | "updatedAt", ExtArgs["result"]["certificationCycle"]>
+export type CertificationCycleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "organizationId" | "state" | "schemes" | "scopeStatement" | "ownerId" | "source" | "estimatedValue" | "decisionDate" | "expiryDate" | "createdAt" | "updatedAt" | "stageId" | "stageEnteredAt" | "nextAction" | "nextActionAt" | "lostReason", ExtArgs["result"]["certificationCycle"]>
 export type CertificationCycleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.CertificationCycle$ownerArgs<ExtArgs>
+  stage?: boolean | Prisma.CertificationCycle$stageArgs<ExtArgs>
   forms?: boolean | Prisma.CertificationCycle$formsArgs<ExtArgs>
   certificate?: boolean | Prisma.CertificationCycle$certificateArgs<ExtArgs>
   aprs?: boolean | Prisma.CertificationCycle$aprsArgs<ExtArgs>
@@ -2361,10 +2965,12 @@ export type CertificationCycleInclude<ExtArgs extends runtime.Types.Extensions.I
 export type CertificationCycleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.CertificationCycle$ownerArgs<ExtArgs>
+  stage?: boolean | Prisma.CertificationCycle$stageArgs<ExtArgs>
 }
 export type CertificationCycleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.CertificationCycle$ownerArgs<ExtArgs>
+  stage?: boolean | Prisma.CertificationCycle$stageArgs<ExtArgs>
 }
 
 export type $CertificationCyclePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2372,6 +2978,7 @@ export type $CertificationCyclePayload<ExtArgs extends runtime.Types.Extensions.
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     owner: Prisma.$UserPayload<ExtArgs> | null
+    stage: Prisma.$PipelineStagePayload<ExtArgs> | null
     forms: Prisma.$FormRecordPayload<ExtArgs>[]
     certificate: Prisma.$CertificatePayload<ExtArgs> | null
     aprs: Prisma.$AprPayload<ExtArgs>[]
@@ -2399,6 +3006,11 @@ export type $CertificationCyclePayload<ExtArgs extends runtime.Types.Extensions.
     expiryDate: Date | null
     createdAt: Date
     updatedAt: Date
+    stageId: string | null
+    stageEnteredAt: Date | null
+    nextAction: string
+    nextActionAt: Date | null
+    lostReason: string
   }, ExtArgs["result"]["certificationCycle"]>
   composites: {}
 }
@@ -2795,6 +3407,7 @@ export interface Prisma__CertificationCycleClient<T, Null = never, ExtArgs exten
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   owner<T extends Prisma.CertificationCycle$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  stage<T extends Prisma.CertificationCycle$stageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$stageArgs<ExtArgs>>): Prisma.Prisma__PipelineStageClient<runtime.Types.Result.GetResult<Prisma.$PipelineStagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   forms<T extends Prisma.CertificationCycle$formsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$formsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   certificate<T extends Prisma.CertificationCycle$certificateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$certificateArgs<ExtArgs>>): Prisma.Prisma__CertificateClient<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   aprs<T extends Prisma.CertificationCycle$aprsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$aprsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AprPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2846,6 +3459,11 @@ export interface CertificationCycleFieldRefs {
   readonly expiryDate: Prisma.FieldRef<"CertificationCycle", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CertificationCycle", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CertificationCycle", 'DateTime'>
+  readonly stageId: Prisma.FieldRef<"CertificationCycle", 'String'>
+  readonly stageEnteredAt: Prisma.FieldRef<"CertificationCycle", 'DateTime'>
+  readonly nextAction: Prisma.FieldRef<"CertificationCycle", 'String'>
+  readonly nextActionAt: Prisma.FieldRef<"CertificationCycle", 'DateTime'>
+  readonly lostReason: Prisma.FieldRef<"CertificationCycle", 'String'>
 }
     
 
@@ -3261,6 +3879,25 @@ export type CertificationCycle$ownerArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * CertificationCycle.stage
+ */
+export type CertificationCycle$stageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PipelineStage
+   */
+  select?: Prisma.PipelineStageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PipelineStage
+   */
+  omit?: Prisma.PipelineStageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PipelineStageInclude<ExtArgs> | null
+  where?: Prisma.PipelineStageWhereInput
 }
 
 /**

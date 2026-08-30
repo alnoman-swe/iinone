@@ -65,10 +65,10 @@ export function AprWorkbench({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <div className="space-y-4">
+      <div className="space-y-6">
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Standards in scope</h2>
+            <h2 className="panel-title">Standards in scope</h2>
             <span className="stamp">IAF MD 5 · MD 11 · MD 22</span>
           </div>
           <div className="grid gap-px bg-hairline sm:grid-cols-2">
@@ -96,7 +96,7 @@ export function AprWorkbench({
           </div>
 
           {input.schemes.some((s) => s.scheme === "ISO22000") && (
-            <div className="border-t border-hairline px-3 py-3">
+            <div className="bg-ground px-3 py-3">
               <label className="label" htmlFor="haccp">
                 Distinct HACCP studies
               </label>
@@ -122,7 +122,7 @@ export function AprWorkbench({
           )}
 
           {input.schemes.length > 1 && (
-            <div className="border-t border-hairline px-3 py-3">
+            <div className="bg-ground px-3 py-3">
               <label className="flex items-center gap-2.5">
                 <input
                   type="checkbox"
@@ -159,7 +159,7 @@ export function AprWorkbench({
 
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Sites and shifts</h2>
+            <h2 className="panel-title">Sites and shifts</h2>
             <span className="stamp">{employees} effective employees</span>
           </div>
           <table className="data">
@@ -188,7 +188,7 @@ export function AprWorkbench({
               ))}
             </tbody>
           </table>
-          <div className="flex flex-wrap items-end gap-4 border-t border-hairline px-3 py-3">
+          <div className="flex flex-wrap items-end gap-4 bg-ground px-3 py-3">
             <div>
               <label className="label" htmlFor="shifts">
                 Shifts
@@ -223,7 +223,7 @@ export function AprWorkbench({
 
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Duration factors</h2>
+            <h2 className="panel-title">Duration factors</h2>
             <span className="stamp">Reductions capped at 30%</span>
           </div>
           <div className="grid gap-px bg-hairline md:grid-cols-2">
@@ -232,7 +232,7 @@ export function AprWorkbench({
               <ul className="space-y-1.5">
                 {reductions.map((a) => (
                   <li key={a.code}>
-                    <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+                    <label className="flex cursor-pointer items-start gap-2 text-sm">
                       <input
                         type="checkbox"
                         checked={input.adjustments.includes(a.code)}
@@ -252,7 +252,7 @@ export function AprWorkbench({
               <ul className="space-y-1.5">
                 {increases.map((a) => (
                   <li key={a.code}>
-                    <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+                    <label className="flex cursor-pointer items-start gap-2 text-sm">
                       <input
                         type="checkbox"
                         checked={input.adjustments.includes(a.code)}
@@ -272,7 +272,7 @@ export function AprWorkbench({
 
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Rates</h2>
+            <h2 className="panel-title">Rates</h2>
             <span className="stamp">{fees.currency}</span>
           </div>
           <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">
@@ -287,7 +287,7 @@ export function AprWorkbench({
               ] as const
             ).map(([key, label]) => (
               <div key={key}>
-                <label className="label text-[12px]" htmlFor={key}>
+                <label className="label text-xs" htmlFor={key}>
                   {label}
                 </label>
                 <input
@@ -310,7 +310,7 @@ export function AprWorkbench({
       <div className="space-y-4 lg:sticky lg:top-[64px] lg:self-start">
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Derivation</h2>
+            <h2 className="panel-title">Derivation</h2>
             <Tag pen={status === "APPROVED" ? "green" : "muted"}>{status}</Tag>
           </div>
           <Derivation derivation={derivation} />
@@ -318,7 +318,7 @@ export function AprWorkbench({
 
         <section className="panel">
           <div className="panel-head">
-            <h2 className="eyebrow">Fee schedule</h2>
+            <h2 className="panel-title">Fee schedule</h2>
             <span className="stamp">Three-year cycle</span>
           </div>
           <table className="data">
@@ -341,9 +341,9 @@ export function AprWorkbench({
               ))}
             </tbody>
           </table>
-          <div className="flex items-baseline justify-between border-t-2 border-ink px-4 py-3">
+          <div className="flex items-baseline justify-between border-t border-outline-variant px-7 py-4">
             <span className="eyebrow">Cycle total</span>
-            <span className="num text-xl font-semibold">
+            <span className="num text-xl font-medium">
               {fmtMoney(schedule.total, schedule.currency)}
             </span>
           </div>

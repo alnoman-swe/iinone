@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { computeAudit, computeScheme, sampleSize, round05 } from "./index.ts";
+import { computeAudit, computeScheme, sampleSize, siteSample, round05 } from "./index.ts";
 import { TABLES, baseDays } from "./tables.ts";
 import { computeFees } from "./fees.ts";
 import type { AuditInput, Site } from "./types.ts";
@@ -109,6 +109,36 @@ test("satellite sites add sampled time on top of the head office", () => {
   );
   // 160 employees -> 8 base; sample ceil(sqrt(3)) = 2 sites x (3 x 0.5) = 3
   assert.equal(d.initial, 11);
+});
+
+const estate = [
+  site({ id: "hq", name: "HQ", employees: 100 }),
+  site({ id: "a", name: "A", employees: 30, isHeadOffice: false }),
+  site({ id: "b", name: "B", employees: 20, isHeadOffice: false }),
+  site({ id: "c", name: "C", employees: 10, isHeadOffice: false }),
+  site({ id: "t", name: "T", employees: 5, isHeadOffice: false, temporary: true }),
+];
+
+test("a single-site client is sampled as itself", () => {
+  assert.deepEqual(siteSample([site({ employees: 40 })]).map((s) => s.id), ["s1"]);
+});
+
+test("the visit sample is the head office plus a sqrt sample of satellites", () => {
+  // 3 permanent satellites -> ceil(sqrt(3)) = 2, largest first, temporary excluded.
+  assert.deepEqual(siteSample(estate).map((s) => s.id), ["hq", "a", "b"]);
+  // Surveillance samples fewer: ceil(0.6 * sqrt(3)) = 2 -> still 2 here, so check 9.
+  assert.equal(siteSample(estate, "SURVEILLANCE").length, 3);
+});
+
+test("the sample rotates so unvisited sites come first", () => {
+  const first = siteSample(estate).map((s) => s.id);
+  const second = siteSample(estate, "STAGE2", first).map((s) => s.id);
+  assert.deepEqual(second, ["hq", "c", "a"]);
+  // Across two visits every permanent site has been covered.
+  assert.deepEqual(
+    [...new Set([...first, ...second])].sort(),
+    ["a", "b", "c", "hq"],
+  );
 });
 
 test("temporary sites are excluded from headcount and sampling", () => {

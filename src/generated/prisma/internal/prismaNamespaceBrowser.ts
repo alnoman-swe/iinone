@@ -55,6 +55,7 @@ export const ModelName = {
   Organization: 'Organization',
   Site: 'Site',
   CertificationCycle: 'CertificationCycle',
+  PipelineStage: 'PipelineStage',
   FormTemplate: 'FormTemplate',
   FormRecord: 'FormRecord',
   Apr: 'Apr',
@@ -136,10 +137,33 @@ export const CertificationCycleScalarFieldEnum = {
   decisionDate: 'decisionDate',
   expiryDate: 'expiryDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  stageId: 'stageId',
+  stageEnteredAt: 'stageEnteredAt',
+  nextAction: 'nextAction',
+  nextActionAt: 'nextActionAt',
+  lostReason: 'lostReason'
 } as const
 
 export type CertificationCycleScalarFieldEnum = (typeof CertificationCycleScalarFieldEnum)[keyof typeof CertificationCycleScalarFieldEnum]
+
+
+export const PipelineStageScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  order: 'order',
+  probability: 'probability',
+  pen: 'pen',
+  kind: 'kind',
+  mapsToState: 'mapsToState',
+  wipLimit: 'wipLimit',
+  staleAfter: 'staleAfter',
+  guidance: 'guidance',
+  archived: 'archived',
+  createdAt: 'createdAt'
+} as const
+
+export type PipelineStageScalarFieldEnum = (typeof PipelineStageScalarFieldEnum)[keyof typeof PipelineStageScalarFieldEnum]
 
 
 export const FormTemplateScalarFieldEnum = {

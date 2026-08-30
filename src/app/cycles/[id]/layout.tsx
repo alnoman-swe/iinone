@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
@@ -44,21 +43,23 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
     .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length;
 
   return (
-    <div className="space-y-4">
-      <header className="panel">
-        <div className="flex flex-wrap items-start justify-between gap-4 px-4 pt-4">
+    <div className="space-y-6">
+      <header className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-surface-container px-7 py-8 sm:px-10">
+        <div className="aura -right-32 -top-40 h-96 w-96 bg-primary-container" aria-hidden />
+
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-8">
           <div className="min-w-0">
-            <div className="flex items-baseline gap-2.5">
-              <span className="num text-[13px] text-muted">{cycle.reference}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="num text-xs tracking-[0.08em] text-on-surface-variant">
+                {cycle.reference}
+              </span>
               <Tag pen={cycle.state === "CERTIFIED" ? "green" : "blue"}>
                 {STATES[cycle.state as State] ?? cycle.state}
               </Tag>
               {openMajors > 0 && <Tag pen="red">{openMajors} major open</Tag>}
             </div>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-              {cycle.organization.name}
-            </h1>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <h1 className="page-title mt-3">{cycle.organization.name}</h1>
+            <p className="mt-2 text-sm text-on-surface-variant">
               {schemes.map((s) => SCHEME_NAMES[s.scheme] ?? s.scheme).join(" + ") ||
                 "No standards selected"}
               {cycle.organization.country && ` · ${cycle.organization.country}`}
@@ -66,30 +67,44 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
             </p>
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-right text-[13px]">
-            <dt className="eyebrow text-left">Certified</dt>
-            <dd className="num">{fmtDate(cycle.decisionDate)}</dd>
-            <dt className="eyebrow text-left">Expires</dt>
-            <dd className="num">{fmtDate(cycle.expiryDate)}</dd>
+          <dl className="flex gap-3">
+            {(
+              [
+                ["Certified", cycle.decisionDate],
+                ["Expires", cycle.expiryDate],
+              ] as const
+            ).map(([label, date]) => (
+              <div key={label} className="rounded-2xl bg-surface px-5 py-4 shadow-sm">
+                <dt className="eyebrow">{label}</dt>
+                <dd className="num mt-1.5 text-base font-medium">{fmtDate(date)}</dd>
+              </div>
+            ))}
           </dl>
         </div>
 
-        {/* Position on the lifecycle, drawn as a scale rather than a stepper. */}
+        {/* Position on the lifecycle: filled behind, tonal ahead. */}
         {position >= 0 && (
-          <div className="mt-4 flex gap-px px-4" aria-label={`Stage ${position + 1} of ${MAIN_PATH.length}`}>
+          <div
+            className="relative z-10 mt-8 flex gap-1.5"
+            aria-label={`Stage ${position + 1} of ${MAIN_PATH.length}`}
+          >
             {MAIN_PATH.map((s, i) => (
               <div
                 key={s}
                 title={STATES[s]}
-                className={`h-1.5 flex-1 ${
-                  i < position ? "bg-pen-blue" : i === position ? "bg-ink" : "bg-ground"
+                className={`h-2 flex-1 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                  i < position
+                    ? "bg-primary/40"
+                    : i === position
+                      ? "bg-primary"
+                      : "bg-surface-container-low"
                 }`}
               />
             ))}
           </div>
         )}
 
-        <div className="mt-4 border-t border-hairline p-4">
+        <div className="relative z-10 mt-8 rounded-2xl bg-surface px-6 py-5">
           <TransitionBar cycleId={cycle.id} offers={list} />
         </div>
       </header>

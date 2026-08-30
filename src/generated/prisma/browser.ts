@@ -38,6 +38,13 @@ export type Site = Prisma.SiteModel
  */
 export type CertificationCycle = Prisma.CertificationCycleModel
 /**
+ * Model PipelineStage
+ * A column on the sales board. Fully user-defined: sales teams name their own
+ * funnel. Deliberately NOT the same thing as CertificationCycle.state, which is
+ * the accredited lifecycle and must never be editable by staff.
+ */
+export type PipelineStage = Prisma.PipelineStageModel
+/**
  * Model FormTemplate
  * A form/document definition, editable in the app. Nothing about the shape of
  * the application, the audit report or any other long document is compiled in.

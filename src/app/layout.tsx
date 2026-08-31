@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
 /*
-  Brevo pairs Tomato Grotesk (display) with Inter (UI). Tomato Grotesk is not
-  licensed for redistribution, so headings use Space Grotesk — the same wide,
-  slightly mechanical grotesk register — and the body keeps Inter exactly.
+  The Registry's voice: Archivo for display — signage and document authority —
+  over Inter for UI, with Plex Mono for reference numbers and clause
+  citations, because a registry's vernacular is set in mono.
 */
 const inter = Inter({
   variable: "--font-inter",
@@ -13,10 +13,16 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-const grotesk = Space_Grotesk({
-  variable: "--font-grotesk",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -32,7 +38,7 @@ export const metadata: Metadata = {
 */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} h-full`}>
+    <html lang="en" className={`${inter.variable} ${archivo.variable} ${plexMono.variable} h-full`}>
       <body className="relative min-h-full overflow-x-hidden">{children}</body>
     </html>
   );

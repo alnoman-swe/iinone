@@ -269,6 +269,29 @@ test("indexation raises later years only", () => {
   assert.equal(f.years[2].total, 330); // year 2: 3 days x 110
 });
 
+test("no standards in scope yields a zero derivation with a warning, not a crash", () => {
+  const d = computeAudit(input({ schemes: [] }));
+  assert.equal(d.initial, 0);
+  assert.deepEqual(d.stages, { STAGE1: 0, STAGE2: 0, SURVEILLANCE: 0, RECERTIFICATION: 0 });
+  assert.ok(d.warnings.some((w) => w.includes("at least one")));
+});
+
+test("the annual maintenance fee is charged once per year, three times per cycle", () => {
+  const f = computeFees(computeAudit(input()), {
+    currency: "USD",
+    dayRate: 0,
+    travelDaysPerVisit: 0,
+    travelDayRate: 0,
+    expensesPerVisit: 0,
+    annualFee: 350,
+    applicationFee: 0,
+    certificateFee: 0,
+  });
+  // Years 1, 2 and 3 — year 3 holds both surveillance 2 and recertification
+  // but must not pay the annual fee twice.
+  assert.equal(f.total, 1050);
+});
+
 test("round05 rounds to the nearest half day", () => {
   assert.equal(round05(6.3), 6.5);
   assert.equal(round05(6.2), 6);

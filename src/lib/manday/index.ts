@@ -235,6 +235,15 @@ function split(initial: number): Record<AuditStage, number> {
  * the integrated-management-system reduction to the combined figure.
  */
 export function computeAudit(input: AuditInput): Derivation & { perScheme: Derivation[] } {
+  if (input.schemes.length === 0) {
+    return {
+      steps: [],
+      initial: 0,
+      stages: { STAGE1: 0, STAGE2: 0, SURVEILLANCE: 0, RECERTIFICATION: 0 },
+      warnings: ["No standard is in scope yet. Select at least one to compute a duration."],
+      perScheme: [],
+    };
+  }
   const perScheme = input.schemes.map((s) => computeScheme(input, s));
   const steps: Step[] = [];
   const warnings = perScheme.flatMap((d) => d.warnings);

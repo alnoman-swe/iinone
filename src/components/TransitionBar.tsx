@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Lock } from "lucide-react";
 import { moveCycle } from "@/app/actions";
 import type { State } from "@/lib/domain";
 
@@ -11,9 +12,15 @@ export type OfferView = {
   destructive?: boolean;
 };
 
+/*
+  The workflow rail. Actions you can take are buttons; actions that exist but
+  are gated show as locked chips with the reason beside them — a gate is
+  information, not an error, so it reads in slate rather than red.
+*/
 export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: OfferView[] }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const open = offers.filter((o) => !o.blockedBy);
   const blocked = offers.filter((o) => o.blockedBy);
 
   if (offers.length === 0) {
@@ -21,37 +28,34 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
   }
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex flex-wrap gap-2">
-        {offers.map((o) => (
-          <button
-            key={o.to}
-            className={`btn ${o.destructive ? "btn-danger" : o.blockedBy ? "btn-quiet" : ""}`}
-            disabled={!!o.blockedBy || pending}
-            onClick={() =>
-              start(async () => {
-                const result = await moveCycle(cycleId, o.to);
-                setError(result?.error ?? null);
-              })
-            }
-          >
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+      {open.map((o) => (
+        <button
+          key={o.to}
+          className={`btn btn-sm ${o.destructive ? "btn-danger" : ""}`}
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const result = await moveCycle(cycleId, o.to);
+              setError(result?.error ?? null);
+            })
+          }
+        >
+          {o.action}
+        </button>
+      ))}
+
+      {blocked.map((o) => (
+        <span key={o.to} className="inline-flex items-center gap-2 text-xs leading-tight">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-semibold text-faint">
+            <Lock size={11} strokeWidth={2.2} aria-hidden />
             {o.action}
-          </button>
-        ))}
-      </div>
+          </span>
+          <span className="max-w-52 text-muted">{o.blockedBy}</span>
+        </span>
+      ))}
 
-      {blocked.length > 0 && (
-        <ul className="space-y-1">
-          {blocked.map((o) => (
-            <li key={o.to} className="flex gap-2 text-xs leading-relaxed text-muted">
-              <span className="stamp shrink-0 pt-px">{o.action}</span>
-              <span className="text-pen-red">{o.blockedBy}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {error && <p className="text-xs text-pen-red">{error}</p>}
+      {error && <p className="w-full text-xs text-pen-red">{error}</p>}
     </div>
   );
 }

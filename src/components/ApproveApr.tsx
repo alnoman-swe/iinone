@@ -10,7 +10,7 @@ export function ApproveApr({ aprId }: { aprId: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       <button
-        className="btn"
+        className="btn btn-sm"
         disabled={pending}
         onClick={() =>
           start(async () => {

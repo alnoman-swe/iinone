@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { computeAudit, ADJUSTMENTS, TABLES } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, SchemeId } from "@/lib/manday/types";
 import { SCHEME_NAMES } from "@/lib/domain";
 import { saveApr } from "@/app/actions";
 import { Derivation } from "@/components/Derivation";
-import { fmtMoney, Tag } from "@/components/ui";
+import { fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
 
 const SCHEME_IDS = Object.keys(TABLES) as SchemeId[];
 
@@ -18,6 +18,7 @@ export function AprWorkbench({
   initialFees,
   status,
   canEdit,
+  actions,
 }: {
   cycleId: string;
   sites: { id: string; name: string; employees: number; isHeadOffice: boolean; temporary: boolean }[];
@@ -25,18 +26,20 @@ export function AprWorkbench({
   initialFees: FeeInput;
   status: string;
   canEdit: boolean;
+  /** Approval controls, rendered server-side and dropped into the summary bar. */
+  actions?: ReactNode;
 }) {
   const [input, setInput] = useState<AuditInput>({ ...initialInput, sites });
   const [fees, setFees] = useState<FeeInput>(initialFees);
   const [pending, start] = useTransition();
-  const [saved, setSaved] = useState(false);
+  const [state, setState] = useState<"clean" | "dirty" | "saved">("clean");
 
   const derivation = useMemo(() => computeAudit(input), [input]);
   const schedule = useMemo(() => computeFees(derivation, fees), [derivation, fees]);
 
   const patch = (p: Partial<AuditInput>) => {
     setInput((prev) => ({ ...prev, ...p }));
-    setSaved(false);
+    setState("dirty");
   };
 
   const toggleScheme = (id: SchemeId) =>
@@ -56,15 +59,70 @@ export function AprWorkbench({
   const save = () =>
     start(async () => {
       await saveApr(cycleId, input, fees);
-      setSaved(true);
+      setState("saved");
     });
 
   const reductions = ADJUSTMENTS.filter((a) => a.percent < 0);
   const increases = ADJUSTMENTS.filter((a) => a.percent > 0);
   const employees = sites.filter((s) => !s.temporary).reduce((n, s) => n + s.employees, 0);
+  const cycleDays = schedule.years.reduce((n, y) => n + y.mandays, 0);
+  const scope = input.schemes.map((s) => SCHEME_NAMES[s.scheme]).join(" + ");
+
+  const saveLabel = pending
+    ? "Saving…"
+    : status === "APPROVED"
+      ? "Save as new version"
+      : "Save draft";
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      {/*
+        The readout. Inputs run for two screens, so what the page is currently
+        saying — scope, days, money, and whether it is saved — rides along at
+        the top with the two buttons that act on it.
+      */}
+      <div className="no-print sticky top-24 z-10 lg:top-2 lg:col-span-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-outline-variant bg-surface-container/95 px-4 py-3 backdrop-blur-sm">
+          <div className="min-w-0 max-w-[22rem] flex-1">
+            <div className="eyebrow">In scope</div>
+            <div className="truncate text-sm font-medium">{scope || "No standards selected"}</div>
+            <div className="stamp">
+              {sites.length} site{sites.length === 1 ? "" : "s"} · {employees} employees ·{" "}
+              {input.shifts.count} shift{input.shifts.count === 1 ? "" : "s"}
+            </div>
+          </div>
+
+          {(
+            [
+              ["Initial audit", `${derivation.initial.toFixed(1)} d`, "Stage 1 + Stage 2"],
+              ["Three-year", `${cycleDays.toFixed(1)} d`, "All five visits"],
+              ["Cycle fee", fmtMoney(schedule.total, schedule.currency), "Before tax"],
+            ] as const
+          ).map(([label, value, note]) => (
+            <div key={label}>
+              <div className="eyebrow">{label}</div>
+              <div className="num text-base font-semibold">{value}</div>
+              <div className="stamp">{note}</div>
+            </div>
+          ))}
+
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {derivation.warnings.length > 0 && (
+              <Tag pen="amber">{derivation.warnings.length} to check</Tag>
+            )}
+            <Tag pen={STATUS_PEN[status] ?? "muted"}>{status}</Tag>
+            {state === "dirty" && <span className="text-xs text-pen-amber">Unsaved changes</span>}
+            {state === "saved" && <span className="text-xs text-pen-green">Saved</span>}
+            {canEdit && (
+              <button className="btn btn-sm" onClick={save} disabled={pending}>
+                {saveLabel}
+              </button>
+            )}
+            {actions}
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-6">
         <section className="panel">
           <div className="panel-head">
@@ -84,7 +142,7 @@ export function AprWorkbench({
                     checked={on}
                     disabled={!canEdit}
                     onChange={() => toggleScheme(id)}
-                    className="mt-0.5 accent-[#1d4e89]"
+                    className="mt-0.5 accent-primary"
                   />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium">{SCHEME_NAMES[id]}</span>
@@ -129,7 +187,7 @@ export function AprWorkbench({
                   checked={input.integrated}
                   disabled={!canEdit}
                   onChange={(e) => patch({ integrated: e.target.checked })}
-                  className="accent-[#1d4e89]"
+                  className="accent-primary"
                 />
                 <span className="text-sm font-medium">Combined (integrated) audit</span>
               </label>
@@ -143,7 +201,7 @@ export function AprWorkbench({
                     disabled={!canEdit}
                     value={input.integrationPercent ?? 20}
                     onChange={(e) => patch({ integrationPercent: Number(e.target.value) })}
-                    className="flex-1 accent-[#1d4e89]"
+                    className="flex-1 accent-primary"
                   />
                   <span className="num w-14 text-right text-sm">
                     −{input.integrationPercent ?? 20}%
@@ -214,7 +272,7 @@ export function AprWorkbench({
                 onChange={(e) =>
                   patch({ shifts: { ...input.shifts, identical: e.target.checked } })
                 }
-                className="accent-[#1d4e89]"
+                className="accent-primary"
               />
               <span className="text-sm">Identical activities and controls on every shift</span>
             </label>
@@ -238,7 +296,7 @@ export function AprWorkbench({
                         checked={input.adjustments.includes(a.code)}
                         disabled={!canEdit}
                         onChange={() => toggleAdjustment(a.code)}
-                        className="mt-0.5 accent-[#1d4e89]"
+                        className="mt-0.5 accent-primary"
                       />
                       <span className="flex-1">{a.label}</span>
                       <span className="num text-pen-blue">{a.percent}%</span>
@@ -258,7 +316,7 @@ export function AprWorkbench({
                         checked={input.adjustments.includes(a.code)}
                         disabled={!canEdit}
                         onChange={() => toggleAdjustment(a.code)}
-                        className="mt-0.5 accent-[#c2311f]"
+                        className="mt-0.5 accent-error"
                       />
                       <span className="flex-1">{a.label}</span>
                       <span className="num text-pen-red">+{a.percent}%</span>
@@ -298,7 +356,7 @@ export function AprWorkbench({
                   value={fees[key] ?? 0}
                   onChange={(e) => {
                     setFees({ ...fees, [key]: Number(e.target.value) });
-                    setSaved(false);
+                    setState("dirty");
                   }}
                 />
               </div>
@@ -307,7 +365,7 @@ export function AprWorkbench({
         </section>
       </div>
 
-      <div className="space-y-4 lg:sticky lg:top-[64px] lg:self-start">
+      <div className="space-y-4 lg:sticky lg:top-28 lg:self-start">
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Derivation</h2>
@@ -350,12 +408,11 @@ export function AprWorkbench({
         </section>
 
         {canEdit && (
-          <div className="flex items-center gap-3">
-            <button className="btn" onClick={save} disabled={pending}>
-              {pending ? "Saving…" : status === "APPROVED" ? "Save as new version" : "Save draft"}
-            </button>
-            {saved && <span className="text-sm text-pen-green">Saved.</span>}
-          </div>
+          <p className="help">
+            Saving keeps this a draft. The Scheme Manager approves it, and the proposal is then
+            generated from the approved figures — an approved programme is frozen, so a later edit
+            opens the next version.
+          </p>
         )}
       </div>
     </div>

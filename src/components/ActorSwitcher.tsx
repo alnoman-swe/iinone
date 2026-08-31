@@ -5,9 +5,11 @@ import { switchActor } from "@/app/actions";
 export function ActorSwitcher({
   actors,
   current,
+  className = "input h-10 min-h-0 w-48 cursor-pointer py-0 text-sm font-semibold",
 }: {
   actors: { id: string; name: string; roles: string }[];
   current: string;
+  className?: string;
 }) {
   return (
     <form action={switchActor}>
@@ -19,7 +21,7 @@ export function ActorSwitcher({
         name="actorId"
         defaultValue={current}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="input h-10 min-h-0 w-[190px] cursor-pointer py-0 text-sm font-semibold"
+        className={className}
       >
         {actors.map((a) => (
           <option key={a.id} value={a.id}>

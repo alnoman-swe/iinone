@@ -46,7 +46,7 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
     <div className="space-y-6">
       <Breadcrumb
         items={[
-          { href: "/", label: "Register" },
+          { href: "/register", label: "Register" },
           { label: cycle.organization.name },
         ]}
       />
@@ -55,7 +55,7 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="num text-xs tracking-[0.08em] text-on-surface-variant">
+              <span className="font-mono text-xs tracking-[0.08em] text-on-surface-variant">
                 {cycle.reference}
               </span>
               <Tag pen={cycle.state === "CERTIFIED" ? "green" : "blue"}>

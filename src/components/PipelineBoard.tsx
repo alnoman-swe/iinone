@@ -42,17 +42,28 @@ export type LeadView = {
 
 /*
   Colour discipline on this board: a pen belongs to the COLUMN, never to the
-  card. The rail across the top of each column is the only place the funnel is
-  coloured, so left-to-right reads as one gradient of intent. A card only earns
-  colour when something is wrong with it.
+  card. A card only earns colour when something is wrong with it.
+
+  Each column publishes its pen and its confidence as custom properties, and
+  the .lane rules in globals.css mix every surface in the column from those
+  two. So the board's chroma is the funnel's own arithmetic: nearly colourless
+  at a new enquiry, saturated once a deal is settled. See globals.css.
 */
 const PEN_VAR: Record<string, string> = {
   blue: "var(--color-pen-blue)",
   green: "var(--color-pen-green)",
   amber: "var(--color-pen-amber)",
   red: "var(--color-pen-red)",
-  muted: "var(--color-charcoal-300)",
+  muted: "var(--color-charcoal-500)",
 };
+
+/**
+ * How settled a column is, 0–1. Open columns run on win probability; won and
+ * lost both run at 1, because a lost deal is every bit as resolved as a won
+ * one and should read as firmly on the board.
+ */
+const confidence = (stage: BoardStage) =>
+  stage.kind === "OPEN" ? stage.probability / 100 : 1;
 
 const initials = (name: string) =>
   name
@@ -208,30 +219,30 @@ export function PipelineBoard({
                 const id = e.dataTransfer.getData("text/plain");
                 if (id) move(id, stage.id);
               }}
-              className={`flex w-[19rem] shrink-0 snap-start flex-col overflow-hidden rounded-xl border shadow-sm transition-colors duration-150 ${
-                hot
-                  ? "border-primary bg-secondary-container ring-2 ring-primary/20"
-                  : "border-charcoal-300 bg-charcoal-50"
-              }`}
+              style={
+                { "--pen": accent, "--conf": confidence(stage) } as React.CSSProperties
+              }
+              className={`lane w-[19rem] shrink-0 snap-start ${hot ? "lane-hot" : ""}`}
             >
-              {/* Signature: the funnel's own meter, painted across the column's top edge. */}
-              <div className="h-1 w-full bg-charcoal-200">
-                <div className="h-full" style={{ width: `${stage.probability}%`, background: accent }} />
+              {/* The gauge. Ruled in quarters; the fill stops on the stage's odds. */}
+              <div
+                className="lane-gauge"
+                role="img"
+                aria-label={`${stage.probability}% win probability`}
+              >
+                <i style={{ width: `${stage.kind === "OPEN" ? stage.probability : 100}%` }} />
               </div>
 
-              {/*
-                One line, identical height in every column and in every state —
-                so the tops of the board line up and the eye reads across, not
-                down. The detail behind each number is a tooltip, not a stack.
-              */}
+              {/* The detail behind each number is a tooltip, not a stack. */}
               <header
-                className="sticky top-0 z-10 flex items-baseline gap-2.5 border-b border-charcoal-300 bg-charcoal-100/95 px-3.5 py-3 backdrop-blur-sm"
+                className="lane-head"
                 title={
                   stage.kind === "OPEN"
                     ? `${fmtMoney(col.weighted)} weighted at ${stage.probability}% win probability`
                     : `${stage.probability}% win probability`
                 }
               >
+                <span className="lane-mark" aria-hidden />
                 <h2 className="min-w-0 truncate text-[0.8125rem] font-semibold tracking-tight">
                   {stage.name}
                 </h2>
@@ -255,11 +266,7 @@ export function PipelineBoard({
 
               <div className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 [max-height:min(68vh,44rem)]">
                 {col.leads.length === 0 ? (
-                  <p
-                    className={`m-1 flex-1 rounded-lg border border-dashed px-3 py-8 text-center text-xs ${
-                      hot ? "border-primary text-primary" : "border-charcoal-300 text-charcoal-500"
-                    }`}
-                  >
+                  <p className="lane-slot m-1 flex-1 px-3 py-8 text-center text-xs">
                     {hot ? "Drop to move here" : filtered ? "Nothing matches" : "Nothing here yet"}
                   </p>
                 ) : (
@@ -290,7 +297,7 @@ export function PipelineBoard({
               </div>
 
               {stage.guidance && (
-                <p className="border-t border-charcoal-300 bg-charcoal-100/60 px-3.5 py-2.5 text-xs leading-snug text-on-surface-variant">
+                <p className="lane-foot px-3.5 py-2.5 text-xs leading-snug text-on-surface-variant">
                   {stage.guidance}
                 </p>
               )}
@@ -344,11 +351,9 @@ function LeadCard({
       draggable={canEdit}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className={`group relative rounded-lg border bg-surface-container transition-[box-shadow,border-color,transform] duration-150 hover:-translate-y-px hover:border-forest-300 hover:shadow-md ${
-        stale ? "border-l-[3px] border-l-error border-outline-variant" : "border-outline-variant"
-      } ${dragging ? "opacity-40" : ""} ${canEdit ? "cursor-grab active:cursor-grabbing" : ""} ${
-        pending ? "opacity-60" : ""
-      }`}
+      className={`lead-card group relative ${stale ? "lead-card-stale" : ""} ${
+        dragging ? "opacity-40" : ""
+      } ${canEdit ? "cursor-grab active:cursor-grabbing" : ""} ${pending ? "opacity-60" : ""}`}
     >
       <div className="px-3.5 py-3">
         <div className="flex items-baseline justify-between gap-2">

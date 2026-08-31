@@ -1,11 +1,34 @@
 import Link from "next/link";
 import {
   Award,
+  Boxes,
   CalendarClock,
+  CalendarRange,
+  ClipboardCheck,
+  ClipboardList,
+  Compass,
   FileWarning,
+  Gauge,
+  Gavel,
+  Gem,
+  Handshake,
+  HardHat,
+  Inbox,
+  LayoutTemplate,
+  Leaf,
+  Lock,
   MapPinned,
   MoveRight,
+  PhoneCall,
+  ReceiptText,
+  Scale,
+  ScanSearch,
+  Server,
   ShieldCheck,
+  Stamp,
+  Users,
+  Wheat,
+  Workflow,
 } from "lucide-react";
 
 import { ROLES, SCHEME_NAMES, type Role } from "@/lib/domain";
@@ -18,17 +41,35 @@ import { TemplateBench } from "@/components/site/TemplateBench";
   ============================================================================
   The front door
   ============================================================================
-  The page has one argument and makes it four times, in four different ways,
-  without ever asking the reader to take it on faith:
+  The page has one argument and makes it five times, in five different ways,
+  without ever asking the reader to take it on faith. Each way is a numbered
+  exhibit, because this is a trade where an assessor reads a tabbed file and
+  expects to be told which tab they are on:
 
-    1. The pile   — five documents repeating one fact, and disagreeing.
-    2. The spine  — the eleven states everything else hangs off.
-    3. The engine — the real manday code, with its working shown.
-    4. The bench  — a form schema being edited into a different form.
+    01 The pile   — five documents repeating one fact, and disagreeing.
+    02 The spine  — the eleven states everything else hangs off.
+    03 The engine — the real manday code, with its working shown.
+    04 The relay  — one record, seven pairs of hands, nothing retyped.
+    05 The bench  — a form schema being edited into a different form.
+
+  Colour is the filing system. Every exhibit sets `--accent` once and its
+  plate, badges, rule and card edges all read it: forest for the cycle, mint
+  for the instrument, iris for the review side of the trade, brass for the
+  paperwork. Brass is the certificate's own metal and is rationed to two
+  places — the seal at the end, and the last inch of the cycle rail.
 
   Paper is cream and white. The engine is deep forest. That single cut is the
   page's whole visual thesis: documents on one side, the machine on the other.
 */
+
+/* Ink per exhibit. Named so the sections read as a filing system, not a palette. */
+const INK = {
+  cycle: "var(--color-forest-800)",
+  instrument: "var(--color-mint-300)",
+  review: "var(--color-iris-500)",
+  paper: "var(--color-brass-700)",
+  drift: "var(--color-error)",
+} as const;
 
 export default function LandingPage() {
   return (
@@ -52,28 +93,57 @@ export default function LandingPage() {
 
 /* -------------------------------------------------------------------------- */
 
+/* The tab at the head of every exhibit: its number, its name, its ink. */
+function Plate({ n, name }: { n: string; name: string }) {
+  return (
+    <span className="site-plate">
+      <span className="site-plate-num">{n}</span>
+      {name}
+    </span>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface/90 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      {/* The file's edge: the four inks, in the order the page uses them. */}
+      <div
+        className="h-px w-full"
+        style={{
+          background: `linear-gradient(to right, ${INK.cycle}, ${INK.review} 38%, ${INK.paper} 68%, var(--color-brass-300))`,
+        }}
+        aria-hidden
+      />
+
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5 rounded-lg outline-offset-4">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary font-display text-xs font-bold tracking-tight text-on-primary transition-colors duration-200 group-hover:bg-forest-900">
-            IIN
+          <span className="site-seal h-9 w-9" style={{ "--seal-face": "#012b18" } as React.CSSProperties}>
+            <span className="font-display text-[0.5625rem] font-bold tracking-tight text-mint-300">
+              IIN
+            </span>
           </span>
           <span className="font-display text-[0.9375rem] font-semibold tracking-tight">IINONE</span>
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex">
           {[
-            ["#spine", "The cycle"],
-            ["#engine", "Manday engine"],
-            ["#bench", "Templates"],
-          ].map(([href, label]) => (
+            ["#spine", "The cycle", INK.cycle],
+            ["#engine", "Manday engine", INK.review],
+            ["#bench", "Templates", INK.paper],
+          ].map(([href, label, ink]) => (
             <a
               key={href}
               href={href}
-              className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted transition-colors duration-150 hover:bg-charcoal-100 hover:text-ink"
+              style={{ "--accent": ink } as React.CSSProperties}
+              className="group flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold text-muted transition-colors duration-150 hover:bg-charcoal-100 hover:text-ink"
             >
+              <span
+                className="h-1.5 w-1.5 rounded-full transition-transform duration-200 group-hover:scale-150"
+                style={{ background: "var(--accent)" }}
+                aria-hidden
+              />
               {label}
             </a>
           ))}
@@ -89,6 +159,20 @@ function SiteHeader() {
 
 /* -------------------------------------------------------------------------- */
 
+/*
+  The six schemes the engine ships duration tables for, each with the discipline
+  it belongs to. The icon is the discipline; the mono line is the clause. In
+  this trade the clause reference is the proof, so it is never abbreviated away.
+*/
+const SCHEMES: { id: keyof typeof TABLES; Icon: typeof Leaf; ink: string }[] = [
+  { id: "ISO9001", Icon: Gem, ink: "var(--color-forest-800)" },
+  { id: "ISO14001", Icon: Leaf, ink: "var(--color-forest-600)" },
+  { id: "ISO45001", Icon: HardHat, ink: "var(--color-warning)" },
+  { id: "ISO22000", Icon: Wheat, ink: "var(--color-brass-700)" },
+  { id: "ISO27001", Icon: Lock, ink: "var(--color-iris-500)" },
+  { id: "ISO20000", Icon: Server, ink: "var(--color-charcoal-700)" },
+];
+
 function Hero() {
   return (
     <section className="relative overflow-hidden px-6 pb-20 pt-16 sm:pt-24">
@@ -96,6 +180,17 @@ function Hero() {
       <div
         className="aura site-drift absolute -right-56 top-40 h-[30rem] w-[30rem] bg-cream-300/80"
         style={{ animationDelay: "-11s" }}
+        aria-hidden
+      />
+      {/* The review side of the trade, present as a colour before it is a section. */}
+      <div
+        className="aura site-drift absolute -right-24 -top-56 h-[26rem] w-[26rem] bg-iris-100"
+        style={{ animationDelay: "-6s", opacity: 0.75 }}
+        aria-hidden
+      />
+      <div
+        className="site-vellum pointer-events-none absolute inset-0 opacity-40"
+        style={{ maskImage: "radial-gradient(70% 60% at 50% 30%, black, transparent)" }}
         aria-hidden
       />
 
@@ -107,7 +202,7 @@ function Hero() {
           <br className="hidden sm:block" /> certification cycle.
         </h1>
 
-        <div className="mt-7 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="mt-7 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <div>
             <p className="max-w-2xl text-lg leading-relaxed text-muted">
               Lead to certificate, in one place. The application, the audit programme, the priced
@@ -127,29 +222,36 @@ function Hero() {
             </div>
           </div>
 
-          {/*
-            The duration tables the engine ships with, named by the document
-            they came from. In this trade the clause reference is the proof.
-          */}
+          {/* The duration tables the engine ships with, named by the document they came from. */}
           <div className="lg:border-l lg:border-outline-variant lg:pl-8">
             <p className="site-eyebrow text-muted">Duration tables included</p>
-            <dl className="mt-3">
-              {(Object.keys(TABLES) as (keyof typeof TABLES)[]).map((id) => (
+            <dl className="mt-3.5 space-y-2">
+              {SCHEMES.map(({ id, Icon, ink }) => (
                 <div
                   key={id}
-                  className="flex items-baseline justify-between gap-3 border-b border-outline-variant py-1.5 last:border-0"
+                  style={{ "--accent": ink } as React.CSSProperties}
+                  className="flex items-center gap-3"
                 >
+                  <span className="site-badge site-badge-sm">
+                    <Icon size={14} strokeWidth={2.2} aria-hidden />
+                  </span>
                   <dt className="text-[0.8125rem] font-semibold text-ink">{SCHEME_NAMES[id]}</dt>
-                  <dd className="site-clause whitespace-nowrap text-muted">
+                  <dd className="site-clause ml-auto whitespace-nowrap text-muted">
                     {TABLES[id].rule.replace("IAF ", "")}
                   </dd>
                 </div>
               ))}
             </dl>
+            <p className="site-clause mt-3 border-t border-outline-variant pt-2.5 text-muted">
+              {SCHEMES.length} schemes · {Object.values(TABLES).reduce((n, t) => n + t.bands.length, 0)} bands ·
+              every one cited
+            </p>
           </div>
         </div>
 
-        <div className="mt-14 max-w-4xl">
+        <div className="mt-14 max-w-4xl" style={{ "--accent": INK.drift } as React.CSSProperties}>
+          <Plate n="01" name="The pile" />
+          <div className="site-accent-rule mt-3.5 mb-5" aria-hidden />
           <RetypeStage />
         </div>
 
@@ -168,64 +270,95 @@ function Hero() {
 /*
   The eleven states of `MAIN_PATH`, each paired with the artefact it leaves
   behind. The numbering is not decoration: this is an ordered process and an
-  assessor will ask what came out of each step.
+  assessor will ask what came out of each step. The icon is the act, not the
+  document — what a person physically does at that state.
 */
-const STAGES: { state: string; makes: string }[] = [
-  { state: "Lead", makes: "Enquiry, owner, estimated value" },
-  { state: "Application", makes: "Application form, filled from a template" },
-  { state: "Application review", makes: "Scope and competence check, recorded" },
-  { state: "Audit programme (APR)", makes: "Mandays per stage, with the derivation" },
-  { state: "Proposal", makes: "Priced three-year schedule" },
-  { state: "Contracted", makes: "Acceptance, on the record" },
-  { state: "Stage 1 audit", makes: "Readiness report and site sample" },
-  { state: "Stage 2 audit", makes: "Audit report, findings graded" },
-  { state: "Technical review", makes: "Independent review by someone who did not audit" },
-  { state: "Certification decision", makes: "Decision record and its basis" },
-  { state: "Certified", makes: "Certificate, plus a multi-site annex" },
+const STAGES: { state: string; makes: string; Icon: typeof Inbox }[] = [
+  { state: "Lead", makes: "Enquiry, owner, estimated value", Icon: Inbox },
+  { state: "Application", makes: "Application form, filled from a template", Icon: ClipboardList },
+  { state: "Application review", makes: "Scope and competence check, recorded", Icon: ScanSearch },
+  { state: "Audit programme (APR)", makes: "Mandays per stage, with the derivation", Icon: CalendarRange },
+  { state: "Proposal", makes: "Priced three-year schedule", Icon: ReceiptText },
+  { state: "Contracted", makes: "Acceptance, on the record", Icon: Handshake },
+  { state: "Stage 1 audit", makes: "Readiness report and site sample", Icon: Compass },
+  { state: "Stage 2 audit", makes: "Audit report, findings graded", Icon: ClipboardCheck },
+  { state: "Technical review", makes: "Independent review by someone who did not audit", Icon: Scale },
+  { state: "Certification decision", makes: "Decision record and its basis", Icon: Gavel },
+  { state: "Certified", makes: "Certificate, plus a multi-site annex", Icon: Award },
 ];
 
 function Spine() {
   return (
-    <section id="spine" className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20">
+    <section
+      id="spine"
+      className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20"
+      style={{ "--accent": INK.cycle } as React.CSSProperties}
+    >
       <div className="mx-auto max-w-3xl">
-        <p className="site-eyebrow text-forest-800">The spine</p>
-        <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
+        <Plate n="02" name="The spine" />
+        <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
           Eleven states, one thread.
         </h2>
-        <p className="mt-4 text-lg leading-relaxed text-muted">
-          Everything a certification body produces belongs to a cycle. There is no proposals system
-          to reconcile against an audits system, because there is only the cycle and the things
-          hanging off it.
+        <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
+        <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
+          <Workflow size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-forest-800" aria-hidden />
+          <span>
+            Everything a certification body produces belongs to a cycle. There is no proposals
+            system to reconcile against an audits system, because there is only the cycle and the
+            things hanging off it.
+          </span>
         </p>
 
-        <ol className="relative mt-12 pl-10">
-          {/* The rail draws itself down the page as you read. */}
+        <ol className="relative mt-12 pl-14">
+          {/*
+            The rail draws itself down the page as you read, and changes colour
+            with the record's standing: grey while it is an enquiry, forest once
+            it is being audited, brass at the certificate.
+          */}
           <span
-            className="site-rail-y absolute bottom-4 left-[0.6875rem] top-2 w-px bg-forest-300"
+            className="site-rail-y site-rail-cycle absolute bottom-5 left-[1.0625rem] top-3 w-[2px] rounded-full"
             aria-hidden
           />
 
-          {STAGES.map((s, i) => (
-            <li
-              key={s.state}
-              className="site-rise relative pb-6 last:pb-0"
-              style={{ "--i": i } as React.CSSProperties}
-            >
-              <span
-                className="absolute -left-10 top-1 flex h-6 w-6 items-center justify-center rounded-full border border-forest-300 bg-surface-container text-[0.625rem] font-semibold text-forest-800"
-                style={{ fontFamily: "var(--font-mono)" }}
-                aria-hidden
+          {STAGES.map((s, i) => {
+            const last = i === STAGES.length - 1;
+            return (
+              <li
+                key={s.state}
+                className="site-rise relative pb-7 last:pb-0"
+                style={
+                  {
+                    "--i": i,
+                    "--accent": last ? "var(--color-brass-700)" : INK.cycle,
+                  } as React.CSSProperties
+                }
               >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="font-display text-base font-semibold text-ink">{s.state}</h3>
-              <p className="mt-0.5 text-sm leading-relaxed text-muted">{s.makes}</p>
-            </li>
-          ))}
+                <span
+                  className="site-badge site-badge-sm absolute -left-14 top-0 rounded-full"
+                  aria-hidden
+                >
+                  <s.Icon size={14} strokeWidth={2.2} />
+                </span>
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    className="site-clause font-semibold"
+                    style={{ color: "var(--accent)" }}
+                    aria-hidden
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="font-display text-base font-semibold text-ink">{s.state}</h3>
+                </div>
+                <p className="mt-0.5 text-sm leading-relaxed text-muted">{s.makes}</p>
+              </li>
+            );
+          })}
         </ol>
 
-        <div className="mt-10 flex items-start gap-3 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
-          <CalendarClock size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-forest-800" aria-hidden />
+        <div className="mt-10 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
+          <span className="site-badge shrink-0 bg-surface-container">
+            <CalendarClock size={18} strokeWidth={2.2} aria-hidden />
+          </span>
           <p className="text-sm leading-relaxed text-forest-900">
             Then it loops: surveillance at twelve and twenty-four months, recertification before the
             third anniversary. The dates are computed from the Stage 2 end date, not typed into a
@@ -241,17 +374,31 @@ function Spine() {
 
 function Engine() {
   return (
-    <section id="engine" className="site-machine scroll-mt-20 px-6 py-20">
+    <section
+      id="engine"
+      className="site-machine site-grid scroll-mt-20 px-6 py-20"
+      style={{ "--accent": INK.instrument } as React.CSSProperties}
+    >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <p className="site-eyebrow text-mint-300">The manday engine</p>
-          <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
+          <span
+            className="site-plate"
+            style={{ background: "rgb(192 255 165 / 0.1)", borderColor: "rgb(192 255 165 / 0.3)" }}
+          >
+            <span className="site-plate-num text-forest-900">03</span>
+            The engine
+          </span>
+          <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
             The number that shows its working.
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-forest-300">
-            Audit duration is where a certification body loses money and loses findings. Move the
-            dials. Every line below is produced by the same code that prices a real proposal, and
-            every line cites the mandatory document it came from.
+          <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
+          <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-forest-300">
+            <Gauge size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-mint-300" aria-hidden />
+            <span>
+              Audit duration is where a certification body loses money and loses findings. Move the
+              dials. Every line below is produced by the same code that prices a real proposal, and
+              every line cites the mandatory document it came from.
+            </span>
           </p>
         </div>
 
@@ -259,10 +406,13 @@ function Engine() {
           <DerivationMachine />
         </div>
 
-        <p className="site-clause mt-4 leading-relaxed text-forest-300">
-          Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019. Unverified
-          tables say so, in the derivation and on the proposal, until someone signs them off against
-          a controlled copy.
+        <p className="site-clause mt-4 flex items-start gap-2 leading-relaxed text-forest-300">
+          <ShieldCheck size={14} strokeWidth={2.2} className="mt-px shrink-0 text-mint-300" aria-hidden />
+          <span>
+            Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019. Unverified
+            tables say so, in the derivation and on the proposal, until someone signs them off
+            against a controlled copy.
+          </span>
         </p>
       </div>
     </section>
@@ -271,14 +421,14 @@ function Engine() {
 
 /* -------------------------------------------------------------------------- */
 
-const HANDS: { role: Role; does: string }[] = [
-  { role: "SALES", does: "Takes the enquiry" },
-  { role: "APP_REVIEWER", does: "Checks scope and competence" },
-  { role: "SCHEME_MANAGER", does: "Sets the audit programme" },
-  { role: "AUDITOR", does: "Audits and raises findings" },
-  { role: "TECHNICAL_REVIEWER", does: "Reviews the evidence" },
-  { role: "DECISION_MAKER", does: "Grants or refuses" },
-  { role: "ADMIN", does: "Issues the certificate" },
+const HANDS: { role: Role; does: string; Icon: typeof Inbox }[] = [
+  { role: "SALES", does: "Takes the enquiry", Icon: PhoneCall },
+  { role: "APP_REVIEWER", does: "Checks scope and competence", Icon: ScanSearch },
+  { role: "SCHEME_MANAGER", does: "Sets the audit programme", Icon: CalendarRange },
+  { role: "AUDITOR", does: "Audits and raises findings", Icon: ClipboardCheck },
+  { role: "TECHNICAL_REVIEWER", does: "Reviews the evidence", Icon: Scale },
+  { role: "DECISION_MAKER", does: "Grants or refuses", Icon: Gavel },
+  { role: "ADMIN", does: "Issues the certificate", Icon: Stamp },
 ];
 
 /* One record, seven pairs of hands. The highlight walks the row on a loop. */
@@ -287,16 +437,24 @@ function Relay() {
   const total = HANDS.length * step;
 
   return (
-    <section className="border-t border-outline-variant px-6 py-20">
+    <section
+      className="border-t border-outline-variant px-6 py-20"
+      style={{ "--accent": INK.review } as React.CSSProperties}
+    >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <p className="site-eyebrow text-forest-800">Impartiality</p>
-          <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
+          <Plate n="04" name="The relay" />
+          <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
             Seven pairs of hands. Nothing retyped between them.
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-muted">
-            ISO 17021 will not let the auditor decide, or the salesperson review. The record moves;
-            the facts do not change on the way. Every hand-off is stamped with who did it and when.
+          <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
+          <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
+            <Users size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-iris-500" aria-hidden />
+            <span>
+              ISO 17021 will not let the auditor decide, or the salesperson review. The record
+              moves; the facts do not change on the way. Every hand-off is stamped with who did it
+              and when.
+            </span>
           </p>
         </div>
 
@@ -304,12 +462,12 @@ function Relay() {
           {HANDS.map((h, i) => (
             <li
               key={h.role}
-              className="panel relative overflow-hidden px-4 py-4"
+              className="panel site-card relative overflow-hidden px-4 py-4"
               style={{ "--i": i } as React.CSSProperties}
             >
               {/* The record, passing through. */}
               <span
-                className="pointer-events-none absolute inset-0 bg-secondary-container"
+                className="pointer-events-none absolute inset-0 bg-iris-100"
                 style={{
                   animation: `relay ${total}s linear ${i * step}s infinite`,
                   opacity: 0,
@@ -317,8 +475,15 @@ function Relay() {
                 aria-hidden
               />
               <div className="relative">
-                <span className="site-clause text-muted">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-1 font-display text-sm font-semibold text-ink">
+                <div className="flex items-center gap-2.5">
+                  <span className="site-badge site-badge-sm">
+                    <h.Icon size={14} strokeWidth={2.2} aria-hidden />
+                  </span>
+                  <span className="site-clause ml-auto text-muted">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 className="mt-2.5 font-display text-sm font-semibold text-ink">
                   {ROLES[h.role]}
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{h.does}</p>
@@ -326,8 +491,8 @@ function Relay() {
             </li>
           ))}
 
-          <li className="flex items-center gap-3 rounded-xl border border-dashed border-outline-variant px-4 py-4">
-            <ShieldCheck size={18} strokeWidth={2.2} className="shrink-0 text-forest-800" aria-hidden />
+          <li className="flex items-start gap-3 rounded-xl border border-dashed border-iris-400/50 bg-iris-100/40 px-4 py-4">
+            <ShieldCheck size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-iris-500" aria-hidden />
             <p className="text-sm leading-relaxed text-muted">
               The audit log records every transition, so the trail exists before an assessor asks
               for it.
@@ -343,17 +508,30 @@ function Relay() {
 
 function Bench() {
   return (
-    <section id="bench" className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20">
+    <section
+      id="bench"
+      className="site-vellum scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20"
+      style={{ "--accent": INK.paper } as React.CSSProperties}
+    >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <p className="site-eyebrow text-forest-800">Templates</p>
-          <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
+          <Plate n="05" name="The bench" />
+          <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
             Change the form without changing the software.
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-muted">
-            Every form and every document in IINONE is a schema held in the database and drawn by
-            one renderer. Edit the template on the left; the form on the right is already different.
-            Tick the shift question and watch a field that nobody coded appear.
+          <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
+          <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
+            <LayoutTemplate
+              size={20}
+              strokeWidth={2.2}
+              className="mt-1.5 shrink-0 text-brass-700"
+              aria-hidden
+            />
+            <span>
+              Every form and every document in IINONE is a schema held in the database and drawn by
+              one renderer. Edit the template on the left; the form on the right is already
+              different. Tick the shift question and watch a field that nobody coded appear.
+            </span>
           </p>
         </div>
 
@@ -370,21 +548,25 @@ function Bench() {
 const REST = [
   {
     Icon: CalendarClock,
+    ink: "var(--color-forest-800)",
     title: "Surveillance that chases itself",
     body: "Due dates derive from the Stage 2 end date. The register shows what is overdue before the client does.",
   },
   {
     Icon: FileWarning,
+    ink: "var(--color-error)",
     title: "Findings with a clock on them",
     body: "Major, minor and OFI, each with its response, evidence and closure — and the ones still open on the front page.",
   },
   {
     Icon: MapPinned,
+    ink: "var(--color-iris-500)",
     title: "Multi-site, without a mode switch",
     body: "Add a second site and the sample size, the duration and the certificate annex all change on their own.",
   },
   {
     Icon: Award,
+    ink: "var(--color-brass-700)",
     title: "Certificates printed, not pasted",
     body: "The certificate and its site annex render from the cycle. Nothing is transcribed into a Word template.",
   },
@@ -393,18 +575,27 @@ const REST = [
 function Rest() {
   return (
     <section className="border-t border-outline-variant px-6 py-20">
-      <div className="mx-auto grid max-w-6xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {REST.map((f, i) => (
-          <div
-            key={f.title}
-            className="site-rise panel panel-interactive px-5 py-5"
-            style={{ "--i": i } as React.CSSProperties}
-          >
-            <f.Icon size={20} strokeWidth={2.2} className="text-forest-800" aria-hidden />
-            <h3 className="mt-3 font-display text-base font-semibold text-ink">{f.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
-          </div>
-        ))}
+      <div className="mx-auto max-w-6xl">
+        <p className="site-eyebrow flex items-center gap-2 text-muted">
+          <Boxes size={14} strokeWidth={2.2} aria-hidden />
+          Also in the box
+        </p>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {REST.map((f, i) => (
+            <div
+              key={f.title}
+              className="site-rise panel site-card px-5 py-5"
+              style={{ "--i": i, "--accent": f.ink } as React.CSSProperties}
+            >
+              <span className="site-badge">
+                <f.Icon size={19} strokeWidth={2.2} aria-hidden />
+              </span>
+              <h3 className="mt-3.5 font-display text-base font-semibold text-ink">{f.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -412,20 +603,33 @@ function Rest() {
 
 /* -------------------------------------------------------------------------- */
 
+/*
+  The close. A certification body's one premium object is the certificate it
+  issues, so the page ends on its seal — the only place, with the last inch of
+  the cycle rail, where the brass is spent.
+*/
 function Closing() {
   return (
     <section className="px-6 pb-20">
-      <div className="site-machine site-grid mx-auto max-w-6xl rounded-2xl px-8 py-14 text-center">
-        <h2 className="mx-auto max-w-2xl font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
-          Open it with the seed data and click through a full cycle.
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-forest-300">
-          Switch roles in the header to see the impartiality rules bite. Nothing is behind a form.
-        </p>
-        <Link href="/register" className="btn btn-lg btn-invert mt-8">
-          Open the register
-          <MoveRight size={18} strokeWidth={2.4} aria-hidden />
-        </Link>
+      <div className="site-machine site-grid relative mx-auto max-w-6xl overflow-hidden rounded-2xl px-8 py-16 text-center">
+        <div className="relative mx-auto flex max-w-2xl flex-col items-center">
+          <span className="site-seal h-20 w-20">
+            <Stamp size={26} strokeWidth={1.8} className="text-brass-300" aria-hidden />
+          </span>
+
+          <p className="site-eyebrow site-foil mt-6">Seeded, unlocked, nothing behind a form</p>
+
+          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
+            Open it with the seed data and click through a full cycle.
+          </h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-forest-300">
+            Switch roles in the header to see the impartiality rules bite.
+          </p>
+          <Link href="/register" className="btn btn-lg btn-invert mt-8">
+            Open the register
+            <MoveRight size={18} strokeWidth={2.4} aria-hidden />
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -439,7 +643,8 @@ function SiteFooter() {
         <span className="site-clause text-muted">
           Certification lifecycle management · ISO/IEC 17021-1
         </span>
-        <span className="site-clause ml-auto rounded-xs bg-secondary-container px-2 py-1 font-semibold text-forest-900">
+        <span className="site-clause ml-auto flex items-center gap-1.5 rounded-xs bg-warning-container px-2 py-1 font-semibold text-on-warning-container">
+          <FileWarning size={12} strokeWidth={2.4} aria-hidden />
           Prototype — no authentication
         </span>
       </div>

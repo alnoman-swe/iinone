@@ -41,6 +41,10 @@ export function computeFees(d: Derivation, f: FeeInput): FeeSchedule {
   const index = (year: number) =>
     Math.pow(1 + (f.annualIncreasePercent ?? 0) / 100, year - 1);
 
+  // Annual = once per calendar year, even when a year holds two visits
+  // (year 3 has both surveillance 2 and the recertification audit).
+  const annualCharged = new Set<number>();
+
   const years = SCHEDULE.map((row) => {
     const mandays = d.stages[row.stage];
     const rate = f.dayRate * index(row.year);
@@ -65,7 +69,8 @@ export function computeFees(d: Derivation, f: FeeInput): FeeSchedule {
     if (row.stage === "STAGE2" && f.certificateFee > 0) {
       lines.push({ label: "Certificate issue", qty: 1, unit: f.certificateFee, amount: f.certificateFee });
     }
-    if (row.stage !== "STAGE1" && f.annualFee > 0) {
+    if (row.stage !== "STAGE1" && f.annualFee > 0 && !annualCharged.has(row.year)) {
+      annualCharged.add(row.year);
       lines.push({ label: "Annual maintenance fee", qty: 1, unit: f.annualFee, amount: f.annualFee });
     }
 

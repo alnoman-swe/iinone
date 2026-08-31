@@ -95,7 +95,7 @@ export default async function PipelinePage() {
       {!canEdit && (
         <Callout tone="warn" title="Read-only board">
           You are signed in without a Business Development or administrator role. Switch role in the
-          header to move leads.
+          sidebar to move leads.
         </Callout>
       )}
 

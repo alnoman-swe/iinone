@@ -58,25 +58,12 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted">
-          Every figure below is derived, not typed. Change an input and the trace on the right
-          rebuilds itself, each step stamped with the clause that produced it.
-        </p>
-        {latest && (
-          <div className="flex items-center gap-2">
-            <Tag pen={latest.status === "APPROVED" ? "green" : "muted"}>
-              v{latest.version} {latest.status}
-            </Tag>
-            {latest.approvedBy && (
-              <span className="stamp">
-                {latest.approvedBy.name} · {fmtDate(latest.approvedAt)}
-              </span>
-            )}
-            {latest.status === "DRAFT" && <ApproveApr aprId={latest.id} />}
-          </div>
-        )}
-      </div>
+      <p className="max-w-3xl text-sm leading-relaxed text-muted">
+        <span className="font-medium text-ink">Step 2 of the cycle.</span> Set the standards, sites
+        and factors on the left; the audit days, the three-year visit plan and the fee schedule on
+        the right are derived from them, never typed, each step stamped with the IAF clause behind
+        it. Approve it and the proposal is built from these figures.
+      </p>
 
       <AprWorkbench
         cycleId={cycle.id}
@@ -85,6 +72,17 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
         initialFees={latest ? JSON.parse(latest.feeInput) : DEFAULT_FEES}
         status={latest?.status ?? "NOT STARTED"}
         canEdit={canEdit}
+        actions={
+          latest && (
+            <>
+              <span className="stamp">
+                v{latest.version}
+                {latest.approvedBy && ` · ${latest.approvedBy.name} · ${fmtDate(latest.approvedAt)}`}
+              </span>
+              {latest.status === "DRAFT" && <ApproveApr aprId={latest.id} />}
+            </>
+          )
+        }
       />
 
       {cycle.aprs.length > 1 && (

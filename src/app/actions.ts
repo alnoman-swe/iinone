@@ -95,7 +95,26 @@ export async function moveCycle(cycleId: string, to: State) {
   await prisma.certificationCycle.update({ where: { id: cycleId }, data: { state: to } });
   await log(cycleId, `Moved to ${to}`, cycle.state, to);
 
-  if (to === "CERTIFIED" && !cycle.certificate) await issueCertificate(cycleId);
+  if (to === "CERTIFIED") {
+    if (!cycle.certificate) {
+      await issueCertificate(cycleId);
+    } else if (cycle.state === "RECERTIFICATION") {
+      // Granting recertification starts a fresh three-year cycle: new decision
+      // date, new expiry, certificate reissued as the next version.
+      const decisionDate = new Date();
+      const expiryDate = expiryOf(decisionDate);
+      await prisma.certificate.updateMany({
+        where: { cycleId },
+        data: { status: "ACTIVE", issueDate: decisionDate, expiryDate, version: { increment: 1 } },
+      });
+      await prisma.certificationCycle.update({
+        where: { id: cycleId },
+        data: { decisionDate, expiryDate },
+      });
+    } else if (cycle.state === "SUSPENDED") {
+      await prisma.certificate.updateMany({ where: { cycleId }, data: { status: "ACTIVE" } });
+    }
+  }
   if (to === "SUSPENDED" || to === "WITHDRAWN") {
     await prisma.certificate.updateMany({ where: { cycleId }, data: { status: to } });
   }
@@ -567,7 +586,8 @@ export async function addFinding(auditEventId: string, formData: FormData) {
     prisma.finding.count({ where: { auditEventId } }),
     prisma.auditEvent.findUniqueOrThrow({ where: { id: auditEventId } }),
   ]);
-  const prefix = event.type === "STAGE1" ? "S1" : event.type === "STAGE2" ? "S2" : "SV";
+  const prefix =
+    { STAGE1: "S1", STAGE2: "S2", RECERTIFICATION: "RC" }[event.type] ?? "SV";
 
   await prisma.finding.create({
     data: {

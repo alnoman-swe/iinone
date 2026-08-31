@@ -69,7 +69,7 @@ export function SchemaForm({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-16 lg:self-start">
+      <aside className="lg:sticky lg:top-4 lg:self-start">
         <div className="panel">
           <div className="panel-head">
             <span className="eyebrow">Sections</span>

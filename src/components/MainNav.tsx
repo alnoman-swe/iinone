@@ -2,37 +2,95 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  BookMarked,
+  CalendarClock,
+  Flag,
+  LayoutTemplate,
+  Milestone,
+  SquareKanban,
+} from "lucide-react";
 
-const LINKS = [
-  ["/register", "Register"],
-  ["/pipeline", "Pipeline"],
-  ["/schedule", "Surveillance"],
-  ["/findings", "Findings"],
-  ["/forms", "Templates"],
-] as const;
+type NavLink = {
+  href: string;
+  label: string;
+  icon: typeof BookMarked;
+  also: string[];
+};
 
-export function MainNav() {
+const GROUPS: { label: string; links: NavLink[] }[] = [
+  {
+    label: "Operations",
+    links: [
+      // `also` lists extra path prefixes a link claims for wayfinding.
+      { href: "/register", label: "Register", icon: BookMarked, also: ["/cycles"] },
+      { href: "/pipeline", label: "Pipeline", icon: SquareKanban, also: [] },
+      { href: "/schedule", label: "Surveillance", icon: CalendarClock, also: [] },
+      { href: "/findings", label: "Findings", icon: Flag, also: [] },
+    ],
+  },
+  {
+    label: "Configuration",
+    links: [
+      { href: "/forms", label: "Templates", icon: LayoutTemplate, also: [] },
+      { href: "/pipeline/stages", label: "Pipeline stages", icon: Milestone, also: [] },
+    ],
+  },
+];
+
+function useActiveHref() {
   const pathname = usePathname();
+  // Longest matching prefix wins, so /pipeline/stages beats /pipeline.
+  let best = "";
+  for (const g of GROUPS)
+    for (const l of g.links)
+      for (const p of [l.href, ...l.also])
+        if ((pathname === p || pathname.startsWith(p + "/")) && p.length > best.length)
+          best = l.href;
+  return best;
+}
 
-  return (
-    <nav className="flex items-center gap-1 overflow-x-auto">
-      {LINKS.map(([href, label]) => {
-        const active = href === "/register" ? pathname === "/register" : pathname.startsWith(href);
-        return (
+/** The spine's nav. `horizontal` is the compact mobile strip. */
+export function MainNav({ horizontal = false }: { horizontal?: boolean }) {
+  const active = useActiveHref();
+
+  if (horizontal)
+    return (
+      <nav className="flex items-center gap-1 overflow-x-auto">
+        {GROUPS.flatMap((g) => g.links).map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
-            aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150 ${
-              active
-                ? "bg-secondary-container text-on-secondary-container"
-                : "text-on-surface-variant hover:bg-charcoal-100 hover:text-on-surface"
-            }`}
+            aria-current={active === href ? "page" : undefined}
+            className="spine-link shrink-0"
           >
+            <Icon size={15} strokeWidth={2} aria-hidden />
             {label}
           </Link>
-        );
-      })}
+        ))}
+      </nav>
+    );
+
+  return (
+    <nav className="flex flex-col gap-6 px-3">
+      {GROUPS.map((group) => (
+        <div key={group.label}>
+          <p className="spine-group mb-2">{group.label}</p>
+          <div className="flex flex-col gap-0.5">
+            {group.links.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active === href ? "page" : undefined}
+                className="spine-link"
+              >
+                <Icon size={16} strokeWidth={2} aria-hidden />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 }

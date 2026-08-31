@@ -54,9 +54,9 @@ export default async function PipelinePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sales pipeline"
-        title={`${totals.openCount} open lead${totals.openCount === 1 ? "" : "s"} before application`}
-        lead="Columns are yours to define. Once a lead reaches a column that converts it, the cycle leaves this board and picks up the accredited lifecycle, which is not editable."
+        eyebrow="Business development"
+        title="Sales pipeline"
+        lead="Every lead before application. Reaching a converting column hands the cycle to the accredited lifecycle, which this board cannot edit."
         actions={
           <>
             <Link href="/pipeline/stages" className="btn btn-quiet">
@@ -69,21 +69,25 @@ export default async function PipelinePage() {
 
       {/* Instrument readout: what the board is worth, and what is going wrong. */}
       <StatRow>
-        <Stat label="Open pipeline" value={fmtMoney(totals.openValue)} note="Sum of every open lead" />
+        <Stat
+          label="Open pipeline"
+          value={fmtMoney(totals.openValue)}
+          note={`${totals.openCount} lead${totals.openCount === 1 ? "" : "s"}`}
+        />
         <Stat
           label="Weighted forecast"
           value={fmtMoney(totals.forecast)}
-          note="Discounted by column probability"
+          note="By column probability"
         />
         <Stat
           label="Converted"
           value={fmtMoney(totals.wonValue)}
-          note={`${totals.wonCount} in the last 60 days`}
+          note={`${totals.wonCount} in 60 days`}
         />
         <Stat
           label="Needs chasing"
           value={String(totals.stale)}
-          note="Overdue action, or too long in a column"
+          note="Overdue or stalled"
           tone={totals.stale > 0 ? "alert" : undefined}
         />
       </StatRow>

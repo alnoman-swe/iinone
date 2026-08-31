@@ -70,9 +70,9 @@ export function staleReason(
   return null;
 }
 
-export type ColumnSummary = {
+export type ColumnSummary<T extends BoardLead = BoardLead> = {
   stage: BoardStage;
-  leads: BoardLead[];
+  leads: T[];
   count: number;
   value: number;
   weighted: number;
@@ -80,11 +80,11 @@ export type ColumnSummary = {
   stale: number;
 };
 
-export function summarise(
+export function summarise<T extends BoardLead>(
   stage: BoardStage,
-  leads: BoardLead[],
+  leads: T[],
   now = new Date(),
-): ColumnSummary {
+): ColumnSummary<T> {
   const mine = leads.filter((l) => l.stageId === stage.id);
   return {
     stage,

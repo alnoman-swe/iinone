@@ -568,6 +568,171 @@ table.data th {
   }
 
   /* ==========================================================================
+     Pipeline board — the confidence rail
+     ==========================================================================
+     A column carries two custom properties and derives everything else from
+     them: --pen, its funnel colour, and --conf, how settled the column is —
+     the stage's win probability, or 1 for the two terminal columns, since a
+     lost deal is as resolved as a won one.
+
+     So chroma is data, not decoration. The rail starts almost colourless at a
+     new enquiry and saturates as deals firm up; change a stage's probability
+     in the app and its colour moves with it. A pen still belongs to the
+     COLUMN and never to the card — a card only earns colour when something
+     has gone wrong with it.
+  */
+  .lane {
+    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 10%), var(--color-surface));
+    --edge: color-mix(
+      in oklab,
+      var(--pen) calc(var(--conf) * 28% + 6%),
+      var(--color-outline-variant)
+    );
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-xl);
+    /* The tint sits at the head and falls away, so the eye tracks the tops. */
+    background: linear-gradient(to bottom, var(--wash) 0, var(--color-surface) 15rem);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 160ms var(--ease-standard),
+      box-shadow 160ms var(--ease-standard);
+  }
+
+  /*
+    Dragging lights the column you are aiming at in that column's OWN colour,
+    so the board says what the move means before you let go of the card.
+  */
+  .lane-hot {
+    border-color: var(--pen);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 16%, transparent), var(--shadow-md);
+  }
+
+  /*
+    The signature: a gauge, not a progress bar. The track is ruled in quarters
+    the way every instrument in this trade is, and the fill stops dead on the
+    stage's probability with a lit meniscus at its edge.
+  */
+  .lane-gauge {
+    height: 3px;
+    background:
+      repeating-linear-gradient(to right, var(--color-charcoal-300) 0 1px, transparent 1px 25%),
+      var(--color-charcoal-100);
+  }
+  .lane-gauge > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--pen) 40%, var(--color-cream-100)),
+      var(--pen)
+    );
+    box-shadow: 1px 0 0 var(--pen), 3px 0 7px color-mix(in oklab, var(--pen) 50%, transparent);
+  }
+
+  /*
+    One line, the same height in every column and every state, so the tops of
+    the board line up and the eye reads across rather than down.
+  */
+  .lane-head {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid var(--edge);
+    background: color-mix(in oklab, var(--wash) 88%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  /* The stage's mark. The only place a column's colour meets its name. */
+  .lane-mark {
+    align-self: center;
+    flex-shrink: 0;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--pen);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 14%, transparent);
+  }
+
+  .lane-foot {
+    border-top: 1px solid var(--edge);
+    background: color-mix(in oklab, var(--wash) 55%, transparent);
+  }
+
+  /* Where a card would land. Quiet until you are actually dragging. */
+  .lane-slot {
+    border: 1px dashed var(--color-charcoal-300);
+    border-radius: var(--radius-md);
+    color: var(--color-charcoal-500);
+  }
+  .lane-hot .lane-slot {
+    border-color: var(--pen);
+    color: var(--pen);
+    background: color-mix(in oklab, var(--pen) 7%, transparent);
+  }
+
+  /*
+    Cards stay white in every column. The one moment a card borrows its
+    column's pen is hover — just long enough to say which column it is in.
+  */
+  .lead-card {
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-container);
+    transition: border-color 160ms var(--ease-standard),
+      box-shadow 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+  }
+  .lead-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--pen) 55%, var(--color-outline-variant));
+    box-shadow: var(--shadow-md);
+  }
+  /* Overdue outranks the column: red edge, and the pen stops applying. */
+  .lead-card-stale,
+  .lead-card-stale:hover {
+    border-left: 3px solid var(--color-error);
+  }
+
+  /* ==========================================================================
+     Side sheet
+     ==========================================================================
+     A record opens beside the board rather than inside it — a 300px kanban
+     column is the wrong place for a twelve-field form. Native <dialog>, so
+     the focus trap, the backdrop and the Escape key come from the platform.
+  */
+  .sheet {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: min(34rem, 100vw);
+    max-width: 100vw;
+    padding: 0;
+    border: none;
+    border-left: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container);
+    color: var(--color-on-surface);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+  }
+  .sheet::backdrop {
+    background: rgb(27 27 27 / 0.3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet[open] {
+      animation: sheet-in 220ms var(--ease-standard);
+    }
+    .sheet[open]::backdrop {
+      animation: sheet-fade 220ms var(--ease-standard);
+    }
+  }
+
+  /* ==========================================================================
      Atmosphere
      ==========================================================================
      Brevo's pages are flat and warm, not glowing. What survives of the old
@@ -632,7 +797,8 @@ table.data th {
     transition-duration: 0.01ms !important;
   }
   .btn:active:not(:disabled),
-  .fab:active {
+  .fab:active,
+  .lead-card:hover {
     transform: none;
   }
 }
@@ -653,5 +819,206 @@ table.data th {
   }
   table.data th {
     background: white;
+  }
+}
+
+/*
+  ============================================================================
+  Front door — motion vocabulary for the marketing page at `/`
+  ============================================================================
+  The page argues one thing: a certification body's data is trapped in
+  documents, and every animation here is that argument in motion. Nothing
+  below is used inside the product, so it stays out of the component layer
+  the app screens share.
+
+  All of it is CSS. Scroll-driven where the browser supports `view()`, and a
+  plain one-shot play where it does not — an unsupported `animation-timeline`
+  leaves the animation on the document timeline, so content still arrives.
+*/
+
+@keyframes caret {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* A value being keyed in by hand. Steps, so it reads as typing, not a wipe. */
+@keyframes keyed {
+  from { width: 0; }
+  to { width: var(--keyed-width, 4ch); }
+}
+
+/* The rail of the certification cycle drawing itself as you scroll. */
+@keyframes rail {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes rail-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/*
+  A record being handed from one role to the next. The lit window is one
+  seventh of the cycle, so exactly one pair of hands holds it at a time —
+  the stagger on each card is what walks it along the row.
+*/
+@keyframes relay {
+  0% { opacity: 0; }
+  2% { opacity: 1; }
+  12% { opacity: 1; }
+  15%, 100% { opacity: 0; }
+}
+
+/* Data moving along a connector, rather than sitting on it. */
+@keyframes march {
+  to { stroke-dashoffset: -24; }
+}
+
+/* One slow breath under the hero, so the cream never sits perfectly still. */
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2rem, -1.5rem, 0) scale(1.08); }
+}
+
+@layer components {
+  .site-caret {
+    animation: caret 1.1s steps(1, end) infinite;
+  }
+
+  /* Wrap a mono value; it types itself in on load. */
+  .site-keyed {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    animation: keyed 900ms steps(12, end) both;
+  }
+
+  .site-rail-fill {
+    transform-origin: left center;
+    animation: rail 1.2s var(--ease-standard) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+
+  /* The cycle drawing itself down the page as you read it. */
+  .site-rail-y {
+    transform-origin: top center;
+    animation: rail-y 1s linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 85%;
+  }
+
+  .site-march {
+    stroke-dasharray: 5 7;
+    animation: march 900ms linear infinite;
+  }
+
+  .site-drift {
+    animation: drift 22s ease-in-out infinite;
+  }
+
+  /*
+    Staggered entrance. `--i` is the item's index; sections set it inline so
+    a row of cards arrives left to right instead of all at once.
+  */
+  .site-rise {
+    animation: reveal-up 600ms var(--ease-standard) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+
+  /* Section rule that draws in rather than appearing. */
+  .site-hr {
+    height: 1px;
+    background: var(--color-outline-variant);
+    transform-origin: left center;
+    animation: rail 900ms var(--ease-standard) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+
+  /*
+    The eyebrow used on the front door. Mono, because every label in this
+    trade sits next to a clause number.
+  */
+  .site-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /*
+    A clause citation. Always mono, always quiet, never decorative. It wraps
+    like any other text — the few places that must stay on one line ask for
+    `whitespace-nowrap` themselves.
+  */
+  .site-clause {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.01em;
+    line-height: 1.5;
+  }
+
+  /*
+    The machine ground. Deep forest, used only for the derivation section —
+    the page's one hard cut from paper to instrument panel.
+  */
+  .site-machine {
+    background: var(--color-forest-900);
+    color: var(--color-cream-100);
+  }
+  .site-machine ::selection {
+    background: var(--color-mint-300);
+    color: var(--color-forest-900);
+  }
+
+  /* Faint grid, so the dark panel reads as ruled equipment, not a void. */
+  .site-grid {
+    background-image:
+      linear-gradient(to right, rgb(192 255 165 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(192 255 165 / 0.07) 1px, transparent 1px);
+    background-size: 3rem 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-caret,
+  .site-keyed,
+  .site-rail-fill,
+  .site-rail-y,
+  .site-march,
+  .site-drift,
+  .site-rise,
+  .site-hr {
+    animation: none;
+  }
+  .site-keyed {
+    width: auto !important;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

@@ -36,7 +36,7 @@ async function loadCtx(cycleId: string): Promise<{ ctx: Ctx; cycle: WorkflowCycl
 }
 
 function refresh(cycleId: string) {
-  revalidatePath("/");
+  revalidatePath("/register");
   revalidatePath("/schedule");
   revalidatePath("/findings");
   revalidatePath(`/cycles/${cycleId}`, "layout");

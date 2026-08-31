@@ -341,7 +341,7 @@ export function AprWorkbench({
               ))}
             </tbody>
           </table>
-          <div className="flex items-baseline justify-between border-t border-outline-variant px-7 py-4">
+          <div className="flex items-baseline justify-between border-t border-outline-variant px-6 py-4">
             <span className="eyebrow">Cycle total</span>
             <span className="num text-xl font-medium">
               {fmtMoney(schedule.total, schedule.currency)}

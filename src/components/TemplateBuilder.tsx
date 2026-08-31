@@ -137,7 +137,7 @@ export function TemplateBuilder({
           </div>
         </div>
         {inUse > 0 && dirty && (
-          <p className="border-t border-outline-variant/60 bg-wash-amber px-4 py-2 text-sm text-pen-amber">
+          <p className="border-t border-outline-variant bg-wash-amber px-4 py-2 text-sm text-pen-amber">
             {inUse} record{inUse === 1 ? "" : "s"} already use this template. Existing answers are
             kept; removing a question hides its answer rather than deleting it. Raise the version
             number so records show which wording they were completed under.
@@ -153,7 +153,7 @@ export function TemplateBuilder({
           </div>
           <ul>
             {schema.sections.map((s, i) => (
-              <li key={s.id} className="flex items-center border-b border-outline-variant/60 last:border-b-0">
+              <li key={s.id} className="flex items-center border-b border-outline-variant last:border-b-0">
                 <button
                   onClick={() => setActiveId(s.id)}
                   className={`min-w-0 flex-1 truncate px-3 py-2 text-left text-sm ${
@@ -193,7 +193,7 @@ export function TemplateBuilder({
         <section className="panel self-start">
           {section && (
             <>
-              <div className="space-y-2 border-b border-outline-variant/60 p-3">
+              <div className="space-y-2 border-b border-outline-variant p-3">
                 <div>
                   <label className="label" htmlFor="section-title">
                     Section title
@@ -232,7 +232,7 @@ export function TemplateBuilder({
                 )}
               </div>
 
-              <ul className="divide-y divide-outline-variant/60">
+              <ul className="divide-y divide-outline-variant">
                 {section.fields.map((f, i) => (
                   <li key={f.id}>
                     <div className="flex items-center gap-2 px-3 py-2">
@@ -289,7 +289,7 @@ export function TemplateBuilder({
 
               <div className="flex flex-wrap gap-1.5 bg-ground p-3">
                 {(Object.keys(FIELD_TYPES) as FieldType[]).map((t) => (
-                  <button key={t} className="tag bg-secondary-container text-on-secondary-container transition-colors duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-primary hover:text-on-primary" onClick={() => addField(t)}>
+                  <button key={t} className="tag bg-secondary-container text-on-secondary-container transition-colors duration-200 hover:bg-primary hover:text-on-primary" onClick={() => addField(t)}>
                     + {FIELD_TYPES[t]}
                   </button>
                 ))}
@@ -429,7 +429,7 @@ function FieldEditor({
         <ColumnEditor columns={f.columns ?? []} onChange={(cols) => onChange((x) => void (x.columns = cols))} />
       )}
 
-      <div className="sm:col-span-2 border-t border-outline-variant/60 pt-3">
+      <div className="sm:col-span-2 border-t border-outline-variant pt-3">
         <label className="label" htmlFor={`cond-${f.id}`}>
           Only show this when
         </label>

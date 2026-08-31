@@ -6,7 +6,7 @@ import { impartialityBlock } from "@/lib/workflow";
 import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";
 import { FindingRow } from "@/components/FindingRow";
-import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
 
 export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
@@ -50,10 +50,10 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
       </div>
 
       {conflict && (
-        <p className="panel border-pen-amber bg-wash-amber px-7 py-3.5 text-sm text-pen-amber">
+        <Callout tone="warn">
           You are on the audit team for this cycle, so you cannot carry out its technical review or
           certification decision.
-        </p>
+        </Callout>
       )}
 
       {cycle.auditEvents.length === 0 && (
@@ -77,7 +77,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
           </div>
 
           {multiSite && (
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-outline-variant/60 px-4 py-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-outline-variant px-4 py-2">
               <span className="eyebrow">Sites sampled</span>
               <span className="text-sm">
                 {event.sampledSiteIds
@@ -176,8 +176,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
             </div>
           </div>
 
-          <div className="border-t border-outline-variant/60">
-            <div className="flex items-baseline justify-between px-7 py-3">
+          <div className="border-t border-outline-variant">
+            <div className="flex items-baseline justify-between px-6 py-3">
               <span className="eyebrow">Findings</span>
               <span className="stamp">{event.findings.length} raised</span>
             </div>
@@ -185,7 +185,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
             {event.findings.length === 0 ? (
               <p className="px-4 pb-3 text-sm text-muted">Nothing raised on this audit.</p>
             ) : (
-              <ul className="divide-y divide-outline-variant/60 border-t border-outline-variant/60">
+              <ul className="divide-y divide-outline-variant border-t border-outline-variant">
                 {event.findings.map((f) => (
                   <FindingRow
                     key={f.id}
@@ -209,7 +209,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
 
             <form
               action={addFinding.bind(null, event.id)}
-              className="grid gap-2 bg-ground p-7 sm:grid-cols-[120px_160px_1fr_auto]"
+              className="grid gap-2 bg-ground p-6 sm:grid-cols-[120px_160px_1fr_auto]"
             >
               <select name="type" className="input" aria-label="Finding type">
                 {Object.entries(FINDING_TYPES).map(([k, v]) => (

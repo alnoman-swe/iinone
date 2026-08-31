@@ -24,7 +24,7 @@ export function FindingRow({ finding: f }: { finding: FindingView }) {
   const overdue = f.dueDate && f.status !== "CLOSED" && new Date(f.dueDate) < new Date();
 
   return (
-    <li className="px-7 py-4">
+    <li className="px-6 py-4">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
@@ -51,7 +51,7 @@ export function FindingRow({ finding: f }: { finding: FindingView }) {
       </div>
 
       {open && (
-        <form action={updateFinding.bind(null, f.id)} className="mt-3 grid gap-3 border-l-2 border-outline-variant/60 pl-4">
+        <form action={updateFinding.bind(null, f.id)} className="mt-3 grid gap-3 border-l-2 border-outline-variant pl-4">
           {f.evidence && (
             <p className="text-sm text-muted">
               <span className="eyebrow mr-2">Evidence</span>

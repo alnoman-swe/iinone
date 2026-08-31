@@ -2,88 +2,118 @@
 
 /*
   ============================================================================
-  Material You (Material Design 3) — seed #6750A4
+  Brevo — ported from the tokens shipped on brevo.com (--brand-* custom props)
   ============================================================================
-  Single source of truth for the product's visual language.
+  Two layers, unchanged in structure from before:
 
-  Two layers, deliberately:
-
-    1. MD3 ROLE TOKENS (--color-primary, --color-surface-container, …)
-       The design system's own vocabulary. Reach for these in new work.
+    1. ROLE TOKENS (--color-primary, --color-surface-container, …)
+       Same names the 20+ existing components already speak. Only the VALUES
+       moved, from Material You purple onto Brevo's ramps, so nothing had to
+       be renamed at the call sites.
 
     2. PRODUCT SEMANTIC TOKENS (--color-ink, --color-panel, --color-pen-*, …)
-       The vocabulary the 20+ existing components already speak, re-pointed at
-       the roles above. A colour still always means the same thing: primary is
-       the action, error stops you, green approves, amber warns.
+       Re-pointed at the roles above. A colour still always means the same
+       thing: primary is the action, error stops you, green approves.
 
-  Tailwind's own --radius-* and --shadow-* scales are overridden below, so
-  every rounded-lg / shadow-sm already in the codebase resolves to an MD3
-  value without touching the call site.
+  Brevo's look, in one line: warm cream ground, white bordered cards, forest
+  green actions with a glossy inset, iris purple only for focus. Flat and
+  crisp — depth comes from a hairline border, never from a big soft shadow.
 */
 
 @theme {
-  /* ---- MD3 roles: primary ---- */
-  --color-primary: #6750a4;
+  /* ---- Brevo brand ramps, verbatim ---- */
+  --color-forest-100: #effaf7;
+  --color-forest-200: #d8efe8;
+  --color-forest-300: #b3dfd2;
+  --color-forest-600: #0b996f;
+  --color-forest-800: #006a43;
+  --color-forest-900: #004227;
+
+  --color-mint-100: #f9fff6;
+  --color-mint-200: #e8fedf;
+  --color-mint-300: #c0ffa5;
+
+  --color-iris-100: #efeefc;
+  --color-iris-400: #8b83e7;
+  --color-iris-500: #6358de;
+  --color-iris-900: #3c3585;
+
+  --color-cream-100: #fffdf6;
+  --color-cream-200: #fffaeb;
+  --color-cream-300: #faf5e3;
+
+  --color-charcoal-25: #fafafa;
+  --color-charcoal-50: #f5f5f5;
+  --color-charcoal-100: #f0f0f0;
+  --color-charcoal-200: #e3e3e3;
+  --color-charcoal-300: #cfcfcf;
+  --color-charcoal-500: #858585;
+  --color-charcoal-600: #696969;
+  --color-charcoal-700: #474747;
+  --color-charcoal-900: #1b1b1b;
+
+  /* ==========================================================================
+     Role tokens. Names kept; values are Brevo's.
+     ========================================================================== */
+
+  /* Action. Forest green 800 is Brevo's one and only primary CTA fill. */
+  --color-primary: #006a43;
   --color-on-primary: #ffffff;
-  --color-primary-container: #eaddff;
-  --color-on-primary-container: #21005d;
+  --color-primary-container: #d8efe8;
+  --color-on-primary-container: #004227;
 
-  /* ---- MD3 roles: secondary ---- */
-  --color-secondary: #625b71;
+  /* Selected / active. Mint is what Brevo lights a chosen thing up with. */
+  --color-secondary: #474747;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #e8def8;
-  --color-on-secondary-container: #1d192b;
+  --color-secondary-container: #e8fedf;
+  --color-on-secondary-container: #004227;
 
-  /* ---- MD3 roles: tertiary (accents, FABs) ---- */
-  --color-tertiary: #7d5260;
+  /* Accent. Iris purple is deliberately rationed: focus rings and callouts. */
+  --color-tertiary: #6358de;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #ffd8e4;
-  --color-on-tertiary-container: #31111d;
+  --color-tertiary-container: #efeefc;
+  --color-on-tertiary-container: #3c3585;
 
-  /* ---- MD3 roles: error ---- */
-  --color-error: #b3261e;
+  --color-error: #e72448;
   --color-on-error: #ffffff;
-  --color-error-container: #f9dedc;
-  --color-on-error-container: #410e0b;
+  --color-error-container: #ffecee;
+  --color-on-error-container: #b81735;
+
+  --color-success: #0b996f;
+  --color-on-success: #ffffff;
+  --color-success-container: #d8efe8;
+  --color-on-success-container: #004227;
+
+  /* Sun yellow's mid tones fail contrast on white, so text sits at 900. */
+  --color-warning: #8e6f01;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fff4cc;
+  --color-on-warning-container: #8e6f01;
 
   /*
-    Harmonised extended colours. The product needs "approved" and "warning" as
-    distinct meanings, which the baseline scheme has no role for, so they are
-    built the MD3 way: a tone-40 base with a tone-90 container.
+    Surfaces. The page is cream and the cards are white — that inversion of
+    the usual "white page, grey card" is most of why Brevo reads warm.
   */
-  --color-success: #406836;
-  --color-on-success: #ffffff;
-  --color-success-container: #c0efb3;
-  --color-on-success-container: #082100;
+  --color-surface: #fffdf6;
+  --color-on-surface: #1b1b1b;
+  --color-surface-container: #ffffff;
+  --color-surface-container-low: #f5f5f5;
+  --color-surface-variant: #f0f0f0;
+  --color-on-surface-variant: #696969;
+  --color-inverse-surface: #1b1b1b;
+  --color-inverse-on-surface: #fffdf6;
 
-  --color-warning: #8b5000;
-  --color-on-warning: #ffffff;
-  --color-warning-container: #ffdcc0;
-  --color-on-warning-container: #2c1600;
-
-  /* ---- MD3 roles: surfaces. Never pure white. ---- */
-  --color-surface: #fffbfe;
-  --color-on-surface: #1c1b1f;
-  --color-surface-container: #f3edf7;
-  --color-surface-container-low: #e7e0ec;
-  --color-surface-variant: #e7e0ec;
-  --color-on-surface-variant: #49454f;
-  --color-inverse-surface: #313033;
-  --color-inverse-on-surface: #f4eff4;
-
-  --color-outline: #79747e;
-  --color-outline-variant: #cac4d0;
+  --color-outline: #858585;
+  --color-outline-variant: #e3e3e3;
 
   /* ==========================================================================
      Product semantics, re-pointed at the roles above.
      ========================================================================== */
 
-  /* Surfaces — page is the tinted background, panels step up a tone. */
   --color-ground: var(--color-surface);
   --color-paper: var(--color-surface-container-low);
   --color-panel: var(--color-surface-container);
 
-  /* Ink */
   --color-ink: var(--color-on-surface);
   --color-muted: var(--color-on-surface-variant);
   --color-faint: var(--color-outline);
@@ -91,75 +121,78 @@
   --color-rule: var(--color-outline-variant);
   --color-hairline: var(--color-surface-variant);
 
-  /* Text tier: readable on surfaces and on their own containers. */
-  --color-pen-red: var(--color-error);
-  --color-pen-blue: var(--color-primary);
-  --color-pen-green: var(--color-success);
+  /* Text tier: readable on white and on their own containers. */
+  --color-pen-red: #b81735;
+  --color-pen-blue: var(--color-tertiary);
+  --color-pen-green: var(--color-forest-800);
   --color-pen-amber: var(--color-warning);
 
   /* Block tier: solid fills that carry on-colour text. */
   --color-block-red: var(--color-error);
-  --color-block-blue: var(--color-primary);
-  --color-block-green: var(--color-success);
-  --color-block-amber: #a05f00;
+  --color-block-blue: var(--color-tertiary);
+  --color-block-green: var(--color-primary);
+  --color-block-amber: #b68f02;
 
   /* Containers, used as chip and row tints. */
   --color-wash-red: var(--color-error-container);
-  --color-wash-blue: var(--color-secondary-container);
-  --color-wash-green: var(--color-success-container);
+  --color-wash-blue: var(--color-iris-100);
+  --color-wash-green: var(--color-secondary-container);
   --color-wash-amber: var(--color-warning-container);
 
-  /* ---- Type. Roboto is the canonical Material typeface. ---- */
-  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-serif: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  /* ---- Type. Grotesk display over Inter UI, as Brevo pairs it. ---- */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-serif: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* MD3 type scale */
+  /* Brevo's scale: 12/16, 14/20, 16/24, 20, 24/40, 32. */
   --text-display-large: 3.5rem;
-  --text-display-large--line-height: 1.14;
-  --text-display-large--letter-spacing: -0.02em;
-  --text-headline-large: 3rem;
-  --text-headline-large--line-height: 1.2;
-  --text-headline-large--letter-spacing: -0.015em;
+  --text-display-large--line-height: 1.05;
+  --text-display-large--letter-spacing: -0.03em;
+  --text-headline-large: 2.5rem;
+  --text-headline-large--line-height: 1.1;
+  --text-headline-large--letter-spacing: -0.025em;
   --text-headline-medium: 2rem;
-  --text-headline-medium--line-height: 1.25;
-  --text-headline-medium--letter-spacing: -0.01em;
+  --text-headline-medium--line-height: 1.2;
+  --text-headline-medium--letter-spacing: -0.02em;
   --text-title-large: 1.5rem;
-  --text-title-large--line-height: 1.33;
+  --text-title-large--line-height: 1.6667;
   --text-body-large: 1.25rem;
-  --text-body-large--line-height: 1.6;
+  --text-body-large--line-height: 1.5;
   --text-label-medium: 0.875rem;
-  --text-label-medium--line-height: 1.4;
-  --text-label-medium--letter-spacing: 0.01em;
+  --text-label-medium--line-height: 1.4286;
   --text-label-small: 0.75rem;
-  --text-label-small--line-height: 1.4;
-  --text-label-small--letter-spacing: 0.02em;
+  --text-label-small--line-height: 1.3333;
 
   /*
-    ---- Shape. Overrides Tailwind's scale, so existing rounded-* utilities
-    across the codebase land on MD3 values automatically. ----
+    ---- Shape. Brevo's --brand-rounded-x* scale, mapped onto Tailwind's names
+    so every rounded-* already in the codebase lands on a Brevo value. ----
   */
-  --radius-xs: 8px; /* chips, minimal UI */
-  --radius-sm: 12px; /* small / compact cards */
-  --radius-md: 16px; /* default card */
-  --radius-lg: 24px; /* prominent cards */
-  --radius-xl: 28px; /* dialogs, sheets */
-  --radius-2xl: 32px; /* nested content cards */
-  --radius-3xl: 48px; /* hero and major containers */
-  --radius-panel: 24px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px; /* the button radius, and the default card */
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-panel: 20px;
 
   /*
-    ---- Elevation. Soft and diffuse: large blur, minimal spread, near-black
-    at low opacity. Depth comes mostly from the tonal surfaces. ----
+    ---- Elevation. Tight, dark-warm and shallow. Cards get a hairline border
+    and almost no shadow; only buttons and popovers actually lift. ----
   */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.1), 0 1px 3px 1px rgb(0 0 0 / 0.06);
-  --shadow-md: 0 1px 2px 0 rgb(0 0 0 / 0.1), 0 2px 6px 2px rgb(0 0 0 / 0.08);
-  --shadow-lg: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 4px 8px 3px rgb(0 0 0 / 0.08);
-  --shadow-xl: 0 2px 3px 0 rgb(0 0 0 / 0.1), 0 6px 10px 4px rgb(0 0 0 / 0.09);
+  --shadow-sm: 0 1px 2px 0 rgb(27 27 27 / 0.08);
+  --shadow-md: 0 2px 4px -2px rgb(27 27 27 / 0.1), 0 4px 8px -2px rgb(27 27 27 / 0.14);
+  --shadow-lg: 0 4px 6px -2px rgb(27 27 27 / 0.04), 0 10px 16px -4px rgb(27 27 27 / 0.1);
+  --shadow-xl: 0 8px 12px -4px rgb(27 27 27 / 0.06), 0 20px 32px -8px rgb(27 27 27 / 0.14);
 
-  /* ---- Motion. "Emphasized decelerate" — confident, never bouncy. ---- */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-smooth: cubic-bezier(0.2, 0, 0, 1);
+  /* The glossy top-light on a filled Brevo button. */
+  --shadow-gloss: inset -1px -3px 7.8px 0 rgb(27 27 27 / 0.25),
+    inset 1px 3px 8px 0 hsl(0 0% 100% / 0.2), 0 4px 8px -2px rgb(27 27 27 / 0.14),
+    0 2px 4px -2px rgb(27 27 27 / 0.1);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 html {
@@ -173,16 +206,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/*
-  Headings sit at Medium (500), never Bold. Material You's friendliness comes
-  from size and space carrying the hierarchy, not weight.
-*/
+/* Headings are the grotesk at semibold, set tight. Brevo never sets them light. */
 h1,
 h2,
 h3,
 h4 {
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 /* Numbers must line up in every table in this product. */
@@ -194,14 +225,18 @@ table.data th {
 }
 
 ::selection {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  background: var(--color-mint-200);
+  color: var(--color-forest-900);
 }
 
+/*
+  Brevo's focus ring: a white gap, then iris purple. The gap is what keeps it
+  legible when the focused thing already sits on a coloured fill.
+*/
 :where(a, button, select, input, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-surface-container), 0 0 0 4px var(--color-iris-400);
+  border-radius: var(--radius-sm);
 }
 
 @layer components {
@@ -210,28 +245,26 @@ table.data th {
      ========================================================================== */
 
   /*
-    A card is a tonal surface, not a white rectangle with a border. Separation
-    comes from the tone step (surface → surface-container) with elevation 1
-    only as reinforcement.
+    A card is a white sheet on the cream page, held by a hairline. The border
+    does the separating; the shadow is barely there and only stops the white
+    from floating off.
   */
   .panel {
     background: var(--color-surface-container);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
   }
 
   /* Opt-in lift for panels that are actually clickable. */
   .panel-interactive {
-    transition: box-shadow 300ms var(--ease-standard),
-      transform 300ms var(--ease-standard);
+    transition: box-shadow 200ms var(--ease-standard),
+      border-color 200ms var(--ease-standard);
   }
   .panel-interactive:hover {
+    border-color: var(--color-forest-300);
     box-shadow: var(--shadow-md);
-    transform: scale(1.02);
-  }
-  .panel-interactive:active {
-    transform: scale(0.99);
   }
 
   .panel-head {
@@ -239,36 +272,36 @@ table.data th {
     align-items: baseline;
     justify-content: space-between;
     gap: 1.5rem;
-    padding: 1.5rem 1.75rem 1rem;
+    padding: 1.25rem 1.5rem 0.875rem;
   }
 
-  /* The standard interior. MD3 asks for generous padding; this is it. */
   .panel-body {
-    padding: 0 1.75rem 1.5rem;
+    padding: 0 1.5rem 1.25rem;
   }
 
-  /* Card title — MD3 Title Large, trimmed for a dense product. */
   .panel-title {
-    font-size: 1.0625rem;
-    font-weight: 500;
-    letter-spacing: -0.005em;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     color: var(--color-on-surface);
   }
 
-  /* Page heading — MD3 Headline Medium. One per screen. */
+  /* Page heading. One per screen. */
   .page-title {
+    font-family: var(--font-display);
     font-size: 2rem;
-    line-height: 1.25;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     color: var(--color-on-surface);
   }
 
   /* A micro-label above a value. Never a heading. */
   .eyebrow {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-on-surface-variant);
   }
@@ -277,208 +310,205 @@ table.data th {
   .stamp {
     font-size: 0.75rem;
     font-weight: 400;
-    letter-spacing: 0.01em;
-    color: var(--color-outline);
+    color: var(--color-charcoal-500);
     white-space: nowrap;
   }
 
   /* ==========================================================================
-     Buttons — pill-shaped, always, with a true MD3 state layer
+     Buttons — 16px radius, 2px border, glossy fill
      ==========================================================================
-     The overlay is currentColor, so every variant gets a correctly-tinted
-     hover and press state from one rule instead of four hand-picked colours.
+     Brevo's button is a solid slab: the 2px border is part of the silhouette
+     (outline variants swap the fill out and keep the exact same footprint),
+     and the inset gloss is what stops the flat green from looking like a div.
   */
   .btn {
-    position: relative;
-    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 2.5rem;
-    padding-inline: 1.5rem;
-    border: none;
-    border-radius: 9999px;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-lg);
     background: var(--color-primary);
     color: var(--color-on-primary);
     font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    line-height: 1.4;
+    font-weight: 600;
+    line-height: 1.4286;
     white-space: nowrap;
     cursor: pointer;
-    transition: box-shadow 300ms var(--ease-standard),
-      transform 200ms var(--ease-standard);
-  }
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: currentColor;
-    opacity: 0;
-    transition: opacity 200ms var(--ease-standard);
+    box-shadow: var(--shadow-gloss);
+    transition: background-color 200ms var(--ease-standard),
+      border-color 200ms var(--ease-standard), box-shadow 200ms var(--ease-standard),
+      transform 120ms var(--ease-standard);
   }
   .btn:hover:not(:disabled) {
-    box-shadow: var(--shadow-md);
-  }
-  .btn:hover:not(:disabled)::after {
-    opacity: 0.08;
+    background: var(--color-forest-900);
+    border-color: var(--color-forest-900);
   }
   .btn:active:not(:disabled) {
-    transform: scale(0.95);
-    box-shadow: none;
-  }
-  .btn:active:not(:disabled)::after {
-    opacity: 0.12;
+    transform: translateY(1px);
+    box-shadow: var(--shadow-sm);
   }
   .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
     box-shadow: none;
     pointer-events: none;
   }
 
-  /* Tonal — the secondary action. */
+  /* Secondary — outlined. Same slab, fill removed. */
   .btn-quiet {
-    background: var(--color-secondary-container);
-    color: var(--color-on-secondary-container);
-  }
-
-  /* Outlined error — destructive, but not shouting until you touch it. */
-  .btn-danger {
     background: transparent;
-    color: var(--color-error);
-    border: 1px solid var(--color-outline);
-  }
-  .btn-danger:hover:not(:disabled) {
-    border-color: var(--color-error);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
     box-shadow: var(--shadow-sm);
   }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-forest-100);
+    border-color: var(--color-primary);
+    color: var(--color-forest-900);
+  }
 
-  /* For use on a filled primary/tertiary surface. */
+  /* Destructive — outlined until you touch it. */
+  .btn-danger {
+    background: transparent;
+    border-color: var(--color-outline-variant);
+    color: var(--color-error);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-error-container);
+    border-color: var(--color-error);
+    color: var(--color-on-error-container);
+  }
+
+  /* For use on a filled primary surface. */
   .btn-invert {
-    background: var(--color-surface);
+    background: var(--color-surface-container);
+    border-color: var(--color-surface-container);
     color: var(--color-primary);
+  }
+  .btn-invert:hover:not(:disabled) {
+    background: var(--color-cream-200);
+    border-color: var(--color-cream-200);
+    color: var(--color-forest-900);
   }
 
   /* Ghost — lowest emphasis. */
   .btn-text {
     background: transparent;
+    border-color: transparent;
     color: var(--color-primary);
-    padding-inline: 1rem;
+    box-shadow: none;
   }
   .btn-text:hover:not(:disabled) {
-    box-shadow: none;
+    background: var(--color-forest-100);
+    border-color: transparent;
   }
 
   .btn-lg {
-    height: 3rem;
-    padding-inline: 2rem;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
     font-size: 1rem;
   }
 
   .btn-sm {
-    height: 2.25rem;
-    padding-inline: 1rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-md);
   }
 
-  /* Floating action button. Tertiary, generous target, strong elevation. */
+  /* Floating action button — the same slab, squared off and lifted. */
   .fab {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.625rem;
-    height: 3.5rem;
-    min-width: 3.5rem;
+    gap: 0.5rem;
+    height: 3rem;
+    min-width: 3rem;
     padding-inline: 1.25rem;
-    border: none;
-    border-radius: var(--radius-xl);
-    background: var(--color-tertiary-container);
-    color: var(--color-on-tertiary-container);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    box-shadow: var(--shadow-md);
-    transition: box-shadow 300ms var(--ease-standard),
-      transform 200ms var(--ease-standard);
+    box-shadow: var(--shadow-gloss);
+    transition: background-color 200ms var(--ease-standard),
+      box-shadow 200ms var(--ease-standard), transform 120ms var(--ease-standard);
   }
   .fab:hover {
-    box-shadow: var(--shadow-xl);
+    background: var(--color-forest-900);
+    border-color: var(--color-forest-900);
+    box-shadow: var(--shadow-lg);
   }
   .fab:active {
-    transform: scale(0.95);
+    transform: translateY(1px);
   }
 
   /* ==========================================================================
-     Inputs — MD3 filled text field
+     Inputs — white, bordered, 12px
      ==========================================================================
-     Rounded at the top, square at the bottom, sitting on a 2px indicator that
-     turns primary on focus. The shape itself says "this is where you type".
+     Brevo's field is an outlined box, not a filled one: white, hairline
+     border, and the border itself turns green on focus under the purple ring.
   */
   .input {
     width: 100%;
-    min-height: 3.5rem;
-    padding: 1rem;
-    border: none;
-    border-bottom: 2px solid var(--color-outline);
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: var(--color-surface-container-low);
-    font-size: 1rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-charcoal-300);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-container);
+    font-size: 0.9375rem;
     font-family: inherit;
     color: var(--color-on-surface);
-    transition: border-color 200ms var(--ease-standard),
-      background-color 200ms var(--ease-standard);
+    transition: border-color 150ms var(--ease-standard),
+      box-shadow 150ms var(--ease-standard);
   }
   .input:hover:not(:focus) {
-    background: color-mix(in srgb, var(--color-on-surface) 4%, var(--color-surface-container-low));
+    border-color: var(--color-charcoal-500);
   }
   .input:focus {
-    border-bottom-color: var(--color-primary);
     outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-surface-container), 0 0 0 4px var(--color-iris-400);
   }
   .input::placeholder {
-    color: color-mix(in srgb, var(--color-on-surface) 50%, transparent);
+    color: var(--color-charcoal-500);
   }
   select.input {
     cursor: pointer;
   }
   textarea.input {
-    min-height: 6.5rem;
-    padding-block: 1rem;
+    min-height: 6rem;
     line-height: 1.5;
     resize: vertical;
   }
 
   /*
-    MD3's density scale. The standard 56px field is right for a page-level
-    form, but this product also edits records inline inside 290px board cards,
-    where a full-height field would break the card. Same filled shape, one
-    density step down.
+    A density step down. The standard field is right for a page-level form,
+    but this product also edits records inline inside 290px board cards,
+    where a full-height field would break the card.
   */
   .input-dense {
-    min-height: 2.5rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    border-bottom-width: 1px;
-  }
-  select.input-dense {
-    padding-block: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
   }
   textarea.input-dense {
     min-height: 4rem;
-    padding-block: 0.5rem;
   }
 
   /* Label sits above the field, not inside it — the fields are dense here. */
   .label {
     display: block;
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--color-on-surface-variant);
+    font-weight: 600;
+    color: var(--color-charcoal-700);
     margin-bottom: 0.375rem;
   }
 
@@ -498,41 +528,41 @@ table.data th {
   }
   table.data th {
     text-align: left;
-    font-weight: 500;
-    font-size: 0.75rem;
+    font-weight: 600;
+    font-size: 0.6875rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-outline);
-    padding: 0.75rem 1.75rem;
+    color: var(--color-on-surface-variant);
+    background: var(--color-charcoal-25);
+    padding: 0.625rem 1.5rem;
     border-bottom: 1px solid var(--color-outline-variant);
     white-space: nowrap;
   }
   table.data td {
-    padding: 1rem 1.75rem;
-    border-bottom: 1px solid var(--color-hairline);
+    padding: 0.875rem 1.5rem;
+    border-bottom: 1px solid var(--color-outline-variant);
     vertical-align: top;
   }
-  /* Row hover is a state layer, not a colour swap. */
   table.data tbody tr {
-    transition: background-color 200ms var(--ease-standard);
+    transition: background-color 150ms var(--ease-standard);
   }
   table.data tbody tr:hover {
-    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+    background: var(--color-cream-200);
   }
   table.data tbody tr:last-child td {
     border-bottom: none;
   }
 
-  /* An MD3 chip. Tonal container, pill, label-small. */
+  /* A status chip. Squared, not a pill — Brevo's badges read as data, not tags. */
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius-xs);
     font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -540,40 +570,38 @@ table.data th {
   /* ==========================================================================
      Atmosphere
      ==========================================================================
-     The signature organic shape: a blurred, tinted mass positioned partly
-     off-canvas behind content. Always aria-hidden — it carries no meaning.
+     Brevo's pages are flat and warm, not glowing. What survives of the old
+     glow layer is a barely-there wash that keeps large empty areas from
+     going dead — same class name, so the four call sites need no edit.
   */
   .aura {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(80px);
-    opacity: 0.45;
-    mix-blend-mode: multiply;
+    filter: blur(100px);
+    opacity: 0.5;
     pointer-events: none;
     z-index: 0;
   }
 }
 
 /*
-  Entrance: content rises and resolves out of a blur as it scrolls in.
-  Scroll-driven, so it is native CSS — no observer, no library. Browsers
-  without animation-timeline simply play it once on load.
+  Entrance: content rises as it scrolls in. Scroll-driven, so it is native CSS
+  — no observer, no library. Browsers without animation-timeline play it once
+  on load. Brevo's motion is short and linear-ish; no blur, no bounce.
 */
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
-    filter: blur(0.25rem);
+    transform: translateY(0.75rem);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 .reveal {
-  animation: reveal-up 500ms var(--ease-standard) both;
+  animation: reveal-up 350ms var(--ease-standard) both;
   animation-timeline: view();
   animation-range: entry 0% cover 25%;
 }
@@ -590,7 +618,7 @@ table.data th {
 
 .trace {
   transform-origin: left center;
-  animation: trace 480ms var(--ease-standard) both;
+  animation: trace 420ms var(--ease-standard) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -604,9 +632,7 @@ table.data th {
     transition-duration: 0.01ms !important;
   }
   .btn:active:not(:disabled),
-  .fab:active,
-  .panel-interactive:hover,
-  .panel-interactive:active {
+  .fab:active {
     transform: none;
   }
 }

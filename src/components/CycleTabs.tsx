@@ -17,7 +17,7 @@ export function CycleTabs({ id }: { id: string }) {
   const base = `/cycles/${id}`;
 
   return (
-    <nav className="no-print flex gap-2 overflow-x-auto rounded-full bg-surface-container p-2">
+    <nav className="no-print flex gap-1 overflow-x-auto rounded-xl border border-outline-variant bg-surface-container p-1.5">
       {TABS.map(([suffix, label]) => {
         const href = `${base}${suffix}`;
         const active = suffix === "" ? pathname === href : pathname.startsWith(href);
@@ -26,10 +26,10 @@ export function CycleTabs({ id }: { id: string }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] active:scale-95 ${
+            className={`whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 ${
               active
-                ? "bg-primary text-on-primary shadow-sm"
-                : "text-on-surface-variant hover:bg-primary/10 hover:text-on-surface"
+                ? "bg-primary text-on-primary"
+                : "text-on-surface-variant hover:bg-charcoal-100 hover:text-on-surface"
             }`}
           >
             {label}

@@ -4,7 +4,7 @@ import { currentActor } from "@/lib/session";
 import { offers } from "@/lib/workflow";
 import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@/lib/domain";
 import { TransitionBar } from "@/components/TransitionBar";
-import { fmtDate, Tag } from "@/components/ui";
+import { Breadcrumb, fmtDate, Tag } from "@/components/ui";
 import { CycleTabs } from "@/components/CycleTabs";
 
 export default async function CycleLayout({ children, params }: LayoutProps<"/cycles/[id]">) {
@@ -44,10 +44,15 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
 
   return (
     <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-surface-container px-7 py-8 sm:px-10">
-        <div className="aura -right-32 -top-40 h-96 w-96 bg-primary-container" aria-hidden />
+      <Breadcrumb
+        items={[
+          { href: "/", label: "Register" },
+          { label: cycle.organization.name },
+        ]}
+      />
 
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-8">
+      <header className="rounded-2xl border border-outline-variant bg-surface-container px-6 py-6 sm:px-8">
+        <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="num text-xs tracking-[0.08em] text-on-surface-variant">
@@ -58,7 +63,7 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
               </Tag>
               {openMajors > 0 && <Tag pen="red">{openMajors} major open</Tag>}
             </div>
-            <h1 className="page-title mt-3">{cycle.organization.name}</h1>
+            <h1 className="page-title mt-2.5">{cycle.organization.name}</h1>
             <p className="mt-2 text-sm text-on-surface-variant">
               {schemes.map((s) => SCHEME_NAMES[s.scheme] ?? s.scheme).join(" + ") ||
                 "No standards selected"}
@@ -67,16 +72,16 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
             </p>
           </div>
 
-          <dl className="flex gap-3">
+          <dl className="flex gap-2.5">
             {(
               [
                 ["Certified", cycle.decisionDate],
                 ["Expires", cycle.expiryDate],
               ] as const
             ).map(([label, date]) => (
-              <div key={label} className="rounded-2xl bg-surface px-5 py-4 shadow-sm">
+              <div key={label} className="rounded-lg border border-outline-variant bg-surface px-4 py-3">
                 <dt className="eyebrow">{label}</dt>
-                <dd className="num mt-1.5 text-base font-medium">{fmtDate(date)}</dd>
+                <dd className="num mt-1 text-sm font-semibold">{fmtDate(date)}</dd>
               </div>
             ))}
           </dl>
@@ -85,26 +90,26 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
         {/* Position on the lifecycle: filled behind, tonal ahead. */}
         {position >= 0 && (
           <div
-            className="relative z-10 mt-8 flex gap-1.5"
+            className="mt-7 flex gap-1"
             aria-label={`Stage ${position + 1} of ${MAIN_PATH.length}`}
           >
             {MAIN_PATH.map((s, i) => (
               <div
                 key={s}
                 title={STATES[s]}
-                className={`h-2 flex-1 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                className={`h-1.5 flex-1 rounded-xs transition-colors duration-200 ${
                   i < position
-                    ? "bg-primary/40"
+                    ? "bg-forest-600"
                     : i === position
                       ? "bg-primary"
-                      : "bg-surface-container-low"
+                      : "bg-charcoal-200"
                 }`}
               />
             ))}
           </div>
         )}
 
-        <div className="relative z-10 mt-8 rounded-2xl bg-surface px-6 py-5">
+        <div className="mt-6 rounded-xl border border-outline-variant bg-surface px-5 py-4">
           <TransitionBar cycleId={cycle.id} offers={list} />
         </div>
       </header>

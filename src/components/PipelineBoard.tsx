@@ -5,7 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { moveLead, updateLead } from "@/app/actions";
 import { SCHEME_NAMES } from "@/lib/domain";
 import { ageInDays, staleReason, summarise, type BoardStage } from "@/lib/pipeline";
-import { fmtMoney } from "@/components/ui";
+import { Callout, fmtMoney } from "@/components/ui";
 
 export type LeadView = {
   id: string;
@@ -64,11 +64,7 @@ export function PipelineBoard({
 
   return (
     <div className="space-y-3">
-      {error && (
-        <p className="panel border-pen-red bg-wash-red px-7 py-3.5 text-sm text-pen-red">
-          {error}
-        </p>
-      )}
+      {error && <Callout tone="danger">{error}</Callout>}
 
       <div className="flex gap-3 overflow-x-auto pb-3">
         {stages.map((stage) => {
@@ -92,16 +88,16 @@ export function PipelineBoard({
                 const id = e.dataTransfer.getData("text/plain");
                 if (id) move(id, stage.id);
               }}
-              className={`flex w-[290px] shrink-0 flex-col rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+              className={`flex w-[290px] shrink-0 flex-col rounded-xl border transition-colors duration-150 ${
                 hot
-                  ? "bg-secondary-container ring-2 ring-primary"
-                  : "bg-surface-container-low"
+                  ? "border-primary bg-secondary-container"
+                  : "border-outline-variant bg-charcoal-25"
               }`}
             >
               {/* Column header: the funnel's shape is readable straight across. */}
-              <header className="rounded-t-2xl px-4 py-3.5">
+              <header className="border-b border-outline-variant px-4 py-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="truncate text-sm font-medium" title={stage.name}>
+                  <h2 className="truncate text-sm font-semibold" title={stage.name}>
                     {stage.name}
                   </h2>
                   <span
@@ -122,11 +118,11 @@ export function PipelineBoard({
                 </div>
 
                 <div
-                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface"
+                  className="mt-2 h-1.5 overflow-hidden rounded-xs bg-charcoal-200"
                   title={`${stage.probability}% win probability`}
                 >
                   <div
-                    className="h-full rounded-full"
+                    className="h-full rounded-xs"
                     style={{ width: `${stage.probability}%`, background: accent }}
                   />
                 </div>
@@ -138,7 +134,7 @@ export function PipelineBoard({
                 )}
               </header>
 
-              <div className="flex-1 space-y-2.5 px-3 pb-3">
+              <div className="flex-1 space-y-2 p-2.5">
                 {col.leads.length === 0 && (
                   <p className="px-1 py-6 text-center text-xs text-outline">
                     {hot ? "Drop here" : "Nothing here"}
@@ -229,7 +225,7 @@ function LeadCard({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       style={{ borderLeftColor: stale ? "var(--color-pen-red)" : accent }}
-      className={`overflow-hidden rounded-xl border-l-4 bg-surface shadow-sm transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:shadow-md ${
+      className={`overflow-hidden rounded-lg border border-l-4 border-outline-variant bg-surface-container transition-shadow duration-150 hover:shadow-md ${
         dragging ? "opacity-40" : ""
       } ${canEdit ? "cursor-grab active:cursor-grabbing" : ""} ${pending ? "opacity-60" : ""}`}
     >
@@ -241,7 +237,7 @@ function LeadCard({
 
         <Link
           href={`/cycles/${lead.id}`}
-          className="mt-0.5 block text-sm font-medium leading-snug hover:underline"
+          className="mt-0.5 block text-sm font-semibold leading-snug hover:underline"
         >
           {lead.client}
         </Link>
@@ -249,7 +245,7 @@ function LeadCard({
         {lead.standards.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {lead.standards.map((s) => (
-              <span key={s} className="tag bg-surface-container-low text-on-surface-variant">
+              <span key={s} className="tag bg-charcoal-100 text-on-surface-variant">
                 {SCHEME_NAMES[s] ?? s}
               </span>
             ))}
@@ -275,7 +271,7 @@ function LeadCard({
       </div>
 
       {canEdit && (
-        <div className="flex items-center gap-1 bg-surface-container px-3 py-1.5">
+        <div className="flex items-center gap-1 border-t border-outline-variant bg-charcoal-25 px-2.5 py-1.5">
           {/* Dragging is mouse-only, so the same move is always available here. */}
           <label className="sr-only" htmlFor={`move-${lead.id}`}>
             Move {lead.client} to another column
@@ -284,7 +280,7 @@ function LeadCard({
             id={`move-${lead.id}`}
             value={stage.id}
             onChange={(e) => onMove(e.target.value)}
-            className="min-w-0 flex-1 cursor-pointer rounded-full border-none bg-transparent px-2 py-1 text-xs text-on-surface-variant hover:bg-primary/10"
+            className="min-w-0 flex-1 cursor-pointer rounded-sm border-none bg-transparent px-2 py-1 text-xs text-on-surface-variant hover:bg-primary/10"
           >
             {stages.map((s) => (
               <option key={s.id} value={s.id}>
@@ -319,7 +315,7 @@ function LeadEditor({
   const [state, formAction, pending] = useActionState(updateLead.bind(null, lead.id), null);
 
   return (
-    <form action={formAction} className="space-y-3 bg-surface-container p-4">
+    <form action={formAction} className="space-y-3 border-t border-outline-variant bg-charcoal-25 p-3.5">
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="label" htmlFor={`value-${lead.id}`}>

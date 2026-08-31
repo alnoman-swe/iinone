@@ -33,7 +33,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             <h2 className="panel-title">Scope</h2>
             <span className="stamp">Appears verbatim on the certificate</span>
           </div>
-          <p className="px-7 py-4 text-base leading-relaxed">
+          <p className="px-6 py-4 text-base leading-relaxed">
             {cycle.scopeStatement || (
               <span className="text-faint">
                 No scope statement yet. It is drafted during application review.
@@ -51,7 +51,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             </span>
           </div>
 
-          <p className="border-b border-outline-variant/60 px-4 py-2 text-sm text-muted">
+          <p className="border-b border-outline-variant px-4 py-2 text-sm text-muted">
             {satellites === 0 ? (
               <>
                 <span className="text-ink">Single site.</span> Every audit covers the whole
@@ -109,7 +109,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
 
           <form
             action={addSite.bind(null, cycle.id)}
-            className="grid gap-2 border-t border-outline-variant/60 bg-ground p-4 sm:grid-cols-[1fr_1fr_90px_140px_auto]"
+            className="grid gap-2 border-t border-outline-variant bg-ground p-4 sm:grid-cols-[1fr_1fr_90px_140px_auto]"
           >
             <input name="name" className="input" placeholder="Site name" aria-label="Site name" required />
             <input name="address" className="input" placeholder="Address" aria-label="Site address" />
@@ -143,9 +143,9 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
               relationship has been assessed.
             </Empty>
           ) : (
-            <ul className="divide-y divide-outline-variant/60">
+            <ul className="divide-y divide-outline-variant">
               {cycle.risks.map((r) => (
-                <li key={r.id} className="px-7 py-4">
+                <li key={r.id} className="px-6 py-4">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="eyebrow">
                       {RISK_CATEGORIES[r.category as keyof typeof RISK_CATEGORIES] ?? r.category}
@@ -168,7 +168,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             </ul>
           )}
 
-          <form action={addRisk.bind(null, cycle.id)} className="grid gap-3 bg-ground p-7 sm:grid-cols-2">
+          <form action={addRisk.bind(null, cycle.id)} className="grid gap-3 bg-ground p-6 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="category">
                 Category
@@ -225,9 +225,9 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
           {cycle.reviews.length === 0 ? (
             <Empty>No reviews recorded yet.</Empty>
           ) : (
-            <ul className="divide-y divide-outline-variant/60">
+            <ul className="divide-y divide-outline-variant">
               {cycle.reviews.map((r) => (
-                <li key={r.id} className="px-7 py-4">
+                <li key={r.id} className="px-6 py-4">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-sm font-medium">
                       {REVIEW_TYPES[r.type as keyof typeof REVIEW_TYPES] ?? r.type}
@@ -243,7 +243,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             </ul>
           )}
 
-          <form action={recordReview.bind(null, cycle.id)} className="space-y-3 bg-ground p-7">
+          <form action={recordReview.bind(null, cycle.id)} className="space-y-3 bg-ground p-6">
             <div>
               <label className="label" htmlFor="type">
                 Record a review as {actor.name}
@@ -289,9 +289,9 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
           {cycle.auditLogs.length === 0 ? (
             <Empty>Nothing has happened on this cycle yet.</Empty>
           ) : (
-            <ol className="divide-y divide-outline-variant/60">
+            <ol className="divide-y divide-outline-variant">
               {cycle.auditLogs.map((l) => (
-                <li key={l.id} className="flex gap-3 px-7 py-3">
+                <li key={l.id} className="flex gap-3 px-6 py-3">
                   <span className="num shrink-0 text-xs text-faint">{fmtDate(l.at)}</span>
                   <span className="min-w-0 text-sm">
                     {l.action}

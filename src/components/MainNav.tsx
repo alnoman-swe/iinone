@@ -23,10 +23,10 @@ export function MainNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] active:scale-95 ${
+            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-150 ${
               active
                 ? "bg-secondary-container text-on-secondary-container"
-                : "text-on-surface-variant hover:bg-primary/10 hover:text-on-surface"
+                : "text-on-surface-variant hover:bg-charcoal-100 hover:text-on-surface"
             }`}
           >
             {label}

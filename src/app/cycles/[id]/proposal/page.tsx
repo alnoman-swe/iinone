@@ -97,7 +97,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
             <div className="eyebrow mb-1.5">Certification sought</div>
             <ul className="space-y-1 text-sm">
               {schemes.map((s) => (
-                <li key={s.scheme} className="flex justify-between border-b border-outline-variant/60 pb-1">
+                <li key={s.scheme} className="flex justify-between border-b border-outline-variant pb-1">
                   <span>{SCHEME_NAMES[s.scheme] ?? s.scheme}</span>
                   <span className="num text-muted">3-year cycle</span>
                 </li>

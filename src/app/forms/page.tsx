@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import type { FormSchema } from "@/lib/forms";
 import { createTemplate } from "@/app/actions";
-import { Empty, fmtDate, Tag } from "@/components/ui";
+import { Empty, fmtDate, PageHeader, Tag } from "@/components/ui";
 
 export default async function TemplatesPage() {
   const [templates, counts] = await Promise.all([
@@ -12,18 +12,12 @@ export default async function TemplatesPage() {
   const used = new Map(counts.map((c) => [c.templateKey, c._count._all]));
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="eyebrow">Document templates</p>
-        <h1 className="page-title mt-2">
-          Every form in this system, editable here
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Questions, sections, answer types and the rules that reveal follow-up questions all live in
-          the template. Change one and every future record follows — no Word file to reissue, no
-          release to wait for.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Document templates"
+        title="Every form in this system, editable here"
+        lead="Questions, sections, answer types and the rules that reveal follow-up questions all live in the template. Change one and every future record follows — no Word file to reissue, no release to wait for."
+      />
 
       <section className="panel">
         <div className="panel-head">
@@ -34,17 +28,17 @@ export default async function TemplatesPage() {
         {templates.length === 0 ? (
           <Empty>No templates yet. Create the first one below.</Empty>
         ) : (
-          <ul className="divide-y divide-outline-variant/60">
+          <ul className="divide-y divide-outline-variant">
             {templates.map((t) => {
               const schema: FormSchema = JSON.parse(t.schema);
               const fields = schema.sections.flatMap((s) => s.fields);
               const conditional = fields.filter((f) => f.visibleWhen).length;
 
               return (
-                <li key={t.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-7 py-4">
+                <li key={t.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4 transition-colors duration-150 hover:bg-cream-200">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2.5">
-                      <Link href={`/forms/${t.key}`} className="text-base font-medium hover:underline">
+                      <Link href={`/forms/${t.key}`} className="text-[0.9375rem] font-semibold hover:underline">
                         {t.name}
                       </Link>
                       <Tag>{t.category}</Tag>
@@ -66,7 +60,7 @@ export default async function TemplatesPage() {
           </ul>
         )}
 
-        <form action={createTemplate} className="flex flex-wrap items-end gap-3 bg-ground p-7">
+        <form action={createTemplate} className="flex flex-wrap items-end gap-3 border-t border-outline-variant bg-charcoal-25 p-6">
           <div className="min-w-[240px] flex-1">
             <label className="label" htmlFor="name">
               New template name

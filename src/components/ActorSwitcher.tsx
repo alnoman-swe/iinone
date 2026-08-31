@@ -19,7 +19,7 @@ export function ActorSwitcher({
         name="actorId"
         defaultValue={current}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="input h-11 min-h-0 w-[190px] cursor-pointer rounded-full border-b-0 bg-secondary-container px-4 py-0 text-sm font-medium text-on-secondary-container"
+        className="input h-10 min-h-0 w-[190px] cursor-pointer py-0 text-sm font-semibold"
       >
         {actors.map((a) => (
           <option key={a.id} value={a.id}>

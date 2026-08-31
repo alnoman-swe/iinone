@@ -4,7 +4,7 @@ import { currentActor } from "@/lib/session";
 import { board, visibleOnBoard, type BoardStage } from "@/lib/pipeline";
 import { NewCycleForm } from "@/components/NewCycleForm";
 import { PipelineBoard, type LeadView } from "@/components/PipelineBoard";
-import { Empty, fmtMoney } from "@/components/ui";
+import { Callout, Empty, fmtMoney, PageHeader, Stat, StatRow } from "@/components/ui";
 
 export default async function PipelinePage() {
   const [stageRows, cycles, users, actor] = await Promise.all([
@@ -52,57 +52,47 @@ export default async function PipelinePage() {
   const canEdit = actor.roles.includes("SALES") || actor.roles.includes("ADMIN");
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Sales pipeline</p>
-          <h1 className="page-title mt-2">
-            {totals.openCount} open lead{totals.openCount === 1 ? "" : "s"} before application
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            Columns are yours to define. Once a lead reaches a column that converts it, the cycle
-            leaves this board and picks up the accredited lifecycle, which is not editable.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/pipeline/stages" className="btn btn-quiet">
-            Edit columns
-          </Link>
-          {canEdit && <NewCycleForm returnTo="/pipeline" />}
-        </div>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Sales pipeline"
+        title={`${totals.openCount} open lead${totals.openCount === 1 ? "" : "s"} before application`}
+        lead="Columns are yours to define. Once a lead reaches a column that converts it, the cycle leaves this board and picks up the accredited lifecycle, which is not editable."
+        actions={
+          <>
+            <Link href="/pipeline/stages" className="btn btn-quiet">
+              Edit columns
+            </Link>
+            {canEdit && <NewCycleForm returnTo="/pipeline" />}
+          </>
+        }
+      />
 
       {/* Instrument readout: what the board is worth, and what is going wrong. */}
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {(
-          [
-            ["Open pipeline", fmtMoney(totals.openValue), "Sum of every open lead"],
-            ["Weighted forecast", fmtMoney(totals.forecast), "Discounted by column probability"],
-            ["Converted", fmtMoney(totals.wonValue), `${totals.wonCount} in the last 60 days`],
-            [
-              "Needs chasing",
-              String(totals.stale),
-              "Overdue action, or too long in a column",
-            ],
-          ] as const
-        ).map(([label, value, note], i) => (
-          <div key={label} className="rounded-2xl bg-surface-container px-6 py-5 shadow-sm">
-            <dt className="eyebrow">{label}</dt>
-            <dd
-              className={`num mt-1.5 text-2xl font-medium ${i === 3 && totals.stale > 0 ? "text-error" : ""}`}
-            >
-              {value}
-            </dd>
-            <p className="stamp mt-1">{note}</p>
-          </div>
-        ))}
-      </dl>
+      <StatRow>
+        <Stat label="Open pipeline" value={fmtMoney(totals.openValue)} note="Sum of every open lead" />
+        <Stat
+          label="Weighted forecast"
+          value={fmtMoney(totals.forecast)}
+          note="Discounted by column probability"
+        />
+        <Stat
+          label="Converted"
+          value={fmtMoney(totals.wonValue)}
+          note={`${totals.wonCount} in the last 60 days`}
+        />
+        <Stat
+          label="Needs chasing"
+          value={String(totals.stale)}
+          note="Overdue action, or too long in a column"
+          tone={totals.stale > 0 ? "alert" : undefined}
+        />
+      </StatRow>
 
       {!canEdit && (
-        <p className="rounded-2xl bg-warning-container px-6 py-4 text-sm text-on-warning-container">
-          You are signed in without a Business Development or administrator role, so the board is
-          read-only. Switch role in the header to move leads.
-        </p>
+        <Callout tone="warn" title="Read-only board">
+          You are signed in without a Business Development or administrator role. Switch role in the
+          header to move leads.
+        </Callout>
       )}
 
       {stages.length === 0 ? (

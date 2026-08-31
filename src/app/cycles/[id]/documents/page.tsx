@@ -39,14 +39,14 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
           </span>
         </div>
 
-        <ul className="divide-y divide-outline-variant/60">
+        <ul className="divide-y divide-outline-variant">
           {templates.map((t) => {
             const record = byKey.get(t.key);
             const schema: FormSchema = JSON.parse(t.schema);
             const percent = record ? completeness(schema, JSON.parse(record.data)) : 0;
 
             return (
-              <li key={t.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-7 py-4">
+              <li key={t.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2.5">
                     <span className="text-base font-medium">{t.name}</span>

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { TriangleAlert } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@/lib/domain";
 import { nextDue } from "@/lib/schedule";
-import { fmtDate, fmtMoney, Tag } from "@/components/ui";
+import { Callout, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
 import { NewCycleForm } from "@/components/NewCycleForm";
 
 export default async function RegisterPage() {
@@ -41,87 +40,51 @@ export default async function RegisterPage() {
   const value = cycles.reduce((n, c) => n + c.estimatedValue, 0);
 
   /*
-    Colour is spent on the one figure that can be wrong. The rest read as
-    on-surface, so the eye goes to the exception rather than to four competing
-    accents.
+    Colour is spent on the one figure that can be wrong. The rest read as ink,
+    so the eye goes to the exception rather than to four competing accents.
   */
   const stats = [
-    { label: "On the books", value: String(cycles.length), tone: "text-on-surface" },
-    { label: "Certified", value: String(certified), tone: "text-on-surface" },
-    { label: "Majors open", value: String(majors), tone: majors > 0 ? "text-error" : "text-on-surface" },
-    { label: "Portfolio", value: fmtMoney(value), tone: "text-on-surface" },
-  ];
+    { label: "On the books", value: String(cycles.length), note: "Cycles at any stage" },
+    { label: "Certified", value: String(certified), note: "Live certificates" },
+    { label: "Majors open", value: String(majors), note: "Block the decision", alert: majors > 0 },
+    { label: "Portfolio", value: fmtMoney(value), note: "Estimated contract value" },
+  ] as const;
 
   return (
-    <div className="space-y-8">
-      {/*
-        Hero. One extra-large tonal container carrying the headline and the
-        readout together, so the page opens with a single object instead of a
-        poster followed by a separate row of tiles.
-      */}
-      <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-surface-container px-6 py-10 sm:px-10 sm:py-14">
-        <div
-          className="aura -right-24 -top-32 h-[26rem] w-[26rem] bg-primary-container"
-          aria-hidden
-        />
-        <div
-          className="aura -bottom-40 left-1/3 h-72 w-72 bg-tertiary-container"
-          aria-hidden
-        />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Certification body register"
+        title={`${cycles.length} cycle${cycles.length === 1 ? "" : "s"} on the books`}
+        lead="Every client from first enquiry to issued certificate, on one register. Dates derive from the decision date, so the programme cannot drift out of step with the record."
+        actions={<NewCycleForm trigger="btn" />}
+      />
 
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-8">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Certification body register</p>
-            <h1 className="mt-4 text-4xl leading-tight sm:text-headline-large">
-              {cycles.length} cycle{cycles.length === 1 ? "" : "s"} on the books
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-on-surface-variant">
-              Every client from first enquiry to issued certificate, on one register. Dates derive
-              from the decision date, so the programme cannot drift out of step with the record.
-            </p>
-          </div>
-
-          <NewCycleForm trigger="btn btn-lg" />
-        </div>
-
-        {/* Nested cards: a lighter surface stepping back up out of the container. */}
-        <dl className="relative z-10 mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl bg-surface px-6 py-5 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:shadow-md"
-            >
-              <dd className={`num text-3xl font-medium ${s.tone}`}>{s.value}</dd>
-              <dt className="mt-1.5 text-sm text-on-surface-variant">{s.label}</dt>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <StatRow>
+        {stats.map((s) => (
+          <Stat
+            key={s.label}
+            label={s.label}
+            value={s.value}
+            note={s.note}
+            tone={"alert" in s && s.alert ? "alert" : undefined}
+          />
+        ))}
+      </StatRow>
 
       {attention.length > 0 && (
-        <section className="reveal rounded-2xl sm:rounded-3xl bg-error-container px-6 py-7 sm:px-8">
-          <div className="flex items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-error text-on-error">
-              <TriangleAlert size={22} strokeWidth={2} aria-hidden />
-            </span>
-            <div>
-              <h2 className="text-xl text-on-error-container">Needs attention</h2>
-              <p className="mt-0.5 text-sm text-on-error-container/80">
-                {attention.length} cycle{attention.length === 1 ? "" : "s"} blocked or past a due
-                date
-              </p>
-            </div>
-          </div>
-
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        <Callout
+          tone="danger"
+          title={`${attention.length} cycle${attention.length === 1 ? "" : "s"} blocked or past a due date`}
+        >
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {attention.map(({ cycle, openMajors, due }) => (
               <li key={cycle.id}>
                 <Link
                   href={`/cycles/${cycle.id}`}
-                  className="block rounded-2xl bg-surface px-5 py-4 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:scale-[1.02] hover:shadow-md active:scale-[0.99]"
+                  className="block rounded-lg border border-error/20 bg-surface-container px-4 py-3 transition-colors duration-150 hover:border-error/50"
                 >
-                  <div className="font-medium">{cycle.organization.name}</div>
-                  <div className="mt-1 space-y-0.5 text-sm text-error">
+                  <div className="font-semibold text-ink">{cycle.organization.name}</div>
+                  <div className="mt-0.5 space-y-0.5 text-xs text-error">
                     {openMajors > 0 && (
                       <div>
                         {openMajors} major non-conformity{openMajors === 1 ? "" : "ies"} open
@@ -137,7 +100,7 @@ export default async function RegisterPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Callout>
       )}
 
       {/*
@@ -150,20 +113,20 @@ export default async function RegisterPage() {
           <h2 className="panel-title">Lifecycle position</h2>
           <span className="stamp">Lead → certified</span>
         </div>
-        <ol className="flex gap-3 overflow-x-auto px-7 pb-7">
+        <ol className="flex gap-2 overflow-x-auto px-6 pb-6">
           {MAIN_PATH.map((s) => {
             const n = counts.get(s) ?? 0;
             return (
               <li
                 key={s}
-                className={`min-w-[8.5rem] flex-1 rounded-2xl px-5 py-4 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                className={`min-w-[8.5rem] flex-1 rounded-lg border px-4 py-3.5 transition-colors duration-150 ${
                   n > 0
-                    ? "bg-secondary-container text-on-secondary-container hover:scale-[1.03] hover:shadow-md"
-                    : "bg-surface-container-low text-outline"
+                    ? "border-forest-300 bg-secondary-container text-on-secondary-container"
+                    : "border-outline-variant bg-surface text-outline"
                 }`}
               >
-                <div className="num text-2xl font-medium">{n}</div>
-                <div className="mt-1.5 text-xs leading-snug">{STATES[s]}</div>
+                <div className="num text-2xl font-semibold">{n}</div>
+                <div className="mt-1 text-xs leading-snug">{STATES[s]}</div>
               </li>
             );
           })}

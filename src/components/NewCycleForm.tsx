@@ -22,13 +22,13 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
       <div className="panel-head">
         <h2 className="panel-title">New lead</h2>
         <button
-          className="-mr-2 rounded-full px-4 py-2 text-sm font-medium text-primary transition-colors duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-primary/10 active:scale-95"
+          className="-mr-2 rounded-md px-3 py-1.5 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-primary/10 active:scale-95"
           onClick={() => setOpen(false)}
         >
           Close
         </button>
       </div>
-      <form action={createCycle} className="grid gap-5 px-7 pb-7 sm:grid-cols-2">
+      <form action={createCycle} className="grid gap-5 px-6 pb-6 sm:grid-cols-2">
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <div className="sm:col-span-2">
           <label className="label" htmlFor="name">
@@ -101,7 +101,7 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
           <legend className="label">Standards of interest</legend>
           <div className="mt-1 flex flex-wrap gap-2">
             {Object.entries(SCHEME_NAMES).map(([id, name]) => (
-              <label key={id} className="flex cursor-pointer items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm transition-colors duration-200 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-primary/10">
+              <label key={id} className="flex cursor-pointer items-center gap-2 rounded-md border border-outline-variant bg-surface px-3 py-1.5 text-sm transition-colors duration-200 hover:bg-primary/10">
                 <input type="checkbox" name="standards" value={id} className="accent-primary" />
                 {name}
               </label>

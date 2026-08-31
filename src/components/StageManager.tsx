@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { archiveStage, reorderStage, updateStage } from "@/app/actions";
 import { STAGE_KINDS } from "@/lib/pipeline";
 import { STATES, type State } from "@/lib/domain";
+import { Callout } from "@/components/ui";
 
 export type StageRow = {
   id: string;
@@ -41,15 +42,15 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
   return (
     <div className="space-y-3">
       {error && (
-        <p className="panel border-pen-red bg-wash-red px-7 py-3.5 text-sm text-pen-red">
+        <Callout tone="danger">
           {error}
-        </p>
+        </Callout>
       )}
 
-      <ul className="panel divide-y divide-outline-variant/60">
+      <ul className="panel divide-y divide-outline-variant">
         {stages.map((s, i) => (
           <li key={s.id}>
-            <div className="flex items-center gap-3 px-7 py-4">
+            <div className="flex items-center gap-3 px-6 py-4">
               <span
                 className="h-8 w-1 shrink-0"
                 style={{ background: PEN_VAR[s.pen] ?? PEN_VAR.blue }}
@@ -107,7 +108,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
             {openId === s.id && (
               <form
                 action={updateStage.bind(null, s.id)}
-                className="grid gap-3 bg-ground p-7 sm:grid-cols-3"
+                className="grid gap-3 bg-ground p-6 sm:grid-cols-3"
               >
                 <div className="sm:col-span-3">
                   <label className="label" htmlFor={`name-${s.id}`}>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Inbox } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
 
 /** Plotter-pen semantics, used identically everywhere in the product. */
 export const PEN = {
@@ -38,13 +39,136 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start gap-4 px-7 pb-8 pt-2">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-secondary-container text-on-secondary-container">
+    <div className="flex items-start gap-4 px-6 pb-8 pt-2">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container">
         <Inbox size={20} strokeWidth={2} aria-hidden />
       </span>
       <p className="max-w-prose pt-3 text-sm leading-relaxed text-on-surface-variant">
         {children}
       </p>
+    </div>
+  );
+}
+
+/*
+  ============================================================================
+  Page furniture
+  ============================================================================
+  Every screen used to roll its own header, its own stat tile and its own
+  alert box, which is why no two pages sat on the same baseline. These four
+  are the whole vocabulary now — a screen composes them and stops.
+*/
+
+/**
+ * The one page header. Eyebrow names the register you are in, the title names
+ * the state of it, and actions always land top-right — so the primary button
+ * is in the same place on every screen.
+ */
+export function PageHeader({
+  eyebrow,
+  title,
+  lead,
+  actions,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  lead?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-b border-outline-variant pb-6">
+      <div className="min-w-0 max-w-2xl">
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className="page-title mt-2">{title}</h1>
+        {lead && <p className="mt-2.5 text-sm leading-relaxed text-muted">{lead}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+    </header>
+  );
+}
+
+/** Trail back out of a nested record. Last item is the current page. */
+export function Breadcrumb({ items }: { items: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="no-print">
+      <ol className="flex flex-wrap items-center gap-1 text-xs">
+        {items.map((item, i) => (
+          <li key={i} className="flex items-center gap-1">
+            {i > 0 && <ChevronRight size={13} className="text-outline" aria-hidden />}
+            {item.href ? (
+              <Link
+                href={item.href}
+                className="rounded-xs px-1 py-0.5 font-medium text-muted transition-colors hover:bg-charcoal-100 hover:text-ink"
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <span className="px-1 py-0.5 font-semibold text-ink" aria-current="page">
+                {item.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** One figure. `tone` is spent only on a number that can be wrong. */
+export function Stat({
+  label,
+  value,
+  note,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  note?: string;
+  tone?: "alert";
+}) {
+  return (
+    <div className="rounded-xl border border-outline-variant bg-surface-container px-5 py-4">
+      <dt className="eyebrow">{label}</dt>
+      <dd className={`num mt-1.5 text-2xl font-semibold ${tone === "alert" ? "text-error" : "text-ink"}`}>
+        {value}
+      </dd>
+      {note && <p className="stamp mt-1 whitespace-normal">{note}</p>}
+    </div>
+  );
+}
+
+export function StatRow({ children }: { children: ReactNode }) {
+  return <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</dl>;
+}
+
+const CALLOUT = {
+  info: { wrap: "border-iris-400/40 bg-iris-100 text-iris-900", Icon: Info },
+  success: { wrap: "border-forest-300 bg-forest-100 text-forest-900", Icon: CircleCheck },
+  warn: { wrap: "border-warning/30 bg-warning-container text-on-warning-container", Icon: CircleAlert },
+  danger: { wrap: "border-error/30 bg-error-container text-on-error-container", Icon: TriangleAlert },
+} as const;
+
+/**
+ * A tinted notice. Tone is the whole API: the icon, border and wash all come
+ * from it, so a warning cannot accidentally be dressed as an error anywhere.
+ */
+export function Callout({
+  tone = "info",
+  title,
+  children,
+}: {
+  tone?: keyof typeof CALLOUT;
+  title?: string;
+  children: ReactNode;
+}) {
+  const { wrap, Icon } = CALLOUT[tone];
+  return (
+    <div className={`flex gap-3 rounded-xl border px-4 py-3.5 ${wrap}`}>
+      <Icon size={18} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden />
+      <div className="min-w-0 flex-1 text-sm leading-relaxed">
+        {title && <p className="font-semibold">{title}</p>}
+        <div className={title ? "mt-1 opacity-90" : ""}>{children}</div>
+      </div>
     </div>
   );
 }

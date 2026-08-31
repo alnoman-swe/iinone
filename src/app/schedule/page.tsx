@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { addMonths, programme } from "@/lib/schedule";
-import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 const PEN_HEX: Record<string, string> = {
   OVERDUE: "var(--color-pen-red)",
@@ -35,18 +35,29 @@ export default async function SchedulePage() {
 
   const ticks = Array.from({ length: 9 }, (_, i) => addMonths(start, i * 3));
 
+  /* One pass over every derived activity, so the readout cannot disagree with the chart. */
+  const counts = { OVERDUE: 0, DUE_SOON: 0, SCHEDULED: 0 } as Record<string, number>;
+  for (const r of rows) for (const i of r.items) counts[i.status] = (counts[i.status] ?? 0) + 1;
+
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="eyebrow">Surveillance horizon</p>
-        <h1 className="page-title mt-2">
-          Every certified client on one axis
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Dates are derived from each decision date, so they cannot drift out of step with the
-          record. Anything left of the marked line is already late.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Surveillance horizon"
+        title="Every certified client on one axis"
+        lead="Dates are derived from each decision date, so they cannot drift out of step with the record. Anything left of the marked line is already late."
+      />
+
+      <StatRow>
+        <Stat label="Certified clients" value={String(rows.length)} note="On the horizon" />
+        <Stat
+          label="Overdue"
+          value={String(counts.OVERDUE)}
+          note="Past the due date"
+          tone={counts.OVERDUE > 0 ? "alert" : undefined}
+        />
+        <Stat label="Due within 60 days" value={String(counts.DUE_SOON)} note="Needs booking now" />
+        <Stat label="Scheduled" value={String(counts.SCHEDULED)} note="Further out" />
+      </StatRow>
 
       {rows.length === 0 ? (
         <section className="panel">
@@ -62,7 +73,7 @@ export default async function SchedulePage() {
           <div className="relative overflow-x-auto">
             <div className="min-w-[720px]">
               {/* Axis */}
-              <div className="relative h-7 border-b border-outline-variant/60">
+              <div className="relative h-7 border-b border-outline-variant">
                 {ticks.map((t, i) => (
                   <span
                     key={i}
@@ -85,11 +96,11 @@ export default async function SchedulePage() {
                 {rows.map(({ cycle: c, items }) => (
                   <div
                     key={c.id}
-                    className="relative grid grid-cols-[200px_1fr] items-center gap-3 border-b border-outline-variant/60 last:border-b-0"
+                    className="relative grid grid-cols-[200px_1fr] items-center gap-3 border-b border-outline-variant last:border-b-0"
                   >
                     <Link
                       href={`/cycles/${c.id}`}
-                      className="truncate px-7 py-4 text-sm font-medium hover:underline"
+                      className="truncate px-6 py-3.5 text-sm font-semibold hover:underline"
                     >
                       {c.organization.name}
                     </Link>
@@ -122,7 +133,7 @@ export default async function SchedulePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 bg-ground px-7 py-3.5">
+          <div className="flex flex-wrap gap-4 border-t border-outline-variant bg-charcoal-25 px-6 py-3">
             <span className="stamp">◆ filled = audit due</span>
             <span className="stamp">◇ hollow = certificate expiry</span>
             <span className="stamp text-pen-red">| today</span>
@@ -133,7 +144,7 @@ export default async function SchedulePage() {
       {rows.map(({ cycle: c, items }) => (
         <section key={c.id} className="panel">
           <div className="panel-head">
-            <h2 className="text-base font-medium">{c.organization.name}</h2>
+            <h2 className="panel-title">{c.organization.name}</h2>
             <span className="stamp">
               {c.certificate?.number} · certified {fmtDate(c.decisionDate)}
             </span>

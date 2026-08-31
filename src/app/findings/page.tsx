@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES } from "@/lib/domain";
-import { Empty, fmtDate, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, FINDING_PEN, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 export default async function FindingsPage() {
   const findings = await prisma.finding.findMany({
@@ -16,16 +16,33 @@ export default async function FindingsPage() {
   const overdue = findings.filter((f) => f.dueDate && f.dueDate < new Date());
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="eyebrow">Corrective action register</p>
-        <h1 className="page-title mt-2">
-          {findings.length} finding{findings.length === 1 ? "" : "s"} still open
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          {majors.length} major · {overdue.length} past its due date
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Corrective action register"
+        title={`${findings.length} finding${findings.length === 1 ? "" : "s"} still open`}
+        lead="Raised at audit and tracked to closure. A major left open blocks the certification decision for that cycle."
+      />
+
+      <StatRow>
+        <Stat label="Open" value={String(findings.length)} note="Across every client" />
+        <Stat
+          label="Major"
+          value={String(majors.length)}
+          note="Block the decision"
+          tone={majors.length > 0 ? "alert" : undefined}
+        />
+        <Stat
+          label="Overdue"
+          value={String(overdue.length)}
+          note="Past the response date"
+          tone={overdue.length > 0 ? "alert" : undefined}
+        />
+        <Stat
+          label="Minor & OFI"
+          value={String(findings.length - majors.length)}
+          note="Do not block issue"
+        />
+      </StatRow>
 
       <section className="panel">
         <div className="panel-head">
@@ -53,7 +70,7 @@ export default async function FindingsPage() {
                 {findings.map((f) => {
                   const late = f.dueDate && f.dueDate < new Date();
                   return (
-                    <tr key={f.id} className="hover:bg-primary/5">
+                    <tr key={f.id}>
                       <td>{f.reference}</td>
                       <td className="font-sans">
                         <Link

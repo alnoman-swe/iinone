@@ -77,7 +77,7 @@ export function SchemaForm({
           </div>
           <div className="h-1 bg-ground">
             <div
-              className="h-full bg-pen-blue transition-[width] duration-300"
+              className="h-full bg-pen-blue transition-[width] duration-200"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -86,7 +86,7 @@ export function SchemaForm({
               <button
                 key={p.id}
                 onClick={() => setActive(p.id)}
-                className={`flex w-full items-baseline justify-between gap-2 border-b border-outline-variant/60 px-3 py-2 text-left text-sm last:border-b-0 ${
+                className={`flex w-full items-baseline justify-between gap-2 border-b border-outline-variant px-3 py-2 text-left text-sm last:border-b-0 ${
                   section.id === p.id ? "bg-wash-blue font-medium" : "hover:bg-primary/5"
                 }`}
               >
@@ -135,7 +135,7 @@ export function SchemaForm({
           </span>
         </div>
         {section.intro && (
-          <p className="bg-ground px-7 py-3.5 text-sm text-muted">
+          <p className="bg-ground px-6 py-3.5 text-sm text-muted">
             {section.intro}
           </p>
         )}

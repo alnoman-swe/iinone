@@ -294,76 +294,79 @@ function Spine() {
       className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20"
       style={{ "--accent": INK.cycle } as React.CSSProperties}
     >
-      <div className="mx-auto max-w-3xl">
-        <Plate n="02" name="The spine" />
-        <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
-          Eleven states, one thread.
-        </h2>
-        <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
-        <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
-          <Workflow size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-forest-800" aria-hidden />
-          <span>
-            Everything a certification body produces belongs to a cycle. There is no proposals
-            system to reconcile against an audits system, because there is only the cycle and the
-            things hanging off it.
-          </span>
-        </p>
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-3xl">
+          <Plate n="02" name="The spine" />
+          <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
+            Eleven states, one thread.
+          </h2>
+          <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
+          <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
+            <Workflow size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-forest-800" aria-hidden />
+            <span>
+              Everything a certification body produces belongs to a cycle. There is no proposals
+              system to reconcile against an audits system, because there is only the cycle and the
+              things hanging off it.
+            </span>
+          </p>
 
-        <ol className="relative mt-12 pl-14">
-          {/*
-            The rail draws itself down the page as you read, and changes colour
-            with the record's standing: grey while it is an enquiry, forest once
-            it is being audited, brass at the certificate.
-          */}
-          <span
-            className="site-rail-y site-rail-cycle absolute bottom-5 left-[1.0625rem] top-3 w-[2px] rounded-full"
-            aria-hidden
-          />
+          <ol className="relative mt-12 grid pl-14">
+            {/*
+              The rail draws itself down the page as you read, and changes colour
+              with the record's standing: grey while it is an enquiry, forest once
+              it is being audited, brass at the certificate.
+            */}
+            <span
+              className="site-rail-y site-rail-cycle col-start-1 row-start-1 -mb-[0.875rem] -ml-[2.6875rem] mt-[0.875rem] w-[2px] justify-self-start rounded-full [grid-row-end:-2]"
+              aria-hidden
+            />
 
-          {STAGES.map((s, i) => {
-            const last = i === STAGES.length - 1;
-            return (
-              <li
-                key={s.state}
-                className="site-rise relative pb-7 last:pb-0"
-                style={
-                  {
-                    "--i": i,
-                    "--accent": last ? "var(--color-brass-700)" : INK.cycle,
-                  } as React.CSSProperties
-                }
-              >
-                <span
-                  className="site-badge site-badge-sm absolute -left-14 top-0 rounded-full"
-                  aria-hidden
+            {STAGES.map((s, i) => {
+              const last = i === STAGES.length - 1;
+              return (
+                <li
+                  key={s.state}
+                  className="site-rise relative col-start-1 pb-7 last:pb-0"
+                  style={
+                    {
+                      gridRow: i + 1,
+                      "--i": i,
+                      "--accent": last ? "var(--color-brass-700)" : INK.cycle,
+                    } as React.CSSProperties
+                  }
                 >
-                  <s.Icon size={14} strokeWidth={2.2} />
-                </span>
-                <div className="flex items-baseline gap-2.5">
                   <span
-                    className="site-clause font-semibold"
-                    style={{ color: "var(--accent)" }}
+                    className="site-badge site-badge-sm site-badge-live absolute -left-14 top-0 rounded-full"
                     aria-hidden
                   >
-                    {String(i + 1).padStart(2, "0")}
+                    <s.Icon size={14} strokeWidth={2.2} />
                   </span>
-                  <h3 className="font-display text-base font-semibold text-ink">{s.state}</h3>
-                </div>
-                <p className="mt-0.5 text-sm leading-relaxed text-muted">{s.makes}</p>
-              </li>
-            );
-          })}
-        </ol>
+                  <div className="flex items-baseline gap-2.5">
+                    <span
+                      className="site-clause font-semibold"
+                      style={{ color: "var(--accent)" }}
+                      aria-hidden
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="font-display text-base font-semibold text-ink">{s.state}</h3>
+                  </div>
+                  <p className="mt-0.5 text-sm leading-relaxed text-muted">{s.makes}</p>
+                </li>
+              );
+            })}
+          </ol>
 
-        <div className="mt-10 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
-          <span className="site-badge shrink-0 bg-surface-container">
-            <CalendarClock size={18} strokeWidth={2.2} aria-hidden />
-          </span>
-          <p className="text-sm leading-relaxed text-forest-900">
-            Then it loops: surveillance at twelve and twenty-four months, recertification before the
-            third anniversary. The dates are computed from the Stage 2 end date, not typed into a
-            reminder.
-          </p>
+          <div className="mt-10 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
+            <span className="site-badge shrink-0 bg-surface-container">
+              <CalendarClock size={18} strokeWidth={2.2} aria-hidden />
+            </span>
+            <p className="text-sm leading-relaxed text-forest-900">
+              Then it loops: surveillance at twelve and twenty-four months, recertification before the
+              third anniversary. The dates are computed from the Stage 2 end date, not typed into a
+              reminder.
+            </p>
+          </div>
         </div>
       </div>
     </section>

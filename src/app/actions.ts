@@ -196,35 +196,33 @@ export async function updateLead(cycleId: string, _prev: unknown, formData: Form
   return { saved: new Date().toISOString() };
 }
 
-export async function createStage(formData: FormData) {
-  const last = await prisma.pipelineStage.findFirst({ orderBy: { order: "desc" } });
-  await prisma.pipelineStage.create({
-    data: {
-      name: String(formData.get("name") ?? "New column").trim() || "New column",
-      order: (last?.order ?? 0) + 1,
-      probability: Number(formData.get("probability") ?? 0),
-      pen: String(formData.get("pen") ?? "blue"),
-      kind: String(formData.get("kind") ?? "OPEN"),
-    },
-  });
-  revalidatePath("/pipeline", "layout");
+/** The column fields, read once so create and update cannot drift apart. */
+function stageFields(formData: FormData) {
+  return {
+    name: String(formData.get("name") ?? "").trim() || "Untitled",
+    probability: Math.min(100, Math.max(0, Number(formData.get("probability") ?? 0))),
+    pen: String(formData.get("pen") ?? "blue"),
+    kind: String(formData.get("kind") ?? "OPEN"),
+    mapsToState: String(formData.get("mapsToState") ?? ""),
+    wipLimit: Math.max(0, Number(formData.get("wipLimit") ?? 0)),
+    staleAfter: Math.max(0, Number(formData.get("staleAfter") ?? 0)),
+    guidance: String(formData.get("guidance") ?? ""),
+  };
 }
 
-export async function updateStage(id: string, formData: FormData) {
-  await prisma.pipelineStage.update({
-    where: { id },
-    data: {
-      name: String(formData.get("name") ?? "").trim() || "Untitled",
-      probability: Math.min(100, Math.max(0, Number(formData.get("probability") ?? 0))),
-      pen: String(formData.get("pen") ?? "blue"),
-      kind: String(formData.get("kind") ?? "OPEN"),
-      mapsToState: String(formData.get("mapsToState") ?? ""),
-      wipLimit: Math.max(0, Number(formData.get("wipLimit") ?? 0)),
-      staleAfter: Math.max(0, Number(formData.get("staleAfter") ?? 0)),
-      guidance: String(formData.get("guidance") ?? ""),
-    },
+export async function createStage(_prev: unknown, formData: FormData) {
+  const last = await prisma.pipelineStage.findFirst({ orderBy: { order: "desc" } });
+  const stage = await prisma.pipelineStage.create({
+    data: { ...stageFields(formData), order: (last?.order ?? 0) + 1 },
   });
   revalidatePath("/pipeline", "layout");
+  return { created: stage.id };
+}
+
+export async function updateStage(id: string, _prev: unknown, formData: FormData) {
+  await prisma.pipelineStage.update({ where: { id }, data: stageFields(formData) });
+  revalidatePath("/pipeline", "layout");
+  return { saved: new Date().toISOString() };
 }
 
 /** Swaps order with the neighbour, so the board never has duplicate positions. */

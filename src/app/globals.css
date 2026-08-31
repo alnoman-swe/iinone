@@ -1150,6 +1150,7 @@ table.data th {
   .site-march,
   .site-drift,
   .site-rise,
+  .site-badge-live,
   .site-hr {
     animation: none;
   }
@@ -1254,6 +1255,36 @@ table.data th {
     width: 1.75rem;
     height: 1.75rem;
     border-radius: var(--radius-sm);
+  }
+
+  /*
+    The cycle's badges arrive lit, one after the other with the item they
+    belong to, and answer the pointer once they are there.
+  */
+  @keyframes badge-lit {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.08);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .site-badge-live {
+    animation: badge-lit 500ms var(--ease-standard) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+  .site-badge-live > svg {
+    transition: transform 160ms var(--ease-standard);
+  }
+  li:hover > .site-badge-live > svg {
+    transform: scale(1.18);
   }
   /* On the dark ground the tint has to come up, not down. */
   .site-machine .site-badge {

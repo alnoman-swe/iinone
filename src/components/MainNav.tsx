@@ -7,7 +7,6 @@ import {
   CalendarClock,
   Flag,
   LayoutTemplate,
-  Milestone,
   SquareKanban,
 } from "lucide-react";
 
@@ -33,14 +32,13 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     label: "Configuration",
     links: [
       { href: "/forms", label: "Templates", icon: LayoutTemplate, also: [] },
-      { href: "/pipeline/stages", label: "Pipeline stages", icon: Milestone, also: [] },
     ],
   },
 ];
 
 function useActiveHref() {
   const pathname = usePathname();
-  // Longest matching prefix wins, so /pipeline/stages beats /pipeline.
+  // Longest matching prefix wins, so /cycles beats /register.
   let best = "";
   for (const g of GROUPS)
     for (const l of g.links)

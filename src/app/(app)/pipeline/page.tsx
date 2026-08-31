@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { board, visibleOnBoard, type BoardStage } from "@/lib/pipeline";
 import { NewCycleForm } from "@/components/NewCycleForm";
 import { PipelineBoard, type LeadView } from "@/components/PipelineBoard";
+import { StageManager, type StageRow } from "@/components/StageManager";
 import { Callout, Empty, fmtMoney, PageHeader, Stat, StatRow } from "@/components/ui";
 
 export default async function PipelinePage() {
@@ -20,6 +20,15 @@ export default async function PipelinePage() {
 
   const stages: BoardStage[] = stageRows;
   const byId = new Map(stages.map((s) => [s.id, s]));
+
+  // How many leads each column holds — what makes a column safe to remove.
+  const held = new Map<string, number>();
+  for (const c of cycles) held.set(c.stageId!, (held.get(c.stageId!) ?? 0) + 1);
+  const stageRowsWithCounts: StageRow[] = stages.map((s) => ({
+    ...s,
+    guidance: s.guidance ?? "",
+    leadCount: held.get(s.id) ?? 0,
+  }));
 
   const onBoard = cycles.filter((c) => {
     const stage = byId.get(c.stageId!);
@@ -59,9 +68,7 @@ export default async function PipelinePage() {
         lead="Every lead before application. Reaching a converting column hands the cycle to the accredited lifecycle, which this board cannot edit."
         actions={
           <>
-            <Link href="/pipeline/stages" className="btn btn-quiet">
-              Edit columns
-            </Link>
+            <StageManager stages={stageRowsWithCounts} />
             {canEdit && <NewCycleForm returnTo="/pipeline" />}
           </>
         }
@@ -102,8 +109,8 @@ export default async function PipelinePage() {
       {stages.length === 0 ? (
         <section className="panel">
           <Empty>
-            No columns yet. <Link href="/pipeline/stages" className="underline">Add the first one</Link> to
-            start tracking leads.
+            No columns yet. Use <strong>Edit columns</strong> above to add the first one and start
+            tracking leads.
           </Empty>
         </section>
       ) : (

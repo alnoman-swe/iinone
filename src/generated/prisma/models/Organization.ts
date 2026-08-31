@@ -35,6 +35,8 @@ export type OrganizationMinAggregateOutputType = {
   contactName: string | null
   contactEmail: string | null
   contactPhone: string | null
+  baseCurrency: string | null
+  billingEmail: string | null
   createdAt: Date | null
 }
 
@@ -49,6 +51,8 @@ export type OrganizationMaxAggregateOutputType = {
   contactName: string | null
   contactEmail: string | null
   contactPhone: string | null
+  baseCurrency: string | null
+  billingEmail: string | null
   createdAt: Date | null
 }
 
@@ -63,6 +67,8 @@ export type OrganizationCountAggregateOutputType = {
   contactName: number
   contactEmail: number
   contactPhone: number
+  baseCurrency: number
+  billingEmail: number
   createdAt: number
   _all: number
 }
@@ -79,6 +85,8 @@ export type OrganizationMinAggregateInputType = {
   contactName?: true
   contactEmail?: true
   contactPhone?: true
+  baseCurrency?: true
+  billingEmail?: true
   createdAt?: true
 }
 
@@ -93,6 +101,8 @@ export type OrganizationMaxAggregateInputType = {
   contactName?: true
   contactEmail?: true
   contactPhone?: true
+  baseCurrency?: true
+  billingEmail?: true
   createdAt?: true
 }
 
@@ -107,6 +117,8 @@ export type OrganizationCountAggregateInputType = {
   contactName?: true
   contactEmail?: true
   contactPhone?: true
+  baseCurrency?: true
+  billingEmail?: true
   createdAt?: true
   _all?: true
 }
@@ -194,6 +206,8 @@ export type OrganizationGroupByOutputType = {
   contactName: string
   contactEmail: string
   contactPhone: string
+  baseCurrency: string
+  billingEmail: string
   createdAt: Date
   _count: OrganizationCountAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
@@ -229,9 +243,12 @@ export type OrganizationWhereInput = {
   contactName?: Prisma.StringFilter<"Organization"> | string
   contactEmail?: Prisma.StringFilter<"Organization"> | string
   contactPhone?: Prisma.StringFilter<"Organization"> | string
+  baseCurrency?: Prisma.StringFilter<"Organization"> | string
+  billingEmail?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   sites?: Prisma.SiteListRelationFilter
   cycles?: Prisma.CertificationCycleListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -245,9 +262,12 @@ export type OrganizationOrderByWithRelationInput = {
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  billingEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   sites?: Prisma.SiteOrderByRelationAggregateInput
   cycles?: Prisma.CertificationCycleOrderByRelationAggregateInput
+  users?: Prisma.UserOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -264,9 +284,12 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   contactName?: Prisma.StringFilter<"Organization"> | string
   contactEmail?: Prisma.StringFilter<"Organization"> | string
   contactPhone?: Prisma.StringFilter<"Organization"> | string
+  baseCurrency?: Prisma.StringFilter<"Organization"> | string
+  billingEmail?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   sites?: Prisma.SiteListRelationFilter
   cycles?: Prisma.CertificationCycleListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }, "id">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -280,6 +303,8 @@ export type OrganizationOrderByWithAggregationInput = {
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  billingEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
@@ -300,6 +325,8 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   contactName?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   contactEmail?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   contactPhone?: Prisma.StringWithAggregatesFilter<"Organization"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"Organization"> | string
+  billingEmail?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
 }
 
@@ -314,9 +341,12 @@ export type OrganizationCreateInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
   sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
   cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -330,9 +360,12 @@ export type OrganizationUncheckedCreateInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
   cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -346,9 +379,12 @@ export type OrganizationUpdateInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
   cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -362,9 +398,12 @@ export type OrganizationUncheckedUpdateInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
   cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -378,6 +417,8 @@ export type OrganizationCreateManyInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
 }
 
@@ -392,6 +433,8 @@ export type OrganizationUpdateManyMutationInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -406,7 +449,14 @@ export type OrganizationUncheckedUpdateManyInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrganizationNullableScalarRelationFilter = {
+  is?: Prisma.OrganizationWhereInput | null
+  isNot?: Prisma.OrganizationWhereInput | null
 }
 
 export type OrganizationCountOrderByAggregateInput = {
@@ -420,6 +470,8 @@ export type OrganizationCountOrderByAggregateInput = {
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  billingEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -434,6 +486,8 @@ export type OrganizationMaxOrderByAggregateInput = {
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  billingEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -448,12 +502,30 @@ export type OrganizationMinOrderByAggregateInput = {
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  billingEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
   is?: Prisma.OrganizationWhereInput
   isNot?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationCreateNestedOneWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutUsersInput, Prisma.OrganizationUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutUsersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutUsersInput, Prisma.OrganizationUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutUsersInput
+  upsert?: Prisma.OrganizationUpsertWithoutUsersInput
+  disconnect?: Prisma.OrganizationWhereInput | boolean
+  delete?: Prisma.OrganizationWhereInput | boolean
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutUsersInput, Prisma.OrganizationUpdateWithoutUsersInput>, Prisma.OrganizationUncheckedUpdateWithoutUsersInput>
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -488,6 +560,94 @@ export type OrganizationUpdateOneRequiredWithoutCyclesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutCyclesInput, Prisma.OrganizationUpdateWithoutCyclesInput>, Prisma.OrganizationUncheckedUpdateWithoutCyclesInput>
 }
 
+export type OrganizationCreateWithoutUsersInput = {
+  id?: string
+  name: string
+  country: string
+  address?: string
+  website?: string
+  sector?: string
+  naceCode?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
+  createdAt?: Date | string
+  sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutUsersInput = {
+  id?: string
+  name: string
+  country: string
+  address?: string
+  website?: string
+  sector?: string
+  naceCode?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
+  createdAt?: Date | string
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutUsersInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutUsersInput, Prisma.OrganizationUncheckedCreateWithoutUsersInput>
+}
+
+export type OrganizationUpsertWithoutUsersInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutUsersInput, Prisma.OrganizationUncheckedUpdateWithoutUsersInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutUsersInput, Prisma.OrganizationUncheckedCreateWithoutUsersInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutUsersInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutUsersInput, Prisma.OrganizationUncheckedUpdateWithoutUsersInput>
+}
+
+export type OrganizationUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  naceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  naceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
 export type OrganizationCreateWithoutSitesInput = {
   id?: string
   name: string
@@ -499,8 +659,11 @@ export type OrganizationCreateWithoutSitesInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
   cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSitesInput = {
@@ -514,8 +677,11 @@ export type OrganizationUncheckedCreateWithoutSitesInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
   cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSitesInput = {
@@ -545,8 +711,11 @@ export type OrganizationUpdateWithoutSitesInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSitesInput = {
@@ -560,8 +729,11 @@ export type OrganizationUncheckedUpdateWithoutSitesInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCyclesInput = {
@@ -575,8 +747,11 @@ export type OrganizationCreateWithoutCyclesInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
   sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCyclesInput = {
@@ -590,8 +765,11 @@ export type OrganizationUncheckedCreateWithoutCyclesInput = {
   contactName?: string
   contactEmail?: string
   contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
   createdAt?: Date | string
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCyclesInput = {
@@ -621,8 +799,11 @@ export type OrganizationUpdateWithoutCyclesInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCyclesInput = {
@@ -636,8 +817,11 @@ export type OrganizationUncheckedUpdateWithoutCyclesInput = {
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -648,11 +832,13 @@ export type OrganizationUncheckedUpdateWithoutCyclesInput = {
 export type OrganizationCountOutputType = {
   sites: number
   cycles: number
+  users: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sites?: boolean | OrganizationCountOutputTypeCountSitesArgs
   cycles?: boolean | OrganizationCountOutputTypeCountCyclesArgs
+  users?: boolean | OrganizationCountOutputTypeCountUsersArgs
 }
 
 /**
@@ -679,6 +865,13 @@ export type OrganizationCountOutputTypeCountCyclesArgs<ExtArgs extends runtime.T
   where?: Prisma.CertificationCycleWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -691,9 +884,12 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
+  baseCurrency?: boolean
+  billingEmail?: boolean
   createdAt?: boolean
   sites?: boolean | Prisma.Organization$sitesArgs<ExtArgs>
   cycles?: boolean | Prisma.Organization$cyclesArgs<ExtArgs>
+  users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -708,6 +904,8 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
+  baseCurrency?: boolean
+  billingEmail?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["organization"]>
 
@@ -722,6 +920,8 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
+  baseCurrency?: boolean
+  billingEmail?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["organization"]>
 
@@ -736,13 +936,16 @@ export type OrganizationSelectScalar = {
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
+  baseCurrency?: boolean
+  billingEmail?: boolean
   createdAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "country" | "address" | "website" | "sector" | "naceCode" | "contactName" | "contactEmail" | "contactPhone" | "createdAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "country" | "address" | "website" | "sector" | "naceCode" | "contactName" | "contactEmail" | "contactPhone" | "baseCurrency" | "billingEmail" | "createdAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sites?: boolean | Prisma.Organization$sitesArgs<ExtArgs>
   cycles?: boolean | Prisma.Organization$cyclesArgs<ExtArgs>
+  users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -753,6 +956,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     sites: Prisma.$SitePayload<ExtArgs>[]
     cycles: Prisma.$CertificationCyclePayload<ExtArgs>[]
+    users: Prisma.$UserPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -765,6 +969,12 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     contactName: string
     contactEmail: string
     contactPhone: string
+    /**
+     * Currency the organisation is reported in. Invoices may be raised in
+     * another currency and carry the rate they were converted at.
+     */
+    baseCurrency: string
+    billingEmail: string
     createdAt: Date
   }, ExtArgs["result"]["organization"]>
   composites: {}
@@ -1162,6 +1372,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sites<T extends Prisma.Organization$sitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$sitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cycles<T extends Prisma.Organization$cyclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$cyclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  users<T extends Prisma.Organization$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1201,6 +1412,8 @@ export interface OrganizationFieldRefs {
   readonly contactName: Prisma.FieldRef<"Organization", 'String'>
   readonly contactEmail: Prisma.FieldRef<"Organization", 'String'>
   readonly contactPhone: Prisma.FieldRef<"Organization", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"Organization", 'String'>
+  readonly billingEmail: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
 }
     
@@ -1638,6 +1851,30 @@ export type Organization$cyclesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.CertificationCycleScalarFieldEnum | Prisma.CertificationCycleScalarFieldEnum[]
+}
+
+/**
+ * Organization.users
+ */
+export type Organization$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**

@@ -278,6 +278,7 @@ export type ProposalWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
   apr?: Prisma.XOR<Prisma.AprScalarRelationFilter, Prisma.AprWhereInput>
+  invoices?: Prisma.InvoiceListRelationFilter
 }
 
 export type ProposalOrderByWithRelationInput = {
@@ -295,6 +296,7 @@ export type ProposalOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   cycle?: Prisma.CertificationCycleOrderByWithRelationInput
   apr?: Prisma.AprOrderByWithRelationInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
 }
 
 export type ProposalWhereUniqueInput = Prisma.AtLeast<{
@@ -316,6 +318,7 @@ export type ProposalWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
   apr?: Prisma.XOR<Prisma.AprScalarRelationFilter, Prisma.AprWhereInput>
+  invoices?: Prisma.InvoiceListRelationFilter
 }, "id" | "cycleId_version">
 
 export type ProposalOrderByWithAggregationInput = {
@@ -369,6 +372,7 @@ export type ProposalCreateInput = {
   createdAt?: Date | string
   cycle: Prisma.CertificationCycleCreateNestedOneWithoutProposalsInput
   apr: Prisma.AprCreateNestedOneWithoutProposalsInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutProposalInput
 }
 
 export type ProposalUncheckedCreateInput = {
@@ -384,6 +388,7 @@ export type ProposalUncheckedCreateInput = {
   sentAt?: Date | string | null
   decidedAt?: Date | string | null
   createdAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProposalInput
 }
 
 export type ProposalUpdateInput = {
@@ -399,6 +404,7 @@ export type ProposalUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutProposalsNestedInput
   apr?: Prisma.AprUpdateOneRequiredWithoutProposalsNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutProposalNestedInput
 }
 
 export type ProposalUncheckedUpdateInput = {
@@ -414,6 +420,7 @@ export type ProposalUncheckedUpdateInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProposalNestedInput
 }
 
 export type ProposalCreateManyInput = {
@@ -529,6 +536,11 @@ export type ProposalSumOrderByAggregateInput = {
   total?: Prisma.SortOrder
 }
 
+export type ProposalNullableScalarRelationFilter = {
+  is?: Prisma.ProposalWhereInput | null
+  isNot?: Prisma.ProposalWhereInput | null
+}
+
 export type ProposalCreateNestedManyWithoutCycleInput = {
   create?: Prisma.XOR<Prisma.ProposalCreateWithoutCycleInput, Prisma.ProposalUncheckedCreateWithoutCycleInput> | Prisma.ProposalCreateWithoutCycleInput[] | Prisma.ProposalUncheckedCreateWithoutCycleInput[]
   connectOrCreate?: Prisma.ProposalCreateOrConnectWithoutCycleInput | Prisma.ProposalCreateOrConnectWithoutCycleInput[]
@@ -613,6 +625,22 @@ export type ProposalUncheckedUpdateManyWithoutAprNestedInput = {
   deleteMany?: Prisma.ProposalScalarWhereInput | Prisma.ProposalScalarWhereInput[]
 }
 
+export type ProposalCreateNestedOneWithoutInvoicesInput = {
+  create?: Prisma.XOR<Prisma.ProposalCreateWithoutInvoicesInput, Prisma.ProposalUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.ProposalCreateOrConnectWithoutInvoicesInput
+  connect?: Prisma.ProposalWhereUniqueInput
+}
+
+export type ProposalUpdateOneWithoutInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProposalCreateWithoutInvoicesInput, Prisma.ProposalUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.ProposalCreateOrConnectWithoutInvoicesInput
+  upsert?: Prisma.ProposalUpsertWithoutInvoicesInput
+  disconnect?: Prisma.ProposalWhereInput | boolean
+  delete?: Prisma.ProposalWhereInput | boolean
+  connect?: Prisma.ProposalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProposalUpdateToOneWithWhereWithoutInvoicesInput, Prisma.ProposalUpdateWithoutInvoicesInput>, Prisma.ProposalUncheckedUpdateWithoutInvoicesInput>
+}
+
 export type ProposalCreateWithoutCycleInput = {
   id?: string
   version: number
@@ -625,6 +653,7 @@ export type ProposalCreateWithoutCycleInput = {
   decidedAt?: Date | string | null
   createdAt?: Date | string
   apr: Prisma.AprCreateNestedOneWithoutProposalsInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutProposalInput
 }
 
 export type ProposalUncheckedCreateWithoutCycleInput = {
@@ -639,6 +668,7 @@ export type ProposalUncheckedCreateWithoutCycleInput = {
   sentAt?: Date | string | null
   decidedAt?: Date | string | null
   createdAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProposalInput
 }
 
 export type ProposalCreateOrConnectWithoutCycleInput = {
@@ -696,6 +726,7 @@ export type ProposalCreateWithoutAprInput = {
   decidedAt?: Date | string | null
   createdAt?: Date | string
   cycle: Prisma.CertificationCycleCreateNestedOneWithoutProposalsInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutProposalInput
 }
 
 export type ProposalUncheckedCreateWithoutAprInput = {
@@ -710,6 +741,7 @@ export type ProposalUncheckedCreateWithoutAprInput = {
   sentAt?: Date | string | null
   decidedAt?: Date | string | null
   createdAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutProposalInput
 }
 
 export type ProposalCreateOrConnectWithoutAprInput = {
@@ -735,6 +767,82 @@ export type ProposalUpdateWithWhereUniqueWithoutAprInput = {
 export type ProposalUpdateManyWithWhereWithoutAprInput = {
   where: Prisma.ProposalScalarWhereInput
   data: Prisma.XOR<Prisma.ProposalUpdateManyMutationInput, Prisma.ProposalUncheckedUpdateManyWithoutAprInput>
+}
+
+export type ProposalCreateWithoutInvoicesInput = {
+  id?: string
+  version: number
+  status?: string
+  currency?: string
+  total?: number
+  validUntil?: Date | string | null
+  notes?: string
+  sentAt?: Date | string | null
+  decidedAt?: Date | string | null
+  createdAt?: Date | string
+  cycle: Prisma.CertificationCycleCreateNestedOneWithoutProposalsInput
+  apr: Prisma.AprCreateNestedOneWithoutProposalsInput
+}
+
+export type ProposalUncheckedCreateWithoutInvoicesInput = {
+  id?: string
+  cycleId: string
+  aprId: string
+  version: number
+  status?: string
+  currency?: string
+  total?: number
+  validUntil?: Date | string | null
+  notes?: string
+  sentAt?: Date | string | null
+  decidedAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type ProposalCreateOrConnectWithoutInvoicesInput = {
+  where: Prisma.ProposalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProposalCreateWithoutInvoicesInput, Prisma.ProposalUncheckedCreateWithoutInvoicesInput>
+}
+
+export type ProposalUpsertWithoutInvoicesInput = {
+  update: Prisma.XOR<Prisma.ProposalUpdateWithoutInvoicesInput, Prisma.ProposalUncheckedUpdateWithoutInvoicesInput>
+  create: Prisma.XOR<Prisma.ProposalCreateWithoutInvoicesInput, Prisma.ProposalUncheckedCreateWithoutInvoicesInput>
+  where?: Prisma.ProposalWhereInput
+}
+
+export type ProposalUpdateToOneWithWhereWithoutInvoicesInput = {
+  where?: Prisma.ProposalWhereInput
+  data: Prisma.XOR<Prisma.ProposalUpdateWithoutInvoicesInput, Prisma.ProposalUncheckedUpdateWithoutInvoicesInput>
+}
+
+export type ProposalUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutProposalsNestedInput
+  apr?: Prisma.AprUpdateOneRequiredWithoutProposalsNestedInput
+}
+
+export type ProposalUncheckedUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cycleId?: Prisma.StringFieldUpdateOperationsInput | string
+  aprId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  total?: Prisma.FloatFieldUpdateOperationsInput | number
+  validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProposalCreateManyCycleInput = {
@@ -763,6 +871,7 @@ export type ProposalUpdateWithoutCycleInput = {
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   apr?: Prisma.AprUpdateOneRequiredWithoutProposalsNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutProposalNestedInput
 }
 
 export type ProposalUncheckedUpdateWithoutCycleInput = {
@@ -777,6 +886,7 @@ export type ProposalUncheckedUpdateWithoutCycleInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProposalNestedInput
 }
 
 export type ProposalUncheckedUpdateManyWithoutCycleInput = {
@@ -819,6 +929,7 @@ export type ProposalUpdateWithoutAprInput = {
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutProposalsNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutProposalNestedInput
 }
 
 export type ProposalUncheckedUpdateWithoutAprInput = {
@@ -833,6 +944,7 @@ export type ProposalUncheckedUpdateWithoutAprInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutProposalNestedInput
 }
 
 export type ProposalUncheckedUpdateManyWithoutAprInput = {
@@ -850,6 +962,35 @@ export type ProposalUncheckedUpdateManyWithoutAprInput = {
 }
 
 
+/**
+ * Count Type ProposalCountOutputType
+ */
+
+export type ProposalCountOutputType = {
+  invoices: number
+}
+
+export type ProposalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invoices?: boolean | ProposalCountOutputTypeCountInvoicesArgs
+}
+
+/**
+ * ProposalCountOutputType without action
+ */
+export type ProposalCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProposalCountOutputType
+   */
+  select?: Prisma.ProposalCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ProposalCountOutputType without action
+ */
+export type ProposalCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
+}
+
 
 export type ProposalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -866,6 +1007,8 @@ export type ProposalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
   apr?: boolean | Prisma.AprDefaultArgs<ExtArgs>
+  invoices?: boolean | Prisma.Proposal$invoicesArgs<ExtArgs>
+  _count?: boolean | Prisma.ProposalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["proposal"]>
 
 export type ProposalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -921,6 +1064,8 @@ export type ProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type ProposalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
   apr?: boolean | Prisma.AprDefaultArgs<ExtArgs>
+  invoices?: boolean | Prisma.Proposal$invoicesArgs<ExtArgs>
+  _count?: boolean | Prisma.ProposalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProposalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
@@ -936,6 +1081,7 @@ export type $ProposalPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     cycle: Prisma.$CertificationCyclePayload<ExtArgs>
     apr: Prisma.$AprPayload<ExtArgs>
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1346,6 +1492,7 @@ export interface Prisma__ProposalClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   cycle<T extends Prisma.CertificationCycleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycleDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationCycleClient<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   apr<T extends Prisma.AprDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AprDefaultArgs<ExtArgs>>): Prisma.Prisma__AprClient<runtime.Types.Result.GetResult<Prisma.$AprPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  invoices<T extends Prisma.Proposal$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Proposal$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1783,6 +1930,30 @@ export type ProposalDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Proposals to delete.
    */
   limit?: number
+}
+
+/**
+ * Proposal.invoices
+ */
+export type Proposal$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
 }
 
 /**

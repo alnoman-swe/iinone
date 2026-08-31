@@ -766,8 +766,18 @@ async function main() {
     });
   }
 
+  // Portal clients. Each is scoped to one organisation and sees nothing else.
+  // Meghna is mid-application, Delta is certified and in surveillance, so the
+  // portal can be seen at both ends of the lifecycle.
+  const clients = await Promise.all(
+    [
+      { name: "Anwar Kabir", email: "anwar@meghnatex.example", roles: "CLIENT", organizationId: meghna.id },
+      { name: "Rifat Zaman", email: "rifat@deltasystems.example", roles: "CLIENT", organizationId: delta.id },
+    ].map((data) => prisma.user.create({ data })),
+  );
+
   const counts = {
-    users: users.length,
+    users: users.length + clients.length,
     organizations: await prisma.organization.count(),
     cycles: await prisma.certificationCycle.count(),
     findings: await prisma.finding.count(),

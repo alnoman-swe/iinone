@@ -1,0 +1,143 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/db";
+import { currentActor } from "@/lib/session";
+import { isClient, clientFindingPatch, clientProposalDecision, sitesLocked } from "@/lib/portal";
+import { requireClientCycle } from "@/lib/portal-server";
+
+/**
+ * Everything a client may write. Each action re-derives the owning cycle from
+ * the record itself and re-checks ownership, so an id guessed from another
+ * organisation fails here rather than at the page that would have hidden it.
+ */
+
+const refresh = (cycleId: string) => {
+  revalidatePath("/portal");
+  revalidatePath(`/portal/${cycleId}`, "layout");
+};
+
+async function log(cycleId: string, action: string) {
+  const actor = await currentActor();
+  await prisma.auditLog.create({ data: { cycleId, actorId: actor.id, action, detail: "via client portal" } });
+}
+
+/** The client of the organisation the site belongs to, or a thrown refusal. */
+async function requireOwnOrganization() {
+  const actor = await currentActor();
+  if (!isClient(actor.roles) || !actor.organizationId) throw new Error("Not permitted.");
+  return actor.organizationId;
+}
+
+// ------------------------------------------------------------------- findings
+
+export async function clientRespondToFinding(findingId: string, formData: FormData) {
+  const finding = await prisma.finding.findUniqueOrThrow({
+    where: { id: findingId },
+    include: { auditEvent: true },
+  });
+  const { cycle } = await requireClientCycle(finding.auditEvent.cycleId);
+
+  if (finding.status === "CLOSED")
+    return { error: "This finding is closed and can no longer be answered." };
+
+  await prisma.finding.update({
+    where: { id: findingId },
+    data: clientFindingPatch({
+      correction: String(formData.get("correction") ?? ""),
+      rootCause: String(formData.get("rootCause") ?? ""),
+      correctiveAction: String(formData.get("correctiveAction") ?? ""),
+    }),
+  });
+  await log(cycle.id, `Client responded to finding ${finding.reference}`);
+  refresh(cycle.id);
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------- proposal
+
+export async function clientDecideProposal(proposalId: string, decision: string) {
+  const proposal = await prisma.proposal.findUniqueOrThrow({ where: { id: proposalId } });
+  const { cycle } = await requireClientCycle(proposal.cycleId);
+
+  const outcome = clientProposalDecision(proposal, decision);
+  if ("error" in outcome) return outcome;
+
+  await prisma.proposal.update({
+    where: { id: proposalId },
+    data: { status: outcome.status, decidedAt: new Date() },
+  });
+  await log(cycle.id, `Client ${outcome.status.toLowerCase()} proposal v${proposal.version}`);
+  refresh(cycle.id);
+  return { ok: true };
+}
+
+// -------------------------------------------------------------- organisation
+
+export async function clientSaveContact(formData: FormData) {
+  const organizationId = await requireOwnOrganization();
+  await prisma.organization.update({
+    where: { id: organizationId },
+    data: {
+      contactName: String(formData.get("contactName") ?? ""),
+      contactEmail: String(formData.get("contactEmail") ?? ""),
+      contactPhone: String(formData.get("contactPhone") ?? ""),
+      address: String(formData.get("address") ?? ""),
+      website: String(formData.get("website") ?? ""),
+    },
+  });
+  revalidatePath("/portal", "layout");
+  return { ok: true };
+}
+
+/**
+ * Site count and headcount feed the manday calculation, so they stop being the
+ * client's to change the moment an APR built on them is approved.
+ */
+async function assertSitesEditable(organizationId: string) {
+  const aprs = await prisma.apr.findMany({
+    where: { cycle: { organizationId } },
+    select: { status: true },
+  });
+  if (sitesLocked(aprs))
+    return "Your audit programme has been approved, so site details are now fixed. Contact us to change them.";
+  return null;
+}
+
+export async function clientSaveSite(siteId: string | null, formData: FormData) {
+  const organizationId = await requireOwnOrganization();
+  const locked = await assertSitesEditable(organizationId);
+  if (locked) return { error: locked };
+
+  const data = {
+    name: String(formData.get("name") ?? ""),
+    address: String(formData.get("address") ?? ""),
+    employees: Number(formData.get("employees") ?? 0),
+    processes: String(formData.get("processes") ?? ""),
+  };
+  if (!data.name.trim()) return { error: "A site needs a name." };
+
+  if (siteId) {
+    // The where clause carries the ownership check: a foreign id updates nothing.
+    const { count } = await prisma.site.updateMany({ where: { id: siteId, organizationId }, data });
+    if (count === 0) return { error: "Not permitted." };
+  } else {
+    await prisma.site.create({ data: { ...data, organizationId } });
+  }
+  revalidatePath("/portal", "layout");
+  return { ok: true };
+}
+
+export async function clientRemoveSite(siteId: string) {
+  const organizationId = await requireOwnOrganization();
+  const locked = await assertSitesEditable(organizationId);
+  if (locked) return { error: locked };
+
+  const site = await prisma.site.findUniqueOrThrow({ where: { id: siteId } });
+  if (site.isHeadOffice) return { error: "The head office cannot be removed." };
+
+  await prisma.site.deleteMany({ where: { id: siteId, organizationId } });
+  revalidatePath("/portal", "layout");
+  return { ok: true };
+}

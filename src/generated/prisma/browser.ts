@@ -103,6 +103,49 @@ export type Risk = Prisma.RiskModel
  */
 export type Document = Prisma.DocumentModel
 /**
+ * Model Invoice
+ * A billing document. `kind` decides whether it asks for money or gives it
+ * back; a credit note is the same shape with negative lines and a pointer at
+ * the invoice it corrects.
+ * 
+ * `status` holds the LIFECYCLE only — DRAFT, ISSUED, VOID. Whether an invoice
+ * is paid, part paid or overdue is derived from its payments and due date by
+ * statusOf() in src/lib/invoice.ts, never stored, so a badge can never
+ * disagree with the money underneath it.
+ */
+export type Invoice = Prisma.InvoiceModel
+/**
+ * Model InvoiceLine
+ * Line amount is qty * unit and is deliberately NOT stored: one place in the
+ * codebase multiplies money, and it is totals() in src/lib/invoice.ts.
+ */
+export type InvoiceLine = Prisma.InvoiceLineModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model PaymentIntent
+ * One attempt to collect an invoice through a payment provider. `token` is the
+ * unguessable half of the public /pay/[token] URL.
+ */
+export type PaymentIntent = Prisma.PaymentIntentModel
+/**
+ * Model EmailMessage
+ * One row per send attempt. A certification body has to be able to show what
+ * it sent and when, so this is an audit trail rather than a queue: the row is
+ * written before the transport is called, so a crash mid-send leaves evidence.
+ */
+export type EmailMessage = Prisma.EmailMessageModel
+/**
+ * Model Reminder
+ * Records that one dunning step fired. The unique constraint below is the
+ * whole idempotency mechanism: the database refuses to chase twice, so no
+ * scheduler bookkeeping is needed and a double-run is harmless.
+ */
+export type Reminder = Prisma.ReminderModel
+/**
  * Model AuditLog
  * Append-only. Nothing in this table is ever updated or deleted.
  */

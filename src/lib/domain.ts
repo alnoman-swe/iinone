@@ -6,6 +6,7 @@ export const ROLES = {
   TECHNICAL_REVIEWER: "Technical Reviewer",
   DECISION_MAKER: "Certification Decision Maker",
   ADMIN: "Certification Administrator",
+  CLIENT: "Client",
 } as const;
 
 export type Role = keyof typeof ROLES;
@@ -99,3 +100,32 @@ export const SCHEME_NAMES: Record<string, string> = {
 
 export const parseRoles = (s: string): Role[] =>
   s.split(",").map((r) => r.trim()).filter((r): r is Role => r in ROLES);
+
+export const INVOICE_STATUSES = {
+  DRAFT: "Draft",
+  ISSUED: "Issued",
+  OVERDUE: "Overdue",
+  PART_PAID: "Part paid",
+  PAID: "Paid",
+  VOID: "Void",
+} as const;
+
+export const INVOICE_KINDS = {
+  INVOICE: "Invoice",
+  CREDIT_NOTE: "Credit note",
+} as const;
+
+export const PAYMENT_METHODS = {
+  BANK_TRANSFER: "Bank transfer",
+  CARD: "Card",
+  CHEQUE: "Cheque",
+  CASH: "Cash",
+  OFFSET: "Credit note offset",
+} as const;
+
+export const EMAIL_KINDS = {
+  INVOICE: "Invoice",
+  CREDIT_NOTE: "Credit note",
+  REMINDER: "Payment reminder",
+  RECEIPT: "Payment receipt",
+} as const;

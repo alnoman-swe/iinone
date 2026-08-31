@@ -1,0 +1,245 @@
+/**
+ * Invoice money and status, with no Prisma in sight.
+ *
+ * Two rules carried over from the rest of the codebase and worth stating
+ * because everything here depends on them:
+ *
+ *  1. Money is multiplied in exactly one place. A line stores qty and unit;
+ *     the amount is derived here and nowhere else, so a stored total can never
+ *     drift from the lines that justify it.
+ *
+ *  2. Paid state is derived, never stored. The Invoice row carries only the
+ *     lifecycle (DRAFT, ISSUED, VOID). Whether it is paid, part paid or overdue
+ *     is computed from its payments and its due date every time it is asked
+ *     for — the same trick schedule.ts plays with surveillance dates, and for
+ *     the same reason: a badge that is computed cannot disagree with the money.
+ */
+
+import { money, type FeeSchedule } from "./manday/fees.ts";
+
+/** Standard payment terms. Due date is issue date plus this. */
+export const PAYMENT_TERMS_DAYS = 30;
+
+/**
+ * Rounding leaves fractions of a cent behind. Anything inside half a cent of
+ * settled counts as settled, or an invoice sits open forever owing 0.004.
+ */
+const SETTLED_TOLERANCE = 0.005;
+
+const DAY = 86_400_000;
+
+export type LineInput = {
+  label: string;
+  qty: number;
+  unit: number;
+  taxRate: number;
+  taxLabel?: string;
+};
+
+export type PaymentInput = { amount: number };
+
+export type TaxBand = { rate: number; label: string; base: number; tax: number };
+
+export type Totals = {
+  subtotal: number;
+  /** One band per distinct rate, so a mixed-rate invoice can show its working. */
+  taxByRate: TaxBand[];
+  tax: number;
+  total: number;
+  paid: number;
+  balance: number;
+  /** Total converted to the organisation's base currency at the frozen rate. */
+  baseTotal: number;
+};
+
+const amountOf = (l: LineInput) => money(l.qty * l.unit);
+
+/**
+ * Tax is summed per rate band rather than per line, then rounded once. Rounding
+ * each line's tax separately and adding those up drifts by a cent or two on a
+ * long invoice, which is the kind of thing a client's accounts department
+ * writes to you about.
+ */
+export function totals(
+  lines: LineInput[],
+  payments: PaymentInput[] = [],
+  fxRate = 1,
+): Totals {
+  const subtotal = money(lines.reduce((sum, l) => sum + amountOf(l), 0));
+
+  const bands = new Map<number, TaxBand>();
+  for (const l of lines) {
+    if (!l.taxRate) continue;
+    const band = bands.get(l.taxRate) ?? {
+      rate: l.taxRate,
+      label: l.taxLabel || "Tax",
+      base: 0,
+      tax: 0,
+    };
+    band.base += amountOf(l);
+    bands.set(l.taxRate, band);
+  }
+
+  const taxByRate = [...bands.values()]
+    .map((b) => ({ ...b, base: money(b.base), tax: money(b.base * (b.rate / 100)) }))
+    .sort((a, b) => a.rate - b.rate);
+
+  const tax = money(taxByRate.reduce((sum, b) => sum + b.tax, 0));
+  const total = money(subtotal + tax);
+  const paid = money(payments.reduce((sum, p) => sum + p.amount, 0));
+
+  return {
+    subtotal,
+    taxByRate,
+    tax,
+    total,
+    paid,
+    balance: money(total - paid),
+    baseTotal: money(total * fxRate),
+  };
+}
+
+export type InvoiceStatus =
+  | "DRAFT"
+  | "ISSUED"
+  | "OVERDUE"
+  | "PART_PAID"
+  | "PAID"
+  | "VOID";
+
+export type StatusInput = {
+  status: string;
+  issueDate: Date | null;
+  dueDate: Date | null;
+};
+
+/**
+ * Precedence is deliberate and tested.
+ *
+ * OVERDUE is checked BEFORE PART_PAID: a half-paid invoice that is three weeks
+ * late is a collections problem, and calling it "part paid" hides it from the
+ * one screen that exists to find it. A credit note (negative total) is never
+ * overdue — nobody chases a refund they owe.
+ */
+export function statusOf(inv: StatusInput, t: Totals, now: Date = new Date()): InvoiceStatus {
+  if (inv.status === "VOID") return "VOID";
+  if (inv.status === "DRAFT" || !inv.issueDate) return "DRAFT";
+  if (t.balance <= SETTLED_TOLERANCE) return "PAID";
+  if (t.total < 0) return "ISSUED";
+  if (inv.dueDate && inv.dueDate.getTime() < now.getTime()) return "OVERDUE";
+  if (t.paid > 0) return "PART_PAID";
+  return "ISSUED";
+}
+
+/** Whole days a document is past its due date. 0 when not yet due. */
+export function daysOverdue(dueDate: Date | null, now: Date = new Date()): number {
+  if (!dueDate) return 0;
+  return Math.max(0, Math.floor((now.getTime() - dueDate.getTime()) / DAY));
+}
+
+export const dueDateFrom = (issueDate: Date, terms = PAYMENT_TERMS_DAYS) =>
+  new Date(issueDate.getTime() + terms * DAY);
+
+// --------------------------------------------------------------- generation
+
+export type DraftLine = LineInput & { order: number };
+
+export type DraftInvoice = {
+  title: string;
+  currency: string;
+  scheduleYear: number;
+  scheduleStage: string;
+  lines: DraftLine[];
+};
+
+/**
+ * One draft per row of the approved fee schedule, its lines lifted straight
+ * from computeFees. The figures are copied rather than referenced on purpose:
+ * once issued, an invoice is the record of what was billed, and must not
+ * silently restate itself if someone later revises the APR behind it.
+ */
+export function draftsFromSchedule(fees: FeeSchedule, defaultTaxRate = 0, taxLabel = "VAT"): DraftInvoice[] {
+  return fees.years.map((y) => ({
+    title: `Year ${y.year} — ${y.label}`,
+    currency: fees.currency,
+    scheduleYear: y.year,
+    scheduleStage: y.stage,
+    lines: y.lines.map((l, i) => ({
+      order: i,
+      label: l.label,
+      qty: l.qty,
+      unit: l.unit,
+      taxRate: defaultTaxRate,
+      taxLabel,
+    })),
+  }));
+}
+
+/**
+ * A credit note is the invoice mirrored and negated. Quantities go negative
+ * rather than unit prices, so the unit price still reads as the price that was
+ * charged — which is what someone reconciling the two documents is looking for.
+ */
+export function creditNoteFrom(
+  invoice: { number: string | null; currency: string; title: string },
+  lines: LineInput[],
+): DraftInvoice {
+  return {
+    title: `Credit note for ${invoice.number ?? invoice.title}`,
+    currency: invoice.currency,
+    scheduleYear: 0,
+    scheduleStage: "",
+    lines: lines.map((l, i) => ({
+      order: i,
+      label: l.label,
+      qty: -Math.abs(l.qty),
+      unit: l.unit,
+      taxRate: l.taxRate,
+      taxLabel: l.taxLabel,
+    })),
+  };
+}
+
+// ------------------------------------------------------------------- ageing
+
+export type AgeingRow = { balance: number; dueDate: Date | null };
+
+export type AgeingBucket = { key: string; label: string; count: number; amount: number };
+
+const BUCKETS: { key: string; label: string; upTo: number }[] = [
+  { key: "CURRENT", label: "Not yet due", upTo: 0 },
+  { key: "D1_30", label: "1–30 days", upTo: 30 },
+  { key: "D31_60", label: "31–60 days", upTo: 60 },
+  { key: "D60_PLUS", label: "60+ days", upTo: Infinity },
+];
+
+/**
+ * Standard receivables ageing. `upTo` is inclusive, so an invoice exactly 30
+ * days late lands in 1–30 and exactly 31 lands in 31–60.
+ */
+export function ageing(rows: AgeingRow[], now: Date = new Date()): AgeingBucket[] {
+  const out = BUCKETS.map((b) => ({ key: b.key, label: b.label, count: 0, amount: 0 }));
+
+  for (const row of rows) {
+    if (row.balance <= SETTLED_TOLERANCE) continue;
+    const days = daysOverdue(row.dueDate, now);
+    const i = BUCKETS.findIndex((b) => days <= b.upTo);
+    out[i].count += 1;
+    out[i].amount = money(out[i].amount + row.balance);
+  }
+
+  return out;
+}
+
+/** The four figures at the top of the receivables register. */
+export function receivables(rows: { total: number; paid: number; balance: number; overdue: boolean }[]) {
+  const sum = (pick: (r: (typeof rows)[number]) => number) =>
+    money(rows.reduce((acc, r) => acc + pick(r), 0));
+
+  return {
+    billed: sum((r) => r.total),
+    collected: sum((r) => r.paid),
+    outstanding: sum((r) => r.balance),
+    overdue: money(rows.filter((r) => r.overdue).reduce((acc, r) => acc + r.balance, 0)),
+  };
+}

@@ -27,7 +27,8 @@ export type FeeYear = {
 
 export type FeeSchedule = { currency: string; years: FeeYear[]; total: number };
 
-const money = (n: number) => Math.round(n * 100) / 100;
+/** Half-up to cents. Exported so invoices round exactly as the proposal did. */
+export const money = (n: number) => Math.round(n * 100) / 100;
 
 const SCHEDULE: { year: number; stage: AuditStage; label: string }[] = [
   { year: 1, stage: "STAGE1", label: "Stage 1 audit" },

@@ -67,6 +67,12 @@ export const ModelName = {
   Certificate: 'Certificate',
   Risk: 'Risk',
   Document: 'Document',
+  Invoice: 'Invoice',
+  InvoiceLine: 'InvoiceLine',
+  Payment: 'Payment',
+  PaymentIntent: 'PaymentIntent',
+  EmailMessage: 'EmailMessage',
+  Reminder: 'Reminder',
   AuditLog: 'AuditLog'
 } as const
 
@@ -87,7 +93,8 @@ export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
-  roles: 'roles'
+  roles: 'roles',
+  organizationId: 'organizationId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -104,6 +111,8 @@ export const OrganizationScalarFieldEnum = {
   contactName: 'contactName',
   contactEmail: 'contactEmail',
   contactPhone: 'contactPhone',
+  baseCurrency: 'baseCurrency',
+  billingEmail: 'billingEmail',
   createdAt: 'createdAt'
 } as const
 
@@ -338,6 +347,108 @@ export const DocumentScalarFieldEnum = {
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const InvoiceScalarFieldEnum = {
+  id: 'id',
+  cycleId: 'cycleId',
+  proposalId: 'proposalId',
+  kind: 'kind',
+  creditsInvoiceId: 'creditsInvoiceId',
+  number: 'number',
+  status: 'status',
+  title: 'title',
+  notes: 'notes',
+  voidReason: 'voidReason',
+  currency: 'currency',
+  fxRate: 'fxRate',
+  fxBase: 'fxBase',
+  defaultTaxRate: 'defaultTaxRate',
+  defaultTaxLabel: 'defaultTaxLabel',
+  scheduleYear: 'scheduleYear',
+  scheduleStage: 'scheduleStage',
+  issueDate: 'issueDate',
+  dueDate: 'dueDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
+
+
+export const InvoiceLineScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  order: 'order',
+  label: 'label',
+  qty: 'qty',
+  unit: 'unit',
+  taxRate: 'taxRate',
+  taxLabel: 'taxLabel'
+} as const
+
+export type InvoiceLineScalarFieldEnum = (typeof InvoiceLineScalarFieldEnum)[keyof typeof InvoiceLineScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  amount: 'amount',
+  method: 'method',
+  reference: 'reference',
+  intentId: 'intentId',
+  receivedAt: 'receivedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const PaymentIntentScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  provider: 'provider',
+  externalId: 'externalId',
+  token: 'token',
+  amount: 'amount',
+  currency: 'currency',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  settledAt: 'settledAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentIntentScalarFieldEnum = (typeof PaymentIntentScalarFieldEnum)[keyof typeof PaymentIntentScalarFieldEnum]
+
+
+export const EmailMessageScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  to: 'to',
+  cc: 'cc',
+  subject: 'subject',
+  bodyHtml: 'bodyHtml',
+  status: 'status',
+  kind: 'kind',
+  provider: 'provider',
+  externalId: 'externalId',
+  error: 'error',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailMessageScalarFieldEnum = (typeof EmailMessageScalarFieldEnum)[keyof typeof EmailMessageScalarFieldEnum]
+
+
+export const ReminderScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  step: 'step',
+  emailId: 'emailId',
+  sentAt: 'sentAt'
+} as const
+
+export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typeof ReminderScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {

@@ -2,7 +2,14 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { parseRoles, type Role } from "@/lib/domain";
 
-export type Actor = { id: string; name: string; email: string; roles: Role[] };
+export type Actor = {
+  id: string;
+  name: string;
+  email: string;
+  roles: Role[];
+  /** Set for CLIENT users. Every portal query is scoped to it. */
+  organizationId: string | null;
+};
 
 /**
  * The prototype has no authentication. Identity comes from a cookie set by the
@@ -15,7 +22,13 @@ export async function currentActor(): Promise<Actor> {
     (id ? await prisma.user.findUnique({ where: { id } }) : null) ??
     (await prisma.user.findFirstOrThrow({ orderBy: { email: "asc" } }));
 
-  return { id: user.id, name: user.name, email: user.email, roles: parseRoles(user.roles) };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    roles: parseRoles(user.roles),
+    organizationId: user.organizationId,
+  };
 }
 
 export const listActors = () => prisma.user.findMany({ orderBy: { name: "asc" } });

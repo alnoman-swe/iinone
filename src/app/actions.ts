@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
+import { requireFormAccess, requireStaff } from "@/lib/portal-server";
 import { APPLICATION_KEY, check, type Ctx, type WorkflowCycle } from "@/lib/workflow";
 import { emptySchema, slug, type FormSchema } from "@/lib/forms";
 import type { State } from "@/lib/domain";
@@ -133,6 +134,7 @@ const canSell = (roles: string[]) => roles.includes("SALES") || roles.includes("
  * else. A blocked transition leaves the card where it was and says why.
  */
 export async function moveLead(cycleId: string, stageId: string) {
+  await requireStaff();
   const actor = await currentActor();
   if (!canSell(actor.roles)) {
     return { error: "Only Business Development or an administrator can move leads." };
@@ -161,6 +163,7 @@ export async function moveLead(cycleId: string, stageId: string) {
 }
 
 export async function updateLead(cycleId: string, _prev: unknown, formData: FormData) {
+  await requireStaff();
   const actor = await currentActor();
   if (!canSell(actor.roles)) {
     return { error: "Only Business Development or an administrator can edit leads." };
@@ -211,6 +214,7 @@ function stageFields(formData: FormData) {
 }
 
 export async function createStage(_prev: unknown, formData: FormData) {
+  await requireStaff();
   const last = await prisma.pipelineStage.findFirst({ orderBy: { order: "desc" } });
   const stage = await prisma.pipelineStage.create({
     data: { ...stageFields(formData), order: (last?.order ?? 0) + 1 },
@@ -220,6 +224,7 @@ export async function createStage(_prev: unknown, formData: FormData) {
 }
 
 export async function updateStage(id: string, _prev: unknown, formData: FormData) {
+  await requireStaff();
   await prisma.pipelineStage.update({ where: { id }, data: stageFields(formData) });
   revalidatePath("/pipeline", "layout");
   return { saved: new Date().toISOString() };
@@ -227,6 +232,7 @@ export async function updateStage(id: string, _prev: unknown, formData: FormData
 
 /** Swaps order with the neighbour, so the board never has duplicate positions. */
 export async function reorderStage(id: string, direction: "up" | "down") {
+  await requireStaff();
   const stages = await prisma.pipelineStage.findMany({
     where: { archived: false },
     orderBy: { order: "asc" },
@@ -243,6 +249,7 @@ export async function reorderStage(id: string, direction: "up" | "down") {
 }
 
 export async function archiveStage(id: string) {
+  await requireStaff();
   const held = await prisma.certificationCycle.count({ where: { stageId: id } });
   if (held > 0) {
     return { error: `${held} lead(s) sit in this column. Move them out before removing it.` };
@@ -260,6 +267,7 @@ export async function saveForm(
   templateKey: string,
   data: Record<string, unknown>,
 ) {
+  await requireFormAccess(cycleId, templateKey);
   const template = await prisma.formTemplate.findUniqueOrThrow({ where: { key: templateKey } });
   await prisma.formRecord.upsert({
     where: { cycleId_templateKey: { cycleId, templateKey } },
@@ -276,6 +284,7 @@ export async function saveForm(
 }
 
 export async function submitForm(cycleId: string, templateKey: string) {
+  await requireFormAccess(cycleId, templateKey);
   await prisma.formRecord.update({
     where: { cycleId_templateKey: { cycleId, templateKey } },
     data: { submittedAt: new Date() },
@@ -288,6 +297,7 @@ export async function submitForm(cycleId: string, templateKey: string) {
 }
 
 export async function reopenForm(cycleId: string, templateKey: string) {
+  await requireStaff();
   await prisma.formRecord.update({
     where: { cycleId_templateKey: { cycleId, templateKey } },
     data: { submittedAt: null },
@@ -297,6 +307,7 @@ export async function reopenForm(cycleId: string, templateKey: string) {
 }
 
 export async function startForm(cycleId: string, templateKey: string) {
+  await requireStaff();
   await saveForm(cycleId, templateKey, {});
   redirect(`/cycles/${cycleId}/documents/${templateKey}`);
 }
@@ -304,6 +315,7 @@ export async function startForm(cycleId: string, templateKey: string) {
 // ------------------------------------------------------------- form templates
 
 export async function saveTemplate(key: string, schema: FormSchema, name: string) {
+  await requireStaff();
   await prisma.formTemplate.update({
     where: { key },
     data: { schema: JSON.stringify(schema), name, version: schema.version },
@@ -313,6 +325,7 @@ export async function saveTemplate(key: string, schema: FormSchema, name: string
 }
 
 export async function createTemplate(formData: FormData) {
+  await requireStaff();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return;
 
@@ -334,6 +347,7 @@ export async function createTemplate(formData: FormData) {
 }
 
 export async function duplicateTemplate(key: string) {
+  await requireStaff();
   const source = await prisma.formTemplate.findUniqueOrThrow({ where: { key } });
   const copyKey = `${source.key}-copy`;
   const existing = await prisma.formTemplate.findUnique({ where: { key: copyKey } });
@@ -352,6 +366,7 @@ export async function duplicateTemplate(key: string) {
 }
 
 export async function archiveTemplate(key: string) {
+  await requireStaff();
   const inUse = await prisma.formRecord.count({ where: { templateKey: key } });
   if (inUse > 0) {
     return {
@@ -364,6 +379,7 @@ export async function archiveTemplate(key: string) {
 }
 
 export async function saveApr(cycleId: string, input: AuditInput, feeInput: FeeInput) {
+  await requireStaff();
   const derivation = computeAudit(input);
   const last = await prisma.apr.findFirst({ where: { cycleId }, orderBy: { version: "desc" } });
   const payload = {
@@ -385,6 +401,7 @@ export async function saveApr(cycleId: string, input: AuditInput, feeInput: FeeI
 }
 
 export async function approveApr(aprId: string) {
+  await requireStaff();
   const actor = await currentActor();
   if (!actor.roles.includes("SCHEME_MANAGER")) {
     return { error: "Only the Scheme Manager may approve an audit programme." };
@@ -399,6 +416,7 @@ export async function approveApr(aprId: string) {
 }
 
 export async function createProposal(cycleId: string) {
+  await requireStaff();
   const apr = await prisma.apr.findFirst({
     where: { cycleId, status: "APPROVED" },
     orderBy: { version: "desc" },
@@ -427,6 +445,7 @@ export async function createProposal(cycleId: string) {
 }
 
 export async function setProposalStatus(proposalId: string, status: string) {
+  await requireStaff();
   const proposal = await prisma.proposal.update({
     where: { id: proposalId },
     data: {
@@ -440,6 +459,7 @@ export async function setProposalStatus(proposalId: string, status: string) {
 }
 
 export async function addRisk(cycleId: string, formData: FormData) {
+  await requireStaff();
   await prisma.risk.create({
     data: {
       cycleId,
@@ -455,6 +475,7 @@ export async function addRisk(cycleId: string, formData: FormData) {
 }
 
 export async function planAudit(cycleId: string, type: string) {
+  await requireStaff();
   const [apr, cycle] = await Promise.all([
     prisma.apr.findFirst({
       where: { cycleId, status: "APPROVED" },
@@ -499,6 +520,7 @@ export async function planAudit(cycleId: string, type: string) {
  * editable right up to the point an APR is approved and frozen.
  */
 export async function addSite(cycleId: string, formData: FormData) {
+  await requireStaff();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return;
 
@@ -527,6 +549,7 @@ export async function addSite(cycleId: string, formData: FormData) {
 }
 
 export async function removeSite(cycleId: string, siteId: string) {
+  await requireStaff();
   const site = await prisma.site.findUniqueOrThrow({ where: { id: siteId } });
   const remaining = await prisma.site.count({
     where: { organizationId: site.organizationId, id: { not: siteId } },
@@ -541,6 +564,7 @@ export async function removeSite(cycleId: string, siteId: string) {
 }
 
 export async function assignTeamMember(auditEventId: string, formData: FormData) {
+  await requireStaff();
   const event = await prisma.auditEvent.update({
     where: { id: auditEventId },
     data: {
@@ -556,6 +580,7 @@ export async function assignTeamMember(auditEventId: string, formData: FormData)
 }
 
 export async function removeTeamMember(memberId: string) {
+  await requireStaff();
   const member = await prisma.auditTeamMember.delete({
     where: { id: memberId },
     include: { auditEvent: true },
@@ -564,6 +589,7 @@ export async function removeTeamMember(memberId: string) {
 }
 
 export async function completeAudit(auditEventId: string, formData: FormData) {
+  await requireStaff();
   const event = await prisma.auditEvent.update({
     where: { id: auditEventId },
     data: {
@@ -579,6 +605,7 @@ export async function completeAudit(auditEventId: string, formData: FormData) {
 }
 
 export async function addFinding(auditEventId: string, formData: FormData) {
+  await requireStaff();
   const type = String(formData.get("type") ?? "MINOR");
   const [count, event] = await Promise.all([
     prisma.finding.count({ where: { auditEventId } }),
@@ -603,6 +630,7 @@ export async function addFinding(auditEventId: string, formData: FormData) {
 }
 
 export async function updateFinding(findingId: string, formData: FormData) {
+  await requireStaff();
   const status = String(formData.get("status") ?? "OPEN");
   const finding = await prisma.finding.update({
     where: { id: findingId },
@@ -620,6 +648,7 @@ export async function updateFinding(findingId: string, formData: FormData) {
 }
 
 export async function recordReview(cycleId: string, formData: FormData) {
+  await requireStaff();
   const actor = await currentActor();
   const type = String(formData.get("type") ?? "APPLICATION");
 
@@ -639,6 +668,7 @@ export async function recordReview(cycleId: string, formData: FormData) {
 }
 
 export async function createCycle(formData: FormData) {
+  await requireStaff();
   const actor = await currentActor();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return;

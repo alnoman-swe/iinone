@@ -90,7 +90,9 @@ export const TRANSITIONS: Record<State, Transition[]> = {
     {
       to: "APPLICATION_REVIEW",
       action: "Submit application",
-      roles: ["SALES", "ADMIN"],
+      // Submitting is the client's own act in the portal; staff keep it for
+      // applications taken by phone or email on the client's behalf.
+      roles: ["CLIENT", "SALES", "ADMIN"],
       guard: (c) =>
         c.cycle.forms.some((f) => f.templateKey === APPLICATION_KEY)
           ? null

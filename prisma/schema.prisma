@@ -17,11 +17,14 @@ model User {
   email String @unique
   /// Comma-separated Role codes.
   roles String
+  /// Set for CLIENT users. Scopes every portal query to this organization.
+  organizationId String?
 
   ownedCycles  CertificationCycle[] @relation("CycleOwner")
   teamRoles    AuditTeamMember[]
   reviews      Review[]
   approvedAprs Apr[]
+  organization Organization? @relation(fields: [organizationId], references: [id])
   auditLogs    AuditLog[]
 }
 
@@ -36,10 +39,15 @@ model Organization {
   contactName  String   @default("")
   contactEmail String   @default("")
   contactPhone String   @default("")
+  /// Currency the organisation is reported in. Invoices may be raised in
+  /// another currency and carry the rate they were converted at.
+  baseCurrency String   @default("USD")
+  billingEmail String   @default("")
   createdAt    DateTime @default(now())
 
   sites  Site[]
   cycles CertificationCycle[]
+  users  User[]
 }
 
 model Site {
@@ -90,6 +98,7 @@ model CertificationCycle {
   reviews      Review[]
   risks        Risk[]
   documents    Document[]
+  invoices     Invoice[]
   auditLogs    AuditLog[]
 }
 
@@ -195,8 +204,9 @@ model Proposal {
   decidedAt  DateTime?
   createdAt  DateTime  @default(now())
 
-  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
-  apr   Apr                @relation(fields: [aprId], references: [id])
+  cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  apr      Apr                @relation(fields: [aprId], references: [id])
+  invoices Invoice[]
 
   @@unique([cycleId, version])
 }
@@ -314,6 +324,151 @@ model Document {
   createdAt DateTime @default(now())
 
   cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+}
+
+/// A billing document. `kind` decides whether it asks for money or gives it
+/// back; a credit note is the same shape with negative lines and a pointer at
+/// the invoice it corrects.
+///
+/// `status` holds the LIFECYCLE only — DRAFT, ISSUED, VOID. Whether an invoice
+/// is paid, part paid or overdue is derived from its payments and due date by
+/// statusOf() in src/lib/invoice.ts, never stored, so a badge can never
+/// disagree with the money underneath it.
+model Invoice {
+  id               String  @id @default(cuid())
+  cycleId          String
+  proposalId       String?
+  /// INVOICE or CREDIT_NOTE.
+  kind             String  @default("INVOICE")
+  creditsInvoiceId String?
+  /// Assigned when issued, never on a draft, so abandoned drafts never burn a
+  /// number. Nullable and unique: SQLite treats NULLs as distinct, so any
+  /// number of drafts coexist.
+  number           String? @unique
+  status           String  @default("DRAFT")
+  title            String  @default("")
+  notes            String  @default("")
+  voidReason       String  @default("")
+
+  // --- money
+  currency        String @default("USD")
+  /// Rate to the organisation's base currency, frozen at issue. 1 when same.
+  fxRate          Float  @default(1)
+  fxBase          String @default("")
+  /// Seeds the rate on each new line. Tax itself is charged per line.
+  defaultTaxRate  Float  @default(0)
+  defaultTaxLabel String @default("VAT")
+
+  // --- provenance. Which fee-schedule row this came from; 0/"" for ad-hoc.
+  scheduleYear  Int    @default(0)
+  scheduleStage String @default("")
+
+  issueDate DateTime?
+  dueDate   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  cycle       CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  proposal    Proposal?          @relation(fields: [proposalId], references: [id])
+  credits     Invoice?           @relation("CreditOf", fields: [creditsInvoiceId], references: [id])
+  creditNotes Invoice[]          @relation("CreditOf")
+  lines       InvoiceLine[]
+  payments    Payment[]
+  intents     PaymentIntent[]
+  emails      EmailMessage[]
+  reminders   Reminder[]
+}
+
+/// Line amount is qty * unit and is deliberately NOT stored: one place in the
+/// codebase multiplies money, and it is totals() in src/lib/invoice.ts.
+model InvoiceLine {
+  id        String @id @default(cuid())
+  invoiceId String
+  order     Int    @default(0)
+  label     String
+  qty       Float  @default(1)
+  unit      Float  @default(0)
+  /// Per-line rate, seeded from the invoice default when the line is added.
+  taxRate   Float  @default(0)
+  taxLabel  String @default("")
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  invoiceId  String
+  amount     Float
+  method     String   @default("BANK_TRANSFER")
+  reference  String   @default("")
+  /// Set when the money arrived through a gateway rather than by hand. A plain
+  /// column, not a relation: deleting an intent must never cascade away the
+  /// payment that proves the money arrived.
+  intentId   String?
+  receivedAt DateTime
+  createdAt  DateTime @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+/// One attempt to collect an invoice through a payment provider. `token` is the
+/// unguessable half of the public /pay/[token] URL.
+model PaymentIntent {
+  id         String    @id @default(cuid())
+  invoiceId  String
+  provider   String    @default("manual")
+  /// The provider's own id (pi_..., or the manual adapter's).
+  externalId String    @default("")
+  token      String    @unique
+  amount     Float
+  currency   String
+  /// PENDING | SUCCEEDED | FAILED | EXPIRED. Checked inside a transaction on
+  /// webhook delivery, which is what makes a replayed webhook harmless.
+  status     String    @default("PENDING")
+  expiresAt  DateTime?
+  settledAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+/// One row per send attempt. A certification body has to be able to show what
+/// it sent and when, so this is an audit trail rather than a queue: the row is
+/// written before the transport is called, so a crash mid-send leaves evidence.
+model EmailMessage {
+  id         String    @id @default(cuid())
+  invoiceId  String?
+  to         String
+  cc         String    @default("")
+  subject    String
+  bodyHtml   String
+  /// PENDING | SENT | FAILED
+  status     String    @default("PENDING")
+  /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE
+  kind       String    @default("INVOICE")
+  provider   String    @default("")
+  externalId String    @default("")
+  error      String    @default("")
+  sentAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+/// Records that one dunning step fired. The unique constraint below is the
+/// whole idempotency mechanism: the database refuses to chase twice, so no
+/// scheduler bookkeeping is needed and a double-run is harmless.
+model Reminder {
+  id        String   @id @default(cuid())
+  invoiceId String
+  /// The rule that fired, e.g. BEFORE_7 or AFTER_30.
+  step      String
+  emailId   String?
+  sentAt    DateTime @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, step])
 }
 
 /// Append-only. Nothing in this table is ever updated or deleted.

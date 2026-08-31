@@ -1,0 +1,134 @@
+/**
+ * Turns an invoice into the words that get sent. Pure and free of Prisma, so
+ * the wording is testable without a database or a network.
+ *
+ * The formatters are local rather than imported from `components/ui.tsx`: that
+ * module pulls in React and lucide, and this one has to run under `node --test`.
+ */
+
+import type { Tone } from "../dunning.ts";
+
+const fmtMoney = (n: number, currency: string) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
+
+const fmtDate = (d: Date | null) =>
+  d ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+
+export type RenderInvoice = {
+  number: string | null;
+  kind: string;
+  currency: string;
+  total: number;
+  balance: number;
+  dueDate: Date | null;
+  organizationName: string;
+  cycleReference: string;
+};
+
+export type Rendered = { subject: string; bodyHtml: string };
+
+const shell = (title: string, body: string, payUrl?: string) => `
+<div style="font-family:ui-sans-serif,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1c1b1f">
+  <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">IINONE</div>
+  <h1 style="font-size:18px;margin:24px 0 12px">${title}</h1>
+  ${body}
+  ${
+    payUrl
+      ? `<p style="margin:28px 0"><a href="${payUrl}" style="background:#1c1b1f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">Pay this invoice</a></p>`
+      : ""
+  }
+  <p style="font-size:12px;color:#6b6b6b;margin-top:32px;border-top:1px solid #e0e0e0;padding-top:16px">
+    IINONE · Certification body accredited to ISO/IEC 17021-1
+  </p>
+</div>`.trim();
+
+const table = (rows: [string, string][]) => `
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0">
+  ${rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:6px 0;color:#6b6b6b">${k}</td><td style="padding:6px 0;text-align:right;font-variant-numeric:tabular-nums">${v}</td></tr>`,
+    )
+    .join("")}
+</table>`;
+
+/** The document itself, sent when an invoice or credit note is issued. */
+export function renderInvoiceEmail(inv: RenderInvoice, payUrl?: string): Rendered {
+  const credit = inv.kind === "CREDIT_NOTE";
+  const ref = inv.number ?? "(draft)";
+
+  const subject = credit
+    ? `Credit note ${ref} from IINONE`
+    : `Invoice ${ref} from IINONE — ${fmtMoney(inv.total, inv.currency)}`;
+
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
+    <p style="font-size:14px;line-height:1.6">
+      ${
+        credit
+          ? `Please find attached credit note <strong>${ref}</strong>, raised against your certification file ${inv.cycleReference}.`
+          : `Please find attached invoice <strong>${ref}</strong> for certification services under file ${inv.cycleReference}.`
+      }
+    </p>
+    ${table([
+      [credit ? "Credit note" : "Invoice", ref],
+      ["File", inv.cycleReference],
+      [credit ? "Credited" : "Amount", fmtMoney(Math.abs(inv.total), inv.currency)],
+      ...(credit ? [] : ([["Due", fmtDate(inv.dueDate)]] as [string, string][])),
+    ])}`;
+
+  return { subject, bodyHtml: shell(credit ? "Credit note" : "Invoice", body, credit ? undefined : payUrl) };
+}
+
+const TONE_COPY: Record<Tone, (inv: RenderInvoice) => string> = {
+  notice: (inv) =>
+    `This is a courtesy reminder that invoice <strong>${inv.number}</strong> falls due on ${fmtDate(inv.dueDate)}. If payment is already in hand, please disregard this note.`,
+  chase: (inv) =>
+    `Our records show invoice <strong>${inv.number}</strong> remains unpaid and fell due on ${fmtDate(inv.dueDate)}. We would be grateful for settlement, or a note of when we can expect it.`,
+  final: (inv) =>
+    `Invoice <strong>${inv.number}</strong> fell due on ${fmtDate(inv.dueDate)} and remains outstanding. Please treat this as a final reminder and contact us if there is a difficulty we should know about.`,
+};
+
+/**
+ * A dunning email. The subject template comes from the step so the sequence's
+ * escalation is visible in one place in `dunning.ts` rather than spread here.
+ */
+export function renderReminderEmail(
+  inv: RenderInvoice,
+  step: { subject: string; tone: Tone },
+  payUrl?: string,
+): Rendered {
+  const subject = step.subject
+    .replace("{number}", inv.number ?? "")
+    .replace("{dueDate}", fmtDate(inv.dueDate));
+
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
+    <p style="font-size:14px;line-height:1.6">${TONE_COPY[step.tone](inv)}</p>
+    ${table([
+      ["Invoice", inv.number ?? ""],
+      ["File", inv.cycleReference],
+      ["Invoice total", fmtMoney(inv.total, inv.currency)],
+      ["Outstanding", fmtMoney(inv.balance, inv.currency)],
+      ["Due", fmtDate(inv.dueDate)],
+    ])}`;
+
+  return { subject, bodyHtml: shell("Payment reminder", body, payUrl) };
+}
+
+/** Sent when money lands, so the client has something to file. */
+export function renderReceiptEmail(inv: RenderInvoice, amount: number): Rendered {
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
+    <p style="font-size:14px;line-height:1.6">
+      Thank you — we have received ${fmtMoney(amount, inv.currency)} against invoice
+      <strong>${inv.number}</strong>.
+    </p>
+    ${table([
+      ["Invoice", inv.number ?? ""],
+      ["Received", fmtMoney(amount, inv.currency)],
+      ["Remaining balance", fmtMoney(inv.balance, inv.currency)],
+    ])}`;
+
+  return { subject: `Payment received — invoice ${inv.number}`, bodyHtml: shell("Payment received", body) };
+}

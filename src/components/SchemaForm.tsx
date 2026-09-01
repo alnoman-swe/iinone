@@ -23,6 +23,7 @@ export function SchemaForm({
   submittedAt,
   submitLabel = "Submit",
   previewOnly = false,
+  onDataChange,
 }: {
   cycleId: string;
   templateKey: string;
@@ -33,6 +34,8 @@ export function SchemaForm({
   submitLabel?: string;
   /** Builder preview: fully interactive, but nothing is written back. */
   previewOnly?: boolean;
+  /** Lets the builder render the same answers as a whole document. */
+  onDataChange?: (data: Data) => void;
 }) {
   const [data, setData] = useState<Data>(initialData);
   const [active, setActive] = useState(schema.sections[0]?.id ?? "");
@@ -46,7 +49,9 @@ export function SchemaForm({
   const section = schema.sections.find((s) => s.id === active) ?? schema.sections[0];
 
   const set = (id: string, value: unknown) => {
-    setData((d) => ({ ...d, [id]: value }));
+    const next = { ...data, [id]: value };
+    setData(next);
+    onDataChange?.(next);
     setDirty(true);
   };
 

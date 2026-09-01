@@ -110,6 +110,15 @@ export function PipelineBoard({
     });
   }, [leads, query, owner, onlyStale, byStage]);
 
+  /*
+    Every column summarised once, so a column can be measured against the
+    board and not just against itself. `peak` is the fullest column's value —
+    each head then draws its own value as a share of it, and the row of heads
+    becomes the funnel, plotted from the board's own totals.
+  */
+  const cols = useMemo(() => stages.map((s) => summarise(s, shown)), [stages, shown]);
+  const peak = Math.max(1, ...cols.map((c) => c.value));
+
   const filtered = shown.length !== leads.length;
   const active = useMemo(() => leads.find((l) => l.id === openId) ?? null, [leads, openId]);
 
@@ -199,7 +208,7 @@ export function PipelineBoard({
       */}
       <div className="-mx-6 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-6 pb-4">
         {stages.map((stage, i) => {
-          const col = summarise(stage, shown);
+          const col = cols[i]!;
           const hot = overStage === stage.id && dragId !== null;
           const accent = PEN_VAR[stage.pen] ?? PEN_VAR.blue;
 
@@ -220,9 +229,13 @@ export function PipelineBoard({
                 if (id) move(id, stage.id);
               }}
               style={
-                { "--pen": accent, "--conf": confidence(stage) } as React.CSSProperties
+                {
+                  "--pen": accent,
+                  "--conf": confidence(stage),
+                  "--share": col.value / peak,
+                } as React.CSSProperties
               }
-              className={`lane w-[19rem] shrink-0 snap-start ${hot ? "lane-hot" : ""}`}
+              className={`lane w-[21.5rem] shrink-0 snap-start ${hot ? "lane-hot" : ""}`}
             >
               {/* The gauge. Ruled in quarters; the fill stops on the stage's odds. */}
               <div
@@ -259,14 +272,23 @@ export function PipelineBoard({
                   {col.count}
                   {stage.wipLimit > 0 && `/${stage.wipLimit}`}
                 </span>
+                {col.stale > 0 && (
+                  <span
+                    className="lane-chase shrink-0"
+                    title={`${col.stale} lead${col.stale === 1 ? "" : "s"} overdue or stalled`}
+                  >
+                    <Clock3 size={11} aria-hidden />
+                    <span className="num">{col.stale}</span>
+                  </span>
+                )}
                 <span className="num ml-auto shrink-0 text-[0.8125rem] font-semibold tracking-tight text-muted">
                   {fmtMoney(col.value)}
                 </span>
               </header>
 
-              <div className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 [max-height:min(68vh,44rem)]">
+              <div className="lane-body flex flex-1 flex-col gap-2 overflow-y-auto p-2.5">
                 {col.leads.length === 0 ? (
-                  <p className="lane-slot m-1 flex-1 px-3 py-8 text-center text-xs">
+                  <p className="lane-slot m-0.5 flex flex-1 items-center justify-center px-3 text-center text-xs">
                     {hot ? "Drop to move here" : filtered ? "Nothing matches" : "Nothing here yet"}
                   </p>
                 ) : (

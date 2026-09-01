@@ -641,6 +641,8 @@ table.data th {
 
     display: flex;
     flex-direction: column;
+    /* Long enough to read as a column at a glance, even holding one card. */
+    min-height: min(32rem, 62vh);
     overflow: hidden;
     border: 1px solid var(--edge);
     border-radius: var(--radius-xl);
@@ -693,10 +695,54 @@ table.data th {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    padding: 0.75rem 0.875rem;
+    padding: 0.8125rem 0.9375rem;
     border-bottom: 1px solid var(--edge);
     background: color-mix(in oklab, var(--wash) 88%, transparent);
     backdrop-filter: blur(8px);
+    isolation: isolate;
+  }
+
+  /*
+    The funnel, drawn by the board itself. Each head carries a bar as wide as
+    that column's share of the fullest column's value, so reading across the
+    tops shows where the money actually sits — which is never the same shape
+    as where the leads sit. Negative z-index puts it over the head's own
+    background but under its text; `isolation` keeps it out of the lane.
+  */
+  .lane-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: calc(var(--share, 0) * 100%);
+    background: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--pen) 20%, transparent),
+      color-mix(in oklab, var(--pen) 5%, transparent)
+    );
+    transition: width 400ms var(--ease-standard);
+  }
+
+  /* What is overdue in this column, on the head, so scrolling cannot hide it. */
+  .lane-chase {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 0.1875rem;
+    padding: 0.0625rem 0.3125rem;
+    border-radius: var(--radius-xs);
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  /* The stack scrolls; the head and the guidance stay put. */
+  .lane-body {
+    max-height: min(68vh, 44rem);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--pen) 30%, transparent) transparent;
+    overscroll-behavior: contain;
   }
 
   /* The stage's mark. The only place a column's colour meets its name. */
@@ -946,6 +992,10 @@ table.data th {
   body {
     background: white;
   }
+  /* The sidebar is hidden on paper, so its gutter goes with it. */
+  main {
+    padding: 0 !important;
+  }
   .panel {
     box-shadow: none;
     border: 1px solid var(--color-outline-variant);
@@ -953,6 +1003,13 @@ table.data th {
   }
   table.data th {
     background: white;
+  }
+  /* Long documents: never orphan a heading or split a question across pages. */
+  h2 {
+    break-after: avoid;
+  }
+  table.data tr {
+    break-inside: avoid;
   }
 }
 
@@ -1396,6 +1453,51 @@ table.data th {
     );
   }
 
+
+  /*
+    The spine's stage rows. The argument sticks on the left while these scroll
+    past it, so the row you are level with should be the one lit — but every
+    row stays fully legible, read or unread. `--lit` is the reading head: it
+    runs 0 → 1 → 0 across the row's pass through the viewport, and the edge
+    bar, the badge, the border and the stamped numeral all read it.
+  */
+  .site-stage {
+    --lit: 1;
+    animation: reveal-up 600ms var(--ease-standard) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+  .site-stage-card {
+    border-color: color-mix(
+      in oklab,
+      var(--accent) calc(var(--lit) * 34%),
+      var(--color-outline-variant)
+    );
+    box-shadow: 0 1px 2px rgb(19 24 34 / calc(0.03 + var(--lit) * 0.06));
+  }
+  /* The head itself. Drawn top-down, because that is the direction of travel. */
+  .site-stage-bar {
+    background: var(--accent);
+    transform: scaleY(var(--lit));
+    transform-origin: top center;
+  }
+  /* Lit, the badge is solid ink with the act knocked out of it. */
+  .site-stage .site-badge {
+    color: color-mix(in oklab, var(--color-surface) calc(var(--lit) * 100%), var(--accent));
+    border-color: color-mix(in oklab, var(--accent) calc(22% + var(--lit) * 78%), transparent);
+    background: color-mix(in oklab, var(--accent) calc(11% + var(--lit) * 89%), var(--color-surface-container));
+  }
+  /* The state's number, stamped into the card's corner the way a file tab is. */
+  .site-stage-num {
+    font-family: var(--font-mono);
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: color-mix(in oklab, var(--accent) calc(9% + var(--lit) * 11%), transparent);
+  }
+
   /*
     Vellum. A dot grid at the threshold of visible, so the cream sections read
     as laid paper rather than as an empty div.
@@ -1421,5 +1523,51 @@ table.data th {
   }
   .site-foil {
     background-position: 30% 50%;
+  }
+}
+
+
+
+/*
+  `--lit` has to be a registered property or it cannot be animated, and it has
+  to inherit or the card's children cannot read it.
+*/
+@property --lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* The reading head only means anything on a real scroll timeline. */
+@supports (animation-timeline: view()) {
+  @keyframes stage-lit {
+    0% {
+      --lit: 0;
+      opacity: 0;
+      transform: translate3d(0, 1.75rem, 0);
+    }
+    18%, 66% {
+      --lit: 1;
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      --lit: 0;
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .site-stage {
+    animation: stage-lit linear both;
+    animation-delay: 0s;
+    animation-timeline: view();
+    animation-range: entry 6% exit 94%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-stage {
+    --lit: 1;
+    animation: none;
   }
 }

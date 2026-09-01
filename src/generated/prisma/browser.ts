@@ -150,3 +150,24 @@ export type Reminder = Prisma.ReminderModel
  * Append-only. Nothing in this table is ever updated or deleted.
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model CertificationBody
+ * The certification body itself, as opposed to the client Organizations it
+ * certifies. Exactly one row, id fixed to "cb": every field here is known at
+ * design time, so typed columns beat a key/value store that would need parsing
+ * on every invoice, certificate and proposal.
+ */
+export type CertificationBody = Prisma.CertificationBodyModel
+/**
+ * Model SchemeTableConfig
+ * Sign-off and deliberate deviation for one IAF duration table. A missing row
+ * means "shipped baseline, nobody has verified it" — exactly what the app does
+ * today, so an empty table changes no behaviour.
+ */
+export type SchemeTableConfig = Prisma.SchemeTableConfigModel
+/**
+ * Model ImpartialityDeclaration
+ * ISO 17021-1 §5.2.2. Declared at the person, not the cycle, so one entry binds
+ * across every engagement with that client instead of being re-typed each time.
+ */
+export type ImpartialityDeclaration = Prisma.ImpartialityDeclarationModel

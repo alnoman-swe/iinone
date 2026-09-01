@@ -8,6 +8,7 @@ import {
   Flag,
   ReceiptText,
   LayoutTemplate,
+  SlidersHorizontal,
   SquareKanban,
 } from "lucide-react";
 
@@ -34,6 +35,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     label: "Configuration",
     links: [
       { href: "/forms", label: "Templates", icon: LayoutTemplate, also: [] },
+      { href: "/settings", label: "Settings", icon: SlidersHorizontal, also: [] },
     ],
   },
 ];

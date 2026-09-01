@@ -26,6 +26,9 @@ model User {
   approvedAprs Apr[]
   organization Organization? @relation(fields: [organizationId], references: [id])
   auditLogs    AuditLog[]
+
+  verifiedTables SchemeTableConfig[]
+  declarations   ImpartialityDeclaration[]
 }
 
 model Organization {
@@ -48,6 +51,8 @@ model Organization {
   sites  Site[]
   cycles CertificationCycle[]
   users  User[]
+
+  declarations ImpartialityDeclaration[]
 }
 
 model Site {
@@ -484,4 +489,83 @@ model AuditLog {
 
   cycle CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   actor User?               @relation(fields: [actorId], references: [id])
+}
+
+/// The certification body itself, as opposed to the client Organizations it
+/// certifies. Exactly one row, id fixed to "cb": every field here is known at
+/// design time, so typed columns beat a key/value store that would need parsing
+/// on every invoice, certificate and proposal.
+model CertificationBody {
+  id String @id @default("cb")
+
+  legalName         String @default("")
+  tradingName       String @default("")
+  address           String @default("")
+  country           String @default("")
+  website           String @default("")
+  email             String @default("")
+  phone             String @default("")
+  taxRegNo          String @default("")
+  companyRegNo      String @default("")
+  accreditationBody String @default("")
+  accreditationNo   String @default("")
+  logoUrl           String @default("")
+
+  /// Billing. The source of truth for the invoice issuer block, and for the
+  /// payment terms and reminder offsets that invoice.ts and dunning.ts export
+  /// only as fallback defaults.
+  baseCurrency     String @default("USD")
+  invoicePrefix    String @default("INV-")
+  paymentTermsDays Int    @default(30)
+  remitTo          String @default("")
+  /// JSON number[], parallel to dunning STEPS. Blank means use the code defaults.
+  dunningOffsets   String @default("")
+
+  /// The fee book. Seeds every new APR; an approved APR keeps its own frozen copy.
+  dayRate               Float @default(550)
+  travelDayRate         Float @default(275)
+  travelDaysPerVisit    Float @default(1)
+  expensesPerVisit      Float @default(400)
+  annualFee             Float @default(0)
+  applicationFee        Float @default(0)
+  certificateFee        Float @default(0)
+  annualIncreasePercent Float @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+/// Sign-off and deliberate deviation for one IAF duration table. A missing row
+/// means "shipped baseline, nobody has verified it" — exactly what the app does
+/// today, so an empty table changes no behaviour.
+model SchemeTableConfig {
+  scheme         String    @id
+  verifiedById   String?
+  verifiedAt     DateTime?
+  /// Which controlled copy was checked, e.g. "IAF MD 5:2019 iss.4 rev.2".
+  controlledCopy String    @default("")
+  /// JSON Band[] replacing the baseline bands wholesale. Blank means baseline.
+  bandOverrides  String    @default("")
+  notes          String    @default("")
+  updatedAt      DateTime  @updatedAt
+
+  verifiedBy User? @relation(fields: [verifiedById], references: [id])
+}
+
+/// ISO 17021-1 §5.2.2. Declared at the person, not the cycle, so one entry binds
+/// across every engagement with that client instead of being re-typed each time.
+model ImpartialityDeclaration {
+  id             String    @id @default(cuid())
+  userId         String
+  organizationId String
+  /// CONSULTANCY | EMPLOYMENT | FAMILY | FINANCIAL | OTHER
+  reason         String
+  detail         String    @default("")
+  declaredAt     DateTime  @default(now())
+  /// End of the cooling-off period. Null means it never lapses.
+  expiresAt      DateTime?
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
 }

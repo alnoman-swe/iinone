@@ -188,6 +188,8 @@ export type UserWhereInput = {
   approvedAprs?: Prisma.AprListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   auditLogs?: Prisma.AuditLogListRelationFilter
+  verifiedTables?: Prisma.SchemeTableConfigListRelationFilter
+  declarations?: Prisma.ImpartialityDeclarationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -202,6 +204,8 @@ export type UserOrderByWithRelationInput = {
   approvedAprs?: Prisma.AprOrderByRelationAggregateInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  verifiedTables?: Prisma.SchemeTableConfigOrderByRelationAggregateInput
+  declarations?: Prisma.ImpartialityDeclarationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -219,6 +223,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   approvedAprs?: Prisma.AprListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   auditLogs?: Prisma.AuditLogListRelationFilter
+  verifiedTables?: Prisma.SchemeTableConfigListRelationFilter
+  declarations?: Prisma.ImpartialityDeclarationListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -254,6 +260,8 @@ export type UserCreateInput = {
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -267,6 +275,8 @@ export type UserUncheckedCreateInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -280,6 +290,8 @@ export type UserUpdateInput = {
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -293,6 +305,8 @@ export type UserUncheckedUpdateInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -488,6 +502,36 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutVerifiedTablesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVerifiedTablesInput, Prisma.UserUncheckedCreateWithoutVerifiedTablesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVerifiedTablesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutVerifiedTablesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVerifiedTablesInput, Prisma.UserUncheckedCreateWithoutVerifiedTablesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVerifiedTablesInput
+  upsert?: Prisma.UserUpsertWithoutVerifiedTablesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVerifiedTablesInput, Prisma.UserUpdateWithoutVerifiedTablesInput>, Prisma.UserUncheckedUpdateWithoutVerifiedTablesInput>
+}
+
+export type UserCreateNestedOneWithoutDeclarationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeclarationsInput, Prisma.UserUncheckedCreateWithoutDeclarationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeclarationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDeclarationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeclarationsInput, Prisma.UserUncheckedCreateWithoutDeclarationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeclarationsInput
+  upsert?: Prisma.UserUpsertWithoutDeclarationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeclarationsInput, Prisma.UserUpdateWithoutDeclarationsInput>, Prisma.UserUncheckedUpdateWithoutDeclarationsInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -498,6 +542,8 @@ export type UserCreateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -510,6 +556,8 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -558,6 +606,8 @@ export type UserCreateWithoutOwnedCyclesInput = {
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedCyclesInput = {
@@ -570,6 +620,8 @@ export type UserUncheckedCreateWithoutOwnedCyclesInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedCyclesInput = {
@@ -598,6 +650,8 @@ export type UserUpdateWithoutOwnedCyclesInput = {
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedCyclesInput = {
@@ -610,6 +664,8 @@ export type UserUncheckedUpdateWithoutOwnedCyclesInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedAprsInput = {
@@ -622,6 +678,8 @@ export type UserCreateWithoutApprovedAprsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedAprsInput = {
@@ -634,6 +692,8 @@ export type UserUncheckedCreateWithoutApprovedAprsInput = {
   teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedAprsInput = {
@@ -662,6 +722,8 @@ export type UserUpdateWithoutApprovedAprsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedAprsInput = {
@@ -674,6 +736,8 @@ export type UserUncheckedUpdateWithoutApprovedAprsInput = {
   teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTeamRolesInput = {
@@ -686,6 +750,8 @@ export type UserCreateWithoutTeamRolesInput = {
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTeamRolesInput = {
@@ -698,6 +764,8 @@ export type UserUncheckedCreateWithoutTeamRolesInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTeamRolesInput = {
@@ -726,6 +794,8 @@ export type UserUpdateWithoutTeamRolesInput = {
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamRolesInput = {
@@ -738,6 +808,8 @@ export type UserUncheckedUpdateWithoutTeamRolesInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
@@ -750,6 +822,8 @@ export type UserCreateWithoutReviewsInput = {
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
@@ -762,6 +836,8 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
   approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -790,6 +866,8 @@ export type UserUpdateWithoutReviewsInput = {
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
@@ -802,6 +880,8 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
   approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -814,6 +894,8 @@ export type UserCreateWithoutAuditLogsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -826,6 +908,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -854,6 +938,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -866,6 +952,152 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutVerifiedTablesInput = {
+  id?: string
+  name: string
+  email: string
+  roles: string
+  ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutVerifiedTablesInput = {
+  id?: string
+  name: string
+  email: string
+  roles: string
+  organizationId?: string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutVerifiedTablesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutVerifiedTablesInput, Prisma.UserUncheckedCreateWithoutVerifiedTablesInput>
+}
+
+export type UserUpsertWithoutVerifiedTablesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutVerifiedTablesInput, Prisma.UserUncheckedUpdateWithoutVerifiedTablesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutVerifiedTablesInput, Prisma.UserUncheckedCreateWithoutVerifiedTablesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutVerifiedTablesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutVerifiedTablesInput, Prisma.UserUncheckedUpdateWithoutVerifiedTablesInput>
+}
+
+export type UserUpdateWithoutVerifiedTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutVerifiedTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDeclarationsInput = {
+  id?: string
+  name: string
+  email: string
+  roles: string
+  ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+}
+
+export type UserUncheckedCreateWithoutDeclarationsInput = {
+  id?: string
+  name: string
+  email: string
+  roles: string
+  organizationId?: string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+}
+
+export type UserCreateOrConnectWithoutDeclarationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeclarationsInput, Prisma.UserUncheckedCreateWithoutDeclarationsInput>
+}
+
+export type UserUpsertWithoutDeclarationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDeclarationsInput, Prisma.UserUncheckedUpdateWithoutDeclarationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeclarationsInput, Prisma.UserUncheckedCreateWithoutDeclarationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDeclarationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDeclarationsInput, Prisma.UserUncheckedUpdateWithoutDeclarationsInput>
+}
+
+export type UserUpdateWithoutDeclarationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDeclarationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -885,6 +1117,8 @@ export type UserUpdateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -897,6 +1131,8 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -917,6 +1153,8 @@ export type UserCountOutputType = {
   reviews: number
   approvedAprs: number
   auditLogs: number
+  verifiedTables: number
+  declarations: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -925,6 +1163,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reviews?: boolean | UserCountOutputTypeCountReviewsArgs
   approvedAprs?: boolean | UserCountOutputTypeCountApprovedAprsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+  verifiedTables?: boolean | UserCountOutputTypeCountVerifiedTablesArgs
+  declarations?: boolean | UserCountOutputTypeCountDeclarationsArgs
 }
 
 /**
@@ -972,6 +1212,20 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.AuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountVerifiedTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SchemeTableConfigWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDeclarationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ImpartialityDeclarationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -985,6 +1239,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   approvedAprs?: boolean | Prisma.User$approvedAprsArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  verifiedTables?: boolean | Prisma.User$verifiedTablesArgs<ExtArgs>
+  declarations?: boolean | Prisma.User$declarationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1022,6 +1278,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   approvedAprs?: boolean | Prisma.User$approvedAprsArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  verifiedTables?: boolean | Prisma.User$verifiedTablesArgs<ExtArgs>
+  declarations?: boolean | Prisma.User$declarationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1040,6 +1298,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     approvedAprs: Prisma.$AprPayload<ExtArgs>[]
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    verifiedTables: Prisma.$SchemeTableConfigPayload<ExtArgs>[]
+    declarations: Prisma.$ImpartialityDeclarationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1453,6 +1713,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   approvedAprs<T extends Prisma.User$approvedAprsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvedAprsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AprPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organization<T extends Prisma.User$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  verifiedTables<T extends Prisma.User$verifiedTablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verifiedTablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchemeTableConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  declarations<T extends Prisma.User$declarationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$declarationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImpartialityDeclarationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2022,6 +2284,54 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.verifiedTables
+ */
+export type User$verifiedTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SchemeTableConfig
+   */
+  select?: Prisma.SchemeTableConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SchemeTableConfig
+   */
+  omit?: Prisma.SchemeTableConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SchemeTableConfigInclude<ExtArgs> | null
+  where?: Prisma.SchemeTableConfigWhereInput
+  orderBy?: Prisma.SchemeTableConfigOrderByWithRelationInput | Prisma.SchemeTableConfigOrderByWithRelationInput[]
+  cursor?: Prisma.SchemeTableConfigWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SchemeTableConfigScalarFieldEnum | Prisma.SchemeTableConfigScalarFieldEnum[]
+}
+
+/**
+ * User.declarations
+ */
+export type User$declarationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ImpartialityDeclaration
+   */
+  select?: Prisma.ImpartialityDeclarationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ImpartialityDeclaration
+   */
+  omit?: Prisma.ImpartialityDeclarationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ImpartialityDeclarationInclude<ExtArgs> | null
+  where?: Prisma.ImpartialityDeclarationWhereInput
+  orderBy?: Prisma.ImpartialityDeclarationOrderByWithRelationInput | Prisma.ImpartialityDeclarationOrderByWithRelationInput[]
+  cursor?: Prisma.ImpartialityDeclarationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ImpartialityDeclarationScalarFieldEnum | Prisma.ImpartialityDeclarationScalarFieldEnum[]
 }
 
 /**

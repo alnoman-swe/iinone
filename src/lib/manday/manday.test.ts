@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { computeAudit, computeScheme, sampleSize, siteSample, round05 } from "./index.ts";
+import { computeAudit, computeScheme, resolveTables, sampleSize, siteSample, round05 } from "./index.ts";
 import { TABLES, baseDays } from "./tables.ts";
 import { computeFees } from "./fees.ts";
 import type { AuditInput, Site } from "./types.ts";
@@ -296,4 +296,28 @@ test("round05 rounds to the nearest half day", () => {
   assert.equal(round05(6.3), 6.5);
   assert.equal(round05(6.2), 6);
   assert.equal(round05(6.24), 6);
+});
+
+test("signing a table off clears the warning that would otherwise reach a proposal", () => {
+  const unverified = computeAudit(input());
+  assert.ok(unverified.warnings.some((w) => /not been verified/.test(w)));
+
+  const signed = resolveTables([
+    { scheme: "ISO9001", verifiedAt: new Date("2026-01-01"), controlledCopy: "iss.4", bandOverrides: "" },
+  ]);
+  assert.equal(computeAudit(input(), signed).warnings.length, 0);
+});
+
+test("an overridden band drives the duration, and the baseline is untouched", () => {
+  const tables = resolveTables([
+    {
+      scheme: "ISO9001",
+      verifiedAt: new Date("2026-01-01"),
+      controlledCopy: "iss.4",
+      bandOverrides: JSON.stringify([{ upTo: 9999, days: 42 }]),
+    },
+  ]);
+
+  assert.equal(computeAudit(input(), tables).initial, 42);
+  assert.equal(computeAudit(input()).initial !== 42, true);
 });

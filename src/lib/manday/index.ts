@@ -1,8 +1,9 @@
-import { TABLES, baseDays, byCode } from "./tables.ts";
+import { TABLES, baseDays, byCode, type SchemeTable } from "./tables.ts";
 import type {
   AuditInput,
   AuditStage,
   Derivation,
+  SchemeId,
   SchemeInput,
   Site,
   Step,
@@ -10,6 +11,7 @@ import type {
 
 export * from "./types.ts";
 export { TABLES, ADJUSTMENTS, baseDays } from "./tables.ts";
+export * from "./resolve.ts";
 
 /** Certification bodies quote in half days. */
 export const round05 = (n: number) => Math.round(n * 2) / 2;
@@ -46,8 +48,12 @@ function push(steps: Step[], step: Omit<Step, "from" | "to">, from: number, to: 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Duration for one standard, before any IMS integration. */
-export function computeScheme(input: AuditInput, s: SchemeInput): Derivation {
-  const table = TABLES[s.scheme];
+export function computeScheme(
+  input: AuditInput,
+  s: SchemeInput,
+  tables: Record<SchemeId, SchemeTable> = TABLES,
+): Derivation {
+  const table = tables[s.scheme];
   const steps: Step[] = [];
   const warnings: string[] = [];
 
@@ -234,7 +240,10 @@ function split(initial: number): Record<AuditStage, number> {
  * The whole audit programme. Computes each standard independently, then applies
  * the integrated-management-system reduction to the combined figure.
  */
-export function computeAudit(input: AuditInput): Derivation & { perScheme: Derivation[] } {
+export function computeAudit(
+  input: AuditInput,
+  tables: Record<SchemeId, SchemeTable> = TABLES,
+): Derivation & { perScheme: Derivation[] } {
   if (input.schemes.length === 0) {
     return {
       steps: [],
@@ -244,7 +253,7 @@ export function computeAudit(input: AuditInput): Derivation & { perScheme: Deriv
       perScheme: [],
     };
   }
-  const perScheme = input.schemes.map((s) => computeScheme(input, s));
+  const perScheme = input.schemes.map((s) => computeScheme(input, s, tables));
   const steps: Step[] = [];
   const warnings = perScheme.flatMap((d) => d.warnings);
 
@@ -265,7 +274,7 @@ export function computeAudit(input: AuditInput): Derivation & { perScheme: Deriv
   } else {
     push(
       steps,
-      { rule: TABLES[perScheme[0].scheme!].rule, label: `${perScheme[0].scheme} single standard`, op: "base" },
+      { rule: tables[perScheme[0].scheme!].rule, label: `${perScheme[0].scheme} single standard`, op: "base" },
       0,
       summed,
     );

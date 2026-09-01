@@ -287,6 +287,16 @@ const STAGES: { state: string; makes: string; Icon: typeof Inbox }[] = [
   { state: "Certified", makes: "Certificate, plus a multi-site annex", Icon: Award },
 ];
 
+/*
+  The three standings the rail runs through. It is the legend for the gradient
+  on `.site-rail-cycle`, and the only reason the sticky column has a floor.
+*/
+const STANDINGS: [string, string, string][] = [
+  ["01–03", "Enquiry", "var(--color-charcoal-300)"],
+  ["04–10", "Under audit", "var(--color-forest-600)"],
+  ["11", "Certified", "var(--color-brass-500)"],
+];
+
 function Spine() {
   return (
     <section
@@ -294,15 +304,19 @@ function Spine() {
       className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20"
       style={{ "--accent": INK.cycle } as React.CSSProperties}
     >
-      <div className="mx-auto max-w-6xl">
-        <div className="max-w-3xl">
+      <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-12 lg:grid-cols-[21rem_minmax(0,1fr)]">
+        {/*
+          The argument stays on screen while its evidence scrolls past it. On a
+          narrow viewport there is no room for that, so it simply stacks.
+        */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <Plate n="02" name="The spine" />
           <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
             Eleven states, one thread.
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
-          <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
-            <Workflow size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-forest-800" aria-hidden />
+          <p className="mt-5 flex items-start gap-3 text-base leading-relaxed text-muted">
+            <Workflow size={20} strokeWidth={2.2} className="mt-1 shrink-0 text-forest-800" aria-hidden />
             <span>
               Everything a certification body produces belongs to a cycle. There is no proposals
               system to reconcile against an audits system, because there is only the cycle and the
@@ -310,14 +324,26 @@ function Spine() {
             </span>
           </p>
 
-          <ol className="relative mt-12 grid pl-14">
+          <dl className="mt-8 grid gap-3 border-t border-outline-variant pt-6">
+            {STANDINGS.map(([range, label, ink]) => (
+              <div key={label} className="flex items-center gap-3">
+                <span className="h-6 w-[3px] rounded-full" style={{ background: ink }} aria-hidden />
+                <dt className="site-clause w-14 shrink-0 font-semibold text-muted">{range}</dt>
+                <dd className="text-sm font-semibold text-ink">{label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
+          <ol className="relative grid pl-14">
             {/*
               The rail draws itself down the page as you read, and changes colour
               with the record's standing: grey while it is an enquiry, forest once
               it is being audited, brass at the certificate.
             */}
             <span
-              className="site-rail-y site-rail-cycle col-start-1 row-start-1 -mb-[0.875rem] -ml-[2.6875rem] mt-[0.875rem] w-[2px] justify-self-start rounded-full [grid-row-end:-2]"
+              className="site-rail-y site-rail-cycle col-start-1 row-start-1 -mb-[1.375rem] -ml-[2.6875rem] mt-[1.375rem] w-[2px] justify-self-start rounded-full [grid-row-end:-2]"
               aria-hidden
             />
 
@@ -326,7 +352,7 @@ function Spine() {
               return (
                 <li
                   key={s.state}
-                  className="site-rise relative col-start-1 pb-7 last:pb-0"
+                  className="site-stage relative col-start-1 pb-6 last:pb-0"
                   style={
                     {
                       gridRow: i + 1,
@@ -336,28 +362,35 @@ function Spine() {
                   }
                 >
                   <span
-                    className="site-badge site-badge-sm site-badge-live absolute -left-14 top-0 rounded-full"
+                    className="site-badge site-badge-sm site-badge-live absolute -left-14 top-3.5 rounded-full"
                     aria-hidden
                   >
                     <s.Icon size={14} strokeWidth={2.2} />
                   </span>
-                  <div className="flex items-baseline gap-2.5">
-                    <span
-                      className="site-clause font-semibold"
-                      style={{ color: "var(--accent)" }}
-                      aria-hidden
-                    >
+                  <div className="site-stage-card relative overflow-hidden rounded-xl border bg-surface py-4 pl-6 pr-5">
+                    {/* The reading head: it fills as the row enters the band and drains as it leaves. */}
+                    <span className="site-stage-bar absolute inset-y-0 left-0 w-[3px]" aria-hidden />
+                    <span className="site-stage-num pointer-events-none absolute -right-1 -top-1.5" aria-hidden>
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="font-display text-base font-semibold text-ink">{s.state}</h3>
+                    <div className="relative flex items-baseline gap-2.5">
+                      <span
+                        className="site-clause font-semibold"
+                        style={{ color: "var(--accent)" }}
+                        aria-hidden
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <h3 className="font-display text-base font-semibold text-ink">{s.state}</h3>
+                    </div>
+                    <p className="relative mt-0.5 max-w-md text-sm leading-relaxed text-muted">{s.makes}</p>
                   </div>
-                  <p className="mt-0.5 text-sm leading-relaxed text-muted">{s.makes}</p>
                 </li>
               );
             })}
           </ol>
 
-          <div className="mt-10 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
+          <div className="site-rise mt-8 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
             <span className="site-badge shrink-0 bg-surface-container">
               <CalendarClock size={18} strokeWidth={2.2} aria-hidden />
             </span>

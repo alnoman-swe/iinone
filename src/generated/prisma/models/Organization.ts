@@ -249,6 +249,7 @@ export type OrganizationWhereInput = {
   sites?: Prisma.SiteListRelationFilter
   cycles?: Prisma.CertificationCycleListRelationFilter
   users?: Prisma.UserListRelationFilter
+  declarations?: Prisma.ImpartialityDeclarationListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type OrganizationOrderByWithRelationInput = {
   sites?: Prisma.SiteOrderByRelationAggregateInput
   cycles?: Prisma.CertificationCycleOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
+  declarations?: Prisma.ImpartialityDeclarationOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -290,6 +292,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   sites?: Prisma.SiteListRelationFilter
   cycles?: Prisma.CertificationCycleListRelationFilter
   users?: Prisma.UserListRelationFilter
+  declarations?: Prisma.ImpartialityDeclarationListRelationFilter
 }, "id">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -347,6 +350,7 @@ export type OrganizationCreateInput = {
   sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
   cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -366,6 +370,7 @@ export type OrganizationUncheckedCreateInput = {
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
   cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -385,6 +390,7 @@ export type OrganizationUpdateInput = {
   sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
   cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -404,6 +410,7 @@ export type OrganizationUncheckedUpdateInput = {
   sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
   cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -560,6 +567,20 @@ export type OrganizationUpdateOneRequiredWithoutCyclesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutCyclesInput, Prisma.OrganizationUpdateWithoutCyclesInput>, Prisma.OrganizationUncheckedUpdateWithoutCyclesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutDeclarationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDeclarationsInput, Prisma.OrganizationUncheckedCreateWithoutDeclarationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDeclarationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutDeclarationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDeclarationsInput, Prisma.OrganizationUncheckedCreateWithoutDeclarationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDeclarationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutDeclarationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDeclarationsInput, Prisma.OrganizationUpdateWithoutDeclarationsInput>, Prisma.OrganizationUncheckedUpdateWithoutDeclarationsInput>
+}
+
 export type OrganizationCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -576,6 +597,7 @@ export type OrganizationCreateWithoutUsersInput = {
   createdAt?: Date | string
   sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
   cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -594,6 +616,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   createdAt?: Date | string
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
   cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -628,6 +651,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
   cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -646,6 +670,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
   cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSitesInput = {
@@ -664,6 +689,7 @@ export type OrganizationCreateWithoutSitesInput = {
   createdAt?: Date | string
   cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSitesInput = {
@@ -682,6 +708,7 @@ export type OrganizationUncheckedCreateWithoutSitesInput = {
   createdAt?: Date | string
   cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSitesInput = {
@@ -716,6 +743,7 @@ export type OrganizationUpdateWithoutSitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSitesInput = {
@@ -734,6 +762,7 @@ export type OrganizationUncheckedUpdateWithoutSitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCyclesInput = {
@@ -752,6 +781,7 @@ export type OrganizationCreateWithoutCyclesInput = {
   createdAt?: Date | string
   sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCyclesInput = {
@@ -770,6 +800,7 @@ export type OrganizationUncheckedCreateWithoutCyclesInput = {
   createdAt?: Date | string
   sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCyclesInput = {
@@ -804,6 +835,7 @@ export type OrganizationUpdateWithoutCyclesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCyclesInput = {
@@ -822,6 +854,99 @@ export type OrganizationUncheckedUpdateWithoutCyclesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutDeclarationsInput = {
+  id?: string
+  name: string
+  country: string
+  address?: string
+  website?: string
+  sector?: string
+  naceCode?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
+  createdAt?: Date | string
+  sites?: Prisma.SiteCreateNestedManyWithoutOrganizationInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutDeclarationsInput = {
+  id?: string
+  name: string
+  country: string
+  address?: string
+  website?: string
+  sector?: string
+  naceCode?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  billingEmail?: string
+  createdAt?: Date | string
+  sites?: Prisma.SiteUncheckedCreateNestedManyWithoutOrganizationInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutDeclarationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDeclarationsInput, Prisma.OrganizationUncheckedCreateWithoutDeclarationsInput>
+}
+
+export type OrganizationUpsertWithoutDeclarationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutDeclarationsInput, Prisma.OrganizationUncheckedUpdateWithoutDeclarationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDeclarationsInput, Prisma.OrganizationUncheckedCreateWithoutDeclarationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutDeclarationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutDeclarationsInput, Prisma.OrganizationUncheckedUpdateWithoutDeclarationsInput>
+}
+
+export type OrganizationUpdateWithoutDeclarationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  naceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sites?: Prisma.SiteUpdateManyWithoutOrganizationNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutDeclarationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  sector?: Prisma.StringFieldUpdateOperationsInput | string
+  naceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  billingEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sites?: Prisma.SiteUncheckedUpdateManyWithoutOrganizationNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -833,12 +958,14 @@ export type OrganizationCountOutputType = {
   sites: number
   cycles: number
   users: number
+  declarations: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sites?: boolean | OrganizationCountOutputTypeCountSitesArgs
   cycles?: boolean | OrganizationCountOutputTypeCountCyclesArgs
   users?: boolean | OrganizationCountOutputTypeCountUsersArgs
+  declarations?: boolean | OrganizationCountOutputTypeCountDeclarationsArgs
 }
 
 /**
@@ -872,6 +999,13 @@ export type OrganizationCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Ty
   where?: Prisma.UserWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountDeclarationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ImpartialityDeclarationWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -890,6 +1024,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   sites?: boolean | Prisma.Organization$sitesArgs<ExtArgs>
   cycles?: boolean | Prisma.Organization$cyclesArgs<ExtArgs>
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
+  declarations?: boolean | Prisma.Organization$declarationsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -946,6 +1081,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   sites?: boolean | Prisma.Organization$sitesArgs<ExtArgs>
   cycles?: boolean | Prisma.Organization$cyclesArgs<ExtArgs>
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
+  declarations?: boolean | Prisma.Organization$declarationsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -957,6 +1093,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     sites: Prisma.$SitePayload<ExtArgs>[]
     cycles: Prisma.$CertificationCyclePayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
+    declarations: Prisma.$ImpartialityDeclarationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1373,6 +1510,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   sites<T extends Prisma.Organization$sitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$sitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cycles<T extends Prisma.Organization$cyclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$cyclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Organization$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  declarations<T extends Prisma.Organization$declarationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$declarationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImpartialityDeclarationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1875,6 +2013,30 @@ export type Organization$usersArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * Organization.declarations
+ */
+export type Organization$declarationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ImpartialityDeclaration
+   */
+  select?: Prisma.ImpartialityDeclarationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ImpartialityDeclaration
+   */
+  omit?: Prisma.ImpartialityDeclarationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ImpartialityDeclarationInclude<ExtArgs> | null
+  where?: Prisma.ImpartialityDeclarationWhereInput
+  orderBy?: Prisma.ImpartialityDeclarationOrderByWithRelationInput | Prisma.ImpartialityDeclarationOrderByWithRelationInput[]
+  cursor?: Prisma.ImpartialityDeclarationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ImpartialityDeclarationScalarFieldEnum | Prisma.ImpartialityDeclarationScalarFieldEnum[]
 }
 
 /**

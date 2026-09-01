@@ -54,6 +54,31 @@ export const STEPS: Step[] = [
   },
 ];
 
+/**
+ * The same sequence with the certification body's own offsets applied. Only the
+ * timing is configurable: the keys stay fixed, because a sent reminder is
+ * recorded against its key and re-keying the sequence would re-send history.
+ *
+ * Anything malformed falls back to STEPS. A bad settings row must not turn the
+ * chase off silently — an invoice that stops being chased is money lost, and
+ * nobody would see an exception.
+ */
+export function stepsFrom(offsetsJson: string): Step[] {
+  if (!offsetsJson.trim()) return STEPS;
+
+  try {
+    const offsets: unknown = JSON.parse(offsetsJson);
+    if (!Array.isArray(offsets) || offsets.length !== STEPS.length) return STEPS;
+    if (!offsets.every((o) => typeof o === "number" && Number.isFinite(o))) return STEPS;
+    // Out of order, a final demand could precede its own first notice.
+    if (!offsets.every((o, i) => i === 0 || o > offsets[i - 1])) return STEPS;
+
+    return STEPS.map((s, i) => ({ ...s, offsetDays: offsets[i] as number }));
+  } catch {
+    return STEPS;
+  }
+}
+
 /** Statuses that can still be chased. Everything else ends the sequence. */
 const CHASEABLE: InvoiceStatus[] = ["ISSUED", "OVERDUE", "PART_PAID"];
 
@@ -69,6 +94,7 @@ export function dueSteps(
   status: InvoiceStatus,
   alreadySent: string[],
   now: Date = new Date(),
+  steps: Step[] = STEPS,
 ): Step[] {
   if (!invoice.dueDate) return [];
   if (!CHASEABLE.includes(status)) return [];
@@ -76,7 +102,7 @@ export function dueSteps(
   const sent = new Set(alreadySent);
   const due = invoice.dueDate.getTime();
 
-  return STEPS.filter(
+  return steps.filter(
     (s) => !sent.has(s.key) && now.getTime() >= due + s.offsetDays * DAY,
   );
 }
@@ -100,12 +126,13 @@ export function nextStep(
   status: InvoiceStatus,
   alreadySent: string[],
   now: Date = new Date(),
+  steps: Step[] = STEPS,
 ): Step | null {
-  const due = dueSteps(invoice, status, alreadySent, now);
+  const due = dueSteps(invoice, status, alreadySent, now, steps);
   if (!due.length) return null;
 
   const latest = due[due.length - 1];
-  const sentOffsets = STEPS.filter((s) => alreadySent.includes(s.key)).map((s) => s.offsetDays);
+  const sentOffsets = steps.filter((s) => alreadySent.includes(s.key)).map((s) => s.offsetDays);
   const furthestSent = sentOffsets.length ? Math.max(...sentOffsets) : -Infinity;
 
   return latest.offsetDays > furthestSent ? latest : null;

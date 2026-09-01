@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
+import { log } from "@/lib/audit-log";
 import { requireFormAccess, requireStaff } from "@/lib/portal-server";
+import { refreshCycle } from "@/lib/refresh";
 import { APPLICATION_KEY, check, type Ctx, type WorkflowCycle } from "@/lib/workflow";
 import { emptySchema, slug, type FormSchema } from "@/lib/forms";
 import type { State } from "@/lib/domain";
@@ -15,6 +17,7 @@ import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, AuditStage } from "@/lib/manday/types";
 import { expiryOf } from "@/lib/schedule";
 import { generateFromAcceptedProposal } from "@/lib/invoicing-server";
+import { assertNoConflict, currentTables } from "@/lib/settings-server";
 
 const WORKFLOW_INCLUDE = {
   forms: true,
@@ -37,19 +40,8 @@ async function loadCtx(cycleId: string): Promise<{ ctx: Ctx; cycle: WorkflowCycl
   return { ctx: { cycle, actor }, cycle };
 }
 
-function refresh(cycleId: string) {
-  revalidatePath("/register");
-  revalidatePath("/schedule");
-  revalidatePath("/findings");
-  revalidatePath(`/cycles/${cycleId}`, "layout");
-}
-
-async function log(cycleId: string, action: string, fromState = "", toState = "", detail = "") {
-  const actor = await currentActor();
-  await prisma.auditLog.create({
-    data: { cycleId, actorId: actor.id, action, fromState, toState, detail },
-  });
-}
+/** Both surfaces. See `refreshCycle` — the client portal reads these records too. */
+const refresh = refreshCycle;
 
 export async function switchActor(formData: FormData) {
   const id = String(formData.get("actorId") ?? "");
@@ -381,7 +373,10 @@ export async function archiveTemplate(key: string) {
 
 export async function saveApr(cycleId: string, input: AuditInput, feeInput: FeeInput) {
   await requireStaff();
-  const derivation = computeAudit(input);
+  // Resolved server-side rather than trusted from the client: the derivation
+  // frozen here is the auditable one, so it has to be computed from the tables
+  // this certification body has actually configured.
+  const derivation = computeAudit(input, await currentTables());
   const last = await prisma.apr.findFirst({ where: { cycleId }, orderBy: { version: "desc" } });
   const payload = {
     input: JSON.stringify(input),
@@ -578,12 +573,20 @@ export async function removeSite(cycleId: string, siteId: string) {
 
 export async function assignTeamMember(auditEventId: string, formData: FormData) {
   await requireStaff();
+  const userId = String(formData.get("userId"));
+
+  const { cycleId } = await prisma.auditEvent.findUniqueOrThrow({
+    where: { id: auditEventId },
+    select: { cycleId: true },
+  });
+  await assertNoConflict(userId, cycleId);
+
   const event = await prisma.auditEvent.update({
     where: { id: auditEventId },
     data: {
       team: {
         create: {
-          userId: String(formData.get("userId")),
+          userId,
           role: String(formData.get("role") ?? "AUDITOR"),
         },
       },
@@ -664,6 +667,7 @@ export async function recordReview(cycleId: string, formData: FormData) {
   await requireStaff();
   const actor = await currentActor();
   const type = String(formData.get("type") ?? "APPLICATION");
+  await assertNoConflict(actor.id, cycleId);
 
   await prisma.review.create({
     data: {

@@ -10,11 +10,17 @@ export function DocumentView({
   schema,
   data,
   header,
+  showHidden = false,
 }: {
   schema: FormSchema;
   data: FormData;
   header?: { title: string; reference: string; client: string; meta?: string };
+  /** Builder preview: show every section and conditional question, answered or not. */
+  showHidden?: boolean;
 }) {
+  const labelOf = (id: string) =>
+    schema.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.label ?? id;
+
   return (
     <article className="panel mx-auto max-w-[860px] px-10 py-10">
       {header && (
@@ -33,16 +39,28 @@ export function DocumentView({
       )}
 
       {schema.sections.map((section) => {
-        const fields = section.fields.filter((f) => visible(f, data));
-        if (fields.length === 0) return null;
+        const fields = section.fields.filter((f) => showHidden || visible(f, data));
+        if (fields.length === 0 && !showHidden) return null;
 
         return (
           <section key={section.id} className="mt-8 first:mt-6">
-            <h2 className="border-b border-outline-variant pb-1 text-base font-medium">{section.title}</h2>
+            <h2 className="break-after-avoid border-b border-outline-variant pb-1 text-base font-medium">
+              {section.title}
+            </h2>
+            {section.intro && <p className="mt-2 text-sm text-muted">{section.intro}</p>}
             <div className="mt-3 space-y-4">
               {fields.map((f) => (
-                <DocumentField key={f.id} field={f} value={data[f.id]} />
+                <div key={f.id} className="break-inside-avoid">
+                  <DocumentField field={f} value={data[f.id]} />
+                  {showHidden && f.visibleWhen && (
+                    <p className="stamp mt-1 text-pen-blue">
+                      Only shown when “{labelOf(f.visibleWhen.field)}” is{" "}
+                      {(f.visibleWhen.in ?? []).join(" or ") || "answered"}
+                    </p>
+                  )}
+                </div>
               ))}
+              {fields.length === 0 && <p className="text-sm text-faint">No questions yet.</p>}
             </div>
           </section>
         );

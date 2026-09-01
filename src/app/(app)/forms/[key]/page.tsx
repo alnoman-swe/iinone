@@ -16,7 +16,7 @@ export default async function BuilderPage({ params }: PageProps<"/forms/[key]">)
 
   return (
     <div className="space-y-3">
-      <Link href="/forms" className="stamp hover:text-ink">
+      <Link href="/forms" className="stamp no-print hover:text-ink">
         ← All templates
       </Link>
       <TemplateBuilder

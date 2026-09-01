@@ -73,7 +73,10 @@ export const ModelName = {
   PaymentIntent: 'PaymentIntent',
   EmailMessage: 'EmailMessage',
   Reminder: 'Reminder',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  CertificationBody: 'CertificationBody',
+  SchemeTableConfig: 'SchemeTableConfig',
+  ImpartialityDeclaration: 'ImpartialityDeclaration'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -463,6 +466,65 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const CertificationBodyScalarFieldEnum = {
+  id: 'id',
+  legalName: 'legalName',
+  tradingName: 'tradingName',
+  address: 'address',
+  country: 'country',
+  website: 'website',
+  email: 'email',
+  phone: 'phone',
+  taxRegNo: 'taxRegNo',
+  companyRegNo: 'companyRegNo',
+  accreditationBody: 'accreditationBody',
+  accreditationNo: 'accreditationNo',
+  logoUrl: 'logoUrl',
+  baseCurrency: 'baseCurrency',
+  invoicePrefix: 'invoicePrefix',
+  paymentTermsDays: 'paymentTermsDays',
+  remitTo: 'remitTo',
+  dunningOffsets: 'dunningOffsets',
+  dayRate: 'dayRate',
+  travelDayRate: 'travelDayRate',
+  travelDaysPerVisit: 'travelDaysPerVisit',
+  expensesPerVisit: 'expensesPerVisit',
+  annualFee: 'annualFee',
+  applicationFee: 'applicationFee',
+  certificateFee: 'certificateFee',
+  annualIncreasePercent: 'annualIncreasePercent',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CertificationBodyScalarFieldEnum = (typeof CertificationBodyScalarFieldEnum)[keyof typeof CertificationBodyScalarFieldEnum]
+
+
+export const SchemeTableConfigScalarFieldEnum = {
+  scheme: 'scheme',
+  verifiedById: 'verifiedById',
+  verifiedAt: 'verifiedAt',
+  controlledCopy: 'controlledCopy',
+  bandOverrides: 'bandOverrides',
+  notes: 'notes',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchemeTableConfigScalarFieldEnum = (typeof SchemeTableConfigScalarFieldEnum)[keyof typeof SchemeTableConfigScalarFieldEnum]
+
+
+export const ImpartialityDeclarationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  reason: 'reason',
+  detail: 'detail',
+  declaredAt: 'declaredAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type ImpartialityDeclarationScalarFieldEnum = (typeof ImpartialityDeclarationScalarFieldEnum)[keyof typeof ImpartialityDeclarationScalarFieldEnum]
 
 
 export const SortOrder = {

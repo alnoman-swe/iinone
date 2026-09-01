@@ -419,7 +419,10 @@ export const ModelName = {
   PaymentIntent: 'PaymentIntent',
   EmailMessage: 'EmailMessage',
   Reminder: 'Reminder',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  CertificationBody: 'CertificationBody',
+  SchemeTableConfig: 'SchemeTableConfig',
+  ImpartialityDeclaration: 'ImpartialityDeclaration'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -435,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog"
+    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2141,6 +2144,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CertificationBody: {
+      payload: Prisma.$CertificationBodyPayload<ExtArgs>
+      fields: Prisma.CertificationBodyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CertificationBodyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CertificationBodyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>
+        }
+        findFirst: {
+          args: Prisma.CertificationBodyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CertificationBodyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>
+        }
+        findMany: {
+          args: Prisma.CertificationBodyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>[]
+        }
+        create: {
+          args: Prisma.CertificationBodyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>
+        }
+        createMany: {
+          args: Prisma.CertificationBodyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CertificationBodyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>[]
+        }
+        delete: {
+          args: Prisma.CertificationBodyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>
+        }
+        update: {
+          args: Prisma.CertificationBodyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>
+        }
+        deleteMany: {
+          args: Prisma.CertificationBodyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CertificationBodyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CertificationBodyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>[]
+        }
+        upsert: {
+          args: Prisma.CertificationBodyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CertificationBodyPayload>
+        }
+        aggregate: {
+          args: Prisma.CertificationBodyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCertificationBody>
+        }
+        groupBy: {
+          args: Prisma.CertificationBodyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificationBodyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CertificationBodyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CertificationBodyCountAggregateOutputType> | number
+        }
+      }
+    }
+    SchemeTableConfig: {
+      payload: Prisma.$SchemeTableConfigPayload<ExtArgs>
+      fields: Prisma.SchemeTableConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchemeTableConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchemeTableConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.SchemeTableConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchemeTableConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>
+        }
+        findMany: {
+          args: Prisma.SchemeTableConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>[]
+        }
+        create: {
+          args: Prisma.SchemeTableConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>
+        }
+        createMany: {
+          args: Prisma.SchemeTableConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchemeTableConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.SchemeTableConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>
+        }
+        update: {
+          args: Prisma.SchemeTableConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.SchemeTableConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchemeTableConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchemeTableConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.SchemeTableConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchemeTableConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.SchemeTableConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchemeTableConfig>
+        }
+        groupBy: {
+          args: Prisma.SchemeTableConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchemeTableConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchemeTableConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchemeTableConfigCountAggregateOutputType> | number
+        }
+      }
+    }
+    ImpartialityDeclaration: {
+      payload: Prisma.$ImpartialityDeclarationPayload<ExtArgs>
+      fields: Prisma.ImpartialityDeclarationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ImpartialityDeclarationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ImpartialityDeclarationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>
+        }
+        findFirst: {
+          args: Prisma.ImpartialityDeclarationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ImpartialityDeclarationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>
+        }
+        findMany: {
+          args: Prisma.ImpartialityDeclarationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>[]
+        }
+        create: {
+          args: Prisma.ImpartialityDeclarationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>
+        }
+        createMany: {
+          args: Prisma.ImpartialityDeclarationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ImpartialityDeclarationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>[]
+        }
+        delete: {
+          args: Prisma.ImpartialityDeclarationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>
+        }
+        update: {
+          args: Prisma.ImpartialityDeclarationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ImpartialityDeclarationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ImpartialityDeclarationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ImpartialityDeclarationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ImpartialityDeclarationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpartialityDeclarationPayload>
+        }
+        aggregate: {
+          args: Prisma.ImpartialityDeclarationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateImpartialityDeclaration>
+        }
+        groupBy: {
+          args: Prisma.ImpartialityDeclarationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ImpartialityDeclarationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ImpartialityDeclarationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ImpartialityDeclarationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2553,6 +2778,65 @@ export const AuditLogScalarFieldEnum = {
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+export const CertificationBodyScalarFieldEnum = {
+  id: 'id',
+  legalName: 'legalName',
+  tradingName: 'tradingName',
+  address: 'address',
+  country: 'country',
+  website: 'website',
+  email: 'email',
+  phone: 'phone',
+  taxRegNo: 'taxRegNo',
+  companyRegNo: 'companyRegNo',
+  accreditationBody: 'accreditationBody',
+  accreditationNo: 'accreditationNo',
+  logoUrl: 'logoUrl',
+  baseCurrency: 'baseCurrency',
+  invoicePrefix: 'invoicePrefix',
+  paymentTermsDays: 'paymentTermsDays',
+  remitTo: 'remitTo',
+  dunningOffsets: 'dunningOffsets',
+  dayRate: 'dayRate',
+  travelDayRate: 'travelDayRate',
+  travelDaysPerVisit: 'travelDaysPerVisit',
+  expensesPerVisit: 'expensesPerVisit',
+  annualFee: 'annualFee',
+  applicationFee: 'applicationFee',
+  certificateFee: 'certificateFee',
+  annualIncreasePercent: 'annualIncreasePercent',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CertificationBodyScalarFieldEnum = (typeof CertificationBodyScalarFieldEnum)[keyof typeof CertificationBodyScalarFieldEnum]
+
+
+export const SchemeTableConfigScalarFieldEnum = {
+  scheme: 'scheme',
+  verifiedById: 'verifiedById',
+  verifiedAt: 'verifiedAt',
+  controlledCopy: 'controlledCopy',
+  bandOverrides: 'bandOverrides',
+  notes: 'notes',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchemeTableConfigScalarFieldEnum = (typeof SchemeTableConfigScalarFieldEnum)[keyof typeof SchemeTableConfigScalarFieldEnum]
+
+
+export const ImpartialityDeclarationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  reason: 'reason',
+  detail: 'detail',
+  declaredAt: 'declaredAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type ImpartialityDeclarationScalarFieldEnum = (typeof ImpartialityDeclarationScalarFieldEnum)[keyof typeof ImpartialityDeclarationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2783,6 +3067,9 @@ export type GlobalOmitConfig = {
   emailMessage?: Prisma.EmailMessageOmit
   reminder?: Prisma.ReminderOmit
   auditLog?: Prisma.AuditLogOmit
+  certificationBody?: Prisma.CertificationBodyOmit
+  schemeTableConfig?: Prisma.SchemeTableConfigOmit
+  impartialityDeclaration?: Prisma.ImpartialityDeclarationOmit
 }
 
 /* Types for Logging */

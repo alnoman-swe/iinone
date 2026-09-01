@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
+import { refreshCycle } from "@/lib/refresh";
+
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { requireStaff } from "@/lib/portal-server";
@@ -14,6 +16,7 @@ import {
   totals,
   type LineInput,
 } from "@/lib/invoice";
+import { billingSettings } from "@/lib/settings-server";
 import { nextStep } from "@/lib/dunning";
 import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send";
@@ -44,7 +47,8 @@ async function authorise(): Promise<string | null> {
 function refresh(cycleId?: string) {
   revalidatePath("/invoices");
   revalidatePath("/invoices/outbox");
-  if (cycleId) revalidatePath(`/cycles/${cycleId}`, "layout");
+  // The client reads these same invoices in the portal, so both surfaces go.
+  if (cycleId) refreshCycle(cycleId);
 }
 
 async function log(cycleId: string, action: string, detail = "") {
@@ -74,13 +78,17 @@ const linesOf = (inv: { lines: LineInput[] }) => inv.lines as LineInput[];
  * `number` turns that into a failed write rather than a duplicated document,
  * which for a single-body prototype is the right trade.
  */
-async function nextNumber(kind: string): Promise<string> {
+async function nextNumber(kind: string, prefix: string): Promise<string> {
   const year = new Date().getFullYear();
   const tag = kind === "CREDIT_NOTE" ? "CN" : "INV";
+  // The prefix is typed by a human, so a trailing separator is likely; the
+  // format supplies its own. Changing the prefix restarts the sequence under
+  // the new one, which is what a certification body renaming itself wants.
+  const head = prefix.replace(/[^A-Za-z0-9]+$/, "") || "INV";
   const used = await prisma.invoice.count({
-    where: { kind, number: { not: null, startsWith: `IINONE/${tag}/${year}/` } },
+    where: { kind, number: { not: null, startsWith: `${head}/${tag}/${year}/` } },
   });
-  return `IINONE/${tag}/${year}/${String(used + 1).padStart(4, "0")}`;
+  return `${head}/${tag}/${year}/${String(used + 1).padStart(4, "0")}`;
 }
 
 // ------------------------------------------------------------------ creating
@@ -239,14 +247,18 @@ export async function issueInvoice(invoiceId: string) {
   }
 
   const issueDate = new Date();
+  const billing = await billingSettings();
   await prisma.invoice.update({
     where: { id: invoiceId },
     data: {
       status: "ISSUED",
-      number: await nextNumber(invoice.kind),
+      number: await nextNumber(invoice.kind, billing.prefix),
       issueDate,
       // A credit note is not chased, so it carries no due date.
-      dueDate: invoice.kind === "CREDIT_NOTE" ? null : dueDateFrom(issueDate),
+      dueDate:
+        invoice.kind === "CREDIT_NOTE"
+          ? null
+          : dueDateFrom(issueDate, billing.paymentTermsDays),
     },
   });
 
@@ -486,6 +498,7 @@ export async function runDunning() {
   });
 
   const now = new Date();
+  const { steps } = await billingSettings();
   let sent = 0;
 
   for (const invoice of open) {
@@ -496,6 +509,7 @@ export async function runDunning() {
       status,
       invoice.reminders.map((r) => r.step),
       now,
+      steps,
     );
     if (!step) continue;
 

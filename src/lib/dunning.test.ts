@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { dueSteps, nextStep, STEPS } from "./dunning.ts";
+import { STEPS, dueSteps, nextStep, stepsFrom } from "./dunning.ts";
 import type { InvoiceStatus } from "./invoice.ts";
 
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -90,4 +90,16 @@ test("every step key is unique — they are database keys", () => {
 
 test("subjects carry the placeholders the renderer substitutes", () => {
   for (const s of STEPS) assert.match(s.subject, /\{number\}/);
+});
+
+test("configured offsets change the timing but never the keys", () => {
+  const steps = stepsFrom(JSON.stringify([-14, 0, 3, 21, 45]));
+  assert.deepEqual(steps.map((s) => s.key), STEPS.map((s) => s.key));
+  assert.deepEqual(steps.map((s) => s.offsetDays), [-14, 0, 3, 21, 45]);
+});
+
+test("a malformed or out-of-order offset list leaves the chase running on defaults", () => {
+  for (const bad of ["", "{", "[1,2]", '["a",1,2,3,4]', "[0,-7,7,30,60]"]) {
+    assert.deepEqual(stepsFrom(bad), STEPS, bad);
+  }
 });

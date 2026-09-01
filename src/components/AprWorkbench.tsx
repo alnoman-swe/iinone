@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { computeAudit, ADJUSTMENTS, TABLES } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, SchemeId } from "@/lib/manday/types";
+import type { SchemeTable } from "@/lib/manday/tables";
 import { SCHEME_NAMES } from "@/lib/domain";
 import { saveApr } from "@/app/actions";
 import { Derivation } from "@/components/Derivation";
@@ -19,6 +20,7 @@ export function AprWorkbench({
   status,
   canEdit,
   actions,
+  tables,
 }: {
   cycleId: string;
   sites: { id: string; name: string; employees: number; isHeadOffice: boolean; temporary: boolean }[];
@@ -28,13 +30,19 @@ export function AprWorkbench({
   canEdit: boolean;
   /** Approval controls, rendered server-side and dropped into the summary bar. */
   actions?: ReactNode;
+  /**
+   * Baseline duration tables merged with this certification body's sign-off and
+   * overrides. Resolved on the server and passed down, because the workbench
+   * recomputes on every keystroke and must not disagree with what will be saved.
+   */
+  tables: Record<SchemeId, SchemeTable>;
 }) {
   const [input, setInput] = useState<AuditInput>({ ...initialInput, sites });
   const [fees, setFees] = useState<FeeInput>(initialFees);
   const [pending, start] = useTransition();
   const [state, setState] = useState<"clean" | "dirty" | "saved">("clean");
 
-  const derivation = useMemo(() => computeAudit(input), [input]);
+  const derivation = useMemo(() => computeAudit(input, tables), [input, tables]);
   const schedule = useMemo(() => computeFees(derivation, fees), [derivation, fees]);
 
   const patch = (p: Partial<AuditInput>) => {

@@ -1,0 +1,235 @@
+import { notFound } from "next/navigation";
+
+import { prisma } from "@/lib/db";
+import { currentActor } from "@/lib/session";
+import { canEditSettings, declarationBlocks, deleteBlockedBy } from "@/lib/settings-access";
+import { ROLES, parseRoles } from "@/lib/domain";
+import {
+  addDeclaration,
+  deleteUser,
+  removeDeclaration,
+  updateUser,
+} from "@/app/settings-actions";
+import { Area, Text } from "@/components/SettingsUI";
+import { Breadcrumb, Callout, Empty, fmtDate, Tag } from "@/components/ui";
+
+const REASONS = {
+  CONSULTANCY: "Provided consultancy to this client",
+  EMPLOYMENT: "Employed by this client",
+  FAMILY: "Family or personal relationship",
+  FINANCIAL: "Financial interest",
+  OTHER: "Other declared relationship",
+} as const;
+
+export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  const [user, organizations, actor] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id },
+      include: {
+        declarations: { include: { organization: true }, orderBy: { declaredAt: "desc" } },
+        _count: {
+          select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true },
+        },
+      },
+    }),
+    prisma.organization.findMany({ orderBy: { name: "asc" } }),
+    currentActor(),
+  ]);
+  if (!user) notFound();
+
+  const editable = canEditSettings(actor.roles);
+  const roles = parseRoles(user.roles);
+  const blocked = deleteBlockedBy(user._count);
+
+  return (
+    <div className="space-y-6">
+      <Breadcrumb items={[{ href: "/settings/people", label: "People" }, { label: user.name }]} />
+
+      <form action={updateUser} className="panel">
+        <input type="hidden" name="id" value={user.id} />
+        <div className="panel-head">
+          <h2 className="panel-title">{user.name}</h2>
+          <span className="stamp">{user.email}</span>
+        </div>
+
+        <fieldset disabled={!editable} className="panel-body space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Text name="name" label="Full name" defaultValue={user.name} required />
+            <Text name="email" label="Email address" type="email" defaultValue={user.email} required />
+          </div>
+
+          <fieldset>
+            <legend className="label">Roles</legend>
+            <div className="mt-1 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+              {(Object.keys(ROLES) as (keyof typeof ROLES)[]).map((code) => (
+                <label key={code} className="flex items-center gap-2.5 text-sm">
+                  <input
+                    type="checkbox"
+                    name="roles"
+                    value={code}
+                    defaultChecked={roles.includes(code)}
+                    className="accent-primary"
+                  />
+                  {ROLES[code]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div>
+            <label className="label" htmlFor="organizationId">
+              Client organisation
+            </label>
+            <select
+              id="organizationId"
+              name="organizationId"
+              className="input"
+              defaultValue={user.organizationId ?? ""}
+            >
+              <option value="">— certification body staff —</option>
+              {organizations.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+            <p className="help">Applied only when the Client role is held.</p>
+          </div>
+        </fieldset>
+
+        {editable && (
+          <div className="flex justify-end border-t border-outline-variant px-6 py-4">
+            <button className="btn" type="submit">
+              Save changes
+            </button>
+          </div>
+        )}
+      </form>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2 className="panel-title">Impartiality declarations</h2>
+          <span className="stamp">ISO 17021-1 §5.2.2</span>
+        </div>
+
+        <div className="px-6 pb-1 pt-4">
+          <p className="max-w-prose text-sm text-on-surface-variant">
+            A declared prior relationship with a client bars this person from that client until the
+            cooling-off period lapses — two years after consultancy, under §5.2.2. Declared at the
+            person, so it holds across every cycle rather than being re-entered each time.
+          </p>
+        </div>
+
+        {user.declarations.length === 0 ? (
+          <Empty>Nothing declared. This person has no recorded relationship with any client.</Empty>
+        ) : (
+          <ul className="divide-y divide-outline-variant">
+            {user.declarations.map((d) => {
+              const active = declarationBlocks([d], d.organizationId);
+              return (
+                <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">{d.organization.name}</p>
+                    <p className="help mt-0.5">
+                      {REASONS[d.reason as keyof typeof REASONS] ?? d.reason}
+                      {d.detail && ` — ${d.detail}`} · declared {fmtDate(d.declaredAt)}
+                    </p>
+                  </div>
+                  <Tag pen={active ? "red" : "muted"}>
+                    {active
+                      ? d.expiresAt
+                        ? `Barred until ${fmtDate(d.expiresAt)}`
+                        : "Barred indefinitely"
+                      : `Lapsed ${fmtDate(d.expiresAt)}`}
+                  </Tag>
+                  {editable && (
+                    <form action={removeDeclaration}>
+                      <input type="hidden" name="id" value={d.id} />
+                      <button className="btn-text" type="submit">
+                        Remove
+                      </button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {editable && (
+          <form action={addDeclaration} className="space-y-4 border-t border-outline-variant px-6 py-5">
+            <input type="hidden" name="userId" value={user.id} />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className="label" htmlFor="declOrg">
+                  Client
+                </label>
+                <select id="declOrg" name="organizationId" className="input" defaultValue="" required>
+                  <option value="" disabled>
+                    Choose a client
+                  </option>
+                  {organizations.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="declReason">
+                  Relationship
+                </label>
+                <select id="declReason" name="reason" className="input" defaultValue="CONSULTANCY">
+                  {Object.entries(REASONS).map(([code, label]) => (
+                    <option key={code} value={code}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Text
+                name="expiresAt"
+                label="Cooling-off ends"
+                type="date"
+                help="Leave blank if it never lapses."
+              />
+            </div>
+            <Area name="detail" label="Detail" rows={2} help="What the relationship was, in one line." />
+            <div className="flex justify-end">
+              <button className="btn" type="submit">
+                Declare
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
+
+      {editable && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Remove this person</h2>
+          </div>
+          <div className="panel-body">
+            {blocked ? (
+              <Callout tone="info" title="Cannot be deleted">
+                {blocked}
+              </Callout>
+            ) : (
+              <form action={deleteUser} className="flex flex-wrap items-center gap-4">
+                <input type="hidden" name="id" value={user.id} />
+                <p className="min-w-0 flex-1 text-sm text-on-surface-variant">
+                  This person appears nowhere in the audit trail, so the record can be removed.
+                </p>
+                <button className="btn-danger" type="submit">
+                  Delete person
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -70,8 +70,11 @@ async function reset() {
   await prisma.pipelineStage.deleteMany();
   await prisma.formTemplate.deleteMany();
   await prisma.site.deleteMany();
+  await prisma.impartialityDeclaration.deleteMany();
   await prisma.organization.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.schemeTableConfig.deleteMany();
+  await prisma.certificationBody.deleteMany();
 }
 
 /**
@@ -197,6 +200,38 @@ async function main() {
   const stageByName = new Map(stages.map((s) => [s.name, s]));
   const stageId = (name: string) => stageByName.get(name)!.id;
 
+  // The certification body itself. Deliberately seeded with three of the six
+  // duration tables still unverified, so the warning the calculation raises is
+  // visible in the demo rather than something you have to break to see.
+  await prisma.certificationBody.create({
+    data: {
+      id: "cb",
+      legalName: "Global Registrar Services Ltd",
+      tradingName: "GRS Certification",
+      address: "Level 8, Bay Tower\n72 Gulshan Avenue\nDhaka 1212",
+      country: "Bangladesh",
+      website: "https://grs.example",
+      email: "certification@grs.example",
+      phone: "+880 2 5566 7788",
+      companyRegNo: "C-118842/2014",
+      taxRegNo: "BIN 004471829-0203",
+      accreditationBody: "UKAS",
+      accreditationNo: "0142",
+      baseCurrency: "USD",
+      invoicePrefix: "GRS-",
+      paymentTermsDays: 30,
+      remitTo: "Standard Chartered Bank, Dhaka\nAccount 01-2277431-01\nSWIFT SCBLBDDX",
+      dayRate: 550,
+      travelDayRate: 275,
+      travelDaysPerVisit: 1,
+      expensesPerVisit: 400,
+      annualFee: 350,
+      applicationFee: 300,
+      certificateFee: 250,
+      annualIncreasePercent: 4,
+    },
+  });
+
   const users = await Promise.all(
     [
       { name: "Sara Ahmed", email: "sara@grs.example", roles: "SALES" },
@@ -209,6 +244,26 @@ async function main() {
     ].map((data) => prisma.user.create({ data })),
   );
   const [sara, imran, farhana, kamal, nadia, tanvir, rashed] = users;
+
+  // Three signed off, three not: the QMS and EMS tables have been checked
+  // against a controlled copy, ISO 45001 carries a deliberate deviation that
+  // withdrew its sign-off, and the rest still raise the unverified warning.
+  await Promise.all(
+    [
+      { scheme: "ISO9001", controlledCopy: "IAF MD 5:2019 iss.4", verified: true },
+      { scheme: "ISO14001", controlledCopy: "IAF MD 5:2019 iss.4", verified: true },
+      { scheme: "ISO27001", controlledCopy: "IAF MD 5:2019 iss.4 / ISO 27006", verified: true },
+    ].map(({ scheme, controlledCopy, verified }) =>
+      prisma.schemeTableConfig.create({
+        data: {
+          scheme,
+          controlledCopy,
+          verifiedById: verified ? farhana.id : null,
+          verifiedAt: verified ? new Date("2026-02-11T09:00:00Z") : null,
+        },
+      }),
+    ),
+  );
 
   // ---------------------------------------------------------------- Lead only
   const meghna = await prisma.organization.create({

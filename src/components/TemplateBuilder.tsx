@@ -8,11 +8,14 @@ import {
   type Column,
   type Field,
   type FieldType,
+  type FormData,
   type FormSchema,
   type Section,
 } from "@/lib/forms";
 import { saveTemplate } from "@/app/actions";
 import { SchemaForm } from "@/components/SchemaForm";
+import { DocumentView } from "@/components/DocumentView";
+import { PrintButton } from "@/components/PrintButton";
 
 const NEEDS_OPTIONS: FieldType[] = ["select", "multiselect"];
 
@@ -32,6 +35,8 @@ export function TemplateBuilder({
   const [activeId, setActiveId] = useState(initialSchema.sections[0]?.id ?? "");
   const [openField, setOpenField] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [whole, setWhole] = useState(false);
+  const [previewData, setPreviewData] = useState<FormData>({});
   const [pending, start] = useTransition();
 
   const section = schema.sections.find((s) => s.id === activeId) ?? schema.sections[0];
@@ -97,7 +102,7 @@ export function TemplateBuilder({
 
   return (
     <div className="space-y-4">
-      <div className="panel">
+      <div className="panel no-print">
         <div className="panel-head">
           <h1 className="eyebrow">Template builder</h1>
           <span className="stamp">
@@ -130,7 +135,20 @@ export function TemplateBuilder({
               onChange={(e) => edit((d) => ({ ...d, version: e.target.value }))}
             />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              className={`btn ${whole ? "btn-quiet" : ""}`}
+              onClick={() => setWhole(false)}
+            >
+              Build
+            </button>
+            <button
+              className={`btn ${whole ? "" : "btn-quiet"}`}
+              onClick={() => setWhole(true)}
+            >
+              Whole document
+            </button>
+            {whole && <PrintButton />}
             <button className="btn" onClick={save} disabled={pending || !dirty}>
               {pending ? "Publishing…" : dirty ? "Publish changes" : "Published"}
             </button>
@@ -145,7 +163,26 @@ export function TemplateBuilder({
         )}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]">
+      {/* The whole document, top to bottom, as it prints. Kept mounted alongside
+          the editor so switching back does not reset the preview. */}
+      <div hidden={!whole}>
+        <DocumentView
+          schema={schema}
+          data={previewData}
+          showHidden
+          header={{
+            title: name,
+            reference: `v${schema.version}`,
+            client: "Template preview — not a client record",
+            meta: `${schema.sections.length} section${schema.sections.length === 1 ? "" : "s"} · ${allFields.length} question${allFields.length === 1 ? "" : "s"}`,
+          }}
+        />
+      </div>
+
+      <div
+        hidden={whole}
+        className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
+      >
         {/* Sections */}
         <aside className="panel self-start">
           <div className="panel-head">
@@ -310,6 +347,7 @@ export function TemplateBuilder({
             templateKey={templateKey}
             schema={schema}
             initialData={{}}
+            onDataChange={setPreviewData}
             canEdit
             submittedAt={null}
           />

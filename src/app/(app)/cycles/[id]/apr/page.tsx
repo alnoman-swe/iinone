@@ -2,26 +2,14 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import type { AuditInput } from "@/lib/manday/types";
-import type { FeeInput } from "@/lib/manday/fees";
 import { AprWorkbench } from "@/components/AprWorkbench";
 import { ApproveApr } from "@/components/ApproveApr";
 import { fmtDate, Tag } from "@/components/ui";
-
-const DEFAULT_FEES: FeeInput = {
-  currency: "USD",
-  dayRate: 550,
-  travelDaysPerVisit: 1,
-  travelDayRate: 275,
-  expensesPerVisit: 400,
-  annualFee: 350,
-  applicationFee: 300,
-  certificateFee: 250,
-  annualIncreasePercent: 4,
-};
+import { currentTables, feeBookOf, getBody } from "@/lib/settings-server";
 
 export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const [cycle, actor] = await Promise.all([
+  const [cycle, actor, body, tables] = await Promise.all([
     prisma.certificationCycle.findUnique({
       where: { id },
       include: {
@@ -30,6 +18,8 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
       },
     }),
     currentActor(),
+    getBody(),
+    currentTables(),
   ]);
   if (!cycle) notFound();
 
@@ -69,7 +59,8 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
         cycleId={cycle.id}
         sites={sites}
         initialInput={input}
-        initialFees={latest ? JSON.parse(latest.feeInput) : DEFAULT_FEES}
+        initialFees={latest ? JSON.parse(latest.feeInput) : feeBookOf(body)}
+        tables={tables}
         status={latest?.status ?? "NOT STARTED"}
         canEdit={canEdit}
         actions={

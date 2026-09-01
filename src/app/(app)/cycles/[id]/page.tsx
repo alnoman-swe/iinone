@@ -315,6 +315,9 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
                   <span className="min-w-0 text-sm">
                     {l.action}
                     {l.actor && <span className="text-muted"> · {l.actor.name}</span>}
+                    {/* Where it came from: a client acting in the portal is not
+                        the same event as an administrator acting here. */}
+                    {l.detail && <span className="stamp ml-2">{l.detail}</span>}
                   </span>
                 </li>
               ))}

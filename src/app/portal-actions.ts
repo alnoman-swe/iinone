@@ -7,6 +7,7 @@ import { currentActor } from "@/lib/session";
 import { isClient, clientFindingPatch, clientProposalDecision, sitesLocked } from "@/lib/portal";
 import { generateFromAcceptedProposal } from "@/lib/invoicing-server";
 import { requireClientCycle } from "@/lib/portal-server";
+import { refreshCycle, refreshOrganizationCycles } from "@/lib/refresh";
 
 /**
  * Everything a client may write. Each action re-derives the owning cycle from
@@ -14,10 +15,8 @@ import { requireClientCycle } from "@/lib/portal-server";
  * organisation fails here rather than at the page that would have hidden it.
  */
 
-const refresh = (cycleId: string) => {
-  revalidatePath("/portal");
-  revalidatePath(`/portal/${cycleId}`, "layout");
-};
+/** Both surfaces. A client's write has to reach the register too. */
+const refresh = refreshCycle;
 
 async function log(cycleId: string, action: string) {
   const actor = await currentActor();
@@ -29,6 +28,28 @@ async function requireOwnOrganization() {
   const actor = await currentActor();
   if (!isClient(actor.roles) || !actor.organizationId) throw new Error("Not permitted.");
   return actor.organizationId;
+}
+
+/**
+ * Sites and contacts belong to the organisation, but the audit trail is
+ * per-cycle and the manday calculation is per-cycle, so an organisation-level
+ * change is recorded against every cycle it affects. ISO 17021-1 §9.1.2: how an
+ * audit came to be sized the way it was has to remain reconstructable.
+ */
+async function logAcrossOrganization(organizationId: string, action: string) {
+  const [actor, cycles] = await Promise.all([
+    currentActor(),
+    prisma.certificationCycle.findMany({ where: { organizationId }, select: { id: true } }),
+  ]);
+  await prisma.auditLog.createMany({
+    data: cycles.map((c) => ({
+      cycleId: c.id,
+      actorId: actor.id,
+      action,
+      detail: "via client portal",
+    })),
+  });
+  refreshOrganizationCycles(cycles.map((c) => c.id));
 }
 
 // ------------------------------------------------------------------- findings
@@ -100,7 +121,7 @@ export async function clientSaveContact(formData: FormData) {
       website: String(formData.get("website") ?? ""),
     },
   });
-  revalidatePath("/portal", "layout");
+  await logAcrossOrganization(organizationId, "Client updated the organisation contact details");
   return { ok: true };
 }
 
@@ -135,10 +156,11 @@ export async function clientSaveSite(siteId: string | null, formData: FormData) 
     // The where clause carries the ownership check: a foreign id updates nothing.
     const { count } = await prisma.site.updateMany({ where: { id: siteId, organizationId }, data });
     if (count === 0) return { error: "Not permitted." };
+    await logAcrossOrganization(organizationId, `Client updated site "${data.name}" (${data.employees} employees)`);
   } else {
     await prisma.site.create({ data: { ...data, organizationId } });
+    await logAcrossOrganization(organizationId, `Client added site "${data.name}" (${data.employees} employees)`);
   }
-  revalidatePath("/portal", "layout");
   return { ok: true };
 }
 
@@ -151,6 +173,6 @@ export async function clientRemoveSite(siteId: string) {
   if (site.isHeadOffice) return { error: "The head office cannot be removed." };
 
   await prisma.site.deleteMany({ where: { id: siteId, organizationId } });
-  revalidatePath("/portal", "layout");
+  await logAcrossOrganization(organizationId, `Client removed site "${site.name}"`);
   return { ok: true };
 }

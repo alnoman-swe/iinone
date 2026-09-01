@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { currentActor, listActors } from "@/lib/session";
+import { isClient } from "@/lib/portal";
 import { ROLES } from "@/lib/domain";
 import { ActorSwitcher } from "@/components/ActorSwitcher";
 import { MainNav } from "@/components/MainNav";
@@ -10,6 +12,10 @@ const SPINE_SELECT =
 /** Product chrome. Everything behind the front door renders inside this. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [actor, actors] = await Promise.all([currentActor(), listActors()]);
+  // A client has no business in the register. The server actions refuse them
+  // regardless; this is so switching to a client actor lands somewhere sensible.
+  if (isClient(actor.roles)) redirect("/portal");
+
   const actorList = actors.map((a) => ({ id: a.id, name: a.name, roles: a.roles }));
 
   return (

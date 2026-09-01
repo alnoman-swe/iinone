@@ -14,6 +14,7 @@ import { computeAudit, siteSample } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, AuditStage } from "@/lib/manday/types";
 import { expiryOf } from "@/lib/schedule";
+import { generateFromAcceptedProposal } from "@/lib/invoicing-server";
 
 const WORKFLOW_INCLUDE = {
   forms: true,
@@ -455,6 +456,18 @@ export async function setProposalStatus(proposalId: string, status: string) {
     },
   });
   await log(proposal.cycleId, `Proposal v${proposal.version} ${status.toLowerCase()}`);
+
+  // Accepting a quote is the moment the money becomes real: the agreed fee
+  // schedule turns into draft invoices, one per year row, ready for an
+  // administrator to check and issue. Idempotent, so re-accepting adds nothing.
+  if (status === "ACCEPTED") {
+    const generated = await generateFromAcceptedProposal(proposal.cycleId);
+    if ((generated.created ?? 0) > 0) {
+      await log(proposal.cycleId, `${generated.created} invoice(s) drafted from the accepted proposal`);
+    }
+    revalidatePath("/invoices");
+  }
+
   refresh(proposal.cycleId);
 }
 

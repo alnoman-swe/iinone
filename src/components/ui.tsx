@@ -181,6 +181,18 @@ export const fmtDate = (d: Date | string | null | undefined) =>
 export const fmtMoney = (n: number, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
 
+/**
+ * Cents shown. Proposals quote round figures; an invoice is a demand for an
+ * exact amount and has to add up to the penny on screen as well as on paper.
+ */
+export const fmtMoneyExact = (n: number, currency = "USD") =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(n);
+
 export const FINDING_PEN: Record<string, Pen> = {
   MAJOR: "red",
   MINOR: "amber",
@@ -207,4 +219,10 @@ export const STATUS_PEN: Record<string, Pen> = {
   SCHEDULED: "blue",
   PENDING: "muted",
   TREATED: "green",
+  ISSUED: "blue",
+  PART_PAID: "amber",
+  PAID: "green",
+  VOID: "muted",
+  FAILED: "red",
+  EXPIRED: "muted",
 };

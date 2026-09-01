@@ -124,8 +124,11 @@ export type StatusInput = {
 export function statusOf(inv: StatusInput, t: Totals, now: Date = new Date()): InvoiceStatus {
   if (inv.status === "VOID") return "VOID";
   if (inv.status === "DRAFT" || !inv.issueDate) return "DRAFT";
-  if (t.balance <= SETTLED_TOLERANCE) return "PAID";
+  // Before the PAID check, not after: a credit note's total is negative, so its
+  // balance is negative too, and it would otherwise report itself as paid the
+  // moment it was issued. Nothing is owed on a credit note in either direction.
   if (t.total < 0) return "ISSUED";
+  if (t.balance <= SETTLED_TOLERANCE) return "PAID";
   if (inv.dueDate && inv.dueDate.getTime() < now.getTime()) return "OVERDUE";
   if (t.paid > 0) return "PART_PAID";
   return "ISSUED";

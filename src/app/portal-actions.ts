@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { isClient, clientFindingPatch, clientProposalDecision, sitesLocked } from "@/lib/portal";
+import { generateFromAcceptedProposal } from "@/lib/invoicing-server";
 import { requireClientCycle } from "@/lib/portal-server";
 
 /**
@@ -69,6 +70,18 @@ export async function clientDecideProposal(proposalId: string, decision: string)
     data: { status: outcome.status, decidedAt: new Date() },
   });
   await log(cycle.id, `Client ${outcome.status.toLowerCase()} proposal v${proposal.version}`);
+
+  // The same consequence as staff recording the acceptance in `actions.ts`:
+  // an accepted proposal becomes draft invoices. It has to live on both paths,
+  // or a proposal accepted in the portal would never be billed.
+  if (outcome.status === "ACCEPTED") {
+    const generated = await generateFromAcceptedProposal(cycle.id);
+    if ((generated.created ?? 0) > 0) {
+      await log(cycle.id, `${generated.created} invoice(s) drafted from the accepted proposal`);
+    }
+    revalidatePath("/invoices");
+  }
+
   refresh(cycle.id);
   return { ok: true };
 }

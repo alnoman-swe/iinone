@@ -256,9 +256,24 @@ test("settled rows are excluded from ageing", () => {
 
 test("receivables sums the four register figures", () => {
   const r = receivables([
-    { total: 1000, paid: 1000, balance: 0, overdue: false },
-    { total: 500, paid: 100, balance: 400, overdue: true },
-    { total: 250, paid: 0, balance: 250, overdue: false },
+    { kind: "INVOICE", total: 1000, paid: 1000, balance: 0, overdue: false },
+    { kind: "INVOICE", total: 500, paid: 100, balance: 400, overdue: true },
+    { kind: "INVOICE", total: 250, paid: 0, balance: 250, overdue: false },
   ]);
-  assert.deepEqual(r, { billed: 1750, collected: 1100, outstanding: 650, overdue: 400 });
+  assert.deepEqual(r, { billed: 1750, settled: 1100, outstanding: 650, overdue: 400 });
+});
+
+test("a credit note is not counted twice against receivables", () => {
+  // Issuing a credit note posts an OFFSET payment on its parent, so the credit
+  // already shows in that invoice's `paid`. Counting the note's own negative
+  // balance as well made outstanding smaller than overdue — impossible.
+  const r = receivables([
+    { kind: "INVOICE", total: 500, paid: 500, balance: 0, overdue: false },
+    { kind: "CREDIT_NOTE", total: -500, paid: 0, balance: -500, overdue: false },
+    { kind: "INVOICE", total: 800, paid: 0, balance: 800, overdue: true },
+  ]);
+
+  assert.equal(r.outstanding, 800);
+  assert.equal(r.overdue, 800);
+  assert.ok(r.outstanding >= r.overdue, "outstanding can never be less than overdue");
 });

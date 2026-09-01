@@ -1,9 +1,10 @@
 import { prisma } from "../src/lib/db.ts";
 import { computeAudit } from "../src/lib/manday/index.ts";
-import { computeFees, type FeeInput } from "../src/lib/manday/fees.ts";
+import { computeFees, type FeeInput, type FeeSchedule } from "../src/lib/manday/fees.ts";
 import type { AuditInput } from "../src/lib/manday/types.ts";
 import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
 import { DEFAULT_STAGES } from "../src/lib/pipeline.ts";
+import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "../src/lib/invoice.ts";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
@@ -56,6 +57,12 @@ async function reset() {
   await prisma.finding.deleteMany();
   await prisma.auditTeamMember.deleteMany();
   await prisma.auditEvent.deleteMany();
+  await prisma.reminder.deleteMany();
+  await prisma.emailMessage.deleteMany();
+  await prisma.paymentIntent.deleteMany();
+  await prisma.payment.deleteMany();
+  await prisma.invoiceLine.deleteMany();
+  await prisma.invoice.deleteMany();
   await prisma.proposal.deleteMany();
   await prisma.apr.deleteMany();
   await prisma.formRecord.deleteMany();
@@ -65,6 +72,119 @@ async function reset() {
   await prisma.site.deleteMany();
   await prisma.organization.deleteMany();
   await prisma.user.deleteMany();
+}
+
+/**
+ * Billing history for the two demo cycles.
+ *
+ * Deliberately not a clean sheet: one settled, one part paid, one badly overdue
+ * and one corrected by a credit note. The receivables register and the ageing
+ * table are only worth looking at when they have something wrong to show.
+ *
+ * `plan` says what to do with each fee-schedule row, in order: how much of it
+ * has been paid, and how long ago it was issued.
+ */
+async function seedInvoices(
+  cycleId: string,
+  proposalId: string,
+  fees: FeeSchedule,
+  plan: { issuedDaysAgo: number; paidFraction: number; credit?: boolean }[],
+) {
+  const drafts = draftsFromSchedule(fees, 15, "VAT");
+  const today = Date.now();
+  let seq = (await prisma.invoice.count({ where: { kind: "INVOICE" } })) + 1;
+  let creditSeq = (await prisma.invoice.count({ where: { kind: "CREDIT_NOTE" } })) + 1;
+
+  for (const [i, draft] of drafts.entries()) {
+    const step = plan[i];
+    const issueDate = step ? new Date(today - step.issuedDaysAgo * 86_400_000) : null;
+
+    const invoice = await prisma.invoice.create({
+      data: {
+        cycleId,
+        proposalId,
+        title: draft.title,
+        currency: draft.currency,
+        fxBase: draft.currency,
+        defaultTaxRate: 15,
+        scheduleYear: draft.scheduleYear,
+        scheduleStage: draft.scheduleStage,
+        // Rows the plan does not reach stay as drafts, which is the true state
+        // of a fee schedule whose later years have not been billed yet.
+        ...(issueDate
+          ? {
+              status: "ISSUED",
+              number: `IINONE/INV/${issueDate.getFullYear()}/${String(seq++).padStart(4, "0")}`,
+              issueDate,
+              dueDate: dueDateFrom(issueDate),
+            }
+          : {}),
+        lines: { create: draft.lines },
+      },
+      include: { lines: true },
+    });
+
+    if (!step || !issueDate) continue;
+
+    const t = totals(invoice.lines, [], 1);
+    if (step.paidFraction > 0) {
+      await prisma.payment.create({
+        data: {
+          invoiceId: invoice.id,
+          amount: Math.round(t.total * step.paidFraction * 100) / 100,
+          method: "BANK_TRANSFER",
+          reference: `TT-${invoice.number?.slice(-4)}`,
+          receivedAt: new Date(issueDate.getTime() + 12 * 86_400_000),
+        },
+      });
+    }
+
+    if (step.credit) {
+      const note = creditNoteFrom(invoice, invoice.lines);
+      const creditDate = new Date(issueDate.getTime() + 20 * 86_400_000);
+      const creditTotal = Math.abs(totals(note.lines).total);
+      await prisma.invoice.create({
+        data: {
+          cycleId,
+          kind: "CREDIT_NOTE",
+          creditsInvoiceId: invoice.id,
+          status: "ISSUED",
+          number: `IINONE/CN/${creditDate.getFullYear()}/${String(creditSeq++).padStart(4, "0")}`,
+          issueDate: creditDate,
+          title: note.title,
+          currency: note.currency,
+          fxBase: note.currency,
+          defaultTaxRate: 15,
+          notes: "Travel was charged twice on the original invoice.",
+          lines: { create: note.lines },
+        },
+      });
+
+      // Same offset the issueInvoice action posts, so the seeded data and the
+      // live code path agree about what a credited invoice looks like.
+      await prisma.payment.create({
+        data: {
+          invoiceId: invoice.id,
+          amount: Math.min(creditTotal, totals(invoice.lines, [], 1).total),
+          method: "OFFSET",
+          reference: `IINONE/CN/${creditDate.getFullYear()}/${String(creditSeq - 1).padStart(4, "0")}`,
+          receivedAt: creditDate,
+        },
+      });
+    }
+
+    await prisma.emailMessage.create({
+      data: {
+        invoiceId: invoice.id,
+        to: "accounts@example.test",
+        kind: "INVOICE",
+        subject: `Invoice ${invoice.number} from IINONE`,
+        bodyHtml: "<p>Seeded outbox entry.</p>",
+        status: "PENDING",
+        error: "No transport configured (RESEND_API_KEY unset). Recorded, not sent.",
+      },
+    });
+  }
 }
 
 async function main() {
@@ -296,7 +416,7 @@ async function main() {
   });
 
   const bengalFees = computeFees(bengalDerivation, FEES);
-  await prisma.proposal.create({
+  const bengalProposal = await prisma.proposal.create({
     data: {
       cycleId: bengalCycle.id,
       aprId: bengalCycle.aprs[0].id,
@@ -549,7 +669,7 @@ async function main() {
     include: { aprs: true },
   });
 
-  await prisma.proposal.create({
+  const deltaProposal = await prisma.proposal.create({
     data: {
       cycleId: deltaCycle.id,
       aprId: deltaCycle.aprs[0].id,
@@ -767,20 +887,38 @@ async function main() {
   }
 
   // Portal clients. Each is scoped to one organisation and sees nothing else.
-  // Meghna is mid-application, Delta is certified and in surveillance, so the
-  // portal can be seen at both ends of the lifecycle.
+  // Meghna is still a lead, Bengal Agro is mid-cycle with open findings to
+  // answer, and Delta is certified. Between them the portal can be seen at
+  // every stage that asks something of a client.
   const clients = await Promise.all(
     [
       { name: "Anwar Kabir", email: "anwar@meghnatex.example", roles: "CLIENT", organizationId: meghna.id },
       { name: "Rifat Zaman", email: "rifat@deltasystems.example", roles: "CLIENT", organizationId: delta.id },
+      { name: "Shirin Akter", email: "shirin@bengalagro.example", roles: "CLIENT", organizationId: bengal.id },
     ].map((data) => prisma.user.create({ data })),
   );
+
+  // Bengal: year 1 settled, year 2 part paid, year 3 badly overdue with a
+  // credit note against it. Delta, certified longer, has a clean first year and
+  // one invoice that has just tipped past due.
+  await seedInvoices(bengalCycle.id, bengalProposal.id, bengalFees, [
+    { issuedDaysAgo: 400, paidFraction: 1 },
+    { issuedDaysAgo: 120, paidFraction: 0.45 },
+    { issuedDaysAgo: 77, paidFraction: 0, credit: true },
+  ]);
+
+  await seedInvoices(deltaCycle.id, deltaProposal.id, deltaFees, [
+    { issuedDaysAgo: 300, paidFraction: 1 },
+    { issuedDaysAgo: 38, paidFraction: 0 },
+  ]);
 
   const counts = {
     users: users.length + clients.length,
     organizations: await prisma.organization.count(),
     cycles: await prisma.certificationCycle.count(),
     findings: await prisma.finding.count(),
+    invoices: await prisma.invoice.count(),
+    payments: await prisma.payment.count(),
   };
   console.log("Seeded", counts);
   console.log(

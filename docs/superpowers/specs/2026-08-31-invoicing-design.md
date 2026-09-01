@@ -1,7 +1,7 @@
 # Invoicing & Receivables — Design
 
 Date: 2026-08-31
-Status: awaiting review
+Status: implemented
 
 ## 1. Purpose
 
@@ -279,6 +279,8 @@ Also here:
 ```ts
 export function draftsFromSchedule(fees: FeeSchedule, defaultTaxRate): DraftInvoice[]
 export function ageing(rows, now): { bucket: string; count: number; amount: number }[]
+/** A document representing real money owed: not a draft, not a void. */
+export const isLive = (status: InvoiceStatus) => boolean
 export function creditNoteFrom(invoice): DraftInvoice   // mirrored, negated
 export const PAYMENT_TERMS_DAYS = 30;
 ```
@@ -298,7 +300,23 @@ export const STEPS: Step[] = [
 
 /** Which steps are due for this invoice right now and not already sent. */
 export function dueSteps(invoice, status, alreadySent: string[], now): Step[]
+
+/** The ONE step to send now, or null. */
+export function nextStep(invoice, status, alreadySent, now): Step | null
 ```
+
+`nextStep` carries two rules, and the second was added after end-to-end testing
+showed the first was not enough on its own:
+
+1. Send only the most advanced step whose moment has passed, so an invoice
+   nobody has chased in two months gets one final notice rather than four
+   emails at once.
+2. A step is spent once any step **at or beyond** its point in the sequence has
+   gone out. Without this, that same neglected invoice sends `AFTER_60` on the
+   first sweep, then finds `AFTER_30` still unsent and sends it on the next,
+   then `AFTER_7` — walking backwards and escalating in reverse. The burst is
+   not prevented, only spread out, which is worse: the client reads a final
+   notice followed by a polite reminder for the same debt.
 
 Only `ISSUED | OVERDUE | PART_PAID` invoices ever produce steps. A `PAID`,
 `DRAFT` or `VOID` invoice yields none, so a payment landing mid-chase silently
@@ -424,15 +442,37 @@ Authorisation: `const canBill = (roles) => roles.includes("ADMIN") || roles.incl
 | `issueInvoice(id)` | DRAFT, ≥1 line, `total > 0`; assigns number, `issueDate = now`, `dueDate = +30d`, freezes `fxRate` |
 | `voidInvoice(id, reason)` | ISSUED and zero payments; otherwise the answer is a credit note |
 | `createCreditNote(invoiceId)` | parent ISSUED; drafts a mirrored, negated document |
+| `settleByToken(token)` | public; the token is the authorisation, re-checked here |
 | `recordPayment(id, formData)` | invoice ISSUED, `amount > 0`, `amount <= balance` |
 | `deletePayment(paymentId)` | — |
 | `emailInvoice(id)` | ISSUED; renders PDF, writes outbox row, sends |
 | `createPaymentIntent(id)` | ISSUED, `balance > 0`; returns the pay URL |
 | `runDunning()` | sweeps every open invoice, sends each due step once |
 
-**Integration point.** `setProposalStatus(id, "ACCEPTED")` calls
-`generateInvoices`. Accepting a proposal drops five drafts on the desk, matching
-the five fee-schedule rows. Idempotent, so re-accepting never duplicates.
+**Credit notes settle their parent.** Issuing a credit note posts an `OFFSET`
+payment against the invoice it credits, capped at what is outstanding. Recording
+the allocation rather than inferring it at read time means the parent's balance
+falls, the dunning sequence stops on its own, and someone reconciling the
+account finds the credit in the payment history where they are looking for it.
+
+The corollary is that `receivables()` must exclude credit notes, and does so
+itself rather than trusting callers: the credit is already reflected in the
+parent's `paid`, so counting the note's own negative balance subtracts it twice.
+That showed up in testing as an outstanding total *lower* than the overdue
+total — an arithmetic impossibility.
+
+**Integration point.** Accepting a proposal generates the drafts. This has to
+live on **both** paths that reach `ACCEPTED`:
+
+- `setProposalStatus` in `actions.ts`, when staff record the acceptance
+- `clientDecideProposal` in `portal-actions.ts`, when the client accepts in the
+  portal
+
+Both call `generateFromAcceptedProposal` in `src/lib/invoicing-server.ts`, which
+sits outside the `"use server"` modules precisely so two callers with different
+authorisation can share it — the staff button is gated on ADMIN or SALES, and a
+CLIENT may not bill but may certainly accept. Idempotent on
+(proposal, year, stage), so neither path can duplicate a charge.
 
 `refresh()` gains `revalidatePath("/invoices")`.
 
@@ -531,6 +571,14 @@ All optional. `npm run db && npm run dev` works with an empty `.env`.
   are recorded; a promised schedule is not modelled.
 
 ## 16. Risks
+
+**Dunning claims its step before sending, not after.** The unique
+(invoiceId, step) is the only thing between a client and a duplicate chase, so
+it is taken as a lock rather than written as a receipt. A refused claim means a
+concurrent sweep holds that step: skip it quietly, rather than letting the
+exception abort the sweep and leave every remaining invoice unchased. The claim
+stands even when the transport fails, so a client with a broken mailbox is not
+re-chased on every run; the failure is recorded in the outbox.
 
 **Building in one pass, no phase gates.** Chosen deliberately. Nothing is
 verifiable until the whole thing is in, and a failure in any subsystem hides the

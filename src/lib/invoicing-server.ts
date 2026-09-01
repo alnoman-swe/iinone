@@ -1,3 +1,4 @@
+import type { Prisma } from "../generated/prisma/client.ts";
 import { prisma } from "./db.ts";
 import { computeFees } from "./manday/fees.ts";
 import { daysOverdue, draftsFromSchedule, statusOf, totals } from "./invoice.ts";
@@ -75,7 +76,7 @@ export async function generateFromAcceptedProposal(cycleId: string) {
  * computed here once, so the cycle tab, the register and the document can
  * never show three different answers for the same row.
  */
-export async function invoiceRows(where: Parameters<typeof prisma.invoice.findMany>[0] extends undefined ? never : NonNullable<Parameters<typeof prisma.invoice.findMany>[0]>["where"] = {}) {
+export async function invoiceRows(where: Prisma.InvoiceWhereInput = {}) {
   const invoices = await prisma.invoice.findMany({
     where,
     orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],

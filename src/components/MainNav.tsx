@@ -6,6 +6,7 @@ import {
   BookMarked,
   CalendarClock,
   Flag,
+  ReceiptText,
   LayoutTemplate,
   SquareKanban,
 } from "lucide-react";
@@ -26,6 +27,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       { href: "/pipeline", label: "Pipeline", icon: SquareKanban, also: [] },
       { href: "/schedule", label: "Surveillance", icon: CalendarClock, also: [] },
       { href: "/findings", label: "Findings", icon: Flag, also: [] },
+      { href: "/invoices", label: "Receivables", icon: ReceiptText, also: [] },
     ],
   },
   {

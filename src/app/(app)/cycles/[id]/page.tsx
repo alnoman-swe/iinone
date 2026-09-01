@@ -4,7 +4,8 @@ import { currentActor } from "@/lib/session";
 import { REVIEW_TYPES, RISK_CATEGORIES, ROLES } from "@/lib/domain";
 import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
 import { sampleSize } from "@/lib/manday";
-import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { invoiceRows } from "@/lib/invoicing-server";
+import { Callout, Empty, fmtDate, fmtMoneyExact, STATUS_PEN, Tag } from "@/components/ui";
 
 export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
@@ -22,12 +23,30 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
   ]);
   if (!cycle) notFound();
 
+  // Money is surfaced, never enforced. An overdue account is a commercial
+  // matter; no transition on this cycle is refused because of it.
+  const overdue = (await invoiceRows({ cycleId: id })).filter((r) => r.status === "OVERDUE");
+
   const permanent = cycle.organization.sites.filter((s) => !s.temporary);
   const satellites = permanent.filter((s) => !s.isHeadOffice).length;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="space-y-6">
+        {overdue.length > 0 && (
+          <Callout
+            tone="danger"
+            title={`${overdue.length} invoice(s) overdue on this client`}
+          >
+            {fmtMoneyExact(
+              overdue.reduce((n, r) => n + r.totals.balance, 0),
+              overdue[0].invoice.currency,
+            )}{" "}
+            outstanding, the oldest {Math.max(...overdue.map((r) => r.daysLate))} days past due.
+            This does not block any certification activity — see Invoices to chase it.
+          </Callout>
+        )}
+
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Scope</h2>

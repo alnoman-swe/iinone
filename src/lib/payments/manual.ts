@@ -15,7 +15,7 @@ export const manual: Provider = {
 
   ready: () => true,
 
-  async createIntent(args: IntentArgs) {
+  async createIntent(_args: IntentArgs) {
     const { randomBytes } = await import("node:crypto");
     return { externalId: `man_${randomBytes(12).toString("hex")}` };
   },

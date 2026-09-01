@@ -53,6 +53,32 @@ test("nextStep sends one final notice, not a backlog of four", () => {
   assert.equal(step?.tone, "final");
 });
 
+test("the sequence never runs backwards", () => {
+  // A long-neglected invoice fires its final notice, and then stops. Without
+  // the supersession rule the next sweep would find AFTER_30 unsent and chase
+  // again, so the client would read a final notice followed by a gentler one.
+  const sent: string[] = [];
+  for (let sweep = 0; sweep < 5; sweep += 1) {
+    const step = nextStep(inv, "OVERDUE", sent, at(90));
+    if (step) sent.push(step.key);
+  }
+  assert.deepEqual(sent, ["AFTER_60"], "one notice total, not one per sweep");
+});
+
+test("a normally progressing invoice still gets every step in turn", () => {
+  const sent: string[] = [];
+  for (const day of [-7, 0, 7, 30, 60]) {
+    const step = nextStep(inv, "OVERDUE", sent, at(day));
+    if (step) sent.push(step.key);
+  }
+  assert.deepEqual(sent, ["BEFORE_7", "ON_DUE", "AFTER_7", "AFTER_30", "AFTER_60"]);
+});
+
+test("a step already superseded is not resent even if it was skipped", () => {
+  assert.equal(nextStep(inv, "OVERDUE", ["AFTER_30"], at(35)), null);
+  assert.equal(nextStep(inv, "OVERDUE", ["AFTER_30"], at(60))?.key, "AFTER_60");
+});
+
 test("nextStep returns null when nothing is outstanding", () => {
   assert.equal(nextStep(inv, "OVERDUE", STEPS.map((s) => s.key), at(90)), null);
   assert.equal(nextStep(inv, "ISSUED", [], at(-30)), null);

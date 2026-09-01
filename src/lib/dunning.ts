@@ -82,9 +82,18 @@ export function dueSteps(
 }
 
 /**
- * The last step whose moment has passed, or null. Used to chase once per run
- * rather than firing four emails at a client whose invoice has been ignored
- * for two months and who has never been written to before.
+ * The one step to send now, or null.
+ *
+ * Two rules, and the second is easy to get wrong. The first: send only the most
+ * advanced step whose moment has passed, so an invoice nobody has chased in two
+ * months gets one final notice rather than four emails at once.
+ *
+ * The second: a step is spent once any step at or beyond its point in the
+ * sequence has gone out. Without this, that neglected invoice sends AFTER_60 on
+ * the first sweep, then finds AFTER_30 still unsent and sends that on the next
+ * one, then AFTER_7 — walking backwards through the sequence and escalating in
+ * reverse. The burst is not prevented, only spread out, which is worse: the
+ * client reads a final notice and then a polite reminder for the same debt.
  */
 export function nextStep(
   invoice: { dueDate: Date | null },
@@ -93,5 +102,11 @@ export function nextStep(
   now: Date = new Date(),
 ): Step | null {
   const due = dueSteps(invoice, status, alreadySent, now);
-  return due.length ? due[due.length - 1] : null;
+  if (!due.length) return null;
+
+  const latest = due[due.length - 1];
+  const sentOffsets = STEPS.filter((s) => alreadySent.includes(s.key)).map((s) => s.offsetDays);
+  const furthestSent = sentOffsets.length ? Math.max(...sentOffsets) : -Infinity;
+
+  return latest.offsetDays > furthestSent ? latest : null;
 }

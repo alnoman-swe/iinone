@@ -32,13 +32,13 @@ import { mintToken, provider } from "@/lib/payments";
 /** Raising and settling money is administration or sales, never an auditor. */
 const canBill = (roles: string[]) => roles.includes("ADMIN") || roles.includes("SALES");
 
-async function authorise() {
+/** Returns the refusal reason, or null when the actor may bill. */
+async function authorise(): Promise<string | null> {
   await requireStaff();
   const actor = await currentActor();
-  if (!canBill(actor.roles)) {
-    return { error: "Only an administrator or Business Development can manage invoices." as const };
-  }
-  return { actor };
+  return canBill(actor.roles)
+    ? null
+    : "Only an administrator or Business Development can manage invoices.";
 }
 
 function refresh(cycleId?: string) {
@@ -94,8 +94,8 @@ async function nextNumber(kind: string): Promise<string> {
  * proposal, or pressing the button twice, adds nothing.
  */
 export async function generateInvoices(cycleId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const result = await generateFromAcceptedProposal(cycleId);
   if ("error" in result) return result;
@@ -108,8 +108,8 @@ export async function generateInvoices(cycleId: string) {
 }
 
 export async function createInvoice(cycleId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const cycle = await prisma.certificationCycle.findUniqueOrThrow({
     where: { id: cycleId },
@@ -137,8 +137,8 @@ export async function createInvoice(cycleId: string) {
  * correction has to be its own document with its own number.
  */
 export async function createCreditNote(invoiceId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const parent = await loadInvoice(invoiceId);
   if (parent.kind === "CREDIT_NOTE") return { error: "A credit note cannot itself be credited." };
@@ -169,8 +169,8 @@ export async function createCreditNote(invoiceId: string) {
 
 /** Lines are replaced wholesale — simpler than diffing, and only ever on a draft. */
 export async function saveInvoice(invoiceId: string, formData: FormData) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const invoice = await loadInvoice(invoiceId);
   if (invoice.status !== "DRAFT") return { error: "An issued document cannot be edited." };
@@ -221,8 +221,8 @@ export async function saveInvoice(invoiceId: string, formData: FormData) {
  * credit note or a void.
  */
 export async function issueInvoice(invoiceId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const invoice = await loadInvoice(invoiceId);
   if (invoice.status !== "DRAFT") return { error: "This document has already been issued." };
@@ -250,6 +250,30 @@ export async function issueInvoice(invoiceId: string) {
     },
   });
 
+  // Issuing a credit note settles the parent by that much. Recording it as a
+  // payment rather than inferring the offset at read time means the parent's
+  // balance falls, the dunning sequence stops on its own, and someone
+  // reconciling the account sees the credit in the payment history where they
+  // are looking for it. Capped at what is actually outstanding, so an
+  // over-credit can never push an invoice into negative balance.
+  if (invoice.kind === "CREDIT_NOTE" && invoice.creditsInvoiceId) {
+    const parent = await loadInvoice(invoice.creditsInvoiceId);
+    const outstanding = totals(linesOf(parent), parent.payments, parent.fxRate).balance;
+    const offset = Math.min(Math.abs(t.total), outstanding);
+
+    if (offset > 0) {
+      await prisma.payment.create({
+        data: {
+          invoiceId: parent.id,
+          amount: offset,
+          method: "OFFSET",
+          reference: (await prisma.invoice.findUniqueOrThrow({ where: { id: invoiceId } })).number ?? "",
+          receivedAt: issueDate,
+        },
+      });
+    }
+  }
+
   await log(
     invoice.cycleId,
     `${invoice.kind === "CREDIT_NOTE" ? "Credit note" : "Invoice"} issued`,
@@ -264,8 +288,8 @@ export async function issueInvoice(invoiceId: string) {
  * trail has to show the correction, not hide the original.
  */
 export async function voidInvoice(invoiceId: string, reason: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const invoice = await loadInvoice(invoiceId);
   if (invoice.status === "VOID") return { ok: true };
@@ -286,8 +310,8 @@ export async function voidInvoice(invoiceId: string, reason: string) {
 // ------------------------------------------------------------------ payments
 
 export async function recordPayment(invoiceId: string, formData: FormData) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const invoice = await loadInvoice(invoiceId);
   if (invoice.status !== "ISSUED") {
@@ -323,8 +347,8 @@ export async function recordPayment(invoiceId: string, formData: FormData) {
 }
 
 export async function deletePayment(paymentId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const payment = await prisma.payment.delete({
     where: { id: paymentId },
@@ -402,8 +426,8 @@ async function pdfAttachment(invoiceId: string) {
 }
 
 export async function emailInvoice(invoiceId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const { invoice, to, shape } = await emailShape(invoiceId);
   if (invoice.status !== "ISSUED") return { error: "Issue the document before sending it." };
@@ -427,8 +451,8 @@ export async function emailInvoice(invoiceId: string) {
 }
 
 export async function resendEmail(emailId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const original = await prisma.emailMessage.findUniqueOrThrow({ where: { id: emailId } });
   const result = await sendEmail({
@@ -453,8 +477,8 @@ export async function resendEmail(emailId: string) {
  * second run in the same day a no-op.
  */
 export async function runDunning() {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const open = await prisma.invoice.findMany({
     where: { kind: "INVOICE", status: "ISSUED" },
@@ -479,6 +503,24 @@ export async function runDunning() {
     const to = org.billingEmail || org.contactEmail;
     if (!to) continue;
 
+    // Claim the step BEFORE sending, not after.
+    //
+    // The unique (invoiceId, step) is the only thing standing between a client
+    // and being chased twice, so it has to be taken as a lock rather than
+    // written as a receipt. Two sweeps running at once, or a send that succeeds
+    // before its record is written, would otherwise both end in a duplicate
+    // email. A refused claim means someone else has this step: skip it quietly
+    // rather than letting the exception abort the whole sweep and leave every
+    // remaining invoice unchased.
+    let claim;
+    try {
+      claim = await prisma.reminder.create({
+        data: { invoiceId: invoice.id, step: step.key },
+      });
+    } catch {
+      continue;
+    }
+
     const intent = await ensureIntent(invoice.id);
     const message = renderReminderEmail(
       {
@@ -497,10 +539,12 @@ export async function runDunning() {
 
     const result = await sendEmail({ to, invoiceId: invoice.id, kind: "REMINDER", message });
 
-    // Written even when the transport failed: the step is spent either way, or
-    // a broken mailbox would mean chasing the same client on every run.
-    await prisma.reminder.create({
-      data: { invoiceId: invoice.id, step: step.key, emailId: result.id },
+    // The claim stands even when the transport failed. The attempt is recorded
+    // in the outbox with its error, and a client with a broken mailbox must not
+    // be re-chased on every subsequent run.
+    await prisma.reminder.update({
+      where: { id: claim.id },
+      data: { emailId: result.id },
     });
     await log(
       invoice.cycleId,
@@ -563,8 +607,8 @@ async function ensureIntent(invoiceId: string): Promise<{ url: string } | null> 
 }
 
 export async function createPaymentIntent(invoiceId: string) {
-  const auth = await authorise();
-  if ("error" in auth) return auth;
+  const denied = await authorise();
+  if (denied) return { error: denied };
 
   const intent = await ensureIntent(invoiceId);
   if (!intent) return { error: "This invoice has nothing outstanding to collect." };

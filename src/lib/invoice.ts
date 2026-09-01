@@ -134,6 +134,13 @@ export function statusOf(inv: StatusInput, t: Totals, now: Date = new Date()): I
   return "ISSUED";
 }
 
+/**
+ * A document that represents real money owed. Drafts are not receivables — they
+ * are unissued intent — and voids never were. Every figure on the receivables
+ * register goes through this.
+ */
+export const isLive = (status: InvoiceStatus) => status !== "DRAFT" && status !== "VOID";
+
 /** Whole days a document is past its due date. 0 when not yet due. */
 export function daysOverdue(dueDate: Date | null, now: Date = new Date()): number {
   if (!dueDate) return 0;
@@ -234,15 +241,36 @@ export function ageing(rows: AgeingRow[], now: Date = new Date()): AgeingBucket[
   return out;
 }
 
-/** The four figures at the top of the receivables register. */
-export function receivables(rows: { total: number; paid: number; balance: number; overdue: boolean }[]) {
-  const sum = (pick: (r: (typeof rows)[number]) => number) =>
-    money(rows.reduce((acc, r) => acc + pick(r), 0));
+export type ReceivableRow = {
+  kind: string;
+  total: number;
+  paid: number;
+  balance: number;
+  overdue: boolean;
+};
+
+/**
+ * The four figures at the top of the receivables register.
+ *
+ * Credit notes are excluded, and that exclusion belongs here rather than in the
+ * pages that call this. Issuing a credit note posts an OFFSET payment against
+ * its parent, so the credit is ALREADY reflected in that invoice's `paid`.
+ * Counting the note's own negative balance as well subtracts it twice, which
+ * showed up as an outstanding total lower than the overdue total — an
+ * arithmetic impossibility that a caller could reintroduce simply by forgetting
+ * to filter. It cannot be forgotten here.
+ *
+ * `settled` therefore covers cash and credit alike; it is not a cash figure.
+ */
+export function receivables(rows: ReceivableRow[]) {
+  const invoices = rows.filter((r) => r.kind !== "CREDIT_NOTE");
+  const sum = (pick: (r: ReceivableRow) => number) =>
+    money(invoices.reduce((acc, r) => acc + pick(r), 0));
 
   return {
     billed: sum((r) => r.total),
-    collected: sum((r) => r.paid),
+    settled: sum((r) => r.paid),
     outstanding: sum((r) => r.balance),
-    overdue: money(rows.filter((r) => r.overdue).reduce((acc, r) => acc + r.balance, 0)),
+    overdue: money(invoices.filter((r) => r.overdue).reduce((acc, r) => acc + r.balance, 0)),
   };
 }

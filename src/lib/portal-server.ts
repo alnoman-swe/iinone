@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { prisma } from "@/lib/db";
 import { currentActor, type Actor } from "@/lib/session";
 import { clientMayEditForm, isStaff, ownsCycle } from "@/lib/portal";
@@ -23,8 +25,12 @@ export async function requireStaff(): Promise<Actor> {
   return actor;
 }
 
-/** Loads a cycle only if the current actor is a client of the organisation that owns it. */
-export async function requireClientCycle(cycleId: string) {
+/**
+ * Loads a cycle only if the current actor is a client of the organisation that
+ * owns it. Memoised per request: the layout and the page it wraps both need the
+ * cycle, and neither should have to pass it down or query twice.
+ */
+export const requireClientCycle = cache(async (cycleId: string) => {
   const [actor, cycle] = await Promise.all([
     currentActor(),
     prisma.certificationCycle.findUniqueOrThrow({
@@ -42,7 +48,7 @@ export async function requireClientCycle(cycleId: string) {
   ]);
   if (!ownsCycle(actor, cycle)) refuse("Not permitted.");
   return { actor, cycle };
-}
+});
 
 /**
  * `saveForm` and `submitForm` are the one entry point staff and clients share:

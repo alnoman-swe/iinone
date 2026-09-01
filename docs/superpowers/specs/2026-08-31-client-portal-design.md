@@ -1,7 +1,7 @@
 # Client portal — design
 
 Date: 2026-08-31
-Status: approved, ready for implementation planning
+Status: built. Routes revised 2026-09-01 after review — see §2.
 
 ## Problem
 
@@ -49,20 +49,34 @@ No other schema change. `RESPONDED` already exists in `FINDING_STATES`.
 
 ## 2. Routes
 
-Three routes, not a mirror of the staff tab structure. A client visits rarely
-and wants one page, not a filing cabinet.
+Revised 2026-09-01. The first build used three routes and no navigation, on the
+reasoning that a client visits rarely and wants one page. That was wrong: it
+read as a brochure rather than a product, and it gave a client no way to find
+anything. The portal now carries the same Registry furniture as the register —
+dark spine, mint pen-bar on the active item — scoped to one certification.
 
 | Route | Contents |
 |---|---|
-| `/portal` | Their cycles, each with progress and an **action required** flag |
-| `/portal/[cycleId]` | One page in sections: status, proposal, audit schedule, findings, documents, certificate, sites |
-| `/portal/[cycleId]/application` | The application form alone — it is large enough to deserve its own route |
+| `/portal` | Chooser. Redirects straight through when the client holds one certification. |
+| `/portal/[cycleId]` | Overview: stat row, what we need from you, live proposal, the journey, scope |
+| `/portal/[cycleId]/application` | The application form |
+| `/portal/[cycleId]/audits` | Schedule, audit days, named team, conclusions |
+| `/portal/[cycleId]/findings` | Non-conformities, grouped by audit, with the response form |
+| `/portal/[cycleId]/documents` | Certificate and issued documents |
+| `/portal/[cycleId]/invoices` | Issued invoices and credit notes, balances, ageing. Drafts never appear. |
+| `/portal/[cycleId]/organisation` | Sites and contact details |
 
-New `(portal)` route group with its own layout: client chrome showing the
-organization name, no registrar spine, no `MainNav`. Reuses `SchemaForm`,
-`DocumentView`, the `ui.tsx` primitives and the existing globals.css tokens, so
-the portal inherits the registry design language rather than inventing a
-second one.
+`(portal)/portal/[cycleId]/layout.tsx` holds the spine, a cycle switcher for
+clients with several certifications, and nav badges counting only what is
+actionable — an unsubmitted application, open findings, unpaid invoices.
+
+**Signature element:** the certification journey on the overview. The eleven
+`MAIN_PATH` stages as an ordered rail, each described in the client's terms
+rather than the register's, marking where they are and what happens next. The
+stages are a real sequence, which is what earns the numbering.
+
+`requireClientCycle` is wrapped in React `cache`, so the layout and the page it
+wraps share one query.
 
 ## 3. Authorization
 

@@ -93,17 +93,30 @@ test("sites lock once an APR is approved", () => {
 
 // ----------------------------------------------------------------------- todos
 
+const labels = (c: PortalCycle) => clientTodos(c).map((t) => t.label);
+
 test("an unsubmitted application is the first thing asked of a client", () => {
-  assert.deepEqual(clientTodos(cycle()), ["Complete and submit your application"]);
+  assert.deepEqual(labels(cycle()), ["Complete and submit your application"]);
+});
+
+test("every todo points at the section that clears it", () => {
+  const c = cycle({
+    proposals: [{ status: "SENT" }],
+    auditEvents: [{ findings: [{ status: "OPEN" }] }],
+  });
+  assert.deepEqual(
+    clientTodos(c).map((t) => t.section),
+    ["application", "", "findings"],
+  );
 });
 
 test("a submitted application stops being asked for", () => {
   const c = cycle({ forms: [{ templateKey: "application", submittedAt: new Date() }] });
-  assert.deepEqual(clientTodos(c), []);
+  assert.deepEqual(labels(c), []);
 });
 
 test("a closed cycle asks nothing of the client", () => {
-  assert.deepEqual(clientTodos(cycle({ state: "REFUSED" })), []);
+  assert.deepEqual(labels(cycle({ state: "REFUSED" })), []);
 });
 
 test("open findings are counted, responded ones are not", () => {
@@ -113,7 +126,7 @@ test("open findings are counted, responded ones are not", () => {
       { findings: [{ status: "OPEN" }, { status: "RESPONDED" }, { status: "OPEN" }] },
     ],
   });
-  assert.deepEqual(clientTodos(c), ["Respond to 2 open findings"]);
+  assert.deepEqual(labels(c), ["Respond to 2 open findings"]);
 });
 
 test("one open finding reads in the singular", () => {
@@ -121,7 +134,7 @@ test("one open finding reads in the singular", () => {
     forms: [{ templateKey: "application", submittedAt: new Date() }],
     auditEvents: [{ findings: [{ status: "OPEN" }] }],
   });
-  assert.deepEqual(clientTodos(c), ["Respond to 1 open finding"]);
+  assert.deepEqual(labels(c), ["Respond to 1 open finding"]);
 });
 
 test("an issued proposal is surfaced to the client", () => {
@@ -129,7 +142,7 @@ test("an issued proposal is surfaced to the client", () => {
     forms: [{ templateKey: "application", submittedAt: new Date() }],
     proposals: [{ status: "SENT" }],
   });
-  assert.deepEqual(clientTodos(c), ["Review the proposal we have issued"]);
+  assert.deepEqual(labels(c), ["Review the proposal we have issued"]);
 });
 
 // ------------------------------------------------------------ form templates
@@ -141,5 +154,5 @@ test("a client may fill the application and nothing else", () => {
 });
 
 test("a lead is not yet asked for an application", () => {
-  assert.deepEqual(clientTodos(cycle({ state: "LEAD" })), []);
+  assert.deepEqual(labels(cycle({ state: "LEAD" })), []);
 });

@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
@@ -47,9 +45,11 @@ export default async function PortalApplicationPage({
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/portal/${cycle.id}`} className="btn-text text-xs">
-          <ArrowLeft size={13} aria-hidden /> Back to your certification
-        </Link>
+        <p className="text-sm text-muted">
+          {record?.submittedAt
+            ? "Your application is with our review team. This is what you sent."
+            : "Tell us about your organisation so we can size and plan your audit."}
+        </p>
         {record?.submittedAt && <Tag pen="green">Submitted {fmtDate(record.submittedAt)}</Tag>}
       </div>
 

@@ -79,24 +79,36 @@ export type PortalCycle = {
   auditEvents: { findings: { status: string }[] }[];
 };
 
+/** A thing waiting on the client, and the portal section that resolves it. */
+export type ClientTodo = { label: string; section: string; cta: string };
+
 /**
- * What the certification body is waiting on from this client. Drives the
- * "action required" flag on the portal dashboard.
+ * What the certification body is waiting on from this client. Each item carries
+ * where to go, so the overview can send someone straight to the screen that
+ * clears it rather than describing the problem and leaving them to hunt.
  */
-export function clientTodos(cycle: PortalCycle): string[] {
-  const todos: string[] = [];
+export function clientTodos(cycle: PortalCycle): ClientTodo[] {
+  const todos: ClientTodo[] = [];
 
   // Only once sales has converted the lead: before that there is nothing to fill in.
   const application = cycle.forms.find((f) => f.templateKey === APPLICATION_KEY);
   if (cycle.state === "APPLICATION" && !application?.submittedAt)
-    todos.push("Complete and submit your application");
+    todos.push({
+      label: "Complete and submit your application",
+      section: "application",
+      cta: "Continue",
+    });
 
   if (cycle.proposals.some((p) => p.status === "SENT"))
-    todos.push("Review the proposal we have issued");
+    todos.push({ label: "Review the proposal we have issued", section: "", cta: "Review" });
 
   const open = cycle.auditEvents.flatMap((a) => a.findings).filter((f) => f.status === "OPEN").length;
   if (open > 0)
-    todos.push(`Respond to ${open} open finding${open === 1 ? "" : "s"}`);
+    todos.push({
+      label: `Respond to ${open} open finding${open === 1 ? "" : "s"}`,
+      section: "findings",
+      cta: "Respond",
+    });
 
   return todos;
 }

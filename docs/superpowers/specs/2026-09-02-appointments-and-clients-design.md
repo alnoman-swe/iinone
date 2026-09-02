@@ -70,11 +70,42 @@ slot someone else took thirty seconds ago, or for a time in the past all fail th
 same check. Overlap is half-open, so a meeting ending at 10:00 does not block one
 starting then.
 
-**Timezone.** Everything is computed in the server's local timezone, which is the
-certification body's, and every label is formatted on the server and passed to
-the browser as a string. Rendering a `Date` client-side would print the viewer's
-clock instead of the body's — and trip hydration doing it. Per-link timezones
-mean an IANA zone on `BookingLink`; noted in the code, not built.
+## 4a. Timezones
+
+An office hour is a *civil* time — "Monday 09:00" — and means nothing until you
+say where. The server might run in Frankfurt, the body might be in Dhaka and the
+client booking might be in São Paulo, so the machine's own clock is never
+consulted: `timezone.ts` converts civil times to instants in a named IANA zone,
+using `Intl.DateTimeFormat` to read an offset back out (two passes, so the days
+either side of a daylight-saving change come out right). `npm test` is run under
+several `TZ` settings to prove the suite is independent of the machine.
+
+Four zones exist, answering four different questions:
+
+| Zone | Where it lives | What it decides |
+|---|---|---|
+| The body's | `CertificationBody.timeZone`, Settings → Certification body | What office hours mean, and the fallback for everything else |
+| A person's | `User.timeZone`, Settings → People (blank inherits) | What that member of staff's diary reads in, and how a time they type is interpreted |
+| A link's | `BookingLink.timeZone` (blank inherits) | Which zone *that* page's hours are kept in, for a body with a second office |
+| A booker's | `Appointment.timeZone`, captured from the browser | The clock their confirmation email and manage page are written in |
+
+Instants are stored absolute; a zone is only ever a *reading* of one. Which
+reading applies is decided per surface:
+
+- **Staff screens** render server-side in the reader's zone, labelled, because
+  it is known before the page is sent.
+- **Public and portal screens** render server-side in the body's zone and then
+  switch to the visitor's own after hydration, via `useSyncExternalStore` — the
+  server snapshot is the body's zone, so the first client render matches the
+  HTML exactly and there is no mismatch. The booking page also groups slots by
+  the *viewer's* calendar day, since a Monday morning in Dhaka is Sunday evening
+  in Honolulu, and offers a zone picker in case the browser guessed wrong.
+- **Emails** are written in the zone the recipient booked in, with the zone
+  named next to the time.
+
+A posted zone decides how somebody is *written to*, never which instants they
+may take: `bookSlot` re-derives the link's own zone server-side before checking
+the offer.
 
 ## 5. Surfaces
 
@@ -123,8 +154,10 @@ form cannot be posted into the database either.
   keeps its id loses the record of what was originally agreed.
 - **Calendar sync (iCal/Google).** The diary is authoritative here; export is a
   feed, not a data model change, and can be added without touching this schema.
-- **Per-link timezones**, **round-robin across several auditors**, and
-  **buffer time between meetings** — all additive to `BookingLink`.
+- **Round-robin across several auditors** and **buffer time between meetings** —
+  both additive to `BookingLink`.
+- **A per-client display zone.** A client's portal follows their browser, which
+  is right until somebody reads it on a laptop that is still set to home.
 - **Rate limiting on the public forms.** The honeypot and the duplicate-email
   check are what stand today; a real deployment wants an IP-based limit at the
   edge rather than in the action.

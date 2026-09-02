@@ -11,6 +11,8 @@ export type Actor = {
   organizationId: string | null;
   /** IANA zone this person reads times in. Blank inherits the body's. */
   timeZone: string;
+  /** When this person last opened the activity feed. Unread is derived from it. */
+  activitySeenAt: Date | null;
 };
 
 /**
@@ -31,6 +33,7 @@ export async function currentActor(): Promise<Actor> {
     roles: parseRoles(user.roles),
     organizationId: user.organizationId,
     timeZone: user.timeZone,
+    activitySeenAt: user.activitySeenAt,
   };
 }
 

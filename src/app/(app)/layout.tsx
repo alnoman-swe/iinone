@@ -5,6 +5,8 @@ import { isClient } from "@/lib/portal";
 import { ROLES } from "@/lib/domain";
 import { ActorSwitcher } from "@/components/ActorSwitcher";
 import { MainNav } from "@/components/MainNav";
+import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
+import { unreadFor } from "@/lib/activity-server";
 
 const SPINE_SELECT =
   "input min-h-0 h-9 w-full cursor-pointer border-spine-line bg-spine-raised py-0 text-[0.8125rem] font-semibold text-spine-ink";
@@ -17,13 +19,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (isClient(actor.roles)) redirect("/portal");
 
   const actorList = actors.map((a) => ({ id: a.id, name: a.name, roles: a.roles }));
+  const badges = { activity: await unreadFor(actor) };
 
   return (
     <div className="min-h-dvh bg-surface text-on-surface">
+      <CommandPalette />
+
       {/* The spine: fixed dark rail, the registrar's furniture. */}
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-spine lg:flex">
         <Link
-          href="/register"
+          href="/work"
           className="group mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
@@ -39,8 +44,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </span>
         </Link>
 
-        <div className="mt-6 flex-1">
-          <MainNav />
+        <div className="mx-3 mt-5">
+          <CommandTrigger />
+        </div>
+
+        <div className="mt-5 flex-1">
+          <MainNav badges={badges} />
         </div>
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
@@ -62,7 +71,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* Compact strip for narrow screens: same nav, laid flat. */}
       <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
-          <Link href="/register" className="flex shrink-0 items-center gap-2 outline-offset-4">
+          <Link href="/work" className="flex shrink-0 items-center gap-2 outline-offset-4">
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
               IIN
             </span>
@@ -75,7 +84,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
         <div className="border-t border-spine-line px-3 py-2">
-          <MainNav horizontal />
+          <MainNav horizontal badges={badges} />
         </div>
       </header>
 

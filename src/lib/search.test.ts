@@ -41,12 +41,23 @@ test("a reference is findable however the hyphen is typed", () => {
     assert.equal(rank(rows, q).length, 1, `failed on ${q}`);
 });
 
-test("a record outranks the page that merely mentions it", () => {
+test("at equal match strength a record outranks a page", () => {
   const rows = [
-    ...DESTINATIONS,
-    hit({ kind: "CLIENT", title: "Clients Co-operative", href: "/clients/9" }),
+    hit({ id: "page", kind: "PAGE", title: "Receivables", href: "/invoices" }),
+    hit({ id: "record", kind: "CLIENT", title: "Receivables Ltd", href: "/clients/9" }),
   ];
-  assert.equal(rank(rows, "clients")[0].kind, "CLIENT");
+  // Both are prefix matches on "receivab"; the bias is what separates them.
+  assert.equal(rank(rows, "receivab")[0].id, "record");
+});
+
+test("but an exact match wins regardless of kind", () => {
+  // Typing a page's name exactly should go to that page, not to a client who
+  // happens to be called something starting with it.
+  const rows = [
+    hit({ id: "page", kind: "PAGE", title: "Clients", href: "/clients" }),
+    hit({ id: "record", kind: "CLIENT", title: "Clients Co-operative", href: "/clients/9" }),
+  ];
+  assert.equal(rank(rows, "clients")[0].id, "page");
 });
 
 test("the title matters more than the detail line", () => {

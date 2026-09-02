@@ -5,9 +5,13 @@ import type { AuditInput } from "../src/lib/manday/types.ts";
 import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
 import { DEFAULT_STAGES } from "../src/lib/pipeline.ts";
 import { DEFAULT_WINDOWS } from "../src/lib/booking.ts";
+import { civilIn, instantOf } from "../src/lib/timezone.ts";
 import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "../src/lib/invoice.ts";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
+
+/** Where this certification body keeps its office, and therefore its clock. */
+const BODY_ZONE = "Asia/Dhaka";
 
 const FEES: FeeInput = {
   currency: "USD",
@@ -213,6 +217,7 @@ async function main() {
       tradingName: "GRS Certification",
       address: "Level 8, Bay Tower\n72 Gulshan Avenue\nDhaka 1212",
       country: "Bangladesh",
+      timeZone: BODY_ZONE,
       website: "https://grs.example",
       email: "certification@grs.example",
       phone: "+880 2 5566 7788",
@@ -241,7 +246,8 @@ async function main() {
       { name: "Imran Hossain", email: "imran@grs.example", roles: "APP_REVIEWER,ADMIN" },
       { name: "Farhana Rahman", email: "farhana@grs.example", roles: "SCHEME_MANAGER,APP_REVIEWER" },
       { name: "Kamal Uddin", email: "kamal@grs.example", roles: "AUDITOR" },
-      { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR" },
+      // Working out of the London office: her diary reads in her own clock.
+      { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London" },
       { name: "Tanvir Chowdhury", email: "tanvir@grs.example", roles: "TECHNICAL_REVIEWER" },
       { name: "Rashed Karim", email: "rashed@grs.example", roles: "DECISION_MAKER" },
     ].map((data) => prisma.user.create({ data })),
@@ -1010,10 +1016,14 @@ async function main() {
     },
   });
 
+  /*
+    A wall-clock hour in the body's own zone, not the seeding machine's — the
+    same seed has to produce the same working day whether it is run in Dhaka or
+    on a build box in UTC.
+  */
   const at = (days: number, hour: number) => {
-    const d = new Date(Date.now() + days * 86_400_000);
-    d.setHours(hour, 0, 0, 0);
-    return d;
+    const c = civilIn(BODY_ZONE, new Date(Date.now() + days * 86_400_000));
+    return instantOf(BODY_ZONE, c.year, c.month, c.day, hour * 60);
   };
 
   await Promise.all(
@@ -1031,6 +1041,7 @@ async function main() {
         contactName: "Anwar Kabir",
         contactEmail: "anwar@meghnatex.example",
         contactPhone: "+880 2 555 0140",
+        timeZone: BODY_ZONE,
         notes: "Wants ISO 9001 and 14001 together; three sites, one of them dyeing.",
       },
       {
@@ -1059,6 +1070,8 @@ async function main() {
         location: "Video call",
         contactName: "Rifat Zaman",
         contactEmail: "rifat@deltasystems.example",
+        // Booked from their Singapore office — their confirmation reads SGT.
+        timeZone: "Asia/Singapore",
         notes: "Asked whether the new Chattogram office needs to be in the sample.",
       },
       {

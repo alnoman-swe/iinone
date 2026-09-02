@@ -78,6 +78,40 @@ export function Area({
   );
 }
 
+/** A native select. Same clothes as `Text`, so a settings row is still one line. */
+export function Choice({
+  name,
+  label,
+  help,
+  defaultValue,
+  options,
+  className = "",
+}: {
+  name: string;
+  label: string;
+  help?: string;
+  defaultValue?: string | null;
+  /** `[value, label]`. A blank value is the "inherit" option where one exists. */
+  options: [string, string][];
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label className="label" htmlFor={name}>
+        {label}
+      </label>
+      <select id={name} name={name} defaultValue={defaultValue ?? ""} className="input">
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+      {help && <p className="help">{help}</p>}
+    </div>
+  );
+}
+
 /** A titled band of fields inside a panel. */
 export function Group({
   title,

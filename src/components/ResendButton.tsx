@@ -15,13 +15,18 @@ export function ResendButton({ emailId }: { emailId: string }) {
         onClick={() =>
           start(async () => {
             const r = await resendEmail(emailId);
-            setNote("error" in r ? (r.error ?? null) : "Sent");
+            setNote(
+              r.error ??
+                (r.status === "PENDING"
+                  ? "Recorded in the outbox — no email transport is configured."
+                  : "Sent"),
+            );
           })
         }
       >
         {pending ? "Sending…" : "Retry"}
       </button>
-      {note && <p className="stamp mt-0.5">{note}</p>}
+      {note && <p className="stamp mt-0.5 max-w-64 whitespace-normal">{note}</p>}
     </div>
   );
 }

@@ -50,6 +50,7 @@ export type AppointmentMinAggregateOutputType = {
   status: string | null
   location: string | null
   notes: string | null
+  timeZone: string | null
   contactName: string | null
   contactEmail: string | null
   contactPhone: string | null
@@ -72,6 +73,7 @@ export type AppointmentMaxAggregateOutputType = {
   status: string | null
   location: string | null
   notes: string | null
+  timeZone: string | null
   contactName: string | null
   contactEmail: string | null
   contactPhone: string | null
@@ -94,6 +96,7 @@ export type AppointmentCountAggregateOutputType = {
   status: number
   location: number
   notes: number
+  timeZone: number
   contactName: number
   contactEmail: number
   contactPhone: number
@@ -126,6 +129,7 @@ export type AppointmentMinAggregateInputType = {
   status?: true
   location?: true
   notes?: true
+  timeZone?: true
   contactName?: true
   contactEmail?: true
   contactPhone?: true
@@ -148,6 +152,7 @@ export type AppointmentMaxAggregateInputType = {
   status?: true
   location?: true
   notes?: true
+  timeZone?: true
   contactName?: true
   contactEmail?: true
   contactPhone?: true
@@ -170,6 +175,7 @@ export type AppointmentCountAggregateInputType = {
   status?: true
   location?: true
   notes?: true
+  timeZone?: true
   contactName?: true
   contactEmail?: true
   contactPhone?: true
@@ -279,6 +285,7 @@ export type AppointmentGroupByOutputType = {
   status: string
   location: string
   notes: string
+  timeZone: string
   contactName: string
   contactEmail: string
   contactPhone: string
@@ -324,6 +331,7 @@ export type AppointmentWhereInput = {
   status?: Prisma.StringFilter<"Appointment"> | string
   location?: Prisma.StringFilter<"Appointment"> | string
   notes?: Prisma.StringFilter<"Appointment"> | string
+  timeZone?: Prisma.StringFilter<"Appointment"> | string
   contactName?: Prisma.StringFilter<"Appointment"> | string
   contactEmail?: Prisma.StringFilter<"Appointment"> | string
   contactPhone?: Prisma.StringFilter<"Appointment"> | string
@@ -350,6 +358,7 @@ export type AppointmentOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
@@ -380,6 +389,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Appointment"> | string
   location?: Prisma.StringFilter<"Appointment"> | string
   notes?: Prisma.StringFilter<"Appointment"> | string
+  timeZone?: Prisma.StringFilter<"Appointment"> | string
   contactName?: Prisma.StringFilter<"Appointment"> | string
   contactEmail?: Prisma.StringFilter<"Appointment"> | string
   contactPhone?: Prisma.StringFilter<"Appointment"> | string
@@ -405,6 +415,7 @@ export type AppointmentOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
@@ -435,6 +446,7 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   location?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   notes?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
+  timeZone?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   contactName?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   contactEmail?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   contactPhone?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
@@ -453,6 +465,7 @@ export type AppointmentCreateInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -479,6 +492,7 @@ export type AppointmentUncheckedCreateInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -497,6 +511,7 @@ export type AppointmentUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -523,6 +538,7 @@ export type AppointmentUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -545,6 +561,7 @@ export type AppointmentCreateManyInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -563,6 +580,7 @@ export type AppointmentUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -585,6 +603,7 @@ export type AppointmentUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -617,6 +636,7 @@ export type AppointmentCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
@@ -643,6 +663,7 @@ export type AppointmentMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
@@ -665,6 +686,7 @@ export type AppointmentMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   location?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
@@ -855,6 +877,7 @@ export type AppointmentCreateWithoutOwnerInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -879,6 +902,7 @@ export type AppointmentUncheckedCreateWithoutOwnerInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -929,6 +953,7 @@ export type AppointmentScalarWhereInput = {
   status?: Prisma.StringFilter<"Appointment"> | string
   location?: Prisma.StringFilter<"Appointment"> | string
   notes?: Prisma.StringFilter<"Appointment"> | string
+  timeZone?: Prisma.StringFilter<"Appointment"> | string
   contactName?: Prisma.StringFilter<"Appointment"> | string
   contactEmail?: Prisma.StringFilter<"Appointment"> | string
   contactPhone?: Prisma.StringFilter<"Appointment"> | string
@@ -947,6 +972,7 @@ export type AppointmentCreateWithoutOrganizationInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -971,6 +997,7 @@ export type AppointmentUncheckedCreateWithoutOrganizationInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1014,6 +1041,7 @@ export type AppointmentCreateWithoutCycleInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1038,6 +1066,7 @@ export type AppointmentUncheckedCreateWithoutCycleInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1081,6 +1110,7 @@ export type AppointmentCreateWithoutLinkInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1105,6 +1135,7 @@ export type AppointmentUncheckedCreateWithoutLinkInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1151,6 +1182,7 @@ export type AppointmentCreateManyOwnerInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1169,6 +1201,7 @@ export type AppointmentUpdateWithoutOwnerInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1193,6 +1226,7 @@ export type AppointmentUncheckedUpdateWithoutOwnerInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1214,6 +1248,7 @@ export type AppointmentUncheckedUpdateManyWithoutOwnerInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1235,6 +1270,7 @@ export type AppointmentCreateManyOrganizationInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1253,6 +1289,7 @@ export type AppointmentUpdateWithoutOrganizationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1277,6 +1314,7 @@ export type AppointmentUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1298,6 +1336,7 @@ export type AppointmentUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1319,6 +1358,7 @@ export type AppointmentCreateManyCycleInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1337,6 +1377,7 @@ export type AppointmentUpdateWithoutCycleInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1361,6 +1402,7 @@ export type AppointmentUncheckedUpdateWithoutCycleInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1382,6 +1424,7 @@ export type AppointmentUncheckedUpdateManyWithoutCycleInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1403,6 +1446,7 @@ export type AppointmentCreateManyLinkInput = {
   status?: string
   location?: string
   notes?: string
+  timeZone?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -1421,6 +1465,7 @@ export type AppointmentUpdateWithoutLinkInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1445,6 +1490,7 @@ export type AppointmentUncheckedUpdateWithoutLinkInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1466,6 +1512,7 @@ export type AppointmentUncheckedUpdateManyWithoutLinkInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1490,6 +1537,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   location?: boolean
   notes?: boolean
+  timeZone?: boolean
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
@@ -1516,6 +1564,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   location?: boolean
   notes?: boolean
+  timeZone?: boolean
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
@@ -1542,6 +1591,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   location?: boolean
   notes?: boolean
+  timeZone?: boolean
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
@@ -1568,6 +1618,7 @@ export type AppointmentSelectScalar = {
   status?: boolean
   location?: boolean
   notes?: boolean
+  timeZone?: boolean
   contactName?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
@@ -1577,7 +1628,7 @@ export type AppointmentSelectScalar = {
   createdAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "cycleId" | "ownerId" | "bookingLinkId" | "kind" | "title" | "start" | "durationMins" | "status" | "location" | "notes" | "contactName" | "contactEmail" | "contactPhone" | "token" | "cancelledAt" | "cancelReason" | "createdAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "cycleId" | "ownerId" | "bookingLinkId" | "kind" | "title" | "start" | "durationMins" | "status" | "location" | "notes" | "timeZone" | "contactName" | "contactEmail" | "contactPhone" | "token" | "cancelledAt" | "cancelReason" | "createdAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
@@ -1624,6 +1675,11 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     status: string
     location: string
     notes: string
+    /**
+     * The zone the booker was reading when they agreed to this time. Their
+     * confirmation is written in it, because "10:00" has to mean their 10:00.
+     */
+    timeZone: string
     /**
      * Who booked. Plain columns, not a User relation: a prospect booking through
      * a public link has no account, and the certification body still has to be
@@ -2080,6 +2136,7 @@ export interface AppointmentFieldRefs {
   readonly status: Prisma.FieldRef<"Appointment", 'String'>
   readonly location: Prisma.FieldRef<"Appointment", 'String'>
   readonly notes: Prisma.FieldRef<"Appointment", 'String'>
+  readonly timeZone: Prisma.FieldRef<"Appointment", 'String'>
   readonly contactName: Prisma.FieldRef<"Appointment", 'String'>
   readonly contactEmail: Prisma.FieldRef<"Appointment", 'String'>
   readonly contactPhone: Prisma.FieldRef<"Appointment", 'String'>

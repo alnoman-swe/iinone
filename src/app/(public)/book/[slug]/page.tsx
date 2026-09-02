@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { offeredDays, zoneNote } from "@/lib/booking-server";
+import { offeredSlots } from "@/lib/booking-server";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { Callout } from "@/components/ui";
@@ -29,7 +29,7 @@ export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
       </div>
     );
 
-  const days = await offeredDays(link);
+  const { slots, zone } = await offeredSlots(link);
 
   return (
     <div className="space-y-6">
@@ -37,8 +37,9 @@ export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
         <p className="eyebrow">Book with us</p>
         <h1 className="page-title mt-2">{link.name}</h1>
         <p className="mt-2.5 text-sm leading-relaxed text-muted">
-          Choose a time that suits you. You will get a confirmation by email with a link to move or
-          cancel it — no account, no password.
+          Choose a time that suits you — the times below are shown in your own timezone, and you can
+          change it if we have guessed wrong. You will get a confirmation by email with a link to
+          move or cancel it: no account, no password.
         </p>
       </header>
 
@@ -52,8 +53,8 @@ export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
           location: link.location,
           kindLabel: APPOINTMENT_KINDS[link.kind as keyof typeof APPOINTMENT_KINDS] ?? "Appointment",
         }}
-        days={days}
-        zoneNote={zoneNote()}
+        slots={slots}
+        bodyZone={zone}
       />
     </div>
   );

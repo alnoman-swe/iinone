@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
-import { diaryLabels } from "@/lib/booking-server";
+import { diaryLabels, editValues, tomorrowIn } from "@/lib/booking-server";
+import { displayZone } from "@/lib/timezone-server";
+import { dayKeyIn } from "@/lib/timezone";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
 
@@ -29,8 +31,10 @@ export default async function ClientAppointments({
   ]);
 
   const now = new Date();
+  const zone = await displayZone();
   const rows: DiaryRow[] = appointments.map((a) => ({
-    ...diaryLabels(a.start, now),
+    ...diaryLabels(a.start, now, zone),
+    ...editValues(a.start, zone),
     id: a.id,
     kind: a.kind,
     title: a.title,
@@ -64,6 +68,8 @@ export default async function ClientAppointments({
           cycles={cycles.map((c) => ({ id: c.id, name: c.reference, organizationId: c.organizationId }))}
           owners={owners}
           defaultOrganizationId={id}
+          defaultDate={tomorrowIn(zone, now)}
+          zone={zone}
         />
       </div>
 
@@ -71,7 +77,8 @@ export default async function ClientAppointments({
         rows={rows}
         owners={owners}
         now={now}
-        todayKey={now.toDateString()}
+        todayKey={dayKeyIn(zone, now)}
+        zone={zone}
         showClient={false}
       />
     </div>

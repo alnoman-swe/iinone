@@ -12,6 +12,8 @@ import { refreshCycle } from "@/lib/refresh";
 import { mintToken } from "@/lib/payments/provider";
 import { createLead, findOrganizationByEmail } from "@/lib/lead-server";
 import { appointmentUrl } from "@/lib/routes";
+import { dateTimeIn, instantOf, isValidZone, safeZone, zoneOffsetLabel } from "@/lib/timezone";
+import { bodyZone, displayZone, linkZone } from "@/lib/timezone-server";
 import { isOffered, linkSlug, minutesOf, normaliseWindows, type Busy } from "@/lib/booking";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { renderAppointmentEmail } from "@/lib/email/render";
@@ -60,6 +62,10 @@ async function confirmByEmail(appointmentId: string, cancelled = false) {
   const to = appt.contactEmail || appt.organization?.contactEmail || "";
   if (!to) return;
 
+  // Their clock, not ours: a client in Lagos who booked "14:00" must not be
+  // sent a confirmation saying 19:00 because that is what the office reads.
+  const zone = safeZone(appt.timeZone, await bodyZone());
+
   await sendEmail({
     to,
     kind: "APPOINTMENT",
@@ -67,14 +73,8 @@ async function confirmByEmail(appointmentId: string, cancelled = false) {
       {
         title: appt.title,
         kindLabel: APPOINTMENT_KINDS[appt.kind as keyof typeof APPOINTMENT_KINDS] ?? "Appointment",
-        when: appt.start.toLocaleString("en-GB", {
-          weekday: "long",
-          day: "2-digit",
-          month: "long",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }),
+        when: `${dateTimeIn(zone, appt.start)} (${zoneOffsetLabel(zone, appt.start)})`,
+        zone: zone.replace(/_/g, " "),
         durationMins: appt.durationMins,
         location: appt.location,
         withWhom: appt.owner?.name ?? "",
@@ -88,15 +88,22 @@ async function confirmByEmail(appointmentId: string, cancelled = false) {
 
 // ============================================================ staff: the diary
 
-const apptFields = (formData: FormData) => {
-  const date = String(formData.get("date") ?? "");
-  const time = String(formData.get("time") ?? "09:00");
-  const minutes = minutesOf(time) ?? 540;
+/**
+ * A date and a time typed into a form are a *wall clock* reading, and they are
+ * read in the clock of whoever typed them. Turning them into an instant with
+ * `new Date("2026-09-20T14:30")` would use the server's zone instead — which is
+ * how a meeting booked at half two in Dhaka lands at half two in Frankfurt.
+ */
+async function apptFields(formData: FormData) {
+  const zone = await displayZone();
+  const [y, m, d] = String(formData.get("date") ?? "").split("-").map(Number);
+  const minutes = minutesOf(String(formData.get("time") ?? "09:00")) ?? 540;
+  const valid = Number.isInteger(y) && Number.isInteger(m) && Number.isInteger(d);
 
   return {
     kind: String(formData.get("kind") ?? "MEETING"),
     title: String(formData.get("title") ?? "").trim(),
-    start: new Date(`${date}T${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`),
+    start: valid ? instantOf(zone, y, m, d, minutes) : new Date(NaN),
     durationMins: Math.max(5, Number(formData.get("durationMins") ?? 30)),
     location: String(formData.get("location") ?? ""),
     notes: String(formData.get("notes") ?? ""),
@@ -104,12 +111,13 @@ const apptFields = (formData: FormData) => {
     contactEmail: String(formData.get("contactEmail") ?? ""),
     contactPhone: String(formData.get("contactPhone") ?? ""),
     ownerId: String(formData.get("ownerId") ?? "") || null,
+    timeZone: zone,
   };
-};
+}
 
 export async function createAppointment(_prev: unknown, formData: FormData): Promise<ActionResult> {
   await requireStaff();
-  const fields = apptFields(formData);
+  const fields = await apptFields(formData);
   if (Number.isNaN(fields.start.getTime())) return { error: "Pick a date and time." };
 
   const organizationId = String(formData.get("organizationId") ?? "") || null;
@@ -133,7 +141,7 @@ export async function createAppointment(_prev: unknown, formData: FormData): Pro
 
 export async function updateAppointment(id: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
   await requireStaff();
-  const fields = apptFields(formData);
+  const fields = await apptFields(formData);
   if (Number.isNaN(fields.start.getTime())) return { error: "Pick a date and time." };
 
   const appt = await prisma.appointment.update({ where: { id }, data: fields });
@@ -189,6 +197,12 @@ function linkFields(formData: FormData) {
     noticeHours: Math.max(0, Number(formData.get("noticeHours") ?? 24)),
     horizonDays: Math.min(120, Math.max(1, Number(formData.get("horizonDays") ?? 21))),
     location: String(formData.get("location") ?? ""),
+    // Blank inherits the body's. A zone we do not recognise would silently make
+    // every office hour on the public page mean UTC, so it is refused.
+    timeZone: (() => {
+      const zone = String(formData.get("timeZone") ?? "").trim();
+      return !zone || isValidZone(zone) ? zone : "";
+    })(),
     createsLead: formData.get("createsLead") === "on",
     active: formData.get("active") === "on",
   };
@@ -272,8 +286,11 @@ export async function bookSlot(slug: string, _prev: unknown, formData: FormData)
   if (!name || !email.includes("@")) return { error: "We need a name and an email address." };
 
   // The offer is recomputed here rather than read from the form: between the
-  // page rendering and this POST, somebody else may have taken the slot.
-  if (!isOffered(link, start, { busy: await busyFor(link) }))
+  // page rendering and this POST, somebody else may have taken the slot. The
+  // link's own zone is resolved server-side too — a posted zone decides how the
+  // booker is *written to*, never which instants they are allowed to take.
+  const zone = await linkZone(link);
+  if (!isOffered({ ...link, timeZone: zone }, start, { busy: await busyFor(link) }))
     return { error: "That time is not available. Please choose another." };
 
   const clash = await prisma.appointment.findFirst({
@@ -329,6 +346,7 @@ export async function bookSlot(slug: string, _prev: unknown, formData: FormData)
       contactName: name,
       contactEmail: email,
       contactPhone: clean(formData, "contactPhone", 40),
+      timeZone: safeZone(clean(formData, "timeZone", 64), zone),
       token: await mintToken(),
     },
   });

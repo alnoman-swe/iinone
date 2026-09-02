@@ -9,6 +9,8 @@ export type Actor = {
   roles: Role[];
   /** Set for CLIENT users. Every portal query is scoped to it. */
   organizationId: string | null;
+  /** IANA zone this person reads times in. Blank inherits the body's. */
+  timeZone: string;
 };
 
 /**
@@ -28,6 +30,7 @@ export async function currentActor(): Promise<Actor> {
     email: user.email,
     roles: parseRoles(user.roles),
     organizationId: user.organizationId,
+    timeZone: user.timeZone,
   };
 }
 

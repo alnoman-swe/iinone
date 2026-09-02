@@ -19,6 +19,13 @@ model User {
   roles String
   /// Set for CLIENT users. Scopes every portal query to this organization.
   organizationId String?
+  /// IANA zone this person reads times in. Blank inherits the body's, which is
+  /// right for everyone in the office and wrong for an auditor who has moved.
+  timeZone       String  @default("")
+  /// When this person last opened the activity feed. Unread is derived from it
+  /// rather than stored: a Notification row per user per event would buy
+  /// per-item read state that nothing in this product needs.
+  activitySeenAt DateTime?
 
   ownedCycles  CertificationCycle[] @relation("CycleOwner")
   teamRoles    AuditTeamMember[]
@@ -521,6 +528,11 @@ model CertificationBody {
   accreditationNo   String @default("")
   logoUrl           String @default("")
 
+  /// The body's own clock: an IANA zone. Office hours, the diary and every
+  /// appointment are read in it unless something more specific applies, so it
+  /// is the one place an international deployment has to be told where it is.
+  timeZone          String @default("UTC")
+
   /// Billing. The source of truth for the invoice issuer block, and for the
   /// payment terms and reminder offsets that invoice.ts and dunning.ts export
   /// only as fallback defaults.
@@ -603,6 +615,9 @@ model BookingLink {
   horizonDays  Int @default(21)
   /// Where it happens: a room, an address, or a meeting URL.
   location String @default("")
+  /// Zone these office hours are kept in. Blank means the body's own — right
+  /// until a body runs a second office somewhere else.
+  timeZone String @default("")
   /// A stranger booking a discovery call is a lead. Off for links only ever
   /// shared with existing clients.
   createsLead Boolean @default(true)
@@ -633,6 +648,9 @@ model Appointment {
   status       String   @default("CONFIRMED")
   location     String   @default("")
   notes        String   @default("")
+  /// The zone the booker was reading when they agreed to this time. Their
+  /// confirmation is written in it, because "10:00" has to mean their 10:00.
+  timeZone     String   @default("")
 
   /// Who booked. Plain columns, not a User relation: a prospect booking through
   /// a public link has no account, and the certification body still has to be

@@ -3,6 +3,8 @@ import { currentActor } from "@/lib/session";
 import { canEditSettings } from "@/lib/settings-access";
 import { saveIdentity } from "@/app/settings-actions";
 import { Area, Group, SaveBar, Text } from "@/components/SettingsUI";
+import { ZoneSelect } from "@/components/ZoneSelect";
+import { zoneLabel } from "@/lib/timezone";
 import { Callout } from "@/components/ui";
 
 export default async function BodyPage() {
@@ -49,6 +51,16 @@ export default async function BodyPage() {
           <Text name="website" label="Website" type="url" defaultValue={body.website} placeholder="https://" />
           <Text name="email" label="General email" type="email" defaultValue={body.email} />
           <Text name="phone" label="Telephone" defaultValue={body.phone} />
+        </Group>
+
+        <Group
+          title="Where you operate"
+          hint="The body's own clock. Office hours on a booking page, every appointment in the diary and the times printed in a client's confirmation are all read in it, so this is the one setting an office outside UTC has to get right."
+        >
+          <ZoneSelect
+            value={body.timeZone}
+            help={`Currently ${zoneLabel(body.timeZone)}. Staff who sit elsewhere can override it on their own record.`}
+          />
         </Group>
 
         <Group title="Registration" hint="Shown on invoices where the jurisdiction requires it.">

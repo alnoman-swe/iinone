@@ -268,6 +268,86 @@ table.data th {
   border-radius: var(--radius-sm);
 }
 
+/*
+  ============================================================================
+  Scrolling
+  ============================================================================
+  One rail everywhere: a thin ink bar, inset off the edge, that darkens on
+  hover. Standard `scrollbar-*` first — Chrome 121+, Safari 18.2+ and Firefox
+  honour it and ignore the ::-webkit- rules, which are the same bar drawn for
+  older engines.
+*/
+
+html {
+  /* Reserve the gutter so a page that grows a scrollbar does not jump. Nil
+     where the platform draws overlay bars. */
+  scrollbar-gutter: stable;
+  /* The compact spine is sticky over the top on narrow screens; anchors and
+     scrollIntoView must clear it. */
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  .overflow-auto,
+  .overflow-x-auto,
+  .overflow-y-auto {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A scroll box keeps its wheel to itself — hitting its end must not start
+   scrolling the page behind it, or trigger a back-swipe off a wide table. */
+.overflow-auto,
+.overflow-x-auto,
+.overflow-y-auto {
+  overscroll-behavior: contain;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-on-surface) 22%, transparent)
+    transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  /* Transparent border + content-box clip is what insets the bar. */
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-on-surface) 22%, transparent);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--color-on-surface) 40%, transparent);
+  background-clip: content-box;
+}
+
+/* The same rail inverted wherever it runs down the dark spine. */
+.bg-spine {
+  scrollbar-color: color-mix(in oklab, var(--color-spine-ink) 26%, transparent)
+    transparent;
+}
+.bg-spine::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--color-spine-ink) 26%, transparent);
+  background-clip: content-box;
+}
+.bg-spine::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--color-spine-ink) 45%, transparent);
+  background-clip: content-box;
+}
+
+
 @layer components {
   /* ==========================================================================
      Surfaces
@@ -628,16 +708,39 @@ table.data th {
      COLUMN and never to the card — a card only earns colour when something
      has gone wrong with it.
   */
+  /*
+    The rail bleeds to the page edge, so the column sitting at the cut has to
+    read as "there is more board", not as a column with its side sheared off.
+    The mask softens whichever edge you can still scroll toward — see the
+    scroll timeline at the end of this file — and scroll-padding lands each
+    snapped column on the page gutter rather than flush against the cut.
+  */
+  .board-rail {
+    --edge-l: 0rem;
+    --edge-r: 0rem;
+    scroll-padding-inline: 1.5rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--edge-l),
+      #000 calc(100% - var(--edge-r)),
+      transparent 100%
+    );
+  }
+
   .lane {
-    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 10%), var(--color-surface));
+    /* Every column keeps a floor of colour, so no head reads as unpainted;
+       confidence only decides how much deeper than that floor it goes. The
+       ceiling stays low — this is a tint, never a fill. */
+    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 5% + 6%), var(--color-surface));
     --edge: color-mix(
       in oklab,
-      var(--pen) calc(var(--conf) * 28% + 6%),
+      var(--pen) calc(var(--conf) * 16% + 14%),
       var(--color-outline-variant)
     );
     /* The column never reaches white — cards are white, and must stay legible
        against the full depth of the column they sit in. */
-    --floor: color-mix(in oklab, var(--pen) 4%, var(--color-charcoal-25));
+    --floor: color-mix(in oklab, var(--pen) 3%, var(--color-charcoal-25));
 
     display: flex;
     flex-direction: column;
@@ -697,30 +800,10 @@ table.data th {
     gap: 0.5rem;
     padding: 0.8125rem 0.9375rem;
     border-bottom: 1px solid var(--edge);
-    background: color-mix(in oklab, var(--wash) 88%, transparent);
-    backdrop-filter: blur(8px);
-    isolation: isolate;
-  }
-
-  /*
-    The funnel, drawn by the board itself. Each head carries a bar as wide as
-    that column's share of the fullest column's value, so reading across the
-    tops shows where the money actually sits — which is never the same shape
-    as where the leads sit. Negative z-index puts it over the head's own
-    background but under its text; `isolation` keeps it out of the lane.
-  */
-  .lane-head::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: -1;
-    width: calc(var(--share, 0) * 100%);
-    background: linear-gradient(
-      to right,
-      color-mix(in oklab, var(--pen) 20%, transparent),
-      color-mix(in oklab, var(--pen) 5%, transparent)
-    );
-    transition: width 400ms var(--ease-standard);
+    /* Flat and full width. A head that is tinted across only part of itself
+       reads as a rendering fault, not as data — the money figure on the right
+       already says how full the column is. */
+    background: var(--wash);
   }
 
   /* What is overdue in this column, on the head, so scrolling cannot hide it. */
@@ -1569,5 +1652,46 @@ table.data th {
   .site-stage {
     --lit: 1;
     animation: none;
+  }
+}
+
+
+/*
+  Registered so the rail's mask can be driven by the rail's own scroll offset:
+  no fade at either end you have actually reached, a fade on the end you have
+  not. Unregistered lengths cannot be animated, and a browser without scroll
+  timelines simply keeps the base values — no fade, which is where we started.
+*/
+@property --edge-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0rem;
+}
+@property --edge-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0rem;
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes board-edges {
+    0% {
+      --edge-l: 0rem;
+      --edge-r: 3rem;
+    }
+    3%, 97% {
+      --edge-l: 3rem;
+      --edge-r: 3rem;
+    }
+    100% {
+      --edge-l: 3rem;
+      --edge-r: 0rem;
+    }
+  }
+  /* An unscrollable rail leaves the timeline inactive, so a board that fits
+     never fades at all. */
+  .board-rail {
+    animation: board-edges linear both;
+    animation-timeline: scroll(self inline);
   }
 }

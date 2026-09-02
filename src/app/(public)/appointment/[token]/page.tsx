@@ -4,7 +4,10 @@ import { CalendarCheck2, Clock, MapPin, User } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { cancelBooking } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
-import { Callout, fmtDateTime } from "@/components/ui";
+import { LocalTime } from "@/components/LocalTime";
+import { bodyZone } from "@/lib/timezone-server";
+import { dateTimeIn, safeZone } from "@/lib/timezone";
+import { Callout } from "@/components/ui";
 
 /**
  * A booker's own handle on one meeting.
@@ -38,6 +41,9 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
     await cancelBooking(token, null, formData);
   }
 
+  // The clock they booked in, falling back to ours if it was booked by hand.
+  const zone = safeZone(appt.timeZone, await bodyZone());
+
   const cancelled = appt.status === "CANCELLED";
   const past = appt.start < new Date();
   const kind = APPOINTMENT_KINDS[appt.kind as keyof typeof APPOINTMENT_KINDS] ?? "Appointment";
@@ -67,7 +73,11 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
             <Clock size={15} className="mt-0.5 shrink-0 text-faint" aria-hidden />
             <div>
               <div className={cancelled ? "text-muted line-through" : "font-semibold"}>
-                {fmtDateTime(appt.start)}
+                <LocalTime
+                  iso={appt.start.toISOString()}
+                  zone={zone}
+                  fallback={dateTimeIn(zone, appt.start)}
+                />
               </div>
               <div className="stamp">{appt.durationMins} minutes</div>
             </div>

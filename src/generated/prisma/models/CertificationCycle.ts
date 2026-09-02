@@ -830,10 +830,6 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type CertificationCycleCreateNestedManyWithoutStageInput = {
   create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutStageInput, Prisma.CertificationCycleUncheckedCreateWithoutStageInput> | Prisma.CertificationCycleCreateWithoutStageInput[] | Prisma.CertificationCycleUncheckedCreateWithoutStageInput[]
   connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutStageInput | Prisma.CertificationCycleCreateOrConnectWithoutStageInput[]

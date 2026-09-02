@@ -291,7 +291,7 @@ export default async function InvoicePage({
                     <td className="text-muted">{e.to}</td>
                     <td>
                       <Tag pen={STATUS_PEN[e.status] ?? "muted"}>{e.status}</Tag>
-                      {e.error && <p className="stamp mt-0.5">{e.error}</p>}
+                      {e.error && <p className="stamp mt-0.5 whitespace-normal">{e.error}</p>}
                     </td>
                   </tr>
                 ))}

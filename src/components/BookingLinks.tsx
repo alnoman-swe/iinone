@@ -6,6 +6,7 @@ import { Link2, Plus, Power, Trash2, X } from "lucide-react";
 import { deleteBookingLink, saveBookingLink, toggleBookingLink } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@/lib/booking";
+import { zoneOffsetLabel, zoneOptions } from "@/lib/timezone";
 import { CopyLink } from "@/components/CopyLink";
 import type { ActionResult } from "@/lib/action-result";
 import { Callout, Empty, Tag } from "@/components/ui";
@@ -23,6 +24,7 @@ export type LinkRow = {
   noticeHours: number;
   horizonDays: number;
   location: string;
+  timeZone: string;
   createsLead: boolean;
   active: boolean;
   booked: number;
@@ -44,9 +46,12 @@ const BLANK: Window[] = [
 export function BookingLinks({
   links,
   owners,
+  bodyZone,
 }: {
   links: LinkRow[];
   owners: { id: string; name: string }[];
+  /** What a link's blank zone inherits, so the editor can name it. */
+  bodyZone: string;
 }) {
   const [editing, setEditing] = useState<LinkRow | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +92,12 @@ export function BookingLinks({
                       {l.ownerName ? ` · ${l.ownerName}` : " · anyone"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-muted">{describeWindows(parseWindows(l.availability))}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    {describeWindows(parseWindows(l.availability))}
+                    <span className="ml-1.5 text-faint">
+                      {(l.timeZone || bodyZone).replace(/_/g, " ")}
+                    </span>
+                  </p>
                   <p className="stamp mt-1">
                     {l.booked} booked · {l.noticeHours}h notice · {l.horizonDays} days ahead
                     {l.createsLead ? " · opens a lead" : ""}
@@ -135,6 +145,7 @@ export function BookingLinks({
         <LinkEditor
           link={editing === "new" ? null : editing}
           owners={owners}
+          bodyZone={bodyZone}
           onClose={() => setEditing(null)}
         />
       )}
@@ -145,10 +156,12 @@ export function BookingLinks({
 function LinkEditor({
   link,
   owners,
+  bodyZone,
   onClose,
 }: {
   link: LinkRow | null;
   owners: { id: string; name: string }[];
+  bodyZone: string;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -293,8 +306,33 @@ function LinkEditor({
             <legend className="eyebrow px-1">Hours you will take bookings</legend>
             <p className="help mb-3">
               A weekly pattern, not a calendar. Slots are cut from these windows and anything already
-              booked disappears from them.
+              booked disappears from them. Whoever books sees these hours converted into their own
+              timezone.
             </p>
+
+            <div className="mb-4">
+              <label className="label" htmlFor="timeZone">
+                These hours are kept in
+              </label>
+              <select
+                id="timeZone"
+                name="timeZone"
+                className="input input-dense"
+                defaultValue={link?.timeZone ?? ""}
+              >
+                <option value="">
+                  {`The certification body's timezone — ${bodyZone.replace(/_/g, " ")}`}
+                </option>
+                {zoneOptions().map((z) => (
+                  <option key={z} value={z}>
+                    {`${z.replace(/_/g, " ")} (${zoneOffsetLabel(z)})`}
+                  </option>
+                ))}
+              </select>
+              <p className="help mt-1">
+                Set this only for a link run out of another office.
+              </p>
+            </div>
 
             <div className="space-y-2">
               {windows.map((w, i) => (

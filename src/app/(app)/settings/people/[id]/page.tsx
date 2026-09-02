@@ -11,6 +11,7 @@ import {
   updateUser,
 } from "@/app/settings-actions";
 import { Area, Text } from "@/components/SettingsUI";
+import { ZoneSelect } from "@/components/ZoneSelect";
 import { Breadcrumb, Callout, Empty, fmtDate, Tag } from "@/components/ui";
 
 const REASONS = {
@@ -58,6 +59,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Text name="name" label="Full name" defaultValue={user.name} required />
             <Text name="email" label="Email address" type="email" defaultValue={user.email} required />
+            <ZoneSelect
+              value={user.timeZone}
+              label="Timezone"
+              inherit="Same as the certification body"
+              help="What this person's diary reads in. Set it for anyone who does not sit in the head office."
+            />
           </div>
 
           <fieldset>

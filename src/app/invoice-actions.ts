@@ -478,7 +478,9 @@ export async function resendEmail(emailId: string) {
     message: { subject: original.subject, bodyHtml: original.bodyHtml },
   });
   refresh();
-  return result.status === "FAILED" ? { error: result.error ?? "Send failed." } : { ok: true };
+  return result.status === "FAILED"
+    ? { error: result.error ?? "Send failed." }
+    : { ok: true, status: result.status };
 }
 
 // ------------------------------------------------------------------- dunning

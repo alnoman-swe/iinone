@@ -67,6 +67,7 @@ export type CertificationBodyMinAggregateOutputType = {
   accreditationBody: string | null
   accreditationNo: string | null
   logoUrl: string | null
+  timeZone: string | null
   baseCurrency: string | null
   invoicePrefix: string | null
   paymentTermsDays: number | null
@@ -97,6 +98,7 @@ export type CertificationBodyMaxAggregateOutputType = {
   accreditationBody: string | null
   accreditationNo: string | null
   logoUrl: string | null
+  timeZone: string | null
   baseCurrency: string | null
   invoicePrefix: string | null
   paymentTermsDays: number | null
@@ -127,6 +129,7 @@ export type CertificationBodyCountAggregateOutputType = {
   accreditationBody: number
   accreditationNo: number
   logoUrl: number
+  timeZone: number
   baseCurrency: number
   invoicePrefix: number
   paymentTermsDays: number
@@ -183,6 +186,7 @@ export type CertificationBodyMinAggregateInputType = {
   accreditationBody?: true
   accreditationNo?: true
   logoUrl?: true
+  timeZone?: true
   baseCurrency?: true
   invoicePrefix?: true
   paymentTermsDays?: true
@@ -213,6 +217,7 @@ export type CertificationBodyMaxAggregateInputType = {
   accreditationBody?: true
   accreditationNo?: true
   logoUrl?: true
+  timeZone?: true
   baseCurrency?: true
   invoicePrefix?: true
   paymentTermsDays?: true
@@ -243,6 +248,7 @@ export type CertificationBodyCountAggregateInputType = {
   accreditationBody?: true
   accreditationNo?: true
   logoUrl?: true
+  timeZone?: true
   baseCurrency?: true
   invoicePrefix?: true
   paymentTermsDays?: true
@@ -360,6 +366,7 @@ export type CertificationBodyGroupByOutputType = {
   accreditationBody: string
   accreditationNo: string
   logoUrl: string
+  timeZone: string
   baseCurrency: string
   invoicePrefix: string
   paymentTermsDays: number
@@ -413,6 +420,7 @@ export type CertificationBodyWhereInput = {
   accreditationBody?: Prisma.StringFilter<"CertificationBody"> | string
   accreditationNo?: Prisma.StringFilter<"CertificationBody"> | string
   logoUrl?: Prisma.StringFilter<"CertificationBody"> | string
+  timeZone?: Prisma.StringFilter<"CertificationBody"> | string
   baseCurrency?: Prisma.StringFilter<"CertificationBody"> | string
   invoicePrefix?: Prisma.StringFilter<"CertificationBody"> | string
   paymentTermsDays?: Prisma.IntFilter<"CertificationBody"> | number
@@ -443,6 +451,7 @@ export type CertificationBodyOrderByWithRelationInput = {
   accreditationBody?: Prisma.SortOrder
   accreditationNo?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   baseCurrency?: Prisma.SortOrder
   invoicePrefix?: Prisma.SortOrder
   paymentTermsDays?: Prisma.SortOrder
@@ -476,6 +485,7 @@ export type CertificationBodyWhereUniqueInput = Prisma.AtLeast<{
   accreditationBody?: Prisma.StringFilter<"CertificationBody"> | string
   accreditationNo?: Prisma.StringFilter<"CertificationBody"> | string
   logoUrl?: Prisma.StringFilter<"CertificationBody"> | string
+  timeZone?: Prisma.StringFilter<"CertificationBody"> | string
   baseCurrency?: Prisma.StringFilter<"CertificationBody"> | string
   invoicePrefix?: Prisma.StringFilter<"CertificationBody"> | string
   paymentTermsDays?: Prisma.IntFilter<"CertificationBody"> | number
@@ -506,6 +516,7 @@ export type CertificationBodyOrderByWithAggregationInput = {
   accreditationBody?: Prisma.SortOrder
   accreditationNo?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   baseCurrency?: Prisma.SortOrder
   invoicePrefix?: Prisma.SortOrder
   paymentTermsDays?: Prisma.SortOrder
@@ -544,6 +555,7 @@ export type CertificationBodyScalarWhereWithAggregatesInput = {
   accreditationBody?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   accreditationNo?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   logoUrl?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
+  timeZone?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   baseCurrency?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   invoicePrefix?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   paymentTermsDays?: Prisma.IntWithAggregatesFilter<"CertificationBody"> | number
@@ -574,6 +586,7 @@ export type CertificationBodyCreateInput = {
   accreditationBody?: string
   accreditationNo?: string
   logoUrl?: string
+  timeZone?: string
   baseCurrency?: string
   invoicePrefix?: string
   paymentTermsDays?: number
@@ -604,6 +617,7 @@ export type CertificationBodyUncheckedCreateInput = {
   accreditationBody?: string
   accreditationNo?: string
   logoUrl?: string
+  timeZone?: string
   baseCurrency?: string
   invoicePrefix?: string
   paymentTermsDays?: number
@@ -634,6 +648,7 @@ export type CertificationBodyUpdateInput = {
   accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
   accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
   paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -664,6 +679,7 @@ export type CertificationBodyUncheckedUpdateInput = {
   accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
   accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
   paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -694,6 +710,7 @@ export type CertificationBodyCreateManyInput = {
   accreditationBody?: string
   accreditationNo?: string
   logoUrl?: string
+  timeZone?: string
   baseCurrency?: string
   invoicePrefix?: string
   paymentTermsDays?: number
@@ -724,6 +741,7 @@ export type CertificationBodyUpdateManyMutationInput = {
   accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
   accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
   paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -754,6 +772,7 @@ export type CertificationBodyUncheckedUpdateManyInput = {
   accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
   accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
   paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -784,6 +803,7 @@ export type CertificationBodyCountOrderByAggregateInput = {
   accreditationBody?: Prisma.SortOrder
   accreditationNo?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   baseCurrency?: Prisma.SortOrder
   invoicePrefix?: Prisma.SortOrder
   paymentTermsDays?: Prisma.SortOrder
@@ -826,6 +846,7 @@ export type CertificationBodyMaxOrderByAggregateInput = {
   accreditationBody?: Prisma.SortOrder
   accreditationNo?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   baseCurrency?: Prisma.SortOrder
   invoicePrefix?: Prisma.SortOrder
   paymentTermsDays?: Prisma.SortOrder
@@ -856,6 +877,7 @@ export type CertificationBodyMinOrderByAggregateInput = {
   accreditationBody?: Prisma.SortOrder
   accreditationNo?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   baseCurrency?: Prisma.SortOrder
   invoicePrefix?: Prisma.SortOrder
   paymentTermsDays?: Prisma.SortOrder
@@ -900,6 +922,7 @@ export type CertificationBodySelect<ExtArgs extends runtime.Types.Extensions.Int
   accreditationBody?: boolean
   accreditationNo?: boolean
   logoUrl?: boolean
+  timeZone?: boolean
   baseCurrency?: boolean
   invoicePrefix?: boolean
   paymentTermsDays?: boolean
@@ -930,6 +953,7 @@ export type CertificationBodySelectCreateManyAndReturn<ExtArgs extends runtime.T
   accreditationBody?: boolean
   accreditationNo?: boolean
   logoUrl?: boolean
+  timeZone?: boolean
   baseCurrency?: boolean
   invoicePrefix?: boolean
   paymentTermsDays?: boolean
@@ -960,6 +984,7 @@ export type CertificationBodySelectUpdateManyAndReturn<ExtArgs extends runtime.T
   accreditationBody?: boolean
   accreditationNo?: boolean
   logoUrl?: boolean
+  timeZone?: boolean
   baseCurrency?: boolean
   invoicePrefix?: boolean
   paymentTermsDays?: boolean
@@ -990,6 +1015,7 @@ export type CertificationBodySelectScalar = {
   accreditationBody?: boolean
   accreditationNo?: boolean
   logoUrl?: boolean
+  timeZone?: boolean
   baseCurrency?: boolean
   invoicePrefix?: boolean
   paymentTermsDays?: boolean
@@ -1006,7 +1032,7 @@ export type CertificationBodySelectScalar = {
   updatedAt?: boolean
 }
 
-export type CertificationBodyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "legalName" | "tradingName" | "address" | "country" | "website" | "email" | "phone" | "taxRegNo" | "companyRegNo" | "accreditationBody" | "accreditationNo" | "logoUrl" | "baseCurrency" | "invoicePrefix" | "paymentTermsDays" | "remitTo" | "dunningOffsets" | "dayRate" | "travelDayRate" | "travelDaysPerVisit" | "expensesPerVisit" | "annualFee" | "applicationFee" | "certificateFee" | "annualIncreasePercent" | "updatedAt", ExtArgs["result"]["certificationBody"]>
+export type CertificationBodyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "legalName" | "tradingName" | "address" | "country" | "website" | "email" | "phone" | "taxRegNo" | "companyRegNo" | "accreditationBody" | "accreditationNo" | "logoUrl" | "timeZone" | "baseCurrency" | "invoicePrefix" | "paymentTermsDays" | "remitTo" | "dunningOffsets" | "dayRate" | "travelDayRate" | "travelDaysPerVisit" | "expensesPerVisit" | "annualFee" | "applicationFee" | "certificateFee" | "annualIncreasePercent" | "updatedAt", ExtArgs["result"]["certificationBody"]>
 
 export type $CertificationBodyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CertificationBody"
@@ -1025,6 +1051,12 @@ export type $CertificationBodyPayload<ExtArgs extends runtime.Types.Extensions.I
     accreditationBody: string
     accreditationNo: string
     logoUrl: string
+    /**
+     * The body's own clock: an IANA zone. Office hours, the diary and every
+     * appointment are read in it unless something more specific applies, so it
+     * is the one place an international deployment has to be told where it is.
+     */
+    timeZone: string
     /**
      * Billing. The source of truth for the invoice issuer block, and for the
      * payment terms and reminder offsets that invoice.ts and dunning.ts export
@@ -1486,6 +1518,7 @@ export interface CertificationBodyFieldRefs {
   readonly accreditationBody: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly accreditationNo: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly logoUrl: Prisma.FieldRef<"CertificationBody", 'String'>
+  readonly timeZone: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly baseCurrency: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly invoicePrefix: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly paymentTermsDays: Prisma.FieldRef<"CertificationBody", 'Int'>

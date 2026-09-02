@@ -3,10 +3,13 @@ import { CalendarX2, Clock, MapPin, User } from "lucide-react";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { offeredDays, zoneNote } from "@/lib/booking-server";
+import { offeredSlots } from "@/lib/booking-server";
+import { bodyZone } from "@/lib/timezone-server";
+import { dateTimeIn, safeZone } from "@/lib/timezone";
 import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@/lib/domain";
 import { BookingFlow } from "@/components/BookingFlow";
-import { Callout, Empty, fmtDateTime, STATUS_PEN, Tag } from "@/components/ui";
+import { LocalTime } from "@/components/LocalTime";
+import { Callout, Empty, STATUS_PEN, Tag } from "@/components/ui";
 
 /**
  * The client's own diary.
@@ -43,16 +46,15 @@ export default async function PortalAppointments({
   );
   const past = appointments.filter((a) => !upcoming.includes(a));
 
-  const days = link ? await offeredDays(link) : [];
+  const offer = link ? await offeredSlots(link) : null;
+  const officeZone = await bodyZone();
 
   return (
     <div className="space-y-6">
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Coming up</h2>
-          <span className="stamp">
-            {upcoming.length} booked · times in our office hours
-          </span>
+          <span className="stamp">{upcoming.length} booked</span>
         </div>
 
         {upcoming.length === 0 ? (
@@ -76,7 +78,12 @@ export default async function PortalAppointments({
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock size={13} aria-hidden />
-                      {fmtDateTime(a.start)} · {a.durationMins} min
+                      <LocalTime
+                        iso={a.start.toISOString()}
+                        zone={safeZone(a.timeZone, officeZone)}
+                        fallback={dateTimeIn(safeZone(a.timeZone, officeZone), a.start)}
+                      />
+                      <span>· {a.durationMins} min</span>
                     </span>
                     {a.owner && (
                       <span className="inline-flex items-center gap-1.5">
@@ -123,8 +130,8 @@ export default async function PortalAppointments({
               kindLabel:
                 APPOINTMENT_KINDS[link.kind as keyof typeof APPOINTMENT_KINDS] ?? "Appointment",
             }}
-            days={days}
-            zoneNote={zoneNote()}
+            slots={offer!.slots}
+            bodyZone={offer!.zone}
             cycleId={cycle.id}
             askStandards={false}
             prefill={{
@@ -153,7 +160,9 @@ export default async function PortalAppointments({
                 <span className="text-sm">
                   {a.title || APPOINTMENT_KINDS[a.kind as keyof typeof APPOINTMENT_KINDS]}
                 </span>
-                <span className="stamp">{fmtDateTime(a.start)}</span>
+                <span className="stamp">
+                  {dateTimeIn(safeZone(a.timeZone, officeZone), a.start)}
+                </span>
                 <Tag pen={STATUS_PEN[a.status] ?? "muted"}>
                   {APPOINTMENT_STATUSES[a.status as keyof typeof APPOINTMENT_STATUSES] ?? a.status}
                 </Tag>

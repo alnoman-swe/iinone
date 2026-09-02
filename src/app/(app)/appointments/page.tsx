@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { bookingUrl, enquiryUrl } from "@/lib/routes";
-import { diaryLabels } from "@/lib/booking-server";
+import { diaryLabels, editValues, tomorrowIn } from "@/lib/booking-server";
+import { bodyZone, displayZone } from "@/lib/timezone-server";
+import { dayKeyIn, zoneLabel } from "@/lib/timezone";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
 import { BookingLinks, type LinkRow } from "@/components/BookingLinks";
@@ -34,8 +36,10 @@ export default async function AppointmentsPage() {
   ]);
 
   const now = new Date();
+  const [zone, officeZone] = await Promise.all([displayZone(), bodyZone()]);
   const rows: DiaryRow[] = appointments.map((a) => ({
-    ...diaryLabels(a.start, now),
+    ...diaryLabels(a.start, now, zone),
+    ...editValues(a.start, zone),
     id: a.id,
     kind: a.kind,
     title: a.title,
@@ -78,6 +82,7 @@ export default async function AppointmentsPage() {
     noticeHours: l.noticeHours,
     horizonDays: l.horizonDays,
     location: l.location,
+    timeZone: l.timeZone,
     createsLead: l.createsLead,
     active: l.active,
     booked: l._count.appointments,
@@ -102,12 +107,14 @@ export default async function AppointmentsPage() {
       <PageHeader
         eyebrow="Diary"
         title={`${upcoming.length} appointment${upcoming.length === 1 ? "" : "s"} ahead`}
-        lead="Everything the team booked and everything clients booked themselves, on one diary. Cancelled appointments stay on the record rather than disappearing from it."
+        lead={`Everything the team booked and everything clients booked themselves, on one diary, in ${zoneLabel(zone)}. Cancelled appointments stay on the record rather than disappearing from it.`}
         actions={
           <AppointmentSheet
             organizations={organizations}
             cycles={cycles.map((c) => ({ id: c.id, name: c.reference, organizationId: c.organizationId }))}
             owners={owners}
+            defaultDate={tomorrowIn(zone, now)}
+            zone={zone}
           />
         }
       />
@@ -128,7 +135,7 @@ export default async function AppointmentsPage() {
         />
       </StatRow>
 
-      <BookingLinks links={linkRows} owners={owners} />
+      <BookingLinks links={linkRows} owners={owners} bodyZone={officeZone} />
 
       <section className="panel">
         <div className="panel-head">
@@ -147,7 +154,7 @@ export default async function AppointmentsPage() {
         </div>
       </section>
 
-      <Diary rows={rows} owners={owners} now={now} todayKey={now.toDateString()} />
+      <Diary rows={rows} owners={owners} now={now} todayKey={dayKeyIn(zone, now)} zone={zone} />
     </div>
   );
 }

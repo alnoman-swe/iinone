@@ -168,7 +168,9 @@ export function renderReceiptEmail(inv: RenderInvoice, amount: number): Rendered
 export type RenderAppointment = {
   title: string;
   kindLabel: string;
+  /** Already formatted in the recipient's own zone. */
   when: string;
+  zone: string;
   durationMins: number;
   location: string;
   withWhom: string;
@@ -197,6 +199,7 @@ export function renderAppointmentEmail(
     ${table([
       ["What", appt.title || appt.kindLabel],
       ["When", appt.when],
+      ["Timezone", appt.zone],
       ["Lasting", `${appt.durationMins} minutes`],
       ...(appt.location ? ([["Where", appt.location]] as [string, string][]) : []),
       ...(appt.withWhom ? ([["With", appt.withWhom]] as [string, string][]) : []),

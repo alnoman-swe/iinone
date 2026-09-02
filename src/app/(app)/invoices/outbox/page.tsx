@@ -93,9 +93,9 @@ export default async function OutboxPage() {
                     </td>
                     <td>
                       <Tag pen={STATUS_PEN[m.status] ?? "muted"}>{m.status}</Tag>
-                      {m.error && <p className="stamp mt-0.5 max-w-64">{m.error}</p>}
+                      {m.error && <p className="stamp mt-0.5 max-w-64 whitespace-normal">{m.error}</p>}
                     </td>
-                    <td>{m.status !== "SENT" && <ResendButton emailId={m.id} />}</td>
+                    <td>{m.status !== "SENT" && configured && <ResendButton emailId={m.id} />}</td>
                   </tr>
                 ))}
               </tbody>

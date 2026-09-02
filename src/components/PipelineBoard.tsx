@@ -46,8 +46,9 @@ export type LeadView = {
 
   Each column publishes its pen and its confidence as custom properties, and
   the .lane rules in globals.css mix every surface in the column from those
-  two. So the board's chroma is the funnel's own arithmetic: nearly colourless
-  at a new enquiry, saturated once a deal is settled. See globals.css.
+  two. Every column keeps the same low floor of tint so the row of heads reads
+  as one band; confidence only decides how far above that floor it sits. See
+  globals.css.
 */
 const PEN_VAR: Record<string, string> = {
   blue: "var(--color-pen-blue)",
@@ -58,12 +59,12 @@ const PEN_VAR: Record<string, string> = {
 };
 
 /**
- * How settled a column is, 0–1. Open columns run on win probability; won and
- * lost both run at 1, because a lost deal is every bit as resolved as a won
- * one and should read as firmly on the board.
+ * How settled a column is, 0–1. Open columns run on win probability. Won runs
+ * at 1; lost sits low, because a closed-lost column is resolved but is the
+ * last thing on the board that should shout in red.
  */
 const confidence = (stage: BoardStage) =>
-  stage.kind === "OPEN" ? stage.probability / 100 : 1;
+  stage.kind === "OPEN" ? stage.probability / 100 : stage.kind === "LOST" ? 0.35 : 1;
 
 const initials = (name: string) =>
   name
@@ -110,14 +111,7 @@ export function PipelineBoard({
     });
   }, [leads, query, owner, onlyStale, byStage]);
 
-  /*
-    Every column summarised once, so a column can be measured against the
-    board and not just against itself. `peak` is the fullest column's value —
-    each head then draws its own value as a share of it, and the row of heads
-    becomes the funnel, plotted from the board's own totals.
-  */
   const cols = useMemo(() => stages.map((s) => summarise(s, shown)), [stages, shown]);
-  const peak = Math.max(1, ...cols.map((c) => c.value));
 
   const filtered = shown.length !== leads.length;
   const active = useMemo(() => leads.find((l) => l.id === openId) ?? null, [leads, openId]);
@@ -204,9 +198,11 @@ export function PipelineBoard({
 
       {/*
         The rail bleeds to the page edge so a wide funnel reads as something
-        you scroll through, not something clipped inside a card.
+        you scroll through, not something clipped inside a card. `.board-rail`
+        fades the edge with board still behind it, so the cut reads as more
+        board rather than as a sheared column.
       */}
-      <div className="-mx-6 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-6 pb-4">
+      <div className="board-rail -mx-6 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-6 pb-4">
         {stages.map((stage, i) => {
           const col = cols[i]!;
           const hot = overStage === stage.id && dragId !== null;
@@ -232,10 +228,9 @@ export function PipelineBoard({
                 {
                   "--pen": accent,
                   "--conf": confidence(stage),
-                  "--share": col.value / peak,
                 } as React.CSSProperties
               }
-              className={`lane w-[21.5rem] shrink-0 snap-start ${hot ? "lane-hot" : ""}`}
+              className={`lane w-[20rem] shrink-0 snap-start ${hot ? "lane-hot" : ""}`}
             >
               {/* The gauge. Ruled in quarters; the fill stops on the stage's odds. */}
               <div
@@ -243,7 +238,7 @@ export function PipelineBoard({
                 role="img"
                 aria-label={`${stage.probability}% win probability`}
               >
-                <i style={{ width: `${stage.kind === "OPEN" ? stage.probability : 100}%` }} />
+                <i style={{ width: `${stage.probability}%` }} />
               </div>
 
               {/* The detail behind each number is a tooltip, not a stack. */}

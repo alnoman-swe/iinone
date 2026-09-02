@@ -54,6 +54,7 @@ export type BookingLinkMinAggregateOutputType = {
   noticeHours: number | null
   horizonDays: number | null
   location: string | null
+  timeZone: string | null
   createsLead: boolean | null
   active: boolean | null
   createdAt: Date | null
@@ -71,6 +72,7 @@ export type BookingLinkMaxAggregateOutputType = {
   noticeHours: number | null
   horizonDays: number | null
   location: string | null
+  timeZone: string | null
   createsLead: boolean | null
   active: boolean | null
   createdAt: Date | null
@@ -88,6 +90,7 @@ export type BookingLinkCountAggregateOutputType = {
   noticeHours: number
   horizonDays: number
   location: number
+  timeZone: number
   createsLead: number
   active: number
   createdAt: number
@@ -119,6 +122,7 @@ export type BookingLinkMinAggregateInputType = {
   noticeHours?: true
   horizonDays?: true
   location?: true
+  timeZone?: true
   createsLead?: true
   active?: true
   createdAt?: true
@@ -136,6 +140,7 @@ export type BookingLinkMaxAggregateInputType = {
   noticeHours?: true
   horizonDays?: true
   location?: true
+  timeZone?: true
   createsLead?: true
   active?: true
   createdAt?: true
@@ -153,6 +158,7 @@ export type BookingLinkCountAggregateInputType = {
   noticeHours?: true
   horizonDays?: true
   location?: true
+  timeZone?: true
   createsLead?: true
   active?: true
   createdAt?: true
@@ -257,6 +263,7 @@ export type BookingLinkGroupByOutputType = {
   noticeHours: number
   horizonDays: number
   location: string
+  timeZone: string
   createsLead: boolean
   active: boolean
   createdAt: Date
@@ -297,6 +304,7 @@ export type BookingLinkWhereInput = {
   noticeHours?: Prisma.IntFilter<"BookingLink"> | number
   horizonDays?: Prisma.IntFilter<"BookingLink"> | number
   location?: Prisma.StringFilter<"BookingLink"> | string
+  timeZone?: Prisma.StringFilter<"BookingLink"> | string
   createsLead?: Prisma.BoolFilter<"BookingLink"> | boolean
   active?: Prisma.BoolFilter<"BookingLink"> | boolean
   createdAt?: Prisma.DateTimeFilter<"BookingLink"> | Date | string
@@ -316,6 +324,7 @@ export type BookingLinkOrderByWithRelationInput = {
   noticeHours?: Prisma.SortOrder
   horizonDays?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   createsLead?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -338,6 +347,7 @@ export type BookingLinkWhereUniqueInput = Prisma.AtLeast<{
   noticeHours?: Prisma.IntFilter<"BookingLink"> | number
   horizonDays?: Prisma.IntFilter<"BookingLink"> | number
   location?: Prisma.StringFilter<"BookingLink"> | string
+  timeZone?: Prisma.StringFilter<"BookingLink"> | string
   createsLead?: Prisma.BoolFilter<"BookingLink"> | boolean
   active?: Prisma.BoolFilter<"BookingLink"> | boolean
   createdAt?: Prisma.DateTimeFilter<"BookingLink"> | Date | string
@@ -357,6 +367,7 @@ export type BookingLinkOrderByWithAggregationInput = {
   noticeHours?: Prisma.SortOrder
   horizonDays?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   createsLead?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -382,6 +393,7 @@ export type BookingLinkScalarWhereWithAggregatesInput = {
   noticeHours?: Prisma.IntWithAggregatesFilter<"BookingLink"> | number
   horizonDays?: Prisma.IntWithAggregatesFilter<"BookingLink"> | number
   location?: Prisma.StringWithAggregatesFilter<"BookingLink"> | string
+  timeZone?: Prisma.StringWithAggregatesFilter<"BookingLink"> | string
   createsLead?: Prisma.BoolWithAggregatesFilter<"BookingLink"> | boolean
   active?: Prisma.BoolWithAggregatesFilter<"BookingLink"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BookingLink"> | Date | string
@@ -398,6 +410,7 @@ export type BookingLinkCreateInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -417,6 +430,7 @@ export type BookingLinkUncheckedCreateInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -434,6 +448,7 @@ export type BookingLinkUpdateInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,6 +468,7 @@ export type BookingLinkUncheckedUpdateInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -471,6 +487,7 @@ export type BookingLinkCreateManyInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -487,6 +504,7 @@ export type BookingLinkUpdateManyMutationInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -504,6 +522,7 @@ export type BookingLinkUncheckedUpdateManyInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -531,6 +550,7 @@ export type BookingLinkCountOrderByAggregateInput = {
   noticeHours?: Prisma.SortOrder
   horizonDays?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   createsLead?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -554,6 +574,7 @@ export type BookingLinkMaxOrderByAggregateInput = {
   noticeHours?: Prisma.SortOrder
   horizonDays?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   createsLead?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -571,6 +592,7 @@ export type BookingLinkMinOrderByAggregateInput = {
   noticeHours?: Prisma.SortOrder
   horizonDays?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  timeZone?: Prisma.SortOrder
   createsLead?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -656,6 +678,7 @@ export type BookingLinkCreateWithoutOwnerInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -673,6 +696,7 @@ export type BookingLinkUncheckedCreateWithoutOwnerInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -719,6 +743,7 @@ export type BookingLinkScalarWhereInput = {
   noticeHours?: Prisma.IntFilter<"BookingLink"> | number
   horizonDays?: Prisma.IntFilter<"BookingLink"> | number
   location?: Prisma.StringFilter<"BookingLink"> | string
+  timeZone?: Prisma.StringFilter<"BookingLink"> | string
   createsLead?: Prisma.BoolFilter<"BookingLink"> | boolean
   active?: Prisma.BoolFilter<"BookingLink"> | boolean
   createdAt?: Prisma.DateTimeFilter<"BookingLink"> | Date | string
@@ -735,6 +760,7 @@ export type BookingLinkCreateWithoutAppointmentsInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -753,6 +779,7 @@ export type BookingLinkUncheckedCreateWithoutAppointmentsInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -785,6 +812,7 @@ export type BookingLinkUpdateWithoutAppointmentsInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -803,6 +831,7 @@ export type BookingLinkUncheckedUpdateWithoutAppointmentsInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -819,6 +848,7 @@ export type BookingLinkCreateManyOwnerInput = {
   noticeHours?: number
   horizonDays?: number
   location?: string
+  timeZone?: string
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
@@ -835,6 +865,7 @@ export type BookingLinkUpdateWithoutOwnerInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -852,6 +883,7 @@ export type BookingLinkUncheckedUpdateWithoutOwnerInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -869,6 +901,7 @@ export type BookingLinkUncheckedUpdateManyWithoutOwnerInput = {
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -917,6 +950,7 @@ export type BookingLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   noticeHours?: boolean
   horizonDays?: boolean
   location?: boolean
+  timeZone?: boolean
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
@@ -937,6 +971,7 @@ export type BookingLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   noticeHours?: boolean
   horizonDays?: boolean
   location?: boolean
+  timeZone?: boolean
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
@@ -955,6 +990,7 @@ export type BookingLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   noticeHours?: boolean
   horizonDays?: boolean
   location?: boolean
+  timeZone?: boolean
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
@@ -973,12 +1009,13 @@ export type BookingLinkSelectScalar = {
   noticeHours?: boolean
   horizonDays?: boolean
   location?: boolean
+  timeZone?: boolean
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
 }
 
-export type BookingLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "purpose" | "kind" | "durationMins" | "ownerId" | "availability" | "noticeHours" | "horizonDays" | "location" | "createsLead" | "active" | "createdAt", ExtArgs["result"]["bookingLink"]>
+export type BookingLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "purpose" | "kind" | "durationMins" | "ownerId" | "availability" | "noticeHours" | "horizonDays" | "location" | "timeZone" | "createsLead" | "active" | "createdAt", ExtArgs["result"]["bookingLink"]>
 export type BookingLinkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
   appointments?: boolean | Prisma.BookingLink$appointmentsArgs<ExtArgs>
@@ -1027,6 +1064,11 @@ export type $BookingLinkPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Where it happens: a room, an address, or a meeting URL.
      */
     location: string
+    /**
+     * Zone these office hours are kept in. Blank means the body's own — right
+     * until a body runs a second office somewhere else.
+     */
+    timeZone: string
     /**
      * A stranger booking a discovery call is a lead. Off for links only ever
      * shared with existing clients.
@@ -1470,6 +1512,7 @@ export interface BookingLinkFieldRefs {
   readonly noticeHours: Prisma.FieldRef<"BookingLink", 'Int'>
   readonly horizonDays: Prisma.FieldRef<"BookingLink", 'Int'>
   readonly location: Prisma.FieldRef<"BookingLink", 'String'>
+  readonly timeZone: Prisma.FieldRef<"BookingLink", 'String'>
   readonly createsLead: Prisma.FieldRef<"BookingLink", 'Boolean'>
   readonly active: Prisma.FieldRef<"BookingLink", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"BookingLink", 'DateTime'>

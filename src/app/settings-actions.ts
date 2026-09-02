@@ -11,8 +11,17 @@ import { requireSettingsAdmin, requireTableSignOff } from "@/lib/settings-server
 import { validateBands } from "@/lib/manday/resolve";
 import { TABLES } from "@/lib/manday/tables";
 import { STEPS } from "@/lib/dunning";
+import { isValidZone } from "@/lib/timezone";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/** A zone, or the fallback. Blank is allowed where blank means "inherit". */
+const zoneOr = (f: FormData, k: string, fallback: string) => {
+  const zone = str(f, k);
+  if (!zone) return fallback;
+  if (!isValidZone(zone)) throw new Error(`${zone} is not a timezone this system knows.`);
+  return zone;
+};
 const num = (f: FormData, k: string, fallback = 0) => {
   const n = Number(f.get(k));
   return Number.isFinite(n) ? n : fallback;
@@ -41,6 +50,9 @@ export async function saveIdentity(formData: FormData) {
     companyRegNo: str(formData, "companyRegNo"),
     accreditationBody: str(formData, "accreditationBody"),
     accreditationNo: str(formData, "accreditationNo"),
+    // An unknown zone would make every office hour and every diary entry read
+    // as UTC without saying so, so it is refused rather than silently coerced.
+    timeZone: zoneOr(formData, "timeZone", "UTC"),
   });
 
   await log(null, "Certification body details changed");
@@ -209,6 +221,7 @@ export async function createUser(formData: FormData) {
       email,
       roles: roles.join(","),
       organizationId: scopeFor(roles, str(formData, "organizationId")),
+      timeZone: zoneOr(formData, "timeZone", ""),
     },
   });
 

@@ -99,7 +99,9 @@ export const UserScalarFieldEnum = {
   name: 'name',
   email: 'email',
   roles: 'roles',
-  organizationId: 'organizationId'
+  organizationId: 'organizationId',
+  timeZone: 'timeZone',
+  activitySeenAt: 'activitySeenAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -485,6 +487,7 @@ export const CertificationBodyScalarFieldEnum = {
   accreditationBody: 'accreditationBody',
   accreditationNo: 'accreditationNo',
   logoUrl: 'logoUrl',
+  timeZone: 'timeZone',
   baseCurrency: 'baseCurrency',
   invoicePrefix: 'invoicePrefix',
   paymentTermsDays: 'paymentTermsDays',
@@ -542,6 +545,7 @@ export const BookingLinkScalarFieldEnum = {
   noticeHours: 'noticeHours',
   horizonDays: 'horizonDays',
   location: 'location',
+  timeZone: 'timeZone',
   createsLead: 'createsLead',
   active: 'active',
   createdAt: 'createdAt'
@@ -563,6 +567,7 @@ export const AppointmentScalarFieldEnum = {
   status: 'status',
   location: 'location',
   notes: 'notes',
+  timeZone: 'timeZone',
   contactName: 'contactName',
   contactEmail: 'contactEmail',
   contactPhone: 'contactPhone',

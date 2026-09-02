@@ -8,11 +8,14 @@
  * time is never trusted, only checked against the offer that would have been
  * made.
  *
- * ponytail: everything is computed in the server's local timezone, which is the
- * certification body's. A booker in another zone sees the CB's clock, labelled.
- * Per-link timezones mean storing an IANA zone on BookingLink and formatting
- * with `Intl.DateTimeFormat` — add it when the CB books across zones.
+ * Availability is a *civil* pattern — "Monday 09:00 to 17:00" — which only
+ * becomes an instant once you say where. Every link therefore carries the zone
+ * its hours are kept in, and this module never reads the machine's own clock:
+ * the same link offers the same instants whether the server runs in Frankfurt
+ * or Dhaka. `timezone.ts` holds the conversion.
  */
+
+import { civilDate, civilIn, DAY_MS, DEFAULT_ZONE, instantOf, safeZone } from "./timezone.ts";
 
 export type Window = {
   /** 0 = Sunday, matching Date.getDay(). */
@@ -29,10 +32,11 @@ export type LinkRules = {
   availability: string;
   noticeHours: number;
   horizonDays: number;
+  /** IANA zone the availability windows are written in. */
+  timeZone?: string;
 };
 
 const MIN = 60_000;
-const DAY = 86_400_000;
 
 export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -84,15 +88,19 @@ export const endOf = (b: Busy) => new Date(b.start.getTime() + b.durationMins * 
 export const overlaps = (a: Busy, b: Busy) =>
   a.start.getTime() < endOf(b).getTime() && b.start.getTime() < endOf(a).getTime();
 
-const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-
 export type Slot = { start: Date; durationMins: number };
+/** `date` is the civil day as a midnight-UTC marker — format it in UTC. */
 export type SlotDay = { date: Date; slots: Slot[] };
 
 /**
- * Every slot a link would offer, grouped by day and already filtered against
- * what is booked. A day with nothing free is still returned, so the picker can
- * show it greyed rather than silently skipping a date the booker expected.
+ * Every slot a link would offer, by civil day in the link's own zone, already
+ * filtered against what is booked. A day with nothing free is still returned,
+ * so a picker can grey it rather than silently skipping a date somebody
+ * expected to see.
+ *
+ * Days are walked as *calendar* dates and each slot is converted from its wall
+ * time — not by adding 24 hours repeatedly, which drifts by an hour across a
+ * daylight-saving change and would quietly move every slot after it.
  */
 export function slotsFor(
   link: LinkRules,
@@ -100,28 +108,33 @@ export function slotsFor(
 ): SlotDay[] {
   const now = opts.now ?? new Date();
   const busy = opts.busy ?? [];
+  const zone = safeZone(link.timeZone, DEFAULT_ZONE);
   const windows = parseWindows(link.availability);
   const duration = Math.max(5, link.durationMins);
   const earliest = now.getTime() + Math.max(0, link.noticeHours) * 60 * MIN;
   const horizon = Math.min(120, Math.max(1, link.horizonDays));
 
+  const from = civilDate(civilIn(zone, now)).getTime();
   const days: SlotDay[] = [];
 
   for (let i = 0; i < horizon; i += 1) {
-    // Built from a midnight anchor plus i days so a DST shift moves the whole
-    // day rather than dropping an hour out of the middle of it.
-    const date = midnight(new Date(now.getTime() + i * DAY));
+    const date = new Date(from + i * DAY_MS);
+    const [y, m, d] = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()];
     const slots: Slot[] = [];
+    const taken = new Set<number>();
 
-    for (const w of windows.filter((w) => w.day === date.getDay())) {
-      const from = minutesOf(w.from)!;
-      const to = minutesOf(w.to)!;
+    for (const w of windows.filter((w) => w.day === date.getUTCDay())) {
+      const opens = minutesOf(w.from)!;
+      const closes = minutesOf(w.to)!;
 
-      for (let m = from; m + duration <= to; m += duration) {
-        const start = new Date(date.getTime() + m * MIN);
+      for (let minute = opens; minute + duration <= closes; minute += duration) {
+        const start = instantOf(zone, y, m, d, minute);
         if (start.getTime() < earliest) continue;
+        // Two wall times collapse onto one instant inside a spring-forward gap.
+        if (taken.has(start.getTime())) continue;
         const candidate = { start, durationMins: duration };
         if (busy.some((b) => overlaps(candidate, b))) continue;
+        taken.add(start.getTime());
         slots.push(candidate);
       }
     }
@@ -132,6 +145,10 @@ export function slotsFor(
   return days;
 }
 
+/** Every free slot as a flat list, for a picker that groups by the viewer's zone. */
+export const openSlots = (link: LinkRules, opts: { busy?: Busy[]; now?: Date } = {}) =>
+  slotsFor(link, opts).flatMap((d) => d.slots);
+
 /** Whether a posted time is one this link would actually have offered. */
 export function isOffered(
   link: LinkRules,
@@ -139,7 +156,7 @@ export function isOffered(
   opts: { busy?: Busy[]; now?: Date } = {},
 ): boolean {
   const t = start.getTime();
-  return slotsFor(link, opts).some((d) => d.slots.some((s) => s.start.getTime() === t));
+  return openSlots(link, opts).some((s) => s.start.getTime() === t);
 }
 
 /** The weekly pattern in one line, for a link's row in the register. */

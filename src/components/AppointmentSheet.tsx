@@ -13,6 +13,14 @@ export type ApptDraft = {
   kind: string;
   title: string;
   start: string;
+  /*
+    `YYYY-MM-DD` and `HH:MM` as read in the zone this member of staff keeps,
+    computed on the server. Splitting the instant in the browser instead would
+    show them the meeting in whatever zone their machine is set to, and then
+    save that reading back as if it were the office's.
+  */
+  dateValue: string;
+  timeValue: string;
   durationMins: number;
   location: string;
   notes: string;
@@ -23,16 +31,6 @@ export type ApptDraft = {
 };
 
 type Option = { id: string; name: string };
-
-/** Local date and time parts, so the form shows the hour the diary shows. */
-const parts = (iso?: string) => {
-  const d = iso ? new Date(iso) : new Date(Date.now() + 86_400_000);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return {
-    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-    time: iso ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "10:00",
-  };
-};
 
 /**
  * Booking or amending one meeting by hand — the phone-call path, next to the
@@ -46,6 +44,8 @@ export function AppointmentSheet({
   owners = [],
   defaultOrganizationId,
   defaultCycleId,
+  defaultDate,
+  zone,
   trigger,
 }: {
   appointment?: ApptDraft;
@@ -54,6 +54,10 @@ export function AppointmentSheet({
   owners?: Option[];
   defaultOrganizationId?: string;
   defaultCycleId?: string;
+  /** Tomorrow, in the zone this member of staff keeps. */
+  defaultDate?: string;
+  /** Named on the form, because "14:30" is meaningless without it. */
+  zone: string;
   trigger?: "btn" | "btn btn-quiet" | "btn btn-quiet btn-sm";
 }) {
   const [open, setOpen] = useState(false);
@@ -81,7 +85,10 @@ export function AppointmentSheet({
   }, [open]);
 
   const [orgId, setOrgId] = useState(defaultOrganizationId ?? "");
-  const when = parts(appointment?.start);
+  const when = {
+    date: appointment?.dateValue ?? defaultDate ?? "",
+    time: appointment?.timeValue ?? "10:00",
+  };
 
   return (
     <>
@@ -99,7 +106,8 @@ export function AppointmentSheet({
                 {editing ? "Amend this appointment" : "New appointment"}
               </h2>
               <p className="mt-0.5 text-xs text-muted">
-                Booked by hand. Clients book themselves through a shared link.
+                Booked by hand, in {zone.replace(/_/g, " ")}. Clients book themselves through a
+                shared link, in their own timezone.
               </p>
             </div>
             <button
@@ -151,7 +159,7 @@ export function AppointmentSheet({
               </div>
               <div>
                 <label className="label" htmlFor="time">
-                  Start
+                  Start ({zone.split("/").pop()?.replace(/_/g, " ")})
                 </label>
                 <input id="time" name="time" type="time" className="input" defaultValue={when.time} required />
               </div>

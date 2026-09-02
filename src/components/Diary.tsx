@@ -49,6 +49,7 @@ export function Diary({
   owners,
   now,
   todayKey,
+  zone,
   showClient = true,
 }: {
   rows: DiaryRow[];
@@ -56,6 +57,8 @@ export function Diary({
   /** The server's clock, so "past" means the same thing on both sides. */
   now: Date;
   todayKey: string;
+  /** The zone every label on these rows was written in. */
+  zone: string;
   showClient?: boolean;
 }) {
   const [scope, setScope] = useState<Scope>("UPCOMING");
@@ -126,6 +129,7 @@ export function Diary({
           onChange={(e) => setQuery(e.currentTarget.value)}
           aria-label="Search appointments"
         />
+        <span className="stamp hidden shrink-0 sm:inline">{zone.replace(/_/g, " ")}</span>
         <select
           className="input input-dense w-44"
           value={owner}
@@ -250,7 +254,7 @@ export function Diary({
                           )}
                           {!done && (
                             <>
-                              <AppointmentSheet appointment={r} trigger="btn btn-quiet btn-sm" />
+                              <AppointmentSheet appointment={r} zone={zone} trigger="btn btn-quiet btn-sm" />
                               <button
                                 className="btn btn-quiet btn-sm"
                                 type="button"

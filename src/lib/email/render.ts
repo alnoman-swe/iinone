@@ -23,22 +23,42 @@ export type RenderInvoice = {
   dueDate: Date | null;
   organizationName: string;
   cycleReference: string;
+  /** The certification body asking to be paid, from Settings → Certification body. */
+  issuerName: string;
+  issuerFooter: string;
 };
 
 export type Rendered = { subject: string; bodyHtml: string };
 
-const shell = (title: string, body: string, payUrl?: string) => `
+/** Who the email is from, once, at the top and the foot. */
+type Sender = { name: string; footer: string };
+
+/**
+ * Only the booking emails fall back to this. Anything carrying a figure names
+ * the configured certification body instead, because that is who is owed.
+ */
+const HOUSE: Sender = { name: "IINONE", footer: "Certification body accredited to ISO/IEC 17021-1" };
+
+const senderOf = (inv: RenderInvoice): Sender => ({ name: inv.issuerName, footer: inv.issuerFooter });
+
+/** `cta` is the one button an email is allowed: pay, or manage a booking. */
+const shell = (
+  title: string,
+  body: string,
+  cta?: { label: string; url: string },
+  from: Sender = HOUSE,
+) => `
 <div style="font-family:ui-sans-serif,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1c1b1f">
-  <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">IINONE</div>
+  <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">${from.name}</div>
   <h1 style="font-size:18px;margin:24px 0 12px">${title}</h1>
   ${body}
   ${
-    payUrl
-      ? `<p style="margin:28px 0"><a href="${payUrl}" style="background:#1c1b1f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">Pay this invoice</a></p>`
+    cta
+      ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#1c1b1f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${cta.label}</a></p>`
       : ""
   }
   <p style="font-size:12px;color:#6b6b6b;margin-top:32px;border-top:1px solid #e0e0e0;padding-top:16px">
-    IINONE · Certification body accredited to ISO/IEC 17021-1
+    ${from.footer}
   </p>
 </div>`.trim();
 
@@ -58,8 +78,8 @@ export function renderInvoiceEmail(inv: RenderInvoice, payUrl?: string): Rendere
   const ref = inv.number ?? "(draft)";
 
   const subject = credit
-    ? `Credit note ${ref} from IINONE`
-    : `Invoice ${ref} from IINONE — ${fmtMoney(inv.total, inv.currency)}`;
+    ? `Credit note ${ref} from ${inv.issuerName}`
+    : `Invoice ${ref} from ${inv.issuerName} — ${fmtMoney(inv.total, inv.currency)}`;
 
   const body = `
     <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
@@ -77,7 +97,8 @@ export function renderInvoiceEmail(inv: RenderInvoice, payUrl?: string): Rendere
       ...(credit ? [] : ([["Due", fmtDate(inv.dueDate)]] as [string, string][])),
     ])}`;
 
-  return { subject, bodyHtml: shell(credit ? "Credit note" : "Invoice", body, credit ? undefined : payUrl) };
+  const cta = credit || !payUrl ? undefined : { label: "Pay this invoice", url: payUrl };
+  return { subject, bodyHtml: shell(credit ? "Credit note" : "Invoice", body, cta, senderOf(inv)) };
 }
 
 const TONE_COPY: Record<Tone, (inv: RenderInvoice) => string> = {
@@ -113,7 +134,15 @@ export function renderReminderEmail(
       ["Due", fmtDate(inv.dueDate)],
     ])}`;
 
-  return { subject, bodyHtml: shell("Payment reminder", body, payUrl) };
+  return {
+    subject,
+    bodyHtml: shell(
+      "Payment reminder",
+      body,
+      payUrl ? { label: "Pay this invoice", url: payUrl } : undefined,
+      senderOf(inv),
+    ),
+  };
 }
 
 /** Sent when money lands, so the client has something to file. */
@@ -130,5 +159,57 @@ export function renderReceiptEmail(inv: RenderInvoice, amount: number): Rendered
       ["Remaining balance", fmtMoney(inv.balance, inv.currency)],
     ])}`;
 
-  return { subject: `Payment received — invoice ${inv.number}`, bodyHtml: shell("Payment received", body) };
+  return {
+    subject: `Payment received — invoice ${inv.number}`,
+    bodyHtml: shell("Payment received", body, undefined, senderOf(inv)),
+  };
+}
+
+export type RenderAppointment = {
+  title: string;
+  kindLabel: string;
+  when: string;
+  durationMins: number;
+  location: string;
+  withWhom: string;
+  contactName: string;
+};
+
+/**
+ * Confirmation for a booking made through a shared link. The manage URL is the
+ * booker's only handle on the meeting — they have no account — so it carries
+ * the whole cancel-and-rebook journey.
+ */
+export function renderAppointmentEmail(
+  appt: RenderAppointment,
+  manageUrl?: string,
+  cancelled = false,
+): Rendered {
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${appt.contactName || "colleague"},</p>
+    <p style="font-size:14px;line-height:1.6">
+      ${
+        cancelled
+          ? `Your ${appt.kindLabel.toLowerCase()} on ${appt.when} has been cancelled. Nothing further is needed — book again whenever it suits you.`
+          : `Your ${appt.kindLabel.toLowerCase()} with IINONE is confirmed. We look forward to speaking with you.`
+      }
+    </p>
+    ${table([
+      ["What", appt.title || appt.kindLabel],
+      ["When", appt.when],
+      ["Lasting", `${appt.durationMins} minutes`],
+      ...(appt.location ? ([["Where", appt.location]] as [string, string][]) : []),
+      ...(appt.withWhom ? ([["With", appt.withWhom]] as [string, string][]) : []),
+    ])}`;
+
+  return {
+    subject: cancelled
+      ? `Cancelled — ${appt.kindLabel.toLowerCase()} on ${appt.when}`
+      : `Confirmed — ${appt.kindLabel.toLowerCase()} on ${appt.when}`,
+    bodyHtml: shell(
+      cancelled ? "Appointment cancelled" : "Appointment confirmed",
+      body,
+      manageUrl && !cancelled ? { label: "Reschedule or cancel", url: manageUrl } : undefined,
+    ),
+  };
 }

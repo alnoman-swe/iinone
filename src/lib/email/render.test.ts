@@ -13,6 +13,8 @@ const inv = {
   dueDate: new Date("2026-02-01T00:00:00.000Z"),
   organizationName: "Bengal Textiles Ltd",
   cycleReference: "IINONE-2026-0001",
+  issuerName: "GRS Certification",
+  issuerFooter: "Global Registrar Services Ltd · Accredited by UKAS · 0142 to ISO/IEC 17021-1",
 };
 
 test("the invoice email names the document, the amount and the file", () => {
@@ -22,6 +24,14 @@ test("the invoice email names the document, the amount and the file", () => {
   assert.match(bodyHtml, /Bengal Textiles Ltd/);
   assert.match(bodyHtml, /IINONE-2026-0001/);
   assert.match(bodyHtml, /01 Feb 2026/);
+});
+
+test("every email is signed by the configured certification body, not the product", () => {
+  const { subject, bodyHtml } = renderInvoiceEmail(inv);
+  assert.match(subject, /from GRS Certification/);
+  assert.match(bodyHtml, /GRS Certification/);
+  assert.match(bodyHtml, /Accredited by UKAS/);
+  assert.doesNotMatch(bodyHtml, /IINONE\b(?!\/|-)/);
 });
 
 test("a pay link is rendered only when one is supplied", () => {

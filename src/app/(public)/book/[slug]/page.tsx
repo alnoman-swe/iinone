@@ -1,0 +1,60 @@
+import { prisma } from "@/lib/db";
+import { offeredDays, zoneNote } from "@/lib/booking-server";
+import { APPOINTMENT_KINDS } from "@/lib/domain";
+import { BookingFlow } from "@/components/BookingFlow";
+import { Callout } from "@/components/ui";
+
+/**
+ * The shared booking page.
+ *
+ * Reachable by anyone holding the slug — that is the point of it — so it
+ * exposes exactly one thing: the times this link is willing to offer. No
+ * client list, no diary, no other booking. A slot only becomes a record when
+ * `bookSlot` re-derives the same offer and agrees the time is still free.
+ */
+export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
+  const { slug } = await params;
+
+  const link = await prisma.bookingLink.findUnique({
+    where: { slug },
+    include: { owner: { select: { name: true } } },
+  });
+
+  if (!link || !link.active)
+    return (
+      <div className="mx-auto max-w-lg">
+        <Callout tone="warn" title="This booking page is not available">
+          The link may have been withdrawn. Please get in touch and we will arrange a time directly.
+        </Callout>
+      </div>
+    );
+
+  const days = await offeredDays(link);
+
+  return (
+    <div className="space-y-6">
+      <header className="max-w-2xl">
+        <p className="eyebrow">Book with us</p>
+        <h1 className="page-title mt-2">{link.name}</h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-muted">
+          Choose a time that suits you. You will get a confirmation by email with a link to move or
+          cancel it — no account, no password.
+        </p>
+      </header>
+
+      <BookingFlow
+        link={{
+          slug: link.slug,
+          name: link.name,
+          purpose: link.purpose,
+          durationMins: link.durationMins,
+          ownerName: link.owner?.name ?? null,
+          location: link.location,
+          kindLabel: APPOINTMENT_KINDS[link.kind as keyof typeof APPOINTMENT_KINDS] ?? "Appointment",
+        }}
+        days={days}
+        zoneNote={zoneNote()}
+      />
+    </div>
+  );
+}

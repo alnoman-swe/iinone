@@ -1,4 +1,6 @@
 import { visible, type Field, type FormData, type FormSchema } from "@/lib/forms";
+import type { Issuer } from "@/lib/settings-server";
+import { Letterhead } from "@/components/Letterhead";
 import { Prose } from "@/components/Prose";
 import { fmtDate } from "@/components/ui";
 
@@ -10,11 +12,14 @@ export function DocumentView({
   schema,
   data,
   header,
+  issuer,
   showHidden = false,
 }: {
   schema: FormSchema;
   data: FormData;
   header?: { title: string; reference: string; client: string; meta?: string };
+  /** Omitted only by the template builder's preview, which issues nothing. */
+  issuer?: Issuer;
   /** Builder preview: show every section and conditional question, answered or not. */
   showHidden?: boolean;
 }) {
@@ -25,10 +30,7 @@ export function DocumentView({
     <article className="panel mx-auto max-w-[860px] px-10 py-10">
       {header && (
         <header className="flex items-start justify-between border-b-2 border-ink pb-5">
-          <div>
-            <div className="font-mono text-lg font-medium tracking-[0.2em]">IINONE</div>
-            <div className="stamp mt-1">Certification body · accredited to ISO/IEC 17021-1</div>
-          </div>
+          {issuer ? <Letterhead issuer={issuer} /> : <div />}
           <div className="text-right">
             <div className="eyebrow">{header.title}</div>
             <div className="num text-sm">{header.reference}</div>

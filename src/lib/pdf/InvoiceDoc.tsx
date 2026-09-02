@@ -1,12 +1,23 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import type { Totals } from "../invoice.ts";
-import { fmtDate, fmtMoney, styles } from "./theme.ts";
+import { fmtDate, fmtMoney, INK, styles } from "./theme.ts";
 
 /**
  * The invoice as a PDF. Deliberately a second rendering of the same data rather
  * than a screenshot of the HTML page: figures come from the same `totals()`
  * call, so only the layout is duplicated, never the arithmetic.
  */
+
+/** The issuing certification body, from Settings → Certification body. */
+export type DocIssuer = {
+  name: string;
+  legalName: string;
+  accreditation: string;
+  address: string;
+  contact: string;
+  registrations: string;
+  remitTo: string;
+};
 
 export type DocInvoice = {
   number: string | null;
@@ -23,7 +34,15 @@ export type DocInvoice = {
   scopeStatement: string;
 };
 
-export function InvoiceDoc({ invoice, totals }: { invoice: DocInvoice; totals: Totals }) {
+export function InvoiceDoc({
+  invoice,
+  issuer,
+  totals,
+}: {
+  invoice: DocInvoice;
+  issuer: DocIssuer;
+  totals: Totals;
+}) {
   const credit = invoice.kind === "CREDIT_NOTE";
   const c = invoice.currency;
   const heading = credit ? "Credit note" : "Invoice";
@@ -31,14 +50,16 @@ export function InvoiceDoc({ invoice, totals }: { invoice: DocInvoice; totals: T
   return (
     <Document
       title={`${heading} ${invoice.number ?? "draft"}`}
-      author="IINONE"
+      author={issuer.name}
       subject={`${heading} for ${invoice.organization.name}`}
     >
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.wordmark}>IINONE</Text>
-            <Text style={styles.stamp}>Certification body · accredited to ISO/IEC 17021-1</Text>
+          <View style={{ maxWidth: 300 }}>
+            <Text style={styles.wordmark}>{issuer.name}</Text>
+            <Text style={styles.stamp}>{issuer.accreditation}</Text>
+            {issuer.address ? <Text style={[styles.body, { marginTop: 6 }]}>{issuer.address}</Text> : null}
+            {issuer.contact ? <Text style={styles.body}>{issuer.contact}</Text> : null}
           </View>
           <View>
             <Text style={styles.docTitle}>{heading}</Text>
@@ -164,6 +185,23 @@ export function InvoiceDoc({ invoice, totals }: { invoice: DocInvoice; totals: T
           </View>
         )}
 
+        {!credit && (issuer.remitTo || issuer.registrations) ? (
+          <View style={[styles.section, { flexDirection: "row", gap: 32 }]}>
+            {issuer.remitTo ? (
+              <View style={styles.col}>
+                <Text style={styles.eyebrow}>Remit to</Text>
+                <Text style={[styles.body, { color: INK.ink }]}>{issuer.remitTo}</Text>
+              </View>
+            ) : null}
+            {issuer.registrations ? (
+              <View style={styles.col}>
+                <Text style={styles.eyebrow}>{issuer.legalName || issuer.name}</Text>
+                <Text style={styles.body}>{issuer.registrations}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
         <Text style={styles.note}>
           {invoice.notes ||
             (credit
@@ -172,7 +210,7 @@ export function InvoiceDoc({ invoice, totals }: { invoice: DocInvoice; totals: T
         </Text>
 
         <View style={styles.footer} fixed>
-          <Text>IINONE · {invoice.cycleReference}</Text>
+          <Text>{issuer.legalName || issuer.name} · {invoice.cycleReference}</Text>
           <Text
             render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
           />

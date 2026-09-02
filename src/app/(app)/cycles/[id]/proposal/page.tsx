@@ -3,12 +3,15 @@ import { prisma } from "@/lib/db";
 import { computeFees } from "@/lib/manday/fees";
 import type { Derivation as D } from "@/lib/manday/types";
 import { SCHEME_NAMES } from "@/lib/domain";
+import { getIssuer } from "@/lib/settings-server";
 import { Derivation } from "@/components/Derivation";
+import { Letterhead } from "@/components/Letterhead";
 import { ProposalActions } from "@/components/ProposalActions";
 import { Empty, fmtDate, fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
 
 export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
+  const issuer = await getIssuer();
   const cycle = await prisma.certificationCycle.findUnique({
     where: { id },
     include: {
@@ -63,10 +66,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
       {/* The document itself. Printing this page prints exactly what is on screen. */}
       <article className="panel mx-auto max-w-[860px] px-10 py-10">
         <header className="flex items-start justify-between border-b-2 border-ink pb-5">
-          <div>
-            <div className="font-mono text-lg font-medium tracking-[0.2em]">IINONE</div>
-            <div className="stamp mt-1">Certification body · accredited to ISO/IEC 17021-1</div>
-          </div>
+          <Letterhead issuer={issuer} />
           <div className="text-right">
             <div className="eyebrow">Proposal</div>
             <div className="num text-sm">
@@ -160,7 +160,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
 
         <section className="mt-8 grid gap-8 border-t border-outline-variant pt-6 sm:grid-cols-2">
           <div>
-            <div className="eyebrow mb-6">For and on behalf of IINONE</div>
+            <div className="eyebrow mb-6">For and on behalf of {issuer.name}</div>
             <div className="border-b border-ink" />
             <div className="stamp mt-1">Signature and date</div>
           </div>

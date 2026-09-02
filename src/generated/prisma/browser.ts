@@ -171,3 +171,20 @@ export type SchemeTableConfig = Prisma.SchemeTableConfigModel
  * across every engagement with that client instead of being re-typed each time.
  */
 export type ImpartialityDeclaration = Prisma.ImpartialityDeclarationModel
+/**
+ * Model BookingLink
+ * A shareable booking page. The slug is the whole URL — /book/<slug> — so a
+ * link can be put in an email signature, on the website or in a proposal and
+ * keeps working. Availability is a JSON array of weekly windows rather than
+ * stored slots: nothing is written until somebody actually books, so changing
+ * the working week never has to migrate a calendar.
+ */
+export type BookingLink = Prisma.BookingLinkModel
+/**
+ * Model Appointment
+ * A meeting in a diary. Deliberately NOT an AuditEvent: an audit visit is an
+ * accredited activity with mandays, a team and findings, and must not be
+ * creatable by a prospect clicking a link. An appointment may point at a cycle
+ * once one exists, and at nothing at all when a stranger books a first call.
+ */
+export type Appointment = Prisma.AppointmentModel

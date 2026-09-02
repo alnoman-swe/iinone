@@ -29,6 +29,8 @@ model User {
 
   verifiedTables SchemeTableConfig[]
   declarations   ImpartialityDeclaration[]
+  bookingLinks   BookingLink[]
+  appointments   Appointment[]
 }
 
 model Organization {
@@ -53,6 +55,8 @@ model Organization {
   users  User[]
 
   declarations ImpartialityDeclaration[]
+  appointments Appointment[]
+  auditLogs    AuditLog[]
 }
 
 model Site {
@@ -105,6 +109,7 @@ model CertificationCycle {
   documents    Document[]
   invoices     Invoice[]
   auditLogs    AuditLog[]
+  appointments Appointment[]
 }
 
 /// A column on the sales board. Fully user-defined: sales teams name their own
@@ -478,17 +483,22 @@ model Reminder {
 
 /// Append-only. Nothing in this table is ever updated or deleted.
 model AuditLog {
-  id        String   @id @default(cuid())
-  cycleId   String?
-  actorId   String?
+  id      String  @id @default(cuid())
+  cycleId String?
+  /// Set for anything that happened to the client rather than to one of their
+  /// files — a change of contact, a site added, a client created before any
+  /// certification exists. Without it those rows would be unfindable.
+  organizationId String?
+  actorId String?
   action    String
   fromState String   @default("")
   toState   String   @default("")
   detail    String   @default("")
   at        DateTime @default(now())
 
-  cycle CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
-  actor User?               @relation(fields: [actorId], references: [id])
+  cycle        CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  organization Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor        User?               @relation(fields: [actorId], references: [id])
 }
 
 /// The certification body itself, as opposed to the client Organizations it
@@ -568,4 +578,81 @@ model ImpartialityDeclaration {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([userId, organizationId])
+}
+
+/// A shareable booking page. The slug is the whole URL — /book/<slug> — so a
+/// link can be put in an email signature, on the website or in a proposal and
+/// keeps working. Availability is a JSON array of weekly windows rather than
+/// stored slots: nothing is written until somebody actually books, so changing
+/// the working week never has to migrate a calendar.
+model BookingLink {
+  id      String @id @default(cuid())
+  slug    String @unique
+  name    String
+  /// Shown on the public page, under the name.
+  purpose String @default("")
+  /// Appointment kind every booking through this link is created as.
+  kind    String @default("CALL")
+  durationMins Int @default(30)
+  /// Who the meeting is with. Blank means whoever picks it up.
+  ownerId String?
+  /// JSON Window[]: { day: 0-6, from: "09:00", to: "17:00" }.
+  availability String @default("[]")
+  /// Minimum notice before the first offered slot, and how far ahead to offer.
+  noticeHours  Int @default(24)
+  horizonDays  Int @default(21)
+  /// Where it happens: a room, an address, or a meeting URL.
+  location String @default("")
+  /// A stranger booking a discovery call is a lead. Off for links only ever
+  /// shared with existing clients.
+  createsLead Boolean @default(true)
+  active      Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  owner        User?         @relation(fields: [ownerId], references: [id])
+  appointments Appointment[]
+}
+
+/// A meeting in a diary. Deliberately NOT an AuditEvent: an audit visit is an
+/// accredited activity with mandays, a team and findings, and must not be
+/// creatable by a prospect clicking a link. An appointment may point at a cycle
+/// once one exists, and at nothing at all when a stranger books a first call.
+model Appointment {
+  id             String  @id @default(cuid())
+  organizationId String?
+  cycleId        String?
+  ownerId        String?
+  bookingLinkId  String?
+
+  /// CALL | MEETING | SITE_VISIT | OPENING | CLOSING | REVIEW.
+  kind         String   @default("CALL")
+  title        String   @default("")
+  start        DateTime
+  durationMins Int      @default(30)
+  /// REQUESTED | CONFIRMED | CANCELLED | COMPLETED | NO_SHOW.
+  status       String   @default("CONFIRMED")
+  location     String   @default("")
+  notes        String   @default("")
+
+  /// Who booked. Plain columns, not a User relation: a prospect booking through
+  /// a public link has no account, and the certification body still has to be
+  /// able to say who it agreed to meet.
+  contactName  String @default("")
+  contactEmail String @default("")
+  contactPhone String @default("")
+
+  /// The unguessable half of the /appointment/<token> link the booker is sent.
+  /// Capability security, exactly as PaymentIntent.token — it exposes one
+  /// meeting and nothing else.
+  token        String    @unique
+  cancelledAt  DateTime?
+  cancelReason String    @default("")
+  createdAt    DateTime  @default(now())
+
+  organization Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  cycle        CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  owner        User?               @relation(fields: [ownerId], references: [id])
+  link         BookingLink?        @relation(fields: [bookingLinkId], references: [id])
+
+  @@index([start])
 }

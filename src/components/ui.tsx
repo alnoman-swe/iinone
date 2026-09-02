@@ -225,4 +225,28 @@ export const STATUS_PEN: Record<string, Pen> = {
   VOID: "muted",
   FAILED: "red",
   EXPIRED: "muted",
+  REQUESTED: "amber",
+  COMPLETED: "green",
+  CONFIRMED: "blue",
+  CANCELLED: "muted",
+  NO_SHOW: "red",
 };
+
+/**
+ * Date and time together. Appointments are the only records in this product
+ * where the hour is load-bearing — everything else is a date.
+ */
+export const fmtDateTime = (d: Date | string | null | undefined) =>
+  d
+    ? new Date(d).toLocaleString("en-GB", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
+    : "—";
+
+export const fmtTime = (d: Date | string) =>
+  new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });

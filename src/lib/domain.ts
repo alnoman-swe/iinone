@@ -128,4 +128,27 @@ export const EMAIL_KINDS = {
   CREDIT_NOTE: "Credit note",
   REMINDER: "Payment reminder",
   RECEIPT: "Payment receipt",
+  APPOINTMENT: "Appointment confirmation",
+} as const;
+
+/**
+ * A diary entry, not an accredited activity. An audit visit is still an
+ * AuditEvent with mandays and a team; OPENING and CLOSING are the meetings that
+ * bracket one, which the client attends and therefore has to be able to see.
+ */
+export const APPOINTMENT_KINDS = {
+  CALL: "Introductory call",
+  MEETING: "Meeting",
+  SITE_VISIT: "Site visit",
+  OPENING: "Opening meeting",
+  CLOSING: "Closing meeting",
+  REVIEW: "Review meeting",
+} as const;
+
+export const APPOINTMENT_STATUSES = {
+  REQUESTED: "Requested",
+  CONFIRMED: "Confirmed",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  NO_SHOW: "No show",
 } as const;

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import type { FormSchema } from "@/lib/forms";
+import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { fmtDate, Tag } from "@/components/ui";
@@ -17,7 +18,10 @@ export default async function PortalApplicationPage({
   if (!loaded) notFound();
   const { cycle } = loaded;
 
-  const template = await prisma.formTemplate.findUnique({ where: { key: APPLICATION_KEY } });
+  const [template, issuer] = await Promise.all([
+    prisma.formTemplate.findUnique({ where: { key: APPLICATION_KEY } }),
+    getIssuer(),
+  ]);
   if (!template) notFound();
 
   const record = cycle.forms.find((f) => f.templateKey === APPLICATION_KEY);
@@ -57,6 +61,7 @@ export default async function PortalApplicationPage({
         <DocumentView
           schema={schema}
           data={data}
+          issuer={issuer}
           header={{
             title: template.name,
             reference: cycle.reference,

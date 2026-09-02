@@ -21,7 +21,7 @@ export type SendArgs = {
   to: string;
   cc?: string;
   invoiceId?: string;
-  kind: "INVOICE" | "REMINDER" | "RECEIPT" | "CREDIT_NOTE";
+  kind: "INVOICE" | "REMINDER" | "RECEIPT" | "CREDIT_NOTE" | "APPOINTMENT";
   message: Rendered;
   attachment?: { filename: string; content: Buffer };
 };
@@ -49,7 +49,7 @@ export async function sendEmail({
   });
 
   if (!to) {
-    const error = "No billing email on file for this organisation.";
+    const error = "No email address on file for this recipient.";
     await prisma.emailMessage.update({ where: { id: row.id }, data: { status: "FAILED", error } });
     return { id: row.id, status: "FAILED", error };
   }

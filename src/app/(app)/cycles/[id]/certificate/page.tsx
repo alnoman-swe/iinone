@@ -2,11 +2,14 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { SCHEME_NAMES } from "@/lib/domain";
 import { programme } from "@/lib/schedule";
+import { getIssuer } from "@/lib/settings-server";
+import { Letterhead } from "@/components/Letterhead";
 import { PrintButton } from "@/components/PrintButton";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
 
 export default async function CertificatePage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
+  const issuer = await getIssuer();
   const cycle = await prisma.certificationCycle.findUnique({
     where: { id },
     include: {
@@ -63,8 +66,7 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
           aria-hidden
         />
         <header className="text-center">
-          <div className="font-mono text-xl font-medium tracking-[0.3em]">IINONE</div>
-          <div className="stamp mt-1.5 font-sans">Accredited to ISO/IEC 17021-1</div>
+          <Letterhead issuer={issuer} variant="certificate" />
           <h1 className="mt-8 text-sm font-sans font-medium uppercase tracking-[0.32em] text-muted">
             Certificate of registration
           </h1>
@@ -117,7 +119,7 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
         </dl>
 
         <p className="mt-8 text-center text-xs font-sans leading-relaxed text-faint">
-          This certificate remains the property of IINONE and is valid only while the holder maintains
+          This certificate remains the property of {issuer.name} and is valid only while the holder maintains
           the certified system and completes the surveillance programme. Its status can be verified
           against the public register using the certificate number above.
         </p>
@@ -126,7 +128,7 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
       {multiSite && (
         <article className="panel mx-auto max-w-[860px] break-before-page px-14 py-14 font-serif">
           <header className="text-center">
-            <div className="font-mono text-xl font-medium tracking-[0.3em]">IINONE</div>
+            <Letterhead issuer={issuer} variant="certificate" />
             <h1 className="mt-6 text-sm font-sans font-medium uppercase tracking-[0.32em] text-muted">
               Annex — sites covered
             </h1>

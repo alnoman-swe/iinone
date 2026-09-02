@@ -12,11 +12,12 @@ import {
   creditNoteFrom,
   daysOverdue,
   dueDateFrom,
+  numberHead,
   statusOf,
   totals,
   type LineInput,
 } from "@/lib/invoice";
-import { billingSettings } from "@/lib/settings-server";
+import { billingSettings, getIssuer } from "@/lib/settings-server";
 import { nextStep } from "@/lib/dunning";
 import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send";
@@ -81,10 +82,9 @@ const linesOf = (inv: { lines: LineInput[] }) => inv.lines as LineInput[];
 async function nextNumber(kind: string, prefix: string): Promise<string> {
   const year = new Date().getFullYear();
   const tag = kind === "CREDIT_NOTE" ? "CN" : "INV";
-  // The prefix is typed by a human, so a trailing separator is likely; the
-  // format supplies its own. Changing the prefix restarts the sequence under
-  // the new one, which is what a certification body renaming itself wants.
-  const head = prefix.replace(/[^A-Za-z0-9]+$/, "") || "INV";
+  // Changing the prefix restarts the sequence under the new one, which is what
+  // a certification body renaming itself wants.
+  const head = numberHead(prefix, "INV");
   const used = await prisma.invoice.count({
     where: { kind, number: { not: null, startsWith: `${head}/${tag}/${year}/` } },
   });
@@ -375,7 +375,7 @@ export async function deletePayment(paymentId: string) {
 
 /** Shared by the issue email, the reminders and the receipt. */
 async function emailShape(invoiceId: string) {
-  const invoice = await loadInvoice(invoiceId);
+  const [invoice, issuer] = await Promise.all([loadInvoice(invoiceId), getIssuer()]);
   const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
   const org = invoice.cycle.organization;
 
@@ -392,6 +392,8 @@ async function emailShape(invoiceId: string) {
       dueDate: invoice.dueDate,
       organizationName: org.name,
       cycleReference: invoice.cycle.reference,
+      issuerName: issuer.name,
+      issuerFooter: issuer.footer,
     },
   };
 }
@@ -404,11 +406,12 @@ async function pdfAttachment(invoiceId: string) {
     import("react"),
   ]);
 
-  const invoice = await loadInvoice(invoiceId);
+  const [invoice, issuer] = await Promise.all([loadInvoice(invoiceId), getIssuer()]);
   const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
   const org = invoice.cycle.organization;
 
   const doc = React.createElement(InvoiceDoc, {
+    issuer,
     invoice: {
       number: invoice.number,
       kind: invoice.kind,
@@ -498,7 +501,7 @@ export async function runDunning() {
   });
 
   const now = new Date();
-  const { steps } = await billingSettings();
+  const [{ steps }, issuer] = await Promise.all([billingSettings(), getIssuer()]);
   let sent = 0;
 
   for (const invoice of open) {
@@ -546,6 +549,8 @@ export async function runDunning() {
         dueDate: invoice.dueDate,
         organizationName: org.name,
         cycleReference: invoice.cycle.reference,
+        issuerName: issuer.name,
+        issuerFooter: issuer.footer,
       },
       step,
       intent?.url,

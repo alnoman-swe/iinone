@@ -422,7 +422,9 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   CertificationBody: 'CertificationBody',
   SchemeTableConfig: 'SchemeTableConfig',
-  ImpartialityDeclaration: 'ImpartialityDeclaration'
+  ImpartialityDeclaration: 'ImpartialityDeclaration',
+  BookingLink: 'BookingLink',
+  Appointment: 'Appointment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -438,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration"
+    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration" | "bookingLink" | "appointment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2366,6 +2368,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BookingLink: {
+      payload: Prisma.$BookingLinkPayload<ExtArgs>
+      fields: Prisma.BookingLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookingLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookingLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.BookingLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookingLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>
+        }
+        findMany: {
+          args: Prisma.BookingLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>[]
+        }
+        create: {
+          args: Prisma.BookingLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>
+        }
+        createMany: {
+          args: Prisma.BookingLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookingLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.BookingLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>
+        }
+        update: {
+          args: Prisma.BookingLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.BookingLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookingLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookingLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.BookingLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.BookingLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBookingLink>
+        }
+        groupBy: {
+          args: Prisma.BookingLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookingLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingLinkCountAggregateOutputType> | number
+        }
+      }
+    }
+    Appointment: {
+      payload: Prisma.$AppointmentPayload<ExtArgs>
+      fields: Prisma.AppointmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppointmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppointmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>
+        }
+        findFirst: {
+          args: Prisma.AppointmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppointmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>
+        }
+        findMany: {
+          args: Prisma.AppointmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>[]
+        }
+        create: {
+          args: Prisma.AppointmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>
+        }
+        createMany: {
+          args: Prisma.AppointmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppointmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>[]
+        }
+        delete: {
+          args: Prisma.AppointmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>
+        }
+        update: {
+          args: Prisma.AppointmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppointmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppointmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppointmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppointmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppointmentPayload>
+        }
+        aggregate: {
+          args: Prisma.AppointmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppointment>
+        }
+        groupBy: {
+          args: Prisma.AppointmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppointmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppointmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppointmentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2767,6 +2917,7 @@ export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typ
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   cycleId: 'cycleId',
+  organizationId: 'organizationId',
   actorId: 'actorId',
   action: 'action',
   fromState: 'fromState',
@@ -2835,6 +2986,51 @@ export const ImpartialityDeclarationScalarFieldEnum = {
 } as const
 
 export type ImpartialityDeclarationScalarFieldEnum = (typeof ImpartialityDeclarationScalarFieldEnum)[keyof typeof ImpartialityDeclarationScalarFieldEnum]
+
+
+export const BookingLinkScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  purpose: 'purpose',
+  kind: 'kind',
+  durationMins: 'durationMins',
+  ownerId: 'ownerId',
+  availability: 'availability',
+  noticeHours: 'noticeHours',
+  horizonDays: 'horizonDays',
+  location: 'location',
+  createsLead: 'createsLead',
+  active: 'active',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingLinkScalarFieldEnum = (typeof BookingLinkScalarFieldEnum)[keyof typeof BookingLinkScalarFieldEnum]
+
+
+export const AppointmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  cycleId: 'cycleId',
+  ownerId: 'ownerId',
+  bookingLinkId: 'bookingLinkId',
+  kind: 'kind',
+  title: 'title',
+  start: 'start',
+  durationMins: 'durationMins',
+  status: 'status',
+  location: 'location',
+  notes: 'notes',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  token: 'token',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  createdAt: 'createdAt'
+} as const
+
+export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3070,6 +3266,8 @@ export type GlobalOmitConfig = {
   certificationBody?: Prisma.CertificationBodyOmit
   schemeTableConfig?: Prisma.SchemeTableConfigOmit
   impartialityDeclaration?: Prisma.ImpartialityDeclarationOmit
+  bookingLink?: Prisma.BookingLinkOmit
+  appointment?: Prisma.AppointmentOmit
 }
 
 /* Types for Logging */

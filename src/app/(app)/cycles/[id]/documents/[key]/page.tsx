@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import type { FormSchema } from "@/lib/forms";
+import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
@@ -16,13 +17,14 @@ export default async function DocumentPage({
   const { id, key } = await params;
   const { view } = await searchParams;
 
-  const [cycle, template, actor] = await Promise.all([
+  const [cycle, template, actor, issuer] = await Promise.all([
     prisma.certificationCycle.findUnique({
       where: { id },
       include: { organization: true, forms: { where: { templateKey: key } } },
     }),
     prisma.formTemplate.findUnique({ where: { key } }),
     currentActor(),
+    getIssuer(),
   ]);
   if (!cycle || !template) notFound();
 
@@ -84,6 +86,7 @@ export default async function DocumentPage({
         <DocumentView
           schema={schema}
           data={data}
+          issuer={issuer}
           header={{
             title: template.name,
             reference: cycle.reference,

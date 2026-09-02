@@ -50,6 +50,48 @@ export const getBody = () =>
 
 export type Body = Awaited<ReturnType<typeof getBody>>;
 
+/**
+ * The issuer block. Every outward document — proposal, invoice, certificate,
+ * payment page, email — prints this rather than a hardcoded name, which is the
+ * whole point of the identity screen and, for the accreditation line, ISO
+ * 17021-1 §8.3.
+ */
+export const issuerOf = (b: Body) => {
+  const name = b.tradingName || b.legalName || "Certification body";
+  const legalName = b.legalName && b.legalName !== name ? b.legalName : "";
+  const accreditation = b.accreditationBody
+    ? `Accredited by ${b.accreditationBody}${b.accreditationNo ? ` · ${b.accreditationNo}` : ""} to ISO/IEC 17021-1`
+    : "Certification body · ISO/IEC 17021-1";
+
+  return {
+    name,
+    /** Only when it differs from the trading name, so nothing is printed twice. */
+    legalName,
+    accreditation,
+    address: [b.address, b.country].filter(Boolean).join("\n"),
+    contact: [b.email, b.phone, b.website].filter(Boolean).join(" · "),
+    registrations: [
+      b.companyRegNo && `Reg. ${b.companyRegNo}`,
+      b.taxRegNo && `Tax ${b.taxRegNo}`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    remitTo: b.remitTo,
+    /** One line for the foot of an email. */
+    footer: [legalName || name, accreditation].join(" · "),
+  };
+};
+
+export type Issuer = ReturnType<typeof issuerOf>;
+
+/**
+ * Read-only: every outward document calls this, and `getBody`'s upsert would
+ * otherwise stamp `updatedAt` on each page view. Falls back to the upsert only
+ * when the row does not exist yet.
+ */
+export const getIssuer = async () =>
+  issuerOf((await prisma.certificationBody.findUnique({ where: { id: "cb" } })) ?? (await getBody()));
+
 /** The fee book, in the shape `computeFees` already takes. */
 export const feeBookOf = (b: Body): FeeInput => ({
   currency: b.baseCurrency,

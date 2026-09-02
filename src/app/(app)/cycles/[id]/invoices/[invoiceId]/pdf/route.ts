@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { prisma } from "@/lib/db";
 import { totals } from "@/lib/invoice";
 import { requireStaff } from "@/lib/portal-server";
+import { getIssuer } from "@/lib/settings-server";
 import { InvoiceDoc } from "@/lib/pdf/InvoiceDoc";
 
 /**
@@ -40,6 +41,7 @@ export async function GET(
   const org = invoice.cycle.organization;
   const pdf = await renderToBuffer(
     createElement(InvoiceDoc, {
+      issuer: await getIssuer(),
       invoice: {
         number: invoice.number,
         kind: invoice.kind,

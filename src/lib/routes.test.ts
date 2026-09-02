@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { portalPaths, registerPaths } from "./routes.ts";
+import { appointmentUrl, bookingUrl, enquiryUrl, portalPaths, registerPaths } from "./routes.ts";
 
 /**
  * The bug these guard against: each surface revalidating only its own routes,
@@ -22,4 +22,19 @@ test("both surfaces' index routes are covered", () => {
 test("cycle-scoped paths carry the cycle id", () => {
   assert.ok(registerPaths("abc").includes("/cycles/abc"));
   assert.ok(portalPaths("abc").includes("/portal/abc"));
+});
+
+/*
+  Public links live in other people's inboxes and on other people's websites.
+  Getting one wrong is not a 404 the team will see — it is an enquiry that never
+  arrives, so the shapes are pinned here.
+*/
+test("public links are absolute and carry their token", () => {
+  assert.match(bookingUrl("discovery-call"), /^https?:\/\/.+\/book\/discovery-call$/);
+  assert.match(appointmentUrl("abc123"), /^https?:\/\/.+\/appointment\/abc123$/);
+});
+
+test("the enquiry link tags its source and escapes it", () => {
+  assert.ok(enquiryUrl().endsWith("/enquire"));
+  assert.ok(enquiryUrl("email signature").endsWith("/enquire?src=email%20signature"));
 });

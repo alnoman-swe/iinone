@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
 import { totals } from "@/lib/invoice";
+import { getIssuer } from "@/lib/settings-server";
+import { Letterhead } from "@/components/Letterhead";
 import { PayButton } from "@/components/PayButton";
 import { Callout, fmtDate, fmtMoneyExact } from "@/components/ui";
 
@@ -18,6 +20,7 @@ import { Callout, fmtDate, fmtMoneyExact } from "@/components/ui";
 export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
   const { token } = await params;
 
+  const issuer = await getIssuer();
   const intent = await prisma.paymentIntent.findUnique({
     where: { token },
     include: {
@@ -48,8 +51,7 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
     <div className="space-y-4">
       <div className="panel px-8 py-8">
         <div className="border-b-2 border-ink pb-4">
-          <div className="font-mono text-lg font-medium tracking-[0.2em]">IINONE</div>
-          <div className="stamp mt-1">Certification body · accredited to ISO/IEC 17021-1</div>
+          <Letterhead issuer={issuer} />
         </div>
 
         <div className="mt-6">
@@ -94,6 +96,14 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
             />
           )}
         </div>
+
+        {!settled && !expired && issuer.remitTo && (
+          <div className="mt-6 border-t border-outline-variant pt-4">
+            <div className="eyebrow mb-1.5">Or pay by transfer</div>
+            <p className="whitespace-pre-line text-sm leading-relaxed">{issuer.remitTo}</p>
+            <p className="help mt-1">Please quote {invoice.number} with your remittance.</p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -20,11 +20,21 @@ export default async function BodyPage() {
         {!body.legalName && (
           <Callout tone="warn" title="No legal name recorded">
             Certificates, proposals and invoices are all issued in this name. Until it is set they
-            go out blank.
+            go out under a placeholder.
           </Callout>
         )}
 
-        <Group title="Identity" hint="The name and address printed on every document you issue.">
+        {body.legalName && !body.accreditationBody && (
+          <Callout tone="warn" title="No accreditation recorded">
+            Documents print &ldquo;Certification body · ISO/IEC 17021-1&rdquo; with no mark. ISO
+            17021-1 §8.3 requires the accreditation to be identifiable on the certificate.
+          </Callout>
+        )}
+
+        <Group
+          title="Identity"
+          hint="Printed at the head of every proposal, invoice, certificate and email. The trading name is what appears; the legal name signs the invoice."
+        >
           <Text name="legalName" label="Registered legal name" defaultValue={body.legalName} required />
           <Text
             name="tradingName"
@@ -48,7 +58,7 @@ export default async function BodyPage() {
 
         <Group
           title="Accreditation"
-          hint="ISO 17021-1 §8.3 — the accreditation mark and its scope must be identifiable on the certificate."
+          hint="ISO 17021-1 §8.3 — the accreditation mark must be identifiable on the certificate. Left blank, documents fall back to an unaccredited line."
         >
           <Text
             name="accreditationBody"
@@ -57,16 +67,6 @@ export default async function BodyPage() {
             placeholder="e.g. UKAS, ANAB, JAS-ANZ"
           />
           <Text name="accreditationNo" label="Accreditation number" defaultValue={body.accreditationNo} />
-          <div className="sm:col-span-2">
-            <Text
-              name="logoUrl"
-              label="Logo URL"
-              type="url"
-              help="A hosted image. Uploads are not handled here; paste the address of the file."
-              defaultValue={body.logoUrl}
-              placeholder="https://"
-            />
-          </div>
         </Group>
       </fieldset>
 

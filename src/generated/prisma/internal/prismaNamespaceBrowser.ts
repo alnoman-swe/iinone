@@ -76,7 +76,9 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   CertificationBody: 'CertificationBody',
   SchemeTableConfig: 'SchemeTableConfig',
-  ImpartialityDeclaration: 'ImpartialityDeclaration'
+  ImpartialityDeclaration: 'ImpartialityDeclaration',
+  BookingLink: 'BookingLink',
+  Appointment: 'Appointment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -457,6 +459,7 @@ export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typ
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   cycleId: 'cycleId',
+  organizationId: 'organizationId',
   actorId: 'actorId',
   action: 'action',
   fromState: 'fromState',
@@ -525,6 +528,51 @@ export const ImpartialityDeclarationScalarFieldEnum = {
 } as const
 
 export type ImpartialityDeclarationScalarFieldEnum = (typeof ImpartialityDeclarationScalarFieldEnum)[keyof typeof ImpartialityDeclarationScalarFieldEnum]
+
+
+export const BookingLinkScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  name: 'name',
+  purpose: 'purpose',
+  kind: 'kind',
+  durationMins: 'durationMins',
+  ownerId: 'ownerId',
+  availability: 'availability',
+  noticeHours: 'noticeHours',
+  horizonDays: 'horizonDays',
+  location: 'location',
+  createsLead: 'createsLead',
+  active: 'active',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingLinkScalarFieldEnum = (typeof BookingLinkScalarFieldEnum)[keyof typeof BookingLinkScalarFieldEnum]
+
+
+export const AppointmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  cycleId: 'cycleId',
+  ownerId: 'ownerId',
+  bookingLinkId: 'bookingLinkId',
+  kind: 'kind',
+  title: 'title',
+  start: 'start',
+  durationMins: 'durationMins',
+  status: 'status',
+  location: 'location',
+  notes: 'notes',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  token: 'token',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  createdAt: 'createdAt'
+} as const
+
+export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
 
 
 export const SortOrder = {

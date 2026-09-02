@@ -1,0 +1,130 @@
+# Appointments, public doors, and the client register — Design
+
+## 1. Purpose
+
+Three gaps, all on the commercial side of the product:
+
+1. **No diary.** Every meeting a certification body agrees to — a first
+   discovery call, an opening meeting, a surveillance planning call — lived in
+   somebody's personal calendar. Nothing in the register knew a meeting existed,
+   so a client asking "when are we speaking" could only be answered by the one
+   person who booked it, and two auditors could be promised the same afternoon.
+2. **No public door.** A lead could only be created by staff typing it into the
+   board. An enquiry from the website arrived as an email, and became a lead
+   whenever somebody remembered to retype it.
+3. **No client record.** The register lists *files* (`CertificationCycle`).
+   Nothing listed *organisations*, so a client between an expiring certificate
+   and the next sale had no home — their contacts, sites, money and history were
+   only reachable through a cycle that might no longer be live.
+
+## 2. Principles carried over from the existing code
+
+- **Pure decisions, separate I/O.** `booking.ts` is Prisma-free and unit-tested;
+  `booking-server.ts` does the loading and formatting. Same split as
+  `portal.ts` / `portal-server.ts` and `invoice.ts` / `invoicing-server.ts`.
+- **Capability tokens for anything public.** `/appointment/[token]` is the same
+  mechanism as `/pay/[token]`: 32 bytes from `crypto.randomBytes`, exposing one
+  record and nothing else. No account, no password, no navigation out.
+- **Derived, never stored.** Slots are computed from a weekly availability
+  pattern minus what is booked, on every read. Changing the working week never
+  migrates a calendar, and there is no stored slot to disagree with the diary.
+- **Refuse at the write, not at the render.** A server action is reachable by
+  POST whether or not a page rendered its form, so every public action
+  re-derives its own offer instead of trusting the posted one.
+
+## 3. Data model
+
+Two new models, plus one nullable column on `AuditLog`.
+
+### BookingLink
+The shareable page. `slug` is the whole URL — `/book/<slug>` — minted once from
+the name so a printed card keeps working through a rename. `availability` is a
+JSON array of `{ day, from, to }` weekly windows. `createsLead` decides whether a
+stranger booking opens a lead; off for links only sent to existing clients.
+
+### Appointment
+A meeting in a diary. Deliberately **not** an `AuditEvent`: an audit visit is an
+accredited activity with mandays, a team and findings, and must never be
+creatable by a prospect clicking a link. `organizationId` and `cycleId` are both
+nullable — a stranger's first call belongs to neither yet. `contactName/Email/
+Phone` are plain columns rather than a `User` relation, because a public booker
+has no account and the body still has to be able to say who it agreed to meet.
+`token` is that booker's own handle on the meeting.
+
+### AuditLog.organizationId
+Nullable, added so that things which happen to a *client* rather than to one of
+their files — a contact change, a site added, a client created before any
+certification exists — are findable. Without it those rows were orphans.
+
+## 4. Slot arithmetic
+
+`slotsFor(link, { busy, now })` cuts each weekly window into whole slots of the
+link's duration, drops anything inside the notice period, drops anything
+overlapping a live appointment, and returns every day out to the horizon
+(including empty ones, so the picker can grey a date rather than silently skip
+it). `isOffered()` is the same function asked about one instant.
+
+That symmetry is the security property: the public page renders from `slotsFor`,
+and `bookSlot` re-runs it before writing. A hand-crafted POST for 03:00, for a
+slot someone else took thirty seconds ago, or for a time in the past all fail the
+same check. Overlap is half-open, so a meeting ending at 10:00 does not block one
+starting then.
+
+**Timezone.** Everything is computed in the server's local timezone, which is the
+certification body's, and every label is formatted on the server and passed to
+the browser as a string. Rendering a `Date` client-side would print the viewer's
+clock instead of the body's — and trip hydration doing it. Per-link timezones
+mean an IANA zone on `BookingLink`; noted in the code, not built.
+
+## 5. Surfaces
+
+**Staff** — `/appointments`: the whole diary (agenda grouped by day, filtered in
+the browser since the page is already loaded), the booking links with their URLs,
+and the new-lead link. `/clients`: the organisation register, and `/clients/[id]`
+a six-tab record — overview, certifications, sites, appointments, billing,
+activity — with the same furniture as a cycle record.
+
+**Client portal** — `/portal/[cycleId]/appointments`: what is booked, and the
+same booking flow, attached to their certification. `bookSlot` honours a posted
+`cycleId` only for the signed-in client who owns it.
+
+**Public** — `/book/[slug]`, `/appointment/[token]`, `/enquire`, in a
+`(public)` route group carrying the certification body's own letterhead rather
+than the product's chrome.
+
+## 6. The new-lead URL
+
+One stable public address, not a token per campaign: a link that expires is a
+link that loses enquiries, and this one goes on a website and in an email
+signature and is then forgotten about. `?src=` tags where it was shared and lands
+on the lead as its source. A submission opens a lead in the **first column of the
+sales board** — the board is the triage queue, so there is no second inbox for
+anyone to forget to check.
+
+Spam and duplicate handling: a hidden `nickname` honeypot (a person never sees
+it, a bot fills every field), and an email already on file records a repeat
+enquiry against that client instead of opening a duplicate organisation for
+somebody to merge by hand.
+
+## 7. One writer per fact
+
+Three doors now open onto "create a lead" — the board, the enquiry form, and a
+booking by a stranger — so reference numbering, the head-office site and the
+landing column moved into `lead-server.ts`. Sites are reachable from the cycle,
+the client record and the portal, so the two rules that matter (exactly one head
+office; never the last site) moved into `site-server.ts` and every entry point
+calls it. Booking-link windows are validated by `normaliseWindows()`, used by
+both the save action and every read, so a window that could not be typed into the
+form cannot be posted into the database either.
+
+## 8. Deliberately not built
+
+- **Reschedule in place.** Cancel-and-rebook, because a rescheduled meeting that
+  keeps its id loses the record of what was originally agreed.
+- **Calendar sync (iCal/Google).** The diary is authoritative here; export is a
+  feed, not a data model change, and can be added without touching this schema.
+- **Per-link timezones**, **round-robin across several auditors**, and
+  **buffer time between meetings** — all additive to `BookingLink`.
+- **Rate limiting on the public forms.** The honeypot and the duplicate-email
+  check are what stand today; a real deployment wants an IP-based limit at the
+  edge rather than in the action.

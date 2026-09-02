@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   BookMarked,
   CalendarClock,
+  CalendarDays,
+  Contact,
   Flag,
   ReceiptText,
   LayoutTemplate,
@@ -26,6 +28,8 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       // `also` lists extra path prefixes a link claims for wayfinding.
       { href: "/register", label: "Register", icon: BookMarked, also: ["/cycles"] },
       { href: "/pipeline", label: "Pipeline", icon: SquareKanban, also: [] },
+      { href: "/clients", label: "Clients", icon: Contact, also: [] },
+      { href: "/appointments", label: "Appointments", icon: CalendarDays, also: [] },
       { href: "/schedule", label: "Surveillance", icon: CalendarClock, also: [] },
       { href: "/findings", label: "Findings", icon: Flag, also: [] },
       { href: "/invoices", label: "Receivables", icon: ReceiptText, also: [] },

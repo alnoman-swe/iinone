@@ -21,6 +21,15 @@ import { money, type FeeSchedule } from "./manday/fees.ts";
 export const PAYMENT_TERMS_DAYS = 30;
 
 /**
+ * The stem of a document number, from the prefix typed in settings. Humans type
+ * a trailing separator ("GRS-"); the number formats supply their own, so it is
+ * stripped here rather than in each caller. Invoices and certificates share it,
+ * so a certification body's mark is set once and appears on both series.
+ */
+export const numberHead = (prefix: string, fallback: string) =>
+  prefix.replace(/[^A-Za-z0-9]+$/, "") || fallback;
+
+/**
  * Rounding leaves fractions of a cent behind. Anything inside half a cent of
  * settled counts as settled, or an invoice sits open forever owing 0.004.
  */

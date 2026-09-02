@@ -1,0 +1,48 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+
+import { getIssuer } from "@/lib/settings-server";
+
+/**
+ * The front door.
+ *
+ * Deliberately outside `(app)`: whoever is here has a link and nothing else —
+ * no cookie, no role, no way to wander into the register. It carries the
+ * certification body's own identity rather than the product's chrome, because
+ * these pages are the first thing a prospect sees of them.
+ */
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  const issuer = await getIssuer();
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-surface">
+      <header className="border-b border-outline-variant bg-surface-container">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
+          <Link href="/" className="flex items-center gap-2.5 outline-offset-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-spine font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
+              IIN
+            </span>
+            <span className="leading-tight">
+              <span className="block font-display text-[0.9375rem] font-semibold tracking-tight">
+                {issuer.name}
+              </span>
+              <span className="stamp block">{issuer.accreditation}</span>
+            </span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">{children}</main>
+
+      <footer className="border-t border-outline-variant px-6 py-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <p className="stamp whitespace-normal">
+            {issuer.legalName || issuer.name}
+            {issuer.registrations && ` · ${issuer.registrations}`}
+          </p>
+          {issuer.contact && <p className="stamp whitespace-normal">{issuer.contact}</p>}
+        </div>
+      </footer>
+    </div>
+  );
+}

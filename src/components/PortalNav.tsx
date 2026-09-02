@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Building2,
+  CalendarDays,
   ClipboardList,
   FileText,
   Flag,
@@ -22,6 +23,7 @@ const SECTIONS = [
   { slug: "application", label: "Application", icon: ClipboardList },
   { slug: "audits", label: "Audits", icon: ShieldCheck },
   { slug: "findings", label: "Findings", icon: Flag },
+  { slug: "appointments", label: "Appointments", icon: CalendarDays },
   { slug: "documents", label: "Documents", icon: FileText },
   { slug: "invoices", label: "Invoices", icon: Receipt },
   { slug: "organisation", label: "Your organisation", icon: Building2 },

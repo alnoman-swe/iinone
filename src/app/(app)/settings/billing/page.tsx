@@ -50,8 +50,8 @@ export default async function BillingPage() {
           />
           <Text
             name="invoicePrefix"
-            label="Invoice number prefix"
-            help="The leading segment of every invoice number, e.g. GRS gives GRS/INV/2026/0001. Changing it restarts the sequence."
+            label="Document number prefix"
+            help="The stem of every invoice, credit note and certificate number — GRS gives GRS/INV/2026/0001 and GRS/QM/2026/0001. Changing it restarts the sequence; numbers already issued keep theirs."
             defaultValue={body.invoicePrefix}
           />
           <Text

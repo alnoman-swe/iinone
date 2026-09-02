@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { statusOf, totals } from "@/lib/invoice";
 import { INVOICE_STATUSES } from "@/lib/domain";
+import { getIssuer } from "@/lib/settings-server";
 import { InvoiceActions } from "@/components/InvoiceActions";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { PaymentForm } from "@/components/PaymentForm";
+import { Letterhead, RemitBlock } from "@/components/Letterhead";
 import {
   Callout,
   fmtDate,
@@ -26,6 +28,7 @@ export default async function InvoicePage({
 }: PageProps<"/cycles/[id]/invoices/[invoiceId]">) {
   const { id, invoiceId } = await params;
 
+  const issuer = await getIssuer();
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
     include: {
@@ -119,12 +122,7 @@ export default async function InvoicePage({
         /* The issued document. Printing this page prints exactly this. */
         <article className="panel mx-auto max-w-[860px] px-10 py-10">
           <header className="flex items-start justify-between border-b-2 border-ink pb-5">
-            <div>
-              <div className="font-mono text-lg font-medium tracking-[0.2em]">IINONE</div>
-              <div className="stamp mt-1">
-                Certification body · accredited to ISO/IEC 17021-1
-              </div>
-            </div>
+            <Letterhead issuer={issuer} />
             <div className="text-right">
               <div className="eyebrow">{credit ? "Credit note" : "Invoice"}</div>
               <div className="num text-sm">{invoice.number}</div>
@@ -244,6 +242,8 @@ export default async function InvoicePage({
                 ? "This credit note has been applied to your account. No payment is due."
                 : `Payment is due by ${fmtDate(invoice.dueDate)}. Please quote ${invoice.number} with your remittance.`)}
           </p>
+
+          {!credit && <RemitBlock issuer={issuer} />}
         </article>
       )}
 

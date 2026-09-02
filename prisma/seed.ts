@@ -4,6 +4,7 @@ import { computeFees, type FeeInput, type FeeSchedule } from "../src/lib/manday/
 import type { AuditInput } from "../src/lib/manday/types.ts";
 import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
 import { DEFAULT_STAGES } from "../src/lib/pipeline.ts";
+import { DEFAULT_WINDOWS } from "../src/lib/booking.ts";
 import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "../src/lib/invoice.ts";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -66,6 +67,8 @@ async function reset() {
   await prisma.proposal.deleteMany();
   await prisma.apr.deleteMany();
   await prisma.formRecord.deleteMany();
+  await prisma.appointment.deleteMany();
+  await prisma.bookingLink.deleteMany();
   await prisma.certificationCycle.deleteMany();
   await prisma.pipelineStage.deleteMany();
   await prisma.formTemplate.deleteMany();
@@ -967,6 +970,131 @@ async function main() {
     { issuedDaysAgo: 38, paidFraction: 0 },
   ]);
 
+  // ------------------------------------------------------- the diary
+  // Two links: one public, which opens a lead for a stranger, and one only ever
+  // sent to existing clients. The diary underneath holds one of each state a
+  // registrar has to be able to act on.
+  const discovery = await prisma.bookingLink.create({
+    data: {
+      slug: "discovery-call",
+      name: "Book a discovery call",
+      purpose:
+        "Thirty minutes to talk through which standard fits, what an audit involves and roughly what it costs. No obligation, and no sales script.",
+      kind: "CALL",
+      durationMins: 30,
+      ownerId: sara.id,
+      availability: JSON.stringify(DEFAULT_WINDOWS),
+      noticeHours: 24,
+      horizonDays: 21,
+      location: "Video call — we send the joining link",
+      createsLead: true,
+    },
+  });
+
+  const clientReview = await prisma.bookingLink.create({
+    data: {
+      slug: "certification-review",
+      name: "Certification review meeting",
+      purpose:
+        "For clients already on our books: scope changes, findings, or planning the next audit window.",
+      kind: "REVIEW",
+      durationMins: 45,
+      availability: JSON.stringify([
+        { day: 3, from: "09:00", to: "12:00" },
+        { day: 5, from: "13:00", to: "16:30" },
+      ]),
+      noticeHours: 48,
+      horizonDays: 30,
+      location: "Video call",
+      createsLead: false,
+    },
+  });
+
+  const at = (days: number, hour: number) => {
+    const d = new Date(Date.now() + days * 86_400_000);
+    d.setHours(hour, 0, 0, 0);
+    return d;
+  };
+
+  await Promise.all(
+    [
+      {
+        organizationId: meghna.id,
+        bookingLinkId: discovery.id,
+        ownerId: sara.id,
+        kind: "CALL",
+        title: "Book a discovery call",
+        start: at(2, 10),
+        durationMins: 30,
+        status: "CONFIRMED",
+        location: "Video call — we send the joining link",
+        contactName: "Anwar Kabir",
+        contactEmail: "anwar@meghnatex.example",
+        contactPhone: "+880 2 555 0140",
+        notes: "Wants ISO 9001 and 14001 together; three sites, one of them dyeing.",
+      },
+      {
+        organizationId: bengal.id,
+        cycleId: bengalCycle.id,
+        bookingLinkId: clientReview.id,
+        ownerId: kamal.id,
+        kind: "CLOSING",
+        title: "Stage 2 closing meeting",
+        start: at(4, 15),
+        durationMins: 60,
+        status: "CONFIRMED",
+        location: "Bhaluka processing plant",
+        contactName: "Shirin Akter",
+        contactEmail: "shirin@bengalagro.example",
+      },
+      {
+        organizationId: delta.id,
+        cycleId: deltaCycle.id,
+        ownerId: farhana.id,
+        kind: "REVIEW",
+        title: "Surveillance planning",
+        start: at(9, 11),
+        durationMins: 45,
+        status: "REQUESTED",
+        location: "Video call",
+        contactName: "Rifat Zaman",
+        contactEmail: "rifat@deltasystems.example",
+        notes: "Asked whether the new Chattogram office needs to be in the sample.",
+      },
+      {
+        organizationId: bengal.id,
+        cycleId: bengalCycle.id,
+        ownerId: sara.id,
+        kind: "MEETING",
+        title: "Contract signature",
+        start: at(-21, 14),
+        durationMins: 30,
+        status: "COMPLETED",
+        location: "Client office",
+        contactName: "Shirin Akter",
+        contactEmail: "shirin@bengalagro.example",
+      },
+      {
+        organizationId: meghna.id,
+        bookingLinkId: discovery.id,
+        ownerId: sara.id,
+        kind: "CALL",
+        title: "Book a discovery call",
+        start: at(-6, 10),
+        durationMins: 30,
+        status: "CANCELLED",
+        cancelledAt: at(-8, 9),
+        cancelReason: "Client asked to move it until the Gazipur headcount is confirmed",
+        contactName: "Anwar Kabir",
+        contactEmail: "anwar@meghnatex.example",
+      },
+    ].map((data, i) =>
+      // The token is the booker's own link to the meeting. Predictable here
+      // because a seed is a demo; minted from crypto.randomBytes in the app.
+      prisma.appointment.create({ data: { ...data, token: `seed-appointment-${i + 1}` } }),
+    ),
+  );
+
   const counts = {
     users: users.length + clients.length,
     organizations: await prisma.organization.count(),
@@ -974,6 +1102,8 @@ async function main() {
     findings: await prisma.finding.count(),
     invoices: await prisma.invoice.count(),
     payments: await prisma.payment.count(),
+    bookingLinks: await prisma.bookingLink.count(),
+    appointments: await prisma.appointment.count(),
   };
   console.log("Seeded", counts);
   console.log(

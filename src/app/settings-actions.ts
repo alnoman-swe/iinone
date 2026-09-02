@@ -41,7 +41,6 @@ export async function saveIdentity(formData: FormData) {
     companyRegNo: str(formData, "companyRegNo"),
     accreditationBody: str(formData, "accreditationBody"),
     accreditationNo: str(formData, "accreditationNo"),
-    logoUrl: str(formData, "logoUrl"),
   });
 
   await log(null, "Certification body details changed");

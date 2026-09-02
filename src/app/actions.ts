@@ -17,7 +17,10 @@ import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, AuditStage } from "@/lib/manday/types";
 import { expiryOf } from "@/lib/schedule";
 import { generateFromAcceptedProposal } from "@/lib/invoicing-server";
-import { assertNoConflict, currentTables } from "@/lib/settings-server";
+import { assertNoConflict, billingSettings, currentTables } from "@/lib/settings-server";
+import { numberHead } from "@/lib/invoice";
+import { createLead } from "@/lib/lead-server";
+import { addSiteFor, removeSiteById } from "@/lib/site-server";
 
 const WORKFLOW_INCLUDE = {
   forms: true,
@@ -59,16 +62,21 @@ const SCHEME_ABBREV: Record<string, string> = {
 };
 
 async function issueCertificate(cycleId: string) {
-  const cycle = await prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
+  const [cycle, billing] = await Promise.all([
+    prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } }),
+    billingSettings(),
+  ]);
   const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
   const abbrev = SCHEME_ABBREV[schemes[0]?.scheme] ?? "MS";
   const issueDate = new Date();
   const seq = (await prisma.certificate.count()) + 1;
+  // The same stem as the invoice series: one prefix in settings, both registers.
+  const head = numberHead(billing.prefix, "CERT");
 
   await prisma.certificate.create({
     data: {
       cycleId,
-      number: `IINONE/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
+      number: `${head}/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
       schemes: schemes.map((s) => s.scheme).join(","),
       scope: cycle.scopeStatement,
       issueDate,
@@ -529,44 +537,28 @@ export async function planAudit(cycleId: string, type: string) {
  */
 export async function addSite(cycleId: string, formData: FormData) {
   await requireStaff();
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) return;
+  const cycle = await prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
 
-  const [cycle, headOffices] = await Promise.all([
-    prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } }),
-    prisma.site.count({
-      where: { organization: { cycles: { some: { id: cycleId } } }, isHeadOffice: true },
-    }),
-  ]);
-
-  const kind = String(formData.get("kind") ?? "SATELLITE");
-  await prisma.site.create({
-    data: {
-      organizationId: cycle.organizationId,
-      name,
-      address: String(formData.get("address") ?? ""),
-      employees: Math.max(0, Number(formData.get("employees") ?? 0)),
-      // Exactly one head office, or the sample has nothing to hang off.
-      isHeadOffice: kind === "HEAD_OFFICE" && headOffices === 0,
-      temporary: kind === "TEMPORARY",
-      processes: String(formData.get("processes") ?? ""),
-    },
+  const site = await addSiteFor(cycle.organizationId, {
+    name: String(formData.get("name") ?? ""),
+    address: String(formData.get("address") ?? ""),
+    employees: Number(formData.get("employees") ?? 0),
+    kind: String(formData.get("kind") ?? "SATELLITE"),
+    processes: String(formData.get("processes") ?? ""),
   });
-  await log(cycleId, `Site added: ${name}`);
+  if (!site) return;
+
+  await log(cycleId, `Site added: ${site.name}`);
   refresh(cycleId);
 }
 
 export async function removeSite(cycleId: string, siteId: string) {
   await requireStaff();
-  const site = await prisma.site.findUniqueOrThrow({ where: { id: siteId } });
-  const remaining = await prisma.site.count({
-    where: { organizationId: site.organizationId, id: { not: siteId } },
-  });
-  // The last site can never go: the manday tables need a headcount to sit on.
-  // The UI hides the button too; this is the guard that actually holds.
-  if (remaining === 0) return;
+  // The last site can never go — `removeSiteById` holds that guard for every
+  // screen, and returns null rather than deleting when it refuses.
+  const site = await removeSiteById(siteId);
+  if (!site) return;
 
-  await prisma.site.delete({ where: { id: siteId } });
   await log(cycleId, `Site removed: ${site.name}`);
   refresh(cycleId);
 }
@@ -690,45 +682,25 @@ export async function createCycle(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return;
 
-  const org = await prisma.organization.create({
-    data: {
-      name,
-      country: String(formData.get("country") ?? ""),
-      sector: String(formData.get("sector") ?? ""),
-      contactName: String(formData.get("contactName") ?? ""),
-      contactEmail: String(formData.get("contactEmail") ?? ""),
-      sites: {
-        create: {
-          name: "Head office",
-          employees: Number(formData.get("employees") ?? 1),
-          isHeadOffice: true,
-        },
-      },
-    },
-  });
-
-  const year = new Date().getFullYear();
-  const [seq, firstStage] = await Promise.all([
-    prisma.certificationCycle.count(),
-    prisma.pipelineStage.findFirst({ where: { archived: false }, orderBy: { order: "asc" } }),
-  ]);
-
   const nextActionAt = String(formData.get("nextActionAt") ?? "");
-  const cycle = await prisma.certificationCycle.create({
-    data: {
-      reference: `IINONE-${year}-${String(seq + 1).padStart(4, "0")}`,
-      organizationId: org.id,
-      ownerId: actor.id,
-      source: String(formData.get("source") ?? ""),
-      estimatedValue: Number(formData.get("estimatedValue") ?? 0),
-      schemes: JSON.stringify(formData.getAll("standards").map((s) => ({ scheme: String(s) }))),
-      stageId: firstStage?.id ?? null,
-      stageEnteredAt: firstStage ? new Date() : null,
-      nextAction: String(formData.get("nextAction") ?? ""),
-      nextActionAt: nextActionAt ? new Date(nextActionAt) : null,
-    },
+  const { cycle } = await createLead({
+    name,
+    country: String(formData.get("country") ?? ""),
+    sector: String(formData.get("sector") ?? ""),
+    contactName: String(formData.get("contactName") ?? ""),
+    contactEmail: String(formData.get("contactEmail") ?? ""),
+    contactPhone: String(formData.get("contactPhone") ?? ""),
+    employees: Number(formData.get("employees") ?? 1),
+    source: String(formData.get("source") ?? ""),
+    estimatedValue: Number(formData.get("estimatedValue") ?? 0),
+    standards: formData.getAll("standards").map(String),
+    ownerId: actor.id,
+    nextAction: String(formData.get("nextAction") ?? ""),
+    nextActionAt: nextActionAt ? new Date(nextActionAt) : null,
+    actorId: actor.id,
   });
-  await log(cycle.id, "Lead created", "", "LEAD");
+
   revalidatePath("/pipeline");
+  revalidatePath("/clients");
   redirect(String(formData.get("returnTo") ?? `/cycles/${cycle.id}`));
 }

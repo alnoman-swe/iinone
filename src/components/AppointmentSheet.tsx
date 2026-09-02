@@ -1,0 +1,314 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { CalendarPlus, Pencil, X } from "lucide-react";
+
+import { createAppointment, updateAppointment } from "@/app/booking-actions";
+import { APPOINTMENT_KINDS } from "@/lib/domain";
+import type { ActionResult } from "@/lib/action-result";
+import { Callout } from "@/components/ui";
+
+export type ApptDraft = {
+  id: string;
+  kind: string;
+  title: string;
+  start: string;
+  durationMins: number;
+  location: string;
+  notes: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  ownerId: string | null;
+};
+
+type Option = { id: string; name: string };
+
+/** Local date and time parts, so the form shows the hour the diary shows. */
+const parts = (iso?: string) => {
+  const d = iso ? new Date(iso) : new Date(Date.now() + 86_400_000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: iso ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "10:00",
+  };
+};
+
+/**
+ * Booking or amending one meeting by hand — the phone-call path, next to the
+ * self-service link. Same side sheet the board uses for a lead, so a record
+ * always opens beside what you were reading rather than replacing it.
+ */
+export function AppointmentSheet({
+  appointment,
+  organizations = [],
+  cycles = [],
+  owners = [],
+  defaultOrganizationId,
+  defaultCycleId,
+  trigger,
+}: {
+  appointment?: ApptDraft;
+  organizations?: Option[];
+  cycles?: (Option & { organizationId: string })[];
+  owners?: Option[];
+  defaultOrganizationId?: string;
+  defaultCycleId?: string;
+  trigger?: "btn" | "btn btn-quiet" | "btn btn-quiet btn-sm";
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  const editing = Boolean(appointment);
+
+  // Closing happens inside the action rather than in an effect watching its
+  // result: an effect would re-render the sheet once more just to hide it.
+  const [state, action, pending] = useActionState(
+    async (prev: ActionResult | null, formData: FormData) => {
+      const result = appointment
+        ? await updateAppointment(appointment.id, prev, formData)
+        : await createAppointment(prev, formData);
+      if (!result.error) setOpen(false);
+      return result;
+    },
+    null as ActionResult | null,
+  );
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  const [orgId, setOrgId] = useState(defaultOrganizationId ?? "");
+  const when = parts(appointment?.start);
+
+  return (
+    <>
+      <button className={trigger ?? "btn"} type="button" onClick={() => setOpen(true)}>
+        {editing ? <Pencil size={14} aria-hidden /> : <CalendarPlus size={16} strokeWidth={2.5} aria-hidden />}
+        {editing ? "Edit" : "Book an appointment"}
+      </button>
+
+      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet">
+        <form action={action} className="flex h-full flex-col">
+          <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
+            <div className="min-w-0 flex-1">
+              <p className="eyebrow">Diary</p>
+              <h2 className="mt-0.5 text-xl font-semibold tracking-tight">
+                {editing ? "Amend this appointment" : "New appointment"}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted">
+                Booked by hand. Clients book themselves through a shared link.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded-sm p-1.5 text-muted hover:bg-charcoal-100 hover:text-ink"
+            >
+              <X size={18} aria-hidden />
+              <span className="sr-only">Close</span>
+            </button>
+          </header>
+
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+            {state?.error && <Callout tone="danger">{state.error}</Callout>}
+
+            <div className="grid grid-cols-[1fr_9rem] gap-3">
+              <div>
+                <label className="label" htmlFor="title">
+                  What is it
+                </label>
+                <input
+                  id="title"
+                  name="title"
+                  className="input"
+                  defaultValue={appointment?.title}
+                  placeholder="Scoping call with the quality manager"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="kind">
+                  Kind
+                </label>
+                <select id="kind" name="kind" className="input" defaultValue={appointment?.kind ?? "MEETING"}>
+                  {Object.entries(APPOINTMENT_KINDS).map(([id, label]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="label" htmlFor="date">
+                  Date
+                </label>
+                <input id="date" name="date" type="date" className="input" defaultValue={when.date} required />
+              </div>
+              <div>
+                <label className="label" htmlFor="time">
+                  Start
+                </label>
+                <input id="time" name="time" type="time" className="input" defaultValue={when.time} required />
+              </div>
+              <div>
+                <label className="label" htmlFor="durationMins">
+                  Minutes
+                </label>
+                <input
+                  id="durationMins"
+                  name="durationMins"
+                  type="number"
+                  min={5}
+                  step={5}
+                  className="input"
+                  defaultValue={appointment?.durationMins ?? 30}
+                />
+              </div>
+            </div>
+
+            {!editing && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label" htmlFor="organizationId">
+                    Client
+                  </label>
+                  <select
+                    id="organizationId"
+                    name="organizationId"
+                    className="input"
+                    value={orgId}
+                    onChange={(e) => setOrgId(e.currentTarget.value)}
+                  >
+                    <option value="">Not a client yet</option>
+                    {organizations.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label" htmlFor="cycleId">
+                    Against certification
+                  </label>
+                  <select
+                    id="cycleId"
+                    name="cycleId"
+                    className="input"
+                    defaultValue={defaultCycleId ?? ""}
+                    disabled={!orgId}
+                  >
+                    <option value="">None</option>
+                    {cycles
+                      .filter((c) => c.organizationId === orgId)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="ownerId">
+                  Who is taking it
+                </label>
+                <select id="ownerId" name="ownerId" className="input" defaultValue={appointment?.ownerId ?? ""}>
+                  <option value="">Unassigned</option>
+                  {owners.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="location">
+                  Where
+                </label>
+                <input
+                  id="location"
+                  name="location"
+                  className="input"
+                  defaultValue={appointment?.location}
+                  placeholder="Video call, or a site address"
+                />
+              </div>
+            </div>
+
+            <fieldset className="rounded-xl border border-outline-variant px-4 py-3.5">
+              <legend className="eyebrow px-1">Who we are meeting</legend>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label" htmlFor="contactName">
+                    Name
+                  </label>
+                  <input
+                    id="contactName"
+                    name="contactName"
+                    className="input input-dense"
+                    defaultValue={appointment?.contactName}
+                  />
+                </div>
+                <div>
+                  <label className="label" htmlFor="contactPhone">
+                    Phone
+                  </label>
+                  <input
+                    id="contactPhone"
+                    name="contactPhone"
+                    className="input input-dense"
+                    defaultValue={appointment?.contactPhone}
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <label className="label" htmlFor="contactEmail">
+                  Email
+                </label>
+                <input
+                  id="contactEmail"
+                  name="contactEmail"
+                  type="email"
+                  className="input input-dense"
+                  defaultValue={appointment?.contactEmail}
+                />
+              </div>
+            </fieldset>
+
+            <div>
+              <label className="label" htmlFor="notes">
+                Notes
+              </label>
+              <textarea id="notes" name="notes" className="input" defaultValue={appointment?.notes} />
+            </div>
+
+            {!editing && (
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" name="notify" defaultChecked className="accent-primary" />
+                Email a confirmation to the contact
+              </label>
+            )}
+          </div>
+
+          <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
+            <button className="btn" type="submit" disabled={pending}>
+              {pending ? "Saving…" : editing ? "Save changes" : "Book it"}
+            </button>
+            <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+          </footer>
+        </form>
+      </dialog>
+    </>
+  );
+}

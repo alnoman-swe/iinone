@@ -56,11 +56,15 @@ export const requireClientCycle = cache(async (cycleId: string) => {
  * they take the wider guard — staff, or the owning client on the application
  * form alone, and only while it is still open for editing.
  */
-export async function requireFormAccess(cycleId: string, templateKey: string): Promise<Actor> {
+export async function requireFormAccess(
+  cycleId: string,
+  templateKey: string,
+  scope = "",
+): Promise<Actor> {
   const actor = await currentActor();
   if (isStaff(actor.roles)) return actor;
 
-  if (!clientMayEditForm(templateKey)) refuse("Not permitted.");
+  if (!clientMayEditForm(templateKey) || scope !== "") refuse("Not permitted.");
 
   const cycle = await prisma.certificationCycle.findUniqueOrThrow({
     where: { id: cycleId },
@@ -69,7 +73,7 @@ export async function requireFormAccess(cycleId: string, templateKey: string): P
   if (!ownsCycle(actor, cycle)) refuse("Not permitted.");
 
   const record = await prisma.formRecord.findUnique({
-    where: { cycleId_templateKey: { cycleId, templateKey } },
+    where: { cycleId_templateKey_scope: { cycleId, templateKey, scope } },
     select: { submittedAt: true },
   });
   if (record?.submittedAt)

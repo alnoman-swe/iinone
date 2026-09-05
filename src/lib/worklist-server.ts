@@ -22,7 +22,7 @@ export async function openCycles(): Promise<WorkCycle[]> {
     where: { state: { in: LIVE_STATES } },
     include: {
       organization: { select: { name: true } },
-      forms: { select: { templateKey: true, submittedAt: true } },
+      forms: { select: { templateKey: true, scope: true, submittedAt: true } },
       aprs: { select: { status: true } },
       proposals: { select: { status: true } },
       auditEvents: {
@@ -127,7 +127,7 @@ export async function tasks(now = new Date()): Promise<Task[]> {
       id: `appt-${a.id}`,
       kind: "APPOINTMENT",
       title: `Confirm ${a.title || "an appointment"}`,
-      detail: `${a.organization?.name ?? a.contactName || "New enquiry"} · requested`,
+      detail: `${a.organization?.name ?? (a.contactName || "New enquiry")} · requested`,
       href: "/appointments",
       roles: ["ADMIN", "SALES"],
       due: a.start,
@@ -198,7 +198,7 @@ export async function thisWeek(actor: Actor, now = new Date()): Promise<Diaried[
       id: `appt-${a.id}`,
       kind: "APPOINTMENT" as const,
       title: a.title || "Appointment",
-      detail: a.organization?.name ?? a.contactName || "",
+      detail: a.organization?.name ?? (a.contactName || ""),
       href: "/appointments",
       at: a.start,
     })),

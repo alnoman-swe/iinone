@@ -1,4 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { Derivation as D, Step } from "@/lib/manday/types";
+import { SCHEME_NAMES } from "@/lib/domain";
 
 /**
  * The signature of the product. A spreadsheet gives you a number; this gives you
@@ -22,51 +27,113 @@ const delta = (s: Step) => {
   return null;
 };
 
-export function Derivation({ derivation, dense = false }: { derivation: D; dense?: boolean }) {
-  const scale = Math.max(...derivation.steps.flatMap((s) => [s.from, s.to]), derivation.initial, 1);
+function Steps({ steps, scale }: { steps: Step[]; scale: number }) {
+  return (
+    <ol className="divide-y divide-outline-variant">
+      {steps.map((step, i) => {
+        const pen = penFor(step);
+        const d = delta(step);
+        return (
+          <li key={i} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 px-6 py-4">
+            <div className="min-w-0">
+              <div className="stamp">{step.rule}</div>
+              <div className="mt-0.5 text-sm leading-snug">{step.label}</div>
+              {step.justification && (
+                <div className="mt-1 border-l-2 pl-2 text-xs text-muted" style={{ borderColor: pen }}>
+                  {step.justification}
+                </div>
+              )}
+            </div>
+
+            <div className="text-right">
+              {d && (
+                <div className="num text-xs" style={{ color: pen }}>
+                  {d}
+                </div>
+              )}
+              <div className="num text-base font-medium">{step.to.toFixed(2)}</div>
+            </div>
+
+            {/* The trace: the running value drawn to scale. */}
+            <div className="col-span-2 h-[3px] bg-ground" role="presentation">
+              <div
+                className="trace h-full"
+                style={{
+                  width: `${Math.min(100, (step.to / scale) * 100)}%`,
+                  background: pen,
+                  animationDelay: `${i * 45}ms`,
+                }}
+              />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * For a combined audit the working has two layers: each standard on its own,
+ * then how they were combined. Both are shown, because an accreditation
+ * assessor asks "why nine days for ISO 22000" as often as "why fourteen in all".
+ */
+export function Derivation({
+  derivation,
+  dense = false,
+}: {
+  derivation: D & { perScheme?: D[] };
+  dense?: boolean;
+}) {
+  const perScheme = derivation.perScheme ?? [];
+  const multi = perScheme.length > 1;
+  const [openScheme, setOpenScheme] = useState<string | null>(null);
+
+  const scale = Math.max(
+    ...derivation.steps.flatMap((s) => [s.from, s.to]),
+    ...perScheme.flatMap((d) => d.steps.flatMap((s) => [s.from, s.to])),
+    derivation.initial,
+    1,
+  );
 
   return (
     <div>
-      <ol className="divide-y divide-outline-variant">
-        {derivation.steps.map((step, i) => {
-          const pen = penFor(step);
-          const d = delta(step);
+      {multi &&
+        perScheme.map((d) => {
+          const open = openScheme === d.scheme;
           return (
-            <li key={i} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 px-6 py-4">
-              <div className="min-w-0">
-                <div className="stamp">{step.rule}</div>
-                <div className="mt-0.5 text-sm leading-snug">{step.label}</div>
-                {step.justification && (
-                  <div className="mt-1 border-l-2 pl-2 text-xs text-muted" style={{ borderColor: pen }}>
-                    {step.justification}
-                  </div>
-                )}
-              </div>
-
-              <div className="text-right">
-                {d && (
-                  <div className="num text-xs" style={{ color: pen }}>
-                    {d}
-                  </div>
-                )}
-                <div className="num text-base font-medium">{step.to.toFixed(2)}</div>
-              </div>
-
-              {/* The trace: the running value drawn to scale. */}
-              <div className="col-span-2 h-[3px] bg-ground" role="presentation">
-                <div
-                  className="trace h-full"
-                  style={{
-                    width: `${Math.min(100, (step.to / scale) * 100)}%`,
-                    background: pen,
-                    animationDelay: `${i * 45}ms`,
-                  }}
-                />
-              </div>
-            </li>
+            <div key={d.scheme} className="border-b border-outline-variant">
+              <button
+                type="button"
+                className="flex w-full items-center justify-between gap-3 px-6 py-3 text-left hover:bg-primary/5"
+                aria-expanded={open}
+                onClick={() => setOpenScheme(open ? null : d.scheme!)}
+              >
+                <span className="flex items-center gap-2">
+                  <ChevronDown
+                    size={14}
+                    className={`text-faint transition-transform ${open ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                  <span className="text-sm font-medium">{SCHEME_NAMES[d.scheme!] ?? d.scheme}</span>
+                  <span className="stamp">{d.steps.length} steps</span>
+                </span>
+                <span className="num text-sm font-medium">{d.initial.toFixed(1)} d</span>
+              </button>
+              {open && (
+                <div className="bg-ground/60">
+                  <Steps steps={d.steps} scale={scale} />
+                </div>
+              )}
+            </div>
           );
         })}
-      </ol>
+
+      {multi && (
+        <div className="px-6 pt-3">
+          <span className="eyebrow">Combined programme</span>
+        </div>
+      )}
+      <Steps steps={derivation.steps} scale={scale} />
 
       <div className="flex items-baseline justify-between border-t border-outline-variant px-6 py-4">
         <span className="eyebrow">Initial certification audit</span>

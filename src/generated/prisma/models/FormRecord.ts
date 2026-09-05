@@ -29,9 +29,12 @@ export type FormRecordMinAggregateOutputType = {
   id: string | null
   cycleId: string | null
   templateKey: string | null
+  scope: string | null
   templateVersion: string | null
   title: string | null
   data: string | null
+  schemaSnapshot: string | null
+  submittedBy: string | null
   submittedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -41,9 +44,12 @@ export type FormRecordMaxAggregateOutputType = {
   id: string | null
   cycleId: string | null
   templateKey: string | null
+  scope: string | null
   templateVersion: string | null
   title: string | null
   data: string | null
+  schemaSnapshot: string | null
+  submittedBy: string | null
   submittedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,9 +59,12 @@ export type FormRecordCountAggregateOutputType = {
   id: number
   cycleId: number
   templateKey: number
+  scope: number
   templateVersion: number
   title: number
   data: number
+  schemaSnapshot: number
+  submittedBy: number
   submittedAt: number
   createdAt: number
   updatedAt: number
@@ -67,9 +76,12 @@ export type FormRecordMinAggregateInputType = {
   id?: true
   cycleId?: true
   templateKey?: true
+  scope?: true
   templateVersion?: true
   title?: true
   data?: true
+  schemaSnapshot?: true
+  submittedBy?: true
   submittedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -79,9 +91,12 @@ export type FormRecordMaxAggregateInputType = {
   id?: true
   cycleId?: true
   templateKey?: true
+  scope?: true
   templateVersion?: true
   title?: true
   data?: true
+  schemaSnapshot?: true
+  submittedBy?: true
   submittedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -91,9 +106,12 @@ export type FormRecordCountAggregateInputType = {
   id?: true
   cycleId?: true
   templateKey?: true
+  scope?: true
   templateVersion?: true
   title?: true
   data?: true
+  schemaSnapshot?: true
+  submittedBy?: true
   submittedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -176,9 +194,12 @@ export type FormRecordGroupByOutputType = {
   id: string
   cycleId: string
   templateKey: string
+  scope: string
   templateVersion: string
   title: string
   data: string
+  schemaSnapshot: string
+  submittedBy: string
   submittedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -209,9 +230,12 @@ export type FormRecordWhereInput = {
   id?: Prisma.StringFilter<"FormRecord"> | string
   cycleId?: Prisma.StringFilter<"FormRecord"> | string
   templateKey?: Prisma.StringFilter<"FormRecord"> | string
+  scope?: Prisma.StringFilter<"FormRecord"> | string
   templateVersion?: Prisma.StringFilter<"FormRecord"> | string
   title?: Prisma.StringFilter<"FormRecord"> | string
   data?: Prisma.StringFilter<"FormRecord"> | string
+  schemaSnapshot?: Prisma.StringFilter<"FormRecord"> | string
+  submittedBy?: Prisma.StringFilter<"FormRecord"> | string
   submittedAt?: Prisma.DateTimeNullableFilter<"FormRecord"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
@@ -223,9 +247,12 @@ export type FormRecordOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   templateKey?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   templateVersion?: Prisma.SortOrder
   title?: Prisma.SortOrder
   data?: Prisma.SortOrder
+  schemaSnapshot?: Prisma.SortOrder
+  submittedBy?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -235,29 +262,35 @@ export type FormRecordOrderByWithRelationInput = {
 
 export type FormRecordWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  cycleId_templateKey?: Prisma.FormRecordCycleIdTemplateKeyCompoundUniqueInput
+  cycleId_templateKey_scope?: Prisma.FormRecordCycleIdTemplateKeyScopeCompoundUniqueInput
   AND?: Prisma.FormRecordWhereInput | Prisma.FormRecordWhereInput[]
   OR?: Prisma.FormRecordWhereInput[]
   NOT?: Prisma.FormRecordWhereInput | Prisma.FormRecordWhereInput[]
   cycleId?: Prisma.StringFilter<"FormRecord"> | string
   templateKey?: Prisma.StringFilter<"FormRecord"> | string
+  scope?: Prisma.StringFilter<"FormRecord"> | string
   templateVersion?: Prisma.StringFilter<"FormRecord"> | string
   title?: Prisma.StringFilter<"FormRecord"> | string
   data?: Prisma.StringFilter<"FormRecord"> | string
+  schemaSnapshot?: Prisma.StringFilter<"FormRecord"> | string
+  submittedBy?: Prisma.StringFilter<"FormRecord"> | string
   submittedAt?: Prisma.DateTimeNullableFilter<"FormRecord"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
   template?: Prisma.XOR<Prisma.FormTemplateScalarRelationFilter, Prisma.FormTemplateWhereInput>
-}, "id" | "cycleId_templateKey">
+}, "id" | "cycleId_templateKey_scope">
 
 export type FormRecordOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   templateKey?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   templateVersion?: Prisma.SortOrder
   title?: Prisma.SortOrder
   data?: Prisma.SortOrder
+  schemaSnapshot?: Prisma.SortOrder
+  submittedBy?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -273,9 +306,12 @@ export type FormRecordScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
   cycleId?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
   templateKey?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
+  scope?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
   templateVersion?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
   title?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
   data?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
+  schemaSnapshot?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
+  submittedBy?: Prisma.StringWithAggregatesFilter<"FormRecord"> | string
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FormRecord"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FormRecord"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"FormRecord"> | Date | string
@@ -283,9 +319,12 @@ export type FormRecordScalarWhereWithAggregatesInput = {
 
 export type FormRecordCreateInput = {
   id?: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -297,9 +336,12 @@ export type FormRecordUncheckedCreateInput = {
   id?: string
   cycleId: string
   templateKey: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -307,9 +349,12 @@ export type FormRecordUncheckedCreateInput = {
 
 export type FormRecordUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -321,9 +366,12 @@ export type FormRecordUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.StringFieldUpdateOperationsInput | string
   templateKey?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -333,9 +381,12 @@ export type FormRecordCreateManyInput = {
   id?: string
   cycleId: string
   templateKey: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -343,9 +394,12 @@ export type FormRecordCreateManyInput = {
 
 export type FormRecordUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -355,9 +409,12 @@ export type FormRecordUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.StringFieldUpdateOperationsInput | string
   templateKey?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,18 +430,22 @@ export type FormRecordOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type FormRecordCycleIdTemplateKeyCompoundUniqueInput = {
+export type FormRecordCycleIdTemplateKeyScopeCompoundUniqueInput = {
   cycleId: string
   templateKey: string
+  scope: string
 }
 
 export type FormRecordCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   templateKey?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   templateVersion?: Prisma.SortOrder
   title?: Prisma.SortOrder
   data?: Prisma.SortOrder
+  schemaSnapshot?: Prisma.SortOrder
+  submittedBy?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -394,9 +455,12 @@ export type FormRecordMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   templateKey?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   templateVersion?: Prisma.SortOrder
   title?: Prisma.SortOrder
   data?: Prisma.SortOrder
+  schemaSnapshot?: Prisma.SortOrder
+  submittedBy?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -406,9 +470,12 @@ export type FormRecordMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   templateKey?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   templateVersion?: Prisma.SortOrder
   title?: Prisma.SortOrder
   data?: Prisma.SortOrder
+  schemaSnapshot?: Prisma.SortOrder
+  submittedBy?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -500,9 +567,12 @@ export type FormRecordUncheckedUpdateManyWithoutTemplateNestedInput = {
 
 export type FormRecordCreateWithoutCycleInput = {
   id?: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -512,9 +582,12 @@ export type FormRecordCreateWithoutCycleInput = {
 export type FormRecordUncheckedCreateWithoutCycleInput = {
   id?: string
   templateKey: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -552,9 +625,12 @@ export type FormRecordScalarWhereInput = {
   id?: Prisma.StringFilter<"FormRecord"> | string
   cycleId?: Prisma.StringFilter<"FormRecord"> | string
   templateKey?: Prisma.StringFilter<"FormRecord"> | string
+  scope?: Prisma.StringFilter<"FormRecord"> | string
   templateVersion?: Prisma.StringFilter<"FormRecord"> | string
   title?: Prisma.StringFilter<"FormRecord"> | string
   data?: Prisma.StringFilter<"FormRecord"> | string
+  schemaSnapshot?: Prisma.StringFilter<"FormRecord"> | string
+  submittedBy?: Prisma.StringFilter<"FormRecord"> | string
   submittedAt?: Prisma.DateTimeNullableFilter<"FormRecord"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
@@ -562,9 +638,12 @@ export type FormRecordScalarWhereInput = {
 
 export type FormRecordCreateWithoutTemplateInput = {
   id?: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -574,9 +653,12 @@ export type FormRecordCreateWithoutTemplateInput = {
 export type FormRecordUncheckedCreateWithoutTemplateInput = {
   id?: string
   cycleId: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -610,9 +692,12 @@ export type FormRecordUpdateManyWithWhereWithoutTemplateInput = {
 export type FormRecordCreateManyCycleInput = {
   id?: string
   templateKey: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -620,9 +705,12 @@ export type FormRecordCreateManyCycleInput = {
 
 export type FormRecordUpdateWithoutCycleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -632,9 +720,12 @@ export type FormRecordUpdateWithoutCycleInput = {
 export type FormRecordUncheckedUpdateWithoutCycleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateKey?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -643,9 +734,12 @@ export type FormRecordUncheckedUpdateWithoutCycleInput = {
 export type FormRecordUncheckedUpdateManyWithoutCycleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateKey?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -654,9 +748,12 @@ export type FormRecordUncheckedUpdateManyWithoutCycleInput = {
 export type FormRecordCreateManyTemplateInput = {
   id?: string
   cycleId: string
+  scope?: string
   templateVersion: string
   title?: string
   data?: string
+  schemaSnapshot?: string
+  submittedBy?: string
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -664,9 +761,12 @@ export type FormRecordCreateManyTemplateInput = {
 
 export type FormRecordUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -676,9 +776,12 @@ export type FormRecordUpdateWithoutTemplateInput = {
 export type FormRecordUncheckedUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -687,9 +790,12 @@ export type FormRecordUncheckedUpdateWithoutTemplateInput = {
 export type FormRecordUncheckedUpdateManyWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   data?: Prisma.StringFieldUpdateOperationsInput | string
+  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -701,9 +807,12 @@ export type FormRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   id?: boolean
   cycleId?: boolean
   templateKey?: boolean
+  scope?: boolean
   templateVersion?: boolean
   title?: boolean
   data?: boolean
+  schemaSnapshot?: boolean
+  submittedBy?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -715,9 +824,12 @@ export type FormRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   cycleId?: boolean
   templateKey?: boolean
+  scope?: boolean
   templateVersion?: boolean
   title?: boolean
   data?: boolean
+  schemaSnapshot?: boolean
+  submittedBy?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -729,9 +841,12 @@ export type FormRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   cycleId?: boolean
   templateKey?: boolean
+  scope?: boolean
   templateVersion?: boolean
   title?: boolean
   data?: boolean
+  schemaSnapshot?: boolean
+  submittedBy?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -743,15 +858,18 @@ export type FormRecordSelectScalar = {
   id?: boolean
   cycleId?: boolean
   templateKey?: boolean
+  scope?: boolean
   templateVersion?: boolean
   title?: boolean
   data?: boolean
+  schemaSnapshot?: boolean
+  submittedBy?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FormRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cycleId" | "templateKey" | "templateVersion" | "title" | "data" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["formRecord"]>
+export type FormRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cycleId" | "templateKey" | "scope" | "templateVersion" | "title" | "data" | "schemaSnapshot" | "submittedBy" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["formRecord"]>
 export type FormRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
   template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
@@ -775,12 +893,27 @@ export type $FormRecordPayload<ExtArgs extends runtime.Types.Extensions.Internal
     id: string
     cycleId: string
     templateKey: string
+    /**
+     * What within the cycle this record documents. "" for a cycle-level
+     * document (the application); an AuditEvent id for a per-visit document
+     * (the audit report), so a three-year cycle carries one report per audit.
+     * A string rather than a nullable relation because it takes part in the
+     * unique key, and SQLite treats NULLs there as distinct.
+     */
+    scope: string
     templateVersion: string
     title: string
     /**
      * JSON object keyed by field id.
      */
     data: string
+    /**
+     * The template schema as it stood when this record was submitted. A signed
+     * document must keep rendering as it was signed, whatever the template does
+     * afterwards. Blank until submission; drafts follow the live template.
+     */
+    schemaSnapshot: string
+    submittedBy: string
     submittedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1212,9 +1345,12 @@ export interface FormRecordFieldRefs {
   readonly id: Prisma.FieldRef<"FormRecord", 'String'>
   readonly cycleId: Prisma.FieldRef<"FormRecord", 'String'>
   readonly templateKey: Prisma.FieldRef<"FormRecord", 'String'>
+  readonly scope: Prisma.FieldRef<"FormRecord", 'String'>
   readonly templateVersion: Prisma.FieldRef<"FormRecord", 'String'>
   readonly title: Prisma.FieldRef<"FormRecord", 'String'>
   readonly data: Prisma.FieldRef<"FormRecord", 'String'>
+  readonly schemaSnapshot: Prisma.FieldRef<"FormRecord", 'String'>
+  readonly submittedBy: Prisma.FieldRef<"FormRecord", 'String'>
   readonly submittedAt: Prisma.FieldRef<"FormRecord", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"FormRecord", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"FormRecord", 'DateTime'>

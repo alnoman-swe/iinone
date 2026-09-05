@@ -1,16 +1,26 @@
 "use client";
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { Sparkles, X } from "lucide-react";
 import { computeAudit, ADJUSTMENTS, TABLES } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
-import type { AuditInput, SchemeId } from "@/lib/manday/types";
+import type { AuditInput, Override, SchemeId } from "@/lib/manday/types";
 import type { SchemeTable } from "@/lib/manday/tables";
 import { SCHEME_NAMES } from "@/lib/domain";
+import type { FormData } from "@/lib/forms";
+import { suggestApr } from "@/lib/bridge";
 import { saveApr } from "@/app/actions";
 import { Derivation } from "@/components/Derivation";
 import { fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
 
 const SCHEME_IDS = Object.keys(TABLES) as SchemeId[];
+const OVERRIDE_TARGETS: { value: Override["target"]; label: string }[] = [
+  { value: "TOTAL", label: "Initial audit total" },
+  { value: "STAGE1", label: "Stage 1" },
+  { value: "STAGE2", label: "Stage 2" },
+  { value: "SURVEILLANCE", label: "Surveillance" },
+  { value: "RECERTIFICATION", label: "Recertification" },
+];
 
 export function AprWorkbench({
   cycleId,
@@ -19,6 +29,8 @@ export function AprWorkbench({
   initialFees,
   status,
   canEdit,
+  actorName,
+  application,
   actions,
   tables,
 }: {
@@ -28,6 +40,10 @@ export function AprWorkbench({
   initialFees: FeeInput;
   status: string;
   canEdit: boolean;
+  /** Who is signing any override entered here. */
+  actorName: string;
+  /** The submitted application's answers, if any — the source of the suggestions. */
+  application: FormData | null;
   /** Approval controls, rendered server-side and dropped into the summary bar. */
   actions?: ReactNode;
   /**
@@ -41,9 +57,20 @@ export function AprWorkbench({
   const [fees, setFees] = useState<FeeInput>(initialFees);
   const [pending, start] = useTransition();
   const [state, setState] = useState<"clean" | "dirty" | "saved">("clean");
+  const [error, setError] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<string[]>([]);
 
   const derivation = useMemo(() => computeAudit(input, tables), [input, tables]);
   const schedule = useMemo(() => computeFees(derivation, fees), [derivation, fees]);
+
+  const employees = sites.filter((s) => !s.temporary).reduce((n, s) => n + s.employees, 0);
+  const suggestions = useMemo(
+    () =>
+      application
+        ? suggestApr(application, employees).filter((s) => !s.applied(input) && !dismissed.includes(s.id))
+        : [],
+    [application, employees, input, dismissed],
+  );
 
   const patch = (p: Partial<AuditInput>) => {
     setInput((prev) => ({ ...prev, ...p }));
@@ -64,17 +91,25 @@ export function AprWorkbench({
         : [...input.adjustments, code],
     });
 
+  const setOverride = (i: number, o: Partial<Override>) =>
+    patch({ overrides: (input.overrides ?? []).map((x, j) => (j === i ? { ...x, ...o } : x)) });
+
   const save = () =>
     start(async () => {
-      await saveApr(cycleId, input, fees);
-      setState("saved");
+      try {
+        await saveApr(cycleId, input, fees);
+        setState("saved");
+        setError(null);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Saving was refused.");
+      }
     });
 
   const reductions = ADJUSTMENTS.filter((a) => a.percent < 0);
   const increases = ADJUSTMENTS.filter((a) => a.percent > 0);
-  const employees = sites.filter((s) => !s.temporary).reduce((n, s) => n + s.employees, 0);
   const cycleDays = schedule.years.reduce((n, y) => n + y.mandays, 0);
   const scope = input.schemes.map((s) => SCHEME_NAMES[s.scheme]).join(" + ");
+  const effective = input.effectiveEmployees;
 
   const saveLabel = pending
     ? "Saving…"
@@ -95,7 +130,8 @@ export function AprWorkbench({
             <div className="eyebrow">In scope</div>
             <div className="truncate text-sm font-medium">{scope || "No standards selected"}</div>
             <div className="stamp">
-              {sites.length} site{sites.length === 1 ? "" : "s"} · {employees} employees ·{" "}
+              {sites.length} site{sites.length === 1 ? "" : "s"} ·{" "}
+              {effective ? `${effective.value} effective of ${employees}` : `${employees} employees`} ·{" "}
               {input.shifts.count} shift{input.shifts.count === 1 ? "" : "s"}
             </div>
           </div>
@@ -126,12 +162,61 @@ export function AprWorkbench({
                 {saveLabel}
               </button>
             )}
-            {actions}
+            {/* Approval acts on the saved version, never on what is only on screen. */}
+            {state === "dirty" ? (
+              <span className="text-xs text-muted">Save before approving</span>
+            ) : (
+              actions
+            )}
           </div>
+          {error && <p className="w-full text-xs text-pen-red">{error}</p>}
         </div>
       </div>
 
       <div className="space-y-6">
+        {canEdit && suggestions.length > 0 && (
+          <section className="panel border-l-4 border-l-pen-blue">
+            <div className="panel-head">
+              <h2 className="panel-title flex items-center gap-2">
+                <Sparkles size={15} className="text-pen-blue" aria-hidden />
+                From the application
+              </h2>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => patch(suggestions.reduce((i, s) => s.apply(i), input))}
+              >
+                Apply all
+              </button>
+            </div>
+            <ul className="divide-y divide-outline-variant">
+              {suggestions.map((s) => (
+                <li key={s.id} className="flex items-start gap-3 px-4 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium">{s.label}</div>
+                    <div className="text-xs text-muted">{s.because}</div>
+                  </div>
+                  <button type="button" className="btn btn-quiet btn-sm" onClick={() => patch(s.apply(input))}>
+                    Apply
+                  </button>
+                  <button
+                    type="button"
+                    className="stamp px-1 hover:text-ink"
+                    aria-label={`Dismiss: ${s.label}`}
+                    onClick={() => setDismissed([...dismissed, s.id])}
+                  >
+                    <X size={13} aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="help px-4 py-2">
+              Suggestions, not decisions. The scheme manager is accountable for the duration under IAF
+              MD 5; each one applies only when you say so.
+            </p>
+          </section>
+        )}
+
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Standards in scope</h2>
@@ -154,7 +239,10 @@ export function AprWorkbench({
                   />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium">{SCHEME_NAMES[id]}</span>
-                    <span className="stamp">{TABLES[id].rule}</span>
+                    <span className="stamp">
+                      {tables[id].rule}
+                      {!tables[id].verified && <span className="text-pen-amber"> · unverified</span>}
+                    </span>
                   </span>
                 </label>
               );
@@ -225,8 +313,8 @@ export function AprWorkbench({
 
         <section className="panel">
           <div className="panel-head">
-            <h2 className="panel-title">Sites and shifts</h2>
-            <span className="stamp">{employees} effective employees</span>
+            <h2 className="panel-title">Sites, personnel and shifts</h2>
+            <span className="stamp">{employees} on the sites</span>
           </div>
           <table className="data">
             <thead>
@@ -254,7 +342,67 @@ export function AprWorkbench({
               ))}
             </tbody>
           </table>
-          <div className="flex flex-wrap items-end gap-4 bg-ground px-3 py-3">
+
+          {/* IAF MD 5 §5: the table is entered with effective personnel, not payroll. */}
+          <div className="border-t border-outline-variant bg-ground px-3 py-3">
+            <label className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={!!effective}
+                disabled={!canEdit}
+                onChange={(e) =>
+                  patch({
+                    effectiveEmployees: e.target.checked
+                      ? { value: effective?.value ?? employees, justification: effective?.justification ?? "" }
+                      : undefined,
+                  })
+                }
+                className="accent-primary"
+              />
+              <span className="text-sm font-medium">Effective personnel differs from the site headcount</span>
+            </label>
+            {effective && (
+              <div className="mt-2 grid gap-2 sm:grid-cols-[120px_1fr]">
+                <div>
+                  <label className="label text-xs" htmlFor="effective">
+                    Effective (FTE)
+                  </label>
+                  <input
+                    id="effective"
+                    type="number"
+                    min={1}
+                    className="input"
+                    disabled={!canEdit}
+                    value={effective.value}
+                    onChange={(e) =>
+                      patch({ effectiveEmployees: { ...effective, value: Number(e.target.value) } })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="label text-xs" htmlFor="effective-why">
+                    Basis (required)
+                  </label>
+                  <input
+                    id="effective-why"
+                    className="input"
+                    disabled={!canEdit}
+                    placeholder="e.g. 234 FTE per payroll summary; 26 canteen and security staff outside scope"
+                    value={effective.justification}
+                    onChange={(e) =>
+                      patch({ effectiveEmployees: { ...effective, justification: e.target.value } })
+                    }
+                  />
+                </div>
+                <p className="help sm:col-span-2">
+                  Part-time and seasonal staff pro rata; staff outside the scope excluded. Without a
+                  basis the site headcount is used and the derivation says so.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-end gap-4 border-t border-outline-variant bg-ground px-3 py-3">
             <div>
               <label className="label" htmlFor="shifts">
                 Shifts
@@ -298,7 +446,7 @@ export function AprWorkbench({
               <ul className="space-y-1.5">
                 {reductions.map((a) => (
                   <li key={a.code}>
-                    <label className="flex cursor-pointer items-start gap-2 text-sm">
+                    <label className="flex cursor-pointer items-start gap-2 text-sm" title={a.rule}>
                       <input
                         type="checkbox"
                         checked={input.adjustments.includes(a.code)}
@@ -318,7 +466,7 @@ export function AprWorkbench({
               <ul className="space-y-1.5">
                 {increases.map((a) => (
                   <li key={a.code}>
-                    <label className="flex cursor-pointer items-start gap-2 text-sm">
+                    <label className="flex cursor-pointer items-start gap-2 text-sm" title={a.rule}>
                       <input
                         type="checkbox"
                         checked={input.adjustments.includes(a.code)}
@@ -338,6 +486,86 @@ export function AprWorkbench({
 
         <section className="panel">
           <div className="panel-head">
+            <h2 className="panel-title">Manual overrides</h2>
+            <span className="stamp">Every one is printed in the derivation</span>
+          </div>
+          {(input.overrides ?? []).length === 0 ? (
+            <p className="px-4 py-3 text-sm text-muted">
+              None. Use an override only where the tables cannot express the case — a shared parent
+              system, a scheme committee ruling — and say why. An override without a justification
+              is ignored by the calculation.
+            </p>
+          ) : (
+            <ul className="divide-y divide-outline-variant">
+              {(input.overrides ?? []).map((o, i) => (
+                <li key={i} className="grid gap-2 px-4 py-3 sm:grid-cols-[170px_100px_1fr_auto]">
+                  <select
+                    className="input input-dense"
+                    aria-label="Override target"
+                    disabled={!canEdit}
+                    value={o.target}
+                    onChange={(e) => setOverride(i, { target: e.target.value as Override["target"] })}
+                  >
+                    {OVERRIDE_TARGETS.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    step={0.5}
+                    min={0.5}
+                    className="input input-dense"
+                    aria-label="Days"
+                    disabled={!canEdit}
+                    value={o.value}
+                    onChange={(e) => setOverride(i, { value: Number(e.target.value) })}
+                  />
+                  <input
+                    className="input input-dense"
+                    aria-label="Justification"
+                    placeholder="Justification (required)"
+                    disabled={!canEdit}
+                    value={o.justification}
+                    onChange={(e) => setOverride(i, { justification: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="stamp px-1 hover:text-pen-red"
+                    aria-label="Remove override"
+                    disabled={!canEdit}
+                    onClick={() => patch({ overrides: (input.overrides ?? []).filter((_, j) => j !== i) })}
+                  >
+                    ✕
+                  </button>
+                  <span className="stamp sm:col-span-4">Signed {o.by}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {canEdit && (
+            <div className="bg-ground p-2">
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={() =>
+                  patch({
+                    overrides: [
+                      ...(input.overrides ?? []),
+                      { target: "TOTAL", value: derivation.initial || 1, by: actorName, justification: "" },
+                    ],
+                  })
+                }
+              >
+                Add override
+              </button>
+            </div>
+          )}
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
             <h2 className="panel-title">Rates</h2>
             <span className="stamp">{fees.currency}</span>
           </div>
@@ -349,6 +577,8 @@ export function AprWorkbench({
                 ["travelDayRate", "Travel day rate"],
                 ["expensesPerVisit", "Expenses / visit"],
                 ["annualFee", "Annual fee"],
+                ["applicationFee", "Application fee"],
+                ["certificateFee", "Certificate fee"],
                 ["annualIncreasePercent", "Indexation %"],
               ] as const
             ).map(([key, label]) => (
@@ -416,7 +646,7 @@ export function AprWorkbench({
         </section>
 
         {canEdit && (
-          <p className="help">
+          <p className="help no-print">
             Saving keeps this a draft. The Scheme Manager approves it, and the proposal is then
             generated from the approved figures — an approved programme is frozen, so a later edit
             opens the next version.

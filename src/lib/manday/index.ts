@@ -64,15 +64,20 @@ export function computeScheme(
   }
 
   const permanent = input.sites.filter((x) => !x.temporary);
-  const employees = permanent.reduce((sum, x) => sum + x.employees, 0);
+  const headcount = permanent.reduce((sum, x) => sum + x.employees, 0);
+  const employees = effectiveHeadcount(input, headcount, warnings);
 
   let v = baseDays(table, employees);
   push(
     steps,
     {
       rule: table.rule,
-      label: `${employees} effective employees across ${permanent.length} site(s)`,
+      label:
+        employees === headcount
+          ? `${employees} effective employees across ${permanent.length} site(s)`
+          : `${employees} effective personnel (${headcount} headcount) across ${permanent.length} site(s)`,
       op: "base",
+      justification: employees === headcount ? undefined : input.effectiveEmployees?.justification,
     },
     0,
     v,
@@ -194,6 +199,25 @@ export function computeScheme(
 }
 
 /**
+ * IAF MD 5 §5: the duration table is entered with effective personnel, not
+ * payroll headcount. A declared figure replaces the site total only when it is
+ * justified; an unjustified one is ignored and said so, exactly like an
+ * override.
+ */
+function effectiveHeadcount(input: AuditInput, headcount: number, warnings: string[]): number {
+  const e = input.effectiveEmployees;
+  if (!e) return headcount;
+  if (!(e.value > 0)) return headcount;
+  if (!e.justification?.trim()) {
+    warnings.push(
+      `Effective personnel of ${e.value} ignored: no justification recorded. The site headcount of ${headcount} was used.`,
+    );
+    return headcount;
+  }
+  return Math.round(e.value);
+}
+
+/**
  * Deterministic sample: sites visited least often in this cycle first, then the
  * largest. IAF MD 1 §9.1.2 wants every site seen across the certification
  * cycle, so `seen` (site ids already sampled on earlier visits) rotates the
@@ -255,7 +279,8 @@ export function computeAudit(
   }
   const perScheme = input.schemes.map((s) => computeScheme(input, s, tables));
   const steps: Step[] = [];
-  const warnings = perScheme.flatMap((d) => d.warnings);
+  // Input-level warnings (an unjustified headcount, say) recur per scheme; say them once.
+  const warnings = [...new Set(perScheme.flatMap((d) => d.warnings))];
 
   const summed = perScheme.reduce((sum, d) => sum + d.initial, 0);
   let v = summed;

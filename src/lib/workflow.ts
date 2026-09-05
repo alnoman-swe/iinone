@@ -1,7 +1,8 @@
 import type { Role, State } from "./domain.ts";
 
-/** The one template key the workflow itself knows about. */
+/** The two template keys the workflow itself knows about. */
 export const APPLICATION_KEY = "application";
+export const AUDIT_REPORT_KEY = "audit-report";
 
 /**
  * Structural view of a cycle. Any Prisma query that includes these relations
@@ -9,7 +10,8 @@ export const APPLICATION_KEY = "application";
  */
 export type WorkflowCycle = {
   state: string;
-  forms: { templateKey: string; submittedAt: Date | null }[];
+  /** `scope` is "" for a cycle document, or the audit visit id it reports on. */
+  forms: { templateKey: string; scope: string; submittedAt: Date | null }[];
   aprs: { status: string }[];
   proposals: { status: string }[];
   auditEvents: {
@@ -28,8 +30,14 @@ export type Actor = { id: string; roles: Role[] };
 
 export type Ctx = { cycle: WorkflowCycle; actor: Actor };
 
+/**
+ * A refusal, and the tab on the cycle record where it is put right. Guards may
+ * return a plain string, in which case the transition's own `where` applies.
+ */
+export type Blocked = { reason: string; where: string };
+
 /** A guard returns null to allow, or the reason it is refusing. */
-type Guard = (c: Ctx) => string | null;
+type Guard = (c: Ctx) => string | Blocked | null;
 
 export type Transition = {
   to: State;
@@ -37,9 +45,13 @@ export type Transition = {
   roles: Role[];
   guard?: Guard;
   destructive?: boolean;
+  /** Tab suffix on the cycle record where this gate is cleared: "" is the overview. */
+  where?: string;
 };
 
-const auditOf = (c: Ctx, type: string) => c.cycle.auditEvents.find((a) => a.type === type);
+const TAB = { overview: "", documents: "/documents", apr: "/apr", proposal: "/proposal", audits: "/audits" };
+
+const auditsOf = (c: Ctx, type: string) => c.cycle.auditEvents.filter((a) => a.type === type);
 
 const openMajors = (c: Ctx) =>
   c.cycle.auditEvents
@@ -48,6 +60,34 @@ const openMajors = (c: Ctx) =>
 
 const reviewDone = (c: Ctx, type: string) =>
   c.cycle.reviews.some((r) => r.type === type && r.outcome === "APPROVED");
+
+const reportSubmitted = (c: Ctx, auditEventId: string) =>
+  c.cycle.forms.some(
+    (f) => f.templateKey === AUDIT_REPORT_KEY && f.scope === auditEventId && f.submittedAt !== null,
+  );
+
+const LABEL: Record<string, string> = {
+  STAGE1: "Stage 1",
+  STAGE2: "Stage 2",
+  SURVEILLANCE: "surveillance",
+  RECERTIFICATION: "recertification",
+};
+
+/**
+ * ISO 17021-1 §9.4.8: every audit ends in a report. A visit counts as done
+ * only when it is reported complete *and* its report has been submitted — the
+ * report is what the technical reviewer and the decision maker actually read.
+ */
+const reported = (c: Ctx, type: string): string | Blocked | null => {
+  const visits = auditsOf(c, type);
+  const label = LABEL[type] ?? type;
+  if (visits.length === 0) return `Plan the ${label} audit first.`;
+  const unfinished = visits.find((a) => a.status !== "COMPLETE");
+  if (unfinished) return `The ${label} audit has not been reported as complete.`;
+  const unreported = visits.find((a) => !reportSubmitted(c, a.id));
+  if (unreported) return `Submit the ${label} audit report before proceeding.`;
+  return null;
+};
 
 /**
  * ISO 17021-1 §5.2 / §9.5. The people who audited may not review their own work,
@@ -72,13 +112,26 @@ export function impartialityBlock(c: Ctx, forRole: "TECHNICAL" | "DECISION"): st
 
 const noOpenMajors: Guard = (c) => {
   const n = openMajors(c);
-  return n === 0 ? null : `${n} major non-conformity(ies) still open. Close them before proceeding.`;
+  return n === 0
+    ? null
+    : { reason: `${n} major non-conformity(ies) still open. Close them before proceeding.`, where: TAB.audits };
 };
 
 const impartialityDocumented: Guard = (c) =>
   c.cycle.risks.length > 0
     ? null
-    : "Record the impartiality risk assessment for this client before contracting (ISO 17021-1 §5.2).";
+    : {
+        reason: "Record the impartiality risk assessment for this client before contracting (ISO 17021-1 §5.2).",
+        where: TAB.overview,
+      };
+
+/** The review the workflow blocks on, recorded on the overview. */
+const reviewRecorded =
+  (type: string, label: string): Guard =>
+  (c) =>
+    reviewDone(c, type)
+      ? null
+      : { reason: `Record the ${label} with an approved outcome first.`, where: TAB.overview };
 
 export const TRANSITIONS: Record<State, Transition[]> = {
   LEAD: [
@@ -93,6 +146,7 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       // Submitting is the client's own act in the portal; staff keep it for
       // applications taken by phone or email on the client's behalf.
       roles: ["CLIENT", "SALES", "ADMIN"],
+      where: TAB.documents,
       guard: (c) =>
         c.cycle.forms.some((f) => f.templateKey === APPLICATION_KEY)
           ? null
@@ -105,6 +159,7 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "APR",
       action: "Accept application",
       roles: ["APP_REVIEWER", "SCHEME_MANAGER"],
+      where: TAB.overview,
       guard: (c) =>
         reviewDone(c, "APPLICATION")
           ? null
@@ -119,6 +174,7 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "PROPOSAL",
       action: "Issue proposal",
       roles: ["SCHEME_MANAGER", "SALES"],
+      where: TAB.apr,
       guard: (c) =>
         c.cycle.aprs.some((a) => a.status === "APPROVED")
           ? null
@@ -131,6 +187,7 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "CONTRACTED",
       action: "Record acceptance",
       roles: ["SALES", "ADMIN"],
+      where: TAB.proposal,
       guard: (c) => {
         const sent = c.cycle.proposals.some((p) => p.status === "SENT" || p.status === "ACCEPTED");
         if (!sent) return "No proposal has been sent to the client.";
@@ -145,7 +202,15 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "STAGE1",
       action: "Start Stage 1",
       roles: ["SCHEME_MANAGER", "ADMIN"],
-      guard: (c) => (auditOf(c, "STAGE1") ? null : "Plan the Stage 1 audit first."),
+      where: TAB.audits,
+      guard: (c) => {
+        const s1 = auditsOf(c, "STAGE1")[0];
+        if (!s1) return "Plan the Stage 1 audit first.";
+        // ISO 17021-1 §9.2.2: an audit team with a named leader before the audit begins.
+        return s1.team.some((t) => t.role === "TEAM_LEADER")
+          ? null
+          : "Appoint a team leader to the Stage 1 audit first.";
+      },
     },
   ],
 
@@ -154,10 +219,13 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "STAGE2",
       action: "Stage 1 complete, proceed to Stage 2",
       roles: ["AUDITOR", "SCHEME_MANAGER"],
+      where: TAB.audits,
       guard: (c) => {
-        const s1 = auditOf(c, "STAGE1");
-        if (!s1 || s1.status !== "COMPLETE") return "Stage 1 has not been reported as complete.";
-        const blockers = s1.findings.filter((f) => f.type === "MAJOR" && f.status !== "CLOSED");
+        const done = reported(c, "STAGE1");
+        if (done) return done;
+        const blockers = auditsOf(c, "STAGE1")
+          .flatMap((a) => a.findings)
+          .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED");
         return blockers.length
           ? `${blockers.length} Stage 1 major finding(s) must be closed before Stage 2.`
           : null;
@@ -170,10 +238,8 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "TECHNICAL_REVIEW",
       action: "Submit for technical review",
       roles: ["AUDITOR", "SCHEME_MANAGER"],
-      guard: (c) => {
-        const s2 = auditOf(c, "STAGE2");
-        return s2 && s2.status === "COMPLETE" ? null : "Stage 2 has not been reported as complete.";
-      },
+      where: TAB.audits,
+      guard: (c) => reported(c, "STAGE2"),
     },
   ],
 
@@ -182,7 +248,11 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "DECISION",
       action: "Technical review passed",
       roles: ["TECHNICAL_REVIEWER"],
-      guard: (c) => impartialityBlock(c, "TECHNICAL") ?? noOpenMajors(c),
+      where: TAB.overview,
+      guard: (c) =>
+        impartialityBlock(c, "TECHNICAL") ??
+        noOpenMajors(c) ??
+        reviewRecorded("TECHNICAL", "technical review")(c),
     },
     { to: "STAGE2", action: "Return to audit team", roles: ["TECHNICAL_REVIEWER"] },
   ],
@@ -192,10 +262,13 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "CERTIFIED",
       action: "Grant certification",
       roles: ["DECISION_MAKER"],
+      where: TAB.overview,
       guard: (c) =>
         impartialityBlock(c, "DECISION") ??
         noOpenMajors(c) ??
-        (reviewDone(c, "TECHNICAL") ? null : "Technical review is not recorded as approved."),
+        (reviewDone(c, "TECHNICAL") ? null : "Technical review is not recorded as approved.") ??
+        // ISO 17021-1 §9.5.2: the decision itself is a documented act.
+        reviewRecorded("DECISION", "certification decision")(c),
     },
     { to: "REFUSED", action: "Refuse certification", roles: ["DECISION_MAKER"], destructive: true },
   ],
@@ -212,7 +285,8 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "CERTIFIED",
       action: "Close surveillance",
       roles: ["DECISION_MAKER", "SCHEME_MANAGER"],
-      guard: noOpenMajors,
+      where: TAB.audits,
+      guard: (c) => reported(c, "SURVEILLANCE") ?? noOpenMajors(c),
     },
     { to: "SUSPENDED", action: "Suspend certificate", roles: ["DECISION_MAKER"], destructive: true },
   ],
@@ -222,7 +296,9 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       to: "CERTIFIED",
       action: "Grant recertification",
       roles: ["DECISION_MAKER"],
-      guard: (c) => impartialityBlock(c, "DECISION") ?? noOpenMajors(c),
+      where: TAB.audits,
+      guard: (c) =>
+        impartialityBlock(c, "DECISION") ?? reported(c, "RECERTIFICATION") ?? noOpenMajors(c),
     },
     { to: "WITHDRAWN", action: "Do not recertify", roles: ["DECISION_MAKER"], destructive: true },
   ],
@@ -236,17 +312,25 @@ export const TRANSITIONS: Record<State, Transition[]> = {
   REFUSED: [],
 };
 
-export type Offer = { transition: Transition; blockedBy: string | null };
+export type Offer = {
+  transition: Transition;
+  blockedBy: string | null;
+  /** Tab suffix where the block is cleared; undefined when the block is a missing role. */
+  where?: string;
+};
 
 /** Everything the actor could see on this cycle, each with its blocking reason. */
 export function offers(ctx: Ctx): Offer[] {
   const list = TRANSITIONS[ctx.cycle.state as State] ?? [];
-  return list.map((transition) => ({
-    transition,
-    blockedBy: !transition.roles.some((r) => ctx.actor.roles.includes(r))
-      ? `Requires the ${transition.roles.join(" or ")} role.`
-      : (transition.guard?.(ctx) ?? null),
-  }));
+  return list.map((transition) => {
+    if (!transition.roles.some((r) => ctx.actor.roles.includes(r))) {
+      return { transition, blockedBy: `Requires the ${transition.roles.join(" or ")} role.` };
+    }
+    const result = transition.guard?.(ctx) ?? null;
+    if (result === null) return { transition, blockedBy: null };
+    if (typeof result === "string") return { transition, blockedBy: result, where: transition.where };
+    return { transition, blockedBy: result.reason, where: result.where };
+  });
 }
 
 /** Null if the move is allowed, otherwise the reason it is refused. */
@@ -254,4 +338,21 @@ export function check(ctx: Ctx, to: State): string | null {
   const offer = offers(ctx).find((o) => o.transition.to === to);
   if (!offer) return `${ctx.cycle.state} has no transition to ${to}.`;
   return offer.blockedBy;
+}
+
+/**
+ * When each state was reached, from the append-only log. The latest entry wins:
+ * a cycle returned for more information and re-submitted "reached" review the
+ * second time, and that is the date a reader wants.
+ */
+export function reachedAt(
+  logs: { toState: string; at: Date }[],
+): Partial<Record<State, Date>> {
+  const out: Partial<Record<State, Date>> = {};
+  for (const l of logs) {
+    if (!l.toState) continue;
+    const prev = out[l.toState as State];
+    if (!prev || l.at > prev) out[l.toState as State] = l.at;
+  }
+  return out;
 }

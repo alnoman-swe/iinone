@@ -51,6 +51,12 @@ export type AuditInput = {
   integrated: boolean;
   /** IMS reduction actually applied, as a positive percent. IAF MD 11 §6.3. */
   integrationPercent?: number;
+  /**
+   * Effective personnel, when it differs from the site headcount: part-time and
+   * seasonal staff pro rata, non-scope staff excluded (IAF MD 5 §5). Replaces
+   * the headcount in the table lookup, and must say why.
+   */
+  effectiveEmployees?: { value: number; justification: string };
   overrides?: Override[];
 };
 

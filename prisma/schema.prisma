@@ -170,10 +170,21 @@ model FormRecord {
   id              String    @id @default(cuid())
   cycleId         String
   templateKey     String
+  /// What within the cycle this record documents. "" for a cycle-level
+  /// document (the application); an AuditEvent id for a per-visit document
+  /// (the audit report), so a three-year cycle carries one report per audit.
+  /// A string rather than a nullable relation because it takes part in the
+  /// unique key, and SQLite treats NULLs there as distinct.
+  scope           String    @default("")
   templateVersion String
   title           String    @default("")
   /// JSON object keyed by field id.
   data            String    @default("{}")
+  /// The template schema as it stood when this record was submitted. A signed
+  /// document must keep rendering as it was signed, whatever the template does
+  /// afterwards. Blank until submission; drafts follow the live template.
+  schemaSnapshot  String    @default("")
+  submittedBy     String    @default("")
   submittedAt     DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -181,7 +192,7 @@ model FormRecord {
   cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   template FormTemplate       @relation(fields: [templateKey], references: [key])
 
-  @@unique([cycleId, templateKey])
+  @@unique([cycleId, templateKey, scope])
 }
 
 /// A versioned manday calculation. Never edited in place — approving freezes it.

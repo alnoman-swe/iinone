@@ -4,23 +4,31 @@ import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import type { FormSchema } from "@/lib/forms";
+import { isPerVisit, prefillApplication, prefillAuditReport } from "@/lib/bridge";
+import { AUDIT_TYPES, SCHEME_NAMES } from "@/lib/domain";
 import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
-import { fmtDate, Tag } from "@/components/ui";
+import { Callout, fmtDate, Tag } from "@/components/ui";
 
 export default async function DocumentPage({
   params,
   searchParams,
 }: PageProps<"/cycles/[id]/documents/[key]">) {
   const { id, key } = await params;
-  const { view } = await searchParams;
+  const { view, visit } = await searchParams;
+  const scope = typeof visit === "string" ? visit : "";
 
   const [cycle, template, actor, issuer] = await Promise.all([
     prisma.certificationCycle.findUnique({
       where: { id },
-      include: { organization: true, forms: { where: { templateKey: key } } },
+      include: {
+        organization: { include: { sites: true } },
+        forms: { where: { templateKey: key, scope } },
+        // An empty scope matches no visit, which is exactly right for a cycle document.
+        auditEvents: { where: { id: scope }, include: { team: { include: { user: true } } } },
+      },
     }),
     prisma.formTemplate.findUnique({ where: { key } }),
     currentActor(),
@@ -28,51 +36,62 @@ export default async function DocumentPage({
   ]);
   if (!cycle || !template) notFound();
 
-  const record = cycle.forms[0];
-  const schema: FormSchema = JSON.parse(template.schema);
+  const perVisit = isPerVisit(template.category);
+  const event = scope ? cycle.auditEvents[0] : undefined;
+  // A per-visit template opened without a visit, or a cycle template opened
+  // with one, is a mistaken link rather than a document.
+  if (perVisit !== Boolean(scope) || (scope && !event)) notFound();
 
-  // A brand-new application prefills from what the CRM already knows.
+  const record = cycle.forms[0];
+
+  // A submitted record renders from the wording it was signed under.
+  const schema: FormSchema = JSON.parse(
+    record?.submittedAt && record.schemaSnapshot ? record.schemaSnapshot : template.schema,
+  );
+  const behind = record?.submittedAt && record.templateVersion !== template.version;
+
+  const schemeNames = (JSON.parse(cycle.schemes || "[]") as { scheme: string }[]).map(
+    (s) => SCHEME_NAMES[s.scheme] ?? s.scheme,
+  );
+
+  // A brand-new record starts from what the CRM already knows.
   const data = record
     ? JSON.parse(record.data)
     : key === APPLICATION_KEY
-      ? {
-          legalName: cycle.organization.name,
-          country: cycle.organization.country,
-          address: cycle.organization.address,
-          contactName: cycle.organization.contactName,
-          contactEmail: cycle.organization.contactEmail,
-          contactPhone: cycle.organization.contactPhone,
-          naceCode: cycle.organization.naceCode,
-          standards: JSON.parse(cycle.schemes || "[]").map((s: { scheme: string }) => s.scheme),
-        }
-      : {};
+      ? prefillApplication(cycle.organization, cycle.schemes)
+      : event
+        ? prefillAuditReport(event, schemeNames, cycle.organization.sites)
+        : {};
 
   const isDocument = view === "document";
   const canEdit = !record?.submittedAt && actor.roles.length > 0;
+  const visitLabel = event ? (AUDIT_TYPES[event.type as keyof typeof AUDIT_TYPES] ?? event.type) : "";
+  const back = `/cycles/${cycle.id}/documents`;
+  const here = `/cycles/${cycle.id}/documents/${key}${scope ? `?visit=${scope}` : ""}`;
 
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-2.5">
-          <Link href={`/cycles/${cycle.id}/documents`} className="stamp hover:text-ink">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <Link href={back} className="stamp hover:text-ink">
             ← All documents
           </Link>
           <span className="text-base font-medium">{template.name}</span>
-          <span className="stamp">v{template.version}</span>
-          {record?.submittedAt && <Tag pen="green">Submitted {fmtDate(record.submittedAt)}</Tag>}
+          {visitLabel && <Tag pen="blue">{visitLabel}</Tag>}
+          <span className="stamp">v{record?.submittedAt ? record.templateVersion : template.version}</span>
+          {record?.submittedAt && (
+            <Tag pen="green">
+              Submitted {fmtDate(record.submittedAt)}
+              {record.submittedBy ? ` · ${record.submittedBy}` : ""}
+            </Tag>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/cycles/${cycle.id}/documents/${key}`}
-            className={`btn ${isDocument ? "btn-quiet" : ""}`}
-          >
-            Fill in
+          <Link href={here} className={`btn ${isDocument ? "btn-quiet" : ""}`}>
+            {record?.submittedAt ? "Answers" : "Fill in"}
           </Link>
-          <Link
-            href={`/cycles/${cycle.id}/documents/${key}?view=document`}
-            className={`btn ${isDocument ? "" : "btn-quiet"}`}
-          >
+          <Link href={`${here}${scope ? "&" : "?"}view=document`} className={`btn ${isDocument ? "" : "btn-quiet"}`}>
             Read as document
           </Link>
           {isDocument && <PrintButton />}
@@ -82,27 +101,47 @@ export default async function DocumentPage({
         </div>
       </div>
 
+      {!record && event && (
+        <Callout tone="info">
+          Started from the {visitLabel} visit: dates, sites sampled and the audit team are filled
+          in. Check them before you write.
+        </Callout>
+      )}
+      {behind && (
+        <Callout tone="info">
+          This record was completed under template v{record.templateVersion}; the template is now
+          v{template.version}. It renders as it was signed. Reopen it for editing to bring it onto
+          the current wording.
+        </Callout>
+      )}
+
       {isDocument ? (
         <DocumentView
           schema={schema}
           data={data}
           issuer={issuer}
           header={{
-            title: template.name,
+            title: visitLabel ? `${template.name} — ${visitLabel}` : template.name,
             reference: cycle.reference,
             client: cycle.organization.name,
             meta: record?.submittedAt ? `Submitted ${fmtDate(record.submittedAt)}` : "Draft",
+          }}
+          signature={{
+            by: record?.submittedBy ?? "",
+            at: record?.submittedAt ?? null,
+            version: record?.submittedAt ? record.templateVersion : template.version,
           }}
         />
       ) : (
         <SchemaForm
           cycleId={cycle.id}
           templateKey={key}
+          scope={scope}
           schema={schema}
           initialData={data}
           canEdit={canEdit}
           submittedAt={record?.submittedAt?.toISOString() ?? null}
-          submitLabel={key === APPLICATION_KEY ? "Submit application" : "Mark complete"}
+          submitLabel={key === APPLICATION_KEY ? "Submit application" : "Submit"}
         />
       )}
     </div>

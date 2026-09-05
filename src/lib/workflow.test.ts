@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { check, offers, type Ctx, type WorkflowCycle } from "./workflow.ts";
+import { check, offers, reachedAt, type Ctx, type WorkflowCycle } from "./workflow.ts";
 import type { Role } from "./domain.ts";
 
 const cycle = (o: Partial<WorkflowCycle> = {}): WorkflowCycle => ({
@@ -45,7 +45,11 @@ test("the auditor cannot technically review their own audit", () => {
 
 test("an independent technical reviewer may proceed", () => {
   const c = ctx(
-    { state: "TECHNICAL_REVIEW", auditEvents: [audit("STAGE2", ["alice"])] },
+    {
+      state: "TECHNICAL_REVIEW",
+      auditEvents: [audit("STAGE2", ["alice"])],
+      reviews: [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null }],
+    },
     "bob",
     ["TECHNICAL_REVIEWER"],
   );
@@ -89,6 +93,7 @@ test("closing the major unblocks the decision", () => {
       auditEvents: [audit("STAGE2", ["alice"], [{ type: "MAJOR", status: "CLOSED" }])],
       reviews: [
         { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null },
+        { type: "DECISION", outcome: "APPROVED", reviewerId: "carol", auditEventId: null },
       ],
     },
     "carol",
@@ -104,6 +109,7 @@ test("an open minor does not block the decision", () => {
       auditEvents: [audit("STAGE2", ["alice"], [{ type: "MINOR", status: "OPEN" }])],
       reviews: [
         { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null },
+        { type: "DECISION", outcome: "APPROVED", reviewerId: "carol", auditEventId: null },
       ],
     },
     "carol",
@@ -142,7 +148,7 @@ test("an application cannot be submitted before the form is started", () => {
   assert.match(check(without, "APPLICATION_REVIEW") ?? "", /No application form/);
 
   const started = ctx(
-    { state: "APPLICATION", forms: [{ templateKey: "application", submittedAt: null }] },
+    { state: "APPLICATION", forms: [{ templateKey: "application", scope: "", submittedAt: null }] },
     "u1",
     ["SALES"],
   );
@@ -151,7 +157,7 @@ test("an application cannot be submitted before the form is started", () => {
 
 test("a different template does not satisfy the application gate", () => {
   const c = ctx(
-    { state: "APPLICATION", forms: [{ templateKey: "audit-report", submittedAt: null }] },
+    { state: "APPLICATION", forms: [{ templateKey: "audit-report", scope: "", submittedAt: null }] },
     "u1",
     ["SALES"],
   );
@@ -160,4 +166,102 @@ test("a different template does not satisfy the application gate", () => {
 
 test("terminal states offer nothing", () => {
   assert.equal(offers(ctx({ state: "WITHDRAWN" }, "u1", ["ADMIN"])).length, 0);
+});
+
+// ---------------------------------------------------------------- reports and reviews
+
+const report = (scope: string, submitted = true) => ({
+  templateKey: "audit-report",
+  scope,
+  submittedAt: submitted ? new Date("2026-08-17") : null,
+});
+
+test("Stage 1 cannot start without a team leader on the visit", () => {
+  const planned = { ...audit("STAGE1", []), status: "PLANNED" };
+  const c = ctx({ state: "CONTRACTED", auditEvents: [planned] }, "u1", ["SCHEME_MANAGER"]);
+  assert.match(check(c, "STAGE1") ?? "", /team leader/);
+
+  const led = { ...planned, team: [{ userId: "kamal", role: "TEAM_LEADER" }] };
+  assert.equal(check(ctx({ state: "CONTRACTED", auditEvents: [led] }, "u1", ["SCHEME_MANAGER"]), "STAGE1"), null);
+});
+
+test("a completed Stage 2 still needs its report submitted before technical review", () => {
+  const base = { state: "STAGE2", auditEvents: [audit("STAGE2", ["kamal"])] };
+  const unreported = ctx(base, "u1", ["SCHEME_MANAGER"]);
+  assert.match(check(unreported, "TECHNICAL_REVIEW") ?? "", /Submit the Stage 2 audit report/);
+
+  const draft = ctx({ ...base, forms: [report("STAGE2", false)] }, "u1", ["SCHEME_MANAGER"]);
+  assert.match(check(draft, "TECHNICAL_REVIEW") ?? "", /Submit the Stage 2 audit report/);
+
+  const other = ctx({ ...base, forms: [report("STAGE1")] }, "u1", ["SCHEME_MANAGER"]);
+  assert.match(check(other, "TECHNICAL_REVIEW") ?? "", /Submit the Stage 2 audit report/);
+
+  const done = ctx({ ...base, forms: [report("STAGE2")] }, "u1", ["SCHEME_MANAGER"]);
+  assert.equal(check(done, "TECHNICAL_REVIEW"), null);
+});
+
+test("technical review must be recorded before the cycle moves to decision", () => {
+  const base = { state: "TECHNICAL_REVIEW", auditEvents: [audit("STAGE2", ["kamal"])] };
+  const c = ctx(base, "tanvir", ["TECHNICAL_REVIEWER"]);
+  assert.match(check(c, "DECISION") ?? "", /Record the technical review/);
+
+  const recorded = ctx(
+    { ...base, reviews: [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "tanvir", auditEventId: null }] },
+    "tanvir",
+    ["TECHNICAL_REVIEWER"],
+  );
+  assert.equal(check(recorded, "DECISION"), null);
+});
+
+test("the certification decision must itself be recorded before granting", () => {
+  const reviews = [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "tanvir", auditEventId: null }];
+  const base = { state: "DECISION", auditEvents: [audit("STAGE2", ["kamal"])], reviews };
+  assert.match(check(ctx(base, "rashed", ["DECISION_MAKER"]), "CERTIFIED") ?? "", /Record the certification decision/);
+
+  const decided = ctx(
+    { ...base, reviews: [...reviews, { type: "DECISION", outcome: "APPROVED", reviewerId: "rashed", auditEventId: null }] },
+    "rashed",
+    ["DECISION_MAKER"],
+  );
+  assert.equal(check(decided, "CERTIFIED"), null);
+});
+
+test("surveillance closes only once every surveillance visit is complete and reported", () => {
+  const visit = { ...audit("SURVEILLANCE", ["kamal"]), id: "sv1" };
+  const none = ctx({ state: "SURVEILLANCE" }, "u1", ["SCHEME_MANAGER"]);
+  assert.match(check(none, "CERTIFIED") ?? "", /Plan the surveillance audit/);
+
+  const open = ctx({ state: "SURVEILLANCE", auditEvents: [{ ...visit, status: "PLANNED" }] }, "u1", ["SCHEME_MANAGER"]);
+  assert.match(check(open, "CERTIFIED") ?? "", /not been reported as complete/);
+
+  const done = ctx({ state: "SURVEILLANCE", auditEvents: [visit], forms: [report("sv1")] }, "u1", ["SCHEME_MANAGER"]);
+  assert.equal(check(done, "CERTIFIED"), null);
+});
+
+test("a blocked offer says where on the record the gate is cleared", () => {
+  const c = ctx({ state: "STAGE2", auditEvents: [audit("STAGE2", ["kamal"])] }, "u1", ["SCHEME_MANAGER"]);
+  const offer = offers(c).find((o) => o.transition.to === "TECHNICAL_REVIEW")!;
+  assert.equal(offer.where, "/audits");
+
+  // A guard can point somewhere other than its transition's default tab.
+  const p = ctx({ state: "PROPOSAL", proposals: [{ status: "SENT" }] }, "u1", ["SALES"]);
+  const contracted = offers(p).find((o) => o.transition.to === "CONTRACTED")!;
+  assert.match(contracted.blockedBy ?? "", /impartiality/);
+  assert.equal(contracted.where, "");
+
+  // A missing role is somebody else's queue, and carries no destination.
+  const wrongRole = offers(ctx({ state: "APR" }, "u1", ["AUDITOR"]))[0];
+  assert.equal(wrongRole.where, undefined);
+});
+
+test("reachedAt takes the latest arrival at each state", () => {
+  const dates = reachedAt([
+    { toState: "APPLICATION", at: new Date("2026-01-01") },
+    { toState: "APPLICATION_REVIEW", at: new Date("2026-01-05") },
+    { toState: "APPLICATION", at: new Date("2026-01-08") },
+    { toState: "", at: new Date("2026-01-09") },
+  ]);
+  assert.equal(dates.APPLICATION?.toISOString().slice(0, 10), "2026-01-08");
+  assert.equal(dates.APPLICATION_REVIEW?.toISOString().slice(0, 10), "2026-01-05");
+  assert.equal(dates.APR, undefined);
 });

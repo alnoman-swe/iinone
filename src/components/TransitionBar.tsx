@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { moveCycle } from "@/app/actions";
 import type { State } from "@/lib/domain";
 
@@ -9,13 +10,16 @@ export type OfferView = {
   to: State;
   action: string;
   blockedBy: string | null;
+  /** Tab suffix on this cycle where the block is cleared; absent for a missing role. */
+  where?: string;
   destructive?: boolean;
 };
 
 /*
   The workflow rail. Actions you can take are buttons; actions that exist but
   are gated show as locked chips with the reason beside them — a gate is
-  information, not an error, so it reads in slate rather than red.
+  information, not an error, so it reads in slate rather than red. Where the
+  gate can be cleared on this record, the reason links straight to that tab.
 */
 export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: OfferView[] }) {
   const [pending, start] = useTransition();
@@ -27,6 +31,9 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
     return <p className="help">This cycle is closed. No further transitions are available.</p>;
   }
 
+  const confirmIfDestructive = (o: OfferView) =>
+    !o.destructive || window.confirm(`${o.action}? This cannot be undone from here.`);
+
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
       {open.map((o) => (
@@ -34,12 +41,17 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
           key={o.to}
           className={`btn btn-sm ${o.destructive ? "btn-danger" : ""}`}
           disabled={pending}
-          onClick={() =>
+          onClick={() => {
+            if (!confirmIfDestructive(o)) return;
             start(async () => {
-              const result = await moveCycle(cycleId, o.to);
-              setError(result?.error ?? null);
-            })
-          }
+              try {
+                const result = await moveCycle(cycleId, o.to);
+                setError(result?.error ?? null);
+              } catch (e) {
+                setError(e instanceof Error ? e.message : "The move was refused.");
+              }
+            });
+          }}
         >
           {o.action}
         </button>
@@ -51,7 +63,17 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
             <Lock size={11} strokeWidth={2.2} aria-hidden />
             {o.action}
           </span>
-          <span className="max-w-52 text-muted">{o.blockedBy}</span>
+          {o.where !== undefined ? (
+            <Link
+              href={`/cycles/${cycleId}${o.where}`}
+              className="group inline-flex max-w-64 items-center gap-1 text-muted hover:text-primary"
+            >
+              <span>{o.blockedBy}</span>
+              <ArrowRight size={12} className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+            </Link>
+          ) : (
+            <span className="max-w-52 text-muted">{o.blockedBy}</span>
+          )}
         </span>
       ))}
 

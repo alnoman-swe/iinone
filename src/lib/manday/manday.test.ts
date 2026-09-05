@@ -321,3 +321,29 @@ test("an overridden band drives the duration, and the baseline is untouched", ()
   assert.equal(computeAudit(input(), tables).initial, 42);
   assert.equal(computeAudit(input()).initial !== 42, true);
 });
+
+test("effective personnel replaces the headcount in the table lookup when justified", () => {
+  const d = computeAudit(
+    input({
+      sites: [site({ employees: 260 })],
+      effectiveEmployees: { value: 175, justification: "234 FTE per payroll; 59 canteen staff outside scope." },
+    }),
+  );
+  // QMS(260) = 9, QMS(175) = 8
+  assert.equal(d.initial, 8);
+  const base = d.perScheme[0].steps[0];
+  assert.match(base.label, /175 effective personnel \(260 headcount\)/);
+  assert.match(base.justification ?? "", /payroll/);
+});
+
+test("an unjustified effective headcount is ignored and warned about, once", () => {
+  const d = computeAudit(
+    input({
+      schemes: [{ scheme: "ISO9001" }, { scheme: "ISO14001" }],
+      sites: [site({ employees: 260 })],
+      effectiveEmployees: { value: 10, justification: " " },
+    }),
+  );
+  assert.equal(d.initial, 18);
+  assert.equal(d.warnings.filter((w) => w.includes("Effective personnel")).length, 1);
+});

@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { completeness, type FormSchema } from "@/lib/forms";
 import { currentActor } from "@/lib/session";
 import { AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@/lib/domain";
 import { impartialityBlock } from "@/lib/workflow";
@@ -34,6 +36,14 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
     prisma.user.findMany({ orderBy: { name: "asc" } }),
   ]);
   if (!cycle) notFound();
+
+  // The documents each visit owes. One report per audit, never one per cycle.
+  const reportTemplates = await prisma.formTemplate.findMany({
+    where: { archived: false, category: "AUDIT" },
+    orderBy: { name: "asc" },
+  });
+  const reportOf = (templateKey: string, eventId: string) =>
+    cycle.forms.find((f) => f.templateKey === templateKey && f.scope === eventId);
 
   const conflict = impartialityBlock({ cycle, actor }, "TECHNICAL");
   const siteName = new Map(cycle.organization.sites.map((s) => [s.id, s.name]));
@@ -88,6 +98,41 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               </span>
               <span className="stamp">IAF MD 1 §9.1.2</span>
             </div>
+          )}
+
+          {reportTemplates.length > 0 && (
+            <ul className="divide-y divide-outline-variant border-b border-outline-variant">
+              {reportTemplates.map((t) => {
+                const r = reportOf(t.key, event.id);
+                const percent = r ? completeness(JSON.parse(t.schema) as FormSchema, JSON.parse(r.data)) : 0;
+                const href = `/cycles/${cycle.id}/documents/${t.key}?visit=${event.id}`;
+                return (
+                  <li key={t.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
+                    <span className="eyebrow">{t.name}</span>
+                    {r?.submittedAt ? (
+                      <Tag pen="green">Submitted {fmtDate(r.submittedAt)}</Tag>
+                    ) : r ? (
+                      <Tag pen="amber">{percent}% drafted</Tag>
+                    ) : (
+                      <Tag>Not started</Tag>
+                    )}
+                    {event.status === "COMPLETE" && !r?.submittedAt && cycle.state === event.type && (
+                      <span className="text-xs text-muted">Needed before this visit can move the cycle on.</span>
+                    )}
+                    <span className="ml-auto flex gap-2">
+                      {r?.submittedAt && (
+                        <Link href={`${href}&view=document`} className="stamp hover:text-ink">
+                          Read
+                        </Link>
+                      )}
+                      <Link href={href} className="btn btn-quiet btn-sm">
+                        {r?.submittedAt ? "Open" : r ? "Continue" : "Write report"}
+                      </Link>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
 
           <div className="grid gap-px bg-hairline md:grid-cols-2">

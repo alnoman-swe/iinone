@@ -370,6 +370,8 @@ async function main() {
           templateVersion: APPLICATION_FORM.version,
           title: "Application for Certification",
           submittedAt: d("2026-03-02"),
+          submittedBy: "Shirin Akter",
+          schemaSnapshot: JSON.stringify(APPLICATION_FORM),
           data: JSON.stringify({
             legalName: "Bengal Agro Foods Ltd",
             registrationNo: "C-99183/2011",
@@ -527,7 +529,35 @@ async function main() {
     },
   });
 
-  await prisma.auditEvent.create({
+  await prisma.formRecord.create({
+    data: {
+      cycleId: bengalCycle.id,
+      templateKey: "audit-report",
+      scope: bengalStage1.id,
+      templateVersion: AUDIT_REPORT_FORM.version,
+      title: "Audit Report",
+      submittedAt: d("2026-05-14"),
+      submittedBy: "Kamal Uddin",
+      schemaSnapshot: JSON.stringify(AUDIT_REPORT_FORM),
+      data: JSON.stringify({
+        auditType: "Stage 1",
+        auditDates: "11–12 May 2026",
+        standards: "ISO 9001:2015 and ISO 22000:2018 (combined)",
+        sitesVisited: [{ site: "Bhaluka processing plant", date: "2026-05-11", employees: 210 }],
+        team: [{ name: "Kamal Uddin", role: "Team leader", areas: "Documentation, internal audit, management review" }],
+        executiveSummary:
+          "The documented system covers the full scope. Internal audit and management review have each been through one complete cycle. **Ready for Stage 2**, subject to the hazard analysis being extended to the pulse line (S1-01).",
+        effectiveness: "Not assessed at Stage 1; readiness only.",
+        marksUsed: "No",
+        recommendation: "Recommend certification once findings are closed",
+        rationale: "One minor readiness gap raised; closure to be verified at Stage 2.",
+        leadAuditor: "Kamal Uddin",
+        reportDate: "2026-05-14",
+      }),
+    },
+  });
+
+  const bengalStage2 = await prisma.auditEvent.create({
     data: {
       cycleId: bengalCycle.id,
       type: "STAGE2",
@@ -582,12 +612,18 @@ async function main() {
     },
   });
 
+  // One report per visit: this one documents the Stage 2, and is submitted, so
+  // the only thing between Bengal Agro and technical review is the open major.
   await prisma.formRecord.create({
     data: {
       cycleId: bengalCycle.id,
       templateKey: "audit-report",
+      scope: bengalStage2.id,
       templateVersion: AUDIT_REPORT_FORM.version,
       title: "Audit Report",
+      submittedAt: d("2026-08-17"),
+      submittedBy: "Kamal Uddin",
+      schemaSnapshot: JSON.stringify(AUDIT_REPORT_FORM),
       data: JSON.stringify({
         auditType: "Stage 2",
         auditDates: "10–13 August 2026",

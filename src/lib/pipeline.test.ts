@@ -138,3 +138,43 @@ test("an empty board reports zeroes rather than NaN", () => {
     [0, 0, 0, 0, 0],
   );
 });
+
+test("sortLeads: age oldest first, value highest first, due soonest first with undated last", async () => {
+  const { sortLeads } = await import("./pipeline.ts");
+  const a = lead({ id: "a", stageEnteredAt: days(1), estimatedValue: 5, nextActionAt: null });
+  const b = lead({ id: "b", stageEnteredAt: days(9), estimatedValue: 50, nextActionAt: days(-2) });
+  const c = lead({ id: "c", stageEnteredAt: days(4), estimatedValue: 20, nextActionAt: days(3) });
+  assert.deepEqual(sortLeads([a, b, c], "age").map((l) => l.id), ["b", "c", "a"]);
+  assert.deepEqual(sortLeads([a, b, c], "value").map((l) => l.id), ["b", "c", "a"]);
+  assert.deepEqual(sortLeads([a, b, c], "due").map((l) => l.id), ["c", "b", "a"]);
+});
+
+test("dwell and dueIn", async () => {
+  const { dwell, dueIn } = await import("./pipeline.ts");
+  assert.equal(dwell(lead({ stageEnteredAt: days(7) }), stage({ staleAfter: 14 }), NOW), 0.5);
+  assert.equal(dwell(lead({ stageEnteredAt: days(70) }), stage({ staleAfter: 14 }), NOW), 1);
+  assert.equal(dwell(lead(), stage({ staleAfter: 0 }), NOW), null);
+  assert.equal(dwell(lead(), stage({ kind: "WON", staleAfter: 7 }), NOW), null);
+  assert.equal(dueIn(lead({ nextActionAt: days(3) }), NOW), -3);
+  assert.equal(dueIn(lead({ nextActionAt: days(-2) }), NOW), 2);
+  assert.equal(dueIn(lead(), NOW), null);
+});
+
+test("ribbon shares open columns by value, floored, summing to one", async () => {
+  const { ribbon } = await import("./pipeline.ts");
+  const s1 = stage({ id: "s1" });
+  const s2 = stage({ id: "s2" });
+  const won = stage({ id: "w", kind: "WON" });
+  const leads = [
+    lead({ id: "1", stageId: "s1", estimatedValue: 99_000 }),
+    lead({ id: "2", stageId: "s2", estimatedValue: 1_000 }),
+    lead({ id: "3", stageId: "w", estimatedValue: 1_000_000 }),
+  ];
+  const segs = ribbon(board([s1, s2, won], leads, NOW).columns, 0.1);
+  assert.equal(segs.length, 2);
+  assert.ok(segs[1]!.share >= 0.09, "thin column keeps the floor");
+  assert.ok(Math.abs(segs[0]!.share + segs[1]!.share - 1) < 1e-9);
+  assert.equal(ribbon([], 0.1).length, 0);
+  const even = ribbon(board([s1, s2], [], NOW).columns);
+  assert.equal(even[0]!.share, 0.5);
+});

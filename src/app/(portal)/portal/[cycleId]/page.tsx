@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
+import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { clientTodos } from "@/lib/portal";
+import { reachedAt } from "@/lib/workflow";
 import { fmtDate, Stat, StatRow } from "@/components/ui";
 import { Journey } from "@/components/Journey";
 import { ProposalDecision } from "@/components/PortalForms";
@@ -15,6 +17,12 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
   if (!loaded) notFound();
   const { cycle } = loaded;
 
+  const reached = reachedAt(
+    await prisma.auditLog.findMany({
+      where: { cycleId, toState: { not: "" } },
+      select: { toState: true, at: true },
+    }),
+  );
   const todos = clientTodos(cycle);
   const liveProposal = cycle.proposals.find((p) => p.status === "SENT");
   const openFindings = cycle.auditEvents.flatMap((a) => a.findings).filter((f) => f.status === "OPEN");
@@ -94,7 +102,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
             <h2 className="panel-title">Your journey to certification</h2>
           </div>
           <div className="panel-body">
-            <Journey state={cycle.state} />
+            <Journey state={cycle.state} reached={reached} />
           </div>
         </section>
 

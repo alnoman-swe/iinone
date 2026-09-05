@@ -695,30 +695,38 @@ html {
   }
 
   /* ==========================================================================
-     Pipeline board — the confidence rail
+     Pipeline board
      ==========================================================================
-     A column carries two custom properties and derives everything else from
-     them: --pen, its funnel colour, and --conf, how settled the column is —
-     the stage's win probability, or 1 for the two terminal columns, since a
-     lost deal is as resolved as a won one.
-
-     So chroma is data, not decoration. The rail starts almost colourless at a
-     new enquiry and saturates as deals firm up; change a stage's probability
-     in the app and its colour moves with it. A pen still belongs to the
-     COLUMN and never to the card — a card only earns colour when something
-     has gone wrong with it.
+     Porcelain columns on the porcelain page, white cards on the columns: the
+     board is the workspace itself, ruled into lanes, not an object placed on
+     it. A column carries two custom properties and derives every tint from
+     them: --pen, its funnel colour, and --conf, its win probability. Chroma
+     stays a hairline — the mark, the gauge, the drop glow. A card is always
+     white and only earns colour when something has gone wrong with it.
   */
   /*
-    The rail bleeds to the page edge, so the column sitting at the cut has to
-    read as "there is more board", not as a column with its side sheared off.
-    The mask softens whichever edge you can still scroll toward — see the
-    scroll timeline at the end of this file — and scroll-padding lands each
-    snapped column on the page gutter rather than flush against the cut.
+    The tray: a recessed, slightly deeper porcelain well the columns stand in,
+    so white columns read as raised panels rather than as more page.
   */
+  .board-well {
+    padding: 0.25rem;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-2xl);
+    background: var(--color-surface-variant);
+    box-shadow: inset 0 1px 3px rgb(19 24 34 / 0.06);
+  }
   .board-rail {
     --edge-l: 0rem;
     --edge-r: 0rem;
-    scroll-padding-inline: 1.5rem;
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-charcoal-300) transparent;
     mask-image: linear-gradient(
       to right,
       transparent 0,
@@ -729,155 +737,560 @@ html {
   }
 
   .lane {
-    /* Every column keeps a floor of colour, so no head reads as unpainted;
-       confidence only decides how much deeper than that floor it goes. The
-       ceiling stays low — this is a tint, never a fill. */
-    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 5% + 6%), var(--color-surface));
-    --edge: color-mix(
-      in oklab,
-      var(--pen) calc(var(--conf) * 16% + 14%),
-      var(--color-outline-variant)
-    );
-    /* The column never reaches white — cards are white, and must stay legible
-       against the full depth of the column they sit in. */
-    --floor: color-mix(in oklab, var(--pen) 3%, var(--color-charcoal-25));
-
+    --tint: color-mix(in oklab, var(--pen) 8%, transparent);
+    /* The head's wash: a floor every column shares, deepening with the odds. */
+    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 7% + 4%), var(--color-surface-container));
     display: flex;
+    flex: none;
     flex-direction: column;
-    /* Long enough to read as a column at a glance, even holding one card. */
-    min-height: min(32rem, 62vh);
+    width: 18.5rem;
+    min-height: min(28rem, 58vh);
     overflow: hidden;
-    border: 1px solid var(--edge);
+    scroll-snap-align: start;
+    border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-xl);
-    /* The tint pools at the head and falls away, so the eye tracks the tops. */
-    background: linear-gradient(to bottom, var(--wash) 0, var(--floor) 16rem);
-    box-shadow: var(--shadow-sm);
-    transition: border-color 160ms var(--ease-standard),
-      box-shadow 160ms var(--ease-standard);
+    background: var(--color-surface-container);
+    box-shadow: var(--shadow-md);
+    transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
   }
-
-  /*
-    Dragging lights the column you are aiming at in that column's OWN colour,
-    so the board says what the move means before you let go of the card.
-  */
+  .lane[data-kind="LOST"] {
+    --pen: var(--color-charcoal-500);
+  }
+  /* The pen bar: the column's colour, drawn once, across the top. */
+  .lane-bar {
+    height: 3px;
+    background: var(--pen);
+  }
+  /* Aiming a card at a column lights it in that column's own pen. */
   .lane-hot {
     border-color: var(--pen);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 16%, transparent), var(--shadow-md);
+    box-shadow: 0 0 0 3px var(--tint), var(--shadow-md);
   }
 
-  /*
-    The signature: a gauge, not a progress bar. The track is ruled in quarters
-    the way every instrument in this trade is, and the fill stops dead on the
-    stage's probability with a lit meniscus at its edge.
-  */
+  .lane-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.875rem 0.625rem;
+    background: var(--wash);
+  }
+  .lane-mark {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--pen);
+    box-shadow: 0 0 0 3px var(--tint);
+  }
+  .lane-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  .lane-count {
+    flex: none;
+    min-width: 1.25rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 9999px;
+    background: var(--color-surface-container);
+    border: 1px solid color-mix(in oklab, var(--pen) 25%, var(--color-outline-variant));
+    text-align: center;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-charcoal-600);
+  }
+  .lane-count.is-over {
+    color: var(--color-pen-red);
+    border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
+  }
+  .lane-chase {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.1875rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-pen-red);
+  }
+  .lane-value {
+    flex: none;
+    margin-left: auto;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-charcoal-600);
+  }
+  .lane-fold {
+    flex: none;
+    margin-right: -0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-xs);
+    color: var(--color-charcoal-500);
+    opacity: 0;
+    transition: opacity 120ms var(--ease-standard), color 120ms var(--ease-standard);
+  }
+  .lane:hover .lane-fold,
+  .lane-fold:focus-visible {
+    opacity: 1;
+  }
+  .lane-fold:hover {
+    color: var(--color-ink);
+    background: var(--color-surface-container);
+  }
+
+  /* The head's underline is the stage's odds. The fill stops dead on the number. */
   .lane-gauge {
-    height: 3px;
-    background:
-      repeating-linear-gradient(to right, var(--color-charcoal-300) 0 1px, transparent 1px 25%),
-      var(--color-charcoal-100);
+    height: 2px;
+    background: color-mix(in oklab, var(--pen) 14%, var(--color-surface-container));
   }
   .lane-gauge > i {
     display: block;
     height: 100%;
-    background: linear-gradient(
-      to right,
-      color-mix(in oklab, var(--pen) 40%, var(--color-cream-100)),
-      var(--pen)
-    );
-    box-shadow: 1px 0 0 var(--pen), 3px 0 7px color-mix(in oklab, var(--pen) 50%, transparent);
-  }
-
-  /*
-    One line, the same height in every column and every state, so the tops of
-    the board line up and the eye reads across rather than down.
-  */
-  .lane-head {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding: 0.8125rem 0.9375rem;
-    border-bottom: 1px solid var(--edge);
-    /* Flat and full width. A head that is tinted across only part of itself
-       reads as a rendering fault, not as data — the money figure on the right
-       already says how full the column is. */
-    background: var(--wash);
-  }
-
-  /* What is overdue in this column, on the head, so scrolling cannot hide it. */
-  .lane-chase {
-    display: inline-flex;
-    align-self: center;
-    align-items: center;
-    gap: 0.1875rem;
-    padding: 0.0625rem 0.3125rem;
-    border-radius: var(--radius-xs);
-    background: var(--color-error-container);
-    color: var(--color-on-error-container);
-    font-size: 0.6875rem;
-    font-weight: 600;
-  }
-
-  /* The stack scrolls; the head and the guidance stay put. */
-  .lane-body {
-    max-height: min(68vh, 44rem);
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--pen) 30%, transparent) transparent;
-    overscroll-behavior: contain;
-  }
-
-  /* The stage's mark. The only place a column's colour meets its name. */
-  .lane-mark {
-    align-self: center;
-    flex-shrink: 0;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 9999px;
     background: var(--pen);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 14%, transparent);
   }
 
-  .lane-foot {
-    border-top: 1px solid var(--edge);
-    background: color-mix(in oklab, var(--wash) 55%, transparent);
+  .lane-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: min(64vh, 42rem);
+    padding: 0.625rem;
+    overflow-y: auto;
+    background: var(--color-charcoal-25);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-charcoal-300) transparent;
   }
-
-  /* Where a card would land. Quiet until you are actually dragging. */
   .lane-slot {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 5rem;
+    padding: 1rem;
     border: 1px dashed var(--color-charcoal-300);
     border-radius: var(--radius-md);
+    text-align: center;
+    font-size: 0.75rem;
     color: var(--color-charcoal-500);
+    transition: border-color 160ms var(--ease-standard), background-color 160ms var(--ease-standard);
   }
   .lane-hot .lane-slot {
     border-color: var(--pen);
+    background: var(--tint);
     color: var(--pen);
-    background: color-mix(in oklab, var(--pen) 7%, transparent);
+  }
+
+  /* Folded to a spine: name read top-to-bottom, count at the foot. */
+  .lane-folded {
+    width: 2.75rem;
+    min-height: 16rem;
+  }
+  .lane-spine {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.875rem 0 0.75rem;
+    border-radius: inherit;
+    color: var(--color-ink);
+  }
+  .lane-spine:hover {
+    background: var(--color-charcoal-25);
+  }
+  .lane-spine .lane-name {
+    flex: 1;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
   }
 
   /*
-    Cards stay white in every column. The one moment a card borrows its
-    column's pen is hover — just long enough to say which column it is in.
+    Cards: a white sheet, a hairline, almost no shadow. Hover lifts it and
+    lends the column's pen to the edge — just long enough to say where it is.
   */
   .lead-card {
+    position: relative;
     border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: var(--color-surface-container);
-    transition: border-color 160ms var(--ease-standard),
-      box-shadow 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+    box-shadow: var(--shadow-sm);
+    transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
+      border-color 160ms var(--ease-standard), opacity 160ms var(--ease-standard);
   }
   .lead-card:hover {
     transform: translateY(-1px);
-    border-color: color-mix(in oklab, var(--pen) 55%, var(--color-outline-variant));
+    border-color: color-mix(in oklab, var(--pen) 45%, var(--color-outline-variant));
     box-shadow: var(--shadow-md);
   }
-  /* Overdue outranks the column: red edge, and the pen stops applying. */
-  .lead-card-stale,
+  /* Overdue outranks the column: a red rule down the spine of the card. */
+  .lead-card-stale {
+    box-shadow: inset 3px 0 0 var(--color-error), var(--shadow-sm);
+  }
   .lead-card-stale:hover {
-    border-left: 3px solid var(--color-error);
+    box-shadow: inset 3px 0 0 var(--color-error), var(--shadow-md);
+  }
+  .lead-card-ghost {
+    opacity: 0.35;
+    border-style: dashed;
+  }
+  .lead-card-lost {
+    background: var(--color-surface-container-low);
+  }
+  .lead-card-lost .lead-name,
+  .lead-card-lost .lead-value {
+    color: var(--color-charcoal-600);
   }
 
+  .lead-body {
+    padding: 0.75rem 0.875rem;
+  }
+  .lead-name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .lead-name:hover {
+    color: var(--color-primary);
+  }
+  .lead-value {
+    flex: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .lead-next {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-charcoal-600);
+  }
+  .lead-next p {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lead-due {
+    flex: none;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-charcoal-500);
+  }
+  .lead-due[data-tone="overdue"] {
+    color: var(--color-pen-red);
+  }
+  .lead-due[data-tone="today"] {
+    color: var(--color-pen-amber);
+  }
+  .lead-won {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-pen-green);
+  }
+  .lead-reason {
+    margin-top: 0.375rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--color-charcoal-600);
+  }
+  .lead-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .lead-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: var(--color-secondary-container);
+    font-size: 0.5625rem;
+    font-weight: 700;
+    color: var(--color-on-secondary-container);
+  }
+  .lead-owner {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--color-charcoal-600);
+  }
+  .lead-age {
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-charcoal-500);
+    transition: opacity 120ms var(--ease-standard);
+  }
+  .lead-card:hover .lead-age,
+  .lead-card:focus-within .lead-age {
+    opacity: 0;
+  }
+
+  /* Move and edit, shown when the card is under the hand. */
+  .lead-actions {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.375rem;
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-container);
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transition: opacity 120ms var(--ease-standard);
+  }
+  .lead-card:hover .lead-actions,
+  .lead-card:focus-within .lead-actions {
+    opacity: 1;
+  }
+  .lead-actions button {
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-charcoal-600);
+  }
+  .lead-actions button:hover {
+    background: var(--color-charcoal-100);
+    color: var(--color-ink);
+  }
+  .lead-actions button:disabled {
+    opacity: 0.3;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lead-card-landed {
+      animation: lead-land 1100ms var(--ease-standard);
+    }
+  }
+  @keyframes lead-land {
+    0% {
+      box-shadow: 0 0 0 3px var(--tint), 0 0 0 1px var(--pen);
+    }
+    100% {
+      box-shadow: var(--shadow-sm);
+    }
+  }
+
+  /* ==========================================================================
+     Pipeline readout
+     ==========================================================================
+     One ruled strip, not four tiles: the forecast is the number the board
+     exists to produce, so it is set larger and the rest read as context.
+     Beneath, the funnel ribbon draws every open column as a share of open
+     value in its own pen, deepening as the odds firm up.
+  */
+  .instrument-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+  .instrument {
+    padding: 0.25rem 1.25rem 0.25rem 0;
+    text-align: left;
+  }
+  .instrument + .instrument {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--color-outline-variant);
+  }
+  .instrument-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-on-surface-variant);
+  }
+  .instrument-value {
+    display: block;
+    margin-top: 0.375rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .instrument-lead .instrument-value {
+    font-size: 2.25rem;
+  }
+  .instrument-note {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--color-charcoal-500);
+  }
+  .instrument-alert .instrument-value {
+    color: var(--color-error);
+  }
+  button.instrument {
+    border-radius: var(--radius-md);
+    transition: background-color 120ms var(--ease-standard);
+  }
+  button.instrument:hover {
+    background: var(--color-charcoal-25);
+  }
+  @media (max-width: 56rem) {
+    .instrument-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 0;
+    }
+    .instrument:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
+
+  .ribbon {
+    display: flex;
+    gap: 3px;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-outline-variant);
+    overflow-x: auto;
+  }
+  .ribbon-seg {
+    --tint: color-mix(in oklab, var(--pen) calc(var(--conf) * 40% + 8%), var(--color-surface-container));
+    --line: color-mix(in oklab, var(--pen) calc(var(--conf) * 40% + 12%), var(--color-outline-variant));
+    min-width: 7.5rem;
+    padding: 0.5rem 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--tint);
+    text-align: left;
+    color: var(--color-ink);
+    transition: transform 120ms var(--ease-standard), box-shadow 120ms var(--ease-standard);
+  }
+  .ribbon-seg:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .ribbon-seg:first-child {
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+  .ribbon-seg[data-kind="WON"] {
+    flex: none;
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .ribbon-seg[data-kind="LOST"] {
+    flex: none;
+    border-color: var(--color-outline-variant);
+    background: var(--color-surface-container-low);
+    color: var(--color-muted);
+  }
+  .ribbon-gap {
+    flex: none;
+    width: 0.75rem;
+    margin: 0.25rem 0.375rem;
+    border-left: 1px dashed var(--color-charcoal-300);
+  }
+  .ribbon-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .ribbon-value {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+
+  /* The sheet's stage stepper: the funnel, one bar per column, lit to here. */
+  .step-rail {
+    display: flex;
+    gap: 4px;
+  }
+  .step {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding: 0.25rem 0;
+    text-align: left;
+    border-radius: var(--radius-xs);
+  }
+  .step-bar {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-charcoal-200);
+    transition: background-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+  }
+  .step[data-reached="true"] .step-bar {
+    background: var(--pen);
+  }
+  .step[aria-current="true"] .step-bar {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 22%, transparent);
+  }
+  .step:hover .step-bar {
+    background: color-mix(in oklab, var(--pen) 70%, var(--color-charcoal-200));
+  }
+  .step-name {
+    display: block;
+    overflow: hidden;
+    margin-top: 0.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-charcoal-500);
+  }
+  .step[aria-current="true"] .step-name {
+    color: var(--color-ink);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+  .fact-value {
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
   /* ==========================================================================
      Side sheet
      ==========================================================================

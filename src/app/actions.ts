@@ -10,7 +10,8 @@ import { log } from "@/lib/audit-log";
 import { requireFormAccess, requireStaff } from "@/lib/portal-server";
 import { refreshCycle } from "@/lib/refresh";
 import { APPLICATION_KEY, check, type Ctx, type WorkflowCycle } from "@/lib/workflow";
-import { emptySchema, slug, type FormSchema } from "@/lib/forms";
+import { emptySchema, hasErrors, lintSchema, slug, type FormSchema } from "@/lib/forms";
+import { applicationToCycle } from "@/lib/bridge";
 import type { State } from "@/lib/domain";
 import { computeAudit, siteSample } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
@@ -263,18 +264,25 @@ export async function archiveStage(id: string) {
   return { ok: true };
 }
 
+/**
+ * `scope` is "" for a cycle-level document and an audit visit id for a
+ * per-visit one (the audit report). Every form action takes it, so one cycle
+ * carries one report per audit rather than one per certificate.
+ */
 export async function saveForm(
   cycleId: string,
   templateKey: string,
   data: Record<string, unknown>,
+  scope = "",
 ) {
-  await requireFormAccess(cycleId, templateKey);
+  await requireFormAccess(cycleId, templateKey, scope);
   const template = await prisma.formTemplate.findUniqueOrThrow({ where: { key: templateKey } });
   await prisma.formRecord.upsert({
-    where: { cycleId_templateKey: { cycleId, templateKey } },
+    where: { cycleId_templateKey_scope: { cycleId, templateKey, scope } },
     create: {
       cycleId,
       templateKey,
+      scope,
       templateVersion: template.version,
       title: template.name,
       data: JSON.stringify(data),
@@ -284,45 +292,80 @@ export async function saveForm(
   refresh(cycleId);
 }
 
-export async function submitForm(cycleId: string, templateKey: string) {
-  await requireFormAccess(cycleId, templateKey);
+/**
+ * Submission freezes the record: the template as it stood is snapshotted so
+ * the document keeps rendering as it was signed, and the signatory is named.
+ * The application additionally tells the cycle what it learned.
+ */
+export async function submitForm(cycleId: string, templateKey: string, scope = "") {
+  const actor = await requireFormAccess(cycleId, templateKey, scope);
+  const [template, record] = await Promise.all([
+    prisma.formTemplate.findUniqueOrThrow({ where: { key: templateKey } }),
+    prisma.formRecord.findUniqueOrThrow({
+      where: { cycleId_templateKey_scope: { cycleId, templateKey, scope } },
+    }),
+  ]);
   await prisma.formRecord.update({
-    where: { cycleId_templateKey: { cycleId, templateKey } },
-    data: { submittedAt: new Date() },
+    where: { id: record.id },
+    data: {
+      submittedAt: new Date(),
+      submittedBy: actor.name,
+      templateVersion: template.version,
+      schemaSnapshot: template.schema,
+    },
   });
-  await log(cycleId, `${templateKey} submitted`);
+  const visit = scope
+    ? await prisma.auditEvent.findUnique({ where: { id: scope }, select: { type: true } })
+    : null;
+  await log(cycleId, `${template.name} submitted`, "", "", visit ? `${visit.type} visit` : "");
 
-  if (templateKey === APPLICATION_KEY) return moveCycle(cycleId, "APPLICATION_REVIEW");
+  if (templateKey === APPLICATION_KEY) {
+    const cycle = await prisma.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
+    const patch = applicationToCycle(JSON.parse(record.data), cycle);
+    if (Object.keys(patch).length > 0) {
+      await prisma.certificationCycle.update({ where: { id: cycleId }, data: patch });
+      await log(cycleId, "Scope and standards taken from the application");
+    }
+    return moveCycle(cycleId, "APPLICATION_REVIEW");
+  }
   refresh(cycleId);
   return { ok: true };
 }
 
-export async function reopenForm(cycleId: string, templateKey: string) {
+/** Reopening unfreezes: the draft follows the live template again. */
+export async function reopenForm(cycleId: string, templateKey: string, scope = "") {
   await requireStaff();
   await prisma.formRecord.update({
-    where: { cycleId_templateKey: { cycleId, templateKey } },
-    data: { submittedAt: null },
+    where: { cycleId_templateKey_scope: { cycleId, templateKey, scope } },
+    data: { submittedAt: null, submittedBy: "", schemaSnapshot: "" },
   });
   await log(cycleId, `${templateKey} reopened for editing`);
   refresh(cycleId);
 }
 
-export async function startForm(cycleId: string, templateKey: string) {
+export async function startForm(cycleId: string, templateKey: string, scope = "") {
   await requireStaff();
-  await saveForm(cycleId, templateKey, {});
-  redirect(`/cycles/${cycleId}/documents/${templateKey}`);
+  await saveForm(cycleId, templateKey, {}, scope);
+  redirect(`/cycles/${cycleId}/documents/${templateKey}${scope ? `?visit=${scope}` : ""}`);
 }
 
 // ------------------------------------------------------------- form templates
 
 export async function saveTemplate(key: string, schema: FormSchema, name: string) {
   await requireStaff();
+  // The builder lints as you type; this is the same check at the trust boundary.
+  const issues = lintSchema(schema);
+  if (hasErrors(issues)) {
+    return { error: issues.filter((i) => i.level === "error").map((i) => i.message).join(" ") };
+  }
   await prisma.formTemplate.update({
     where: { key },
     data: { schema: JSON.stringify(schema), name, version: schema.version },
   });
+  await log(null, `Template “${name}” published as v${schema.version}`);
   revalidatePath("/forms", "layout");
   revalidatePath("/cycles", "layout");
+  return { ok: true };
 }
 
 export async function createTemplate(formData: FormData) {
@@ -379,12 +422,30 @@ export async function archiveTemplate(key: string) {
   return { ok: true };
 }
 
-export async function saveApr(cycleId: string, input: AuditInput, feeInput: FeeInput) {
+export async function saveApr(cycleId: string, clientInput: AuditInput, feeInput: FeeInput) {
   await requireStaff();
   // Resolved server-side rather than trusted from the client: the derivation
   // frozen here is the auditable one, so it has to be computed from the tables
-  // this certification body has actually configured.
-  const derivation = computeAudit(input, await currentTables());
+  // this certification body has actually configured and from the sites the
+  // organisation actually has — never from whatever a browser sent.
+  const [tables, cycle] = await Promise.all([
+    currentTables(),
+    prisma.certificationCycle.findUniqueOrThrow({
+      where: { id: cycleId },
+      include: { organization: { include: { sites: true } } },
+    }),
+  ]);
+  const input: AuditInput = {
+    ...clientInput,
+    sites: cycle.organization.sites.map((s) => ({
+      id: s.id,
+      name: s.name,
+      employees: s.employees,
+      isHeadOffice: s.isHeadOffice,
+      temporary: s.temporary,
+    })),
+  };
+  const derivation = computeAudit(input, tables);
   const last = await prisma.apr.findFirst({ where: { cycleId }, orderBy: { version: "desc" } });
   const payload = {
     input: JSON.stringify(input),
@@ -409,6 +470,12 @@ export async function approveApr(aprId: string) {
   const actor = await currentActor();
   if (!actor.roles.includes("SCHEME_MANAGER")) {
     return { error: "Only the Scheme Manager may approve an audit programme." };
+  }
+  const draft = await prisma.apr.findUniqueOrThrow({ where: { id: aprId } });
+  if (draft.status !== "DRAFT") return { error: "This version has already been approved." };
+  const derivation = JSON.parse(draft.derivation) as { initial: number };
+  if (!(derivation.initial > 0)) {
+    return { error: "The programme has no standards in scope, so there is nothing to approve." };
   }
   const apr = await prisma.apr.update({
     where: { id: aprId },

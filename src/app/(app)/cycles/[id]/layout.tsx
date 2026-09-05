@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { offers } from "@/lib/workflow";
-import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@/lib/domain";
+import { offers, reachedAt } from "@/lib/workflow";
+import { SCHEME_NAMES, STATES, type State } from "@/lib/domain";
 import { TransitionBar } from "@/components/TransitionBar";
+import { Stepper } from "@/components/Journey";
 import { Breadcrumb, fmtDate, Tag } from "@/components/ui";
 import { CycleTabs } from "@/components/CycleTabs";
 
@@ -23,6 +24,7 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
         reviews: true,
         risks: true,
         certificate: true,
+        auditLogs: { where: { toState: { not: "" } }, select: { toState: true, at: true } },
       },
     }),
     currentActor(),
@@ -33,11 +35,12 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
     to: o.transition.to,
     action: o.transition.action,
     blockedBy: o.blockedBy,
+    where: o.where,
     destructive: o.transition.destructive,
   }));
 
   const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
-  const position = MAIN_PATH.indexOf(cycle.state as State);
+  const reached = reachedAt(cycle.auditLogs);
   const openMajors = cycle.auditEvents
     .flatMap((a) => a.findings)
     .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length;
@@ -87,27 +90,10 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
           </dl>
         </div>
 
-        {/* Position on the lifecycle: filled behind, tonal ahead. */}
-        {position >= 0 && (
-          <div
-            className="mt-7 flex gap-1"
-            aria-label={`Stage ${position + 1} of ${MAIN_PATH.length}`}
-          >
-            {MAIN_PATH.map((s, i) => (
-              <div
-                key={s}
-                title={STATES[s]}
-                className={`h-1.5 flex-1 rounded-xs transition-colors duration-200 ${
-                  i < position
-                    ? "bg-forest-600"
-                    : i === position
-                      ? "bg-primary"
-                      : "bg-charcoal-200"
-                }`}
-              />
-            ))}
-          </div>
-        )}
+        {/* Position on the lifecycle: every stage named, dated where reached. */}
+        <div className="mt-7">
+          <Stepper state={cycle.state} reached={reached} />
+        </div>
 
         <div className="mt-6 rounded-xl border border-outline-variant bg-surface px-5 py-4">
           <TransitionBar cycleId={cycle.id} offers={list} />

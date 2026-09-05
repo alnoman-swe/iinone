@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import type { FormSchema } from "@/lib/forms";
+import { prefillApplication } from "@/lib/bridge";
 import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
@@ -31,16 +32,7 @@ export default async function PortalApplicationPage({
   // asked to retype their own name and address.
   const data = record
     ? JSON.parse(record.data)
-    : {
-        legalName: cycle.organization.name,
-        country: cycle.organization.country,
-        address: cycle.organization.address,
-        contactName: cycle.organization.contactName,
-        contactEmail: cycle.organization.contactEmail,
-        contactPhone: cycle.organization.contactPhone,
-        naceCode: cycle.organization.naceCode,
-        standards: (JSON.parse(cycle.schemes || "[]") as { scheme: string }[]).map((s) => s.scheme),
-      };
+    : prefillApplication(cycle.organization, cycle.schemes);
 
   // Editable only while the cycle is actually open for an application. This
   // mirrors requireFormAccess, which refuses the write regardless of the UI.

@@ -94,6 +94,7 @@ test("impartiality keeps a decision off the queue of someone who audited it", ()
     ],
     reviews: [
       { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "u9", auditEventId: null },
+      { type: "DECISION", outcome: "APPROVED", reviewerId: "u2", auditEventId: null },
     ],
   });
 

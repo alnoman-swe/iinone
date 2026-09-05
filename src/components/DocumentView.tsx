@@ -14,6 +14,7 @@ export function DocumentView({
   header,
   issuer,
   showHidden = false,
+  signature,
 }: {
   schema: FormSchema;
   data: FormData;
@@ -22,6 +23,11 @@ export function DocumentView({
   issuer?: Issuer;
   /** Builder preview: show every section and conditional question, answered or not. */
   showHidden?: boolean;
+  /**
+   * Who signed it off and under which template version. Present only on a
+   * submitted record: a draft is not a document yet and says so instead.
+   */
+  signature?: { by: string; at: Date | string | null; version: string };
 }) {
   const labelOf = (id: string) =>
     schema.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.label ?? id;
@@ -67,6 +73,29 @@ export function DocumentView({
           </section>
         );
       })}
+
+      {signature && (
+        <footer className="mt-10 flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-ink pt-4">
+          {signature.at ? (
+            <>
+              <div>
+                <div className="eyebrow">Submitted by</div>
+                <div className="mt-0.5 text-sm font-medium">{signature.by || "—"}</div>
+              </div>
+              <div className="text-right">
+                <div className="eyebrow">On</div>
+                <div className="num mt-0.5 text-sm">{fmtDate(signature.at)}</div>
+              </div>
+              <div className="stamp w-full">
+                Completed under template v{signature.version}. Rendered from the wording in force at
+                submission; later changes to the template do not alter this record.
+              </div>
+            </>
+          ) : (
+            <div className="stamp">Draft — not yet submitted. Follows template v{signature.version}.</div>
+          )}
+        </footer>
+      )}
     </article>
   );
 }

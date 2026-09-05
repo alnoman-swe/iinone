@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   completeness,
   missingFields,
@@ -14,9 +15,12 @@ import {
 import { reopenForm, saveForm, submitForm } from "@/app/actions";
 import { Prose } from "@/components/Prose";
 
+const failure = (e: unknown) => (e instanceof Error ? e.message : "The change was refused.");
+
 export function SchemaForm({
   cycleId,
   templateKey,
+  scope = "",
   schema,
   initialData,
   canEdit,
@@ -27,6 +31,8 @@ export function SchemaForm({
 }: {
   cycleId: string;
   templateKey: string;
+  /** "" for a cycle document; an audit visit id for a per-visit one. */
+  scope?: string;
   schema: FormSchema;
   initialData: Data;
   canEdit: boolean;
@@ -42,11 +48,25 @@ export function SchemaForm({
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // The answer to jump to once its section has rendered. A ref, not state: it
+  // is consumed by the effect below and must not itself cause a render.
+  const focusId = useRef<string | null>(null);
 
   const progress = useMemo(() => sectionProgress(schema, data), [schema, data]);
   const percent = useMemo(() => completeness(schema, data), [schema, data]);
   const missing = useMemo(() => missingFields(schema, data), [schema, data]);
-  const section = schema.sections.find((s) => s.id === active) ?? schema.sections[0];
+  const index = Math.max(0, schema.sections.findIndex((s) => s.id === active));
+  const section = schema.sections[index];
+
+  // Jumping to a missing answer: switch section, then focus once it has rendered.
+  useEffect(() => {
+    const id = focusId.current;
+    if (!id) return;
+    focusId.current = null;
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ block: "center" });
+    (el as HTMLElement | null)?.focus?.();
+  }, [active]);
 
   const set = (id: string, value: unknown) => {
     const next = { ...data, [id]: value };
@@ -58,19 +78,44 @@ export function SchemaForm({
   const persist = () => {
     if (!dirty || !canEdit || previewOnly) return;
     start(async () => {
-      await saveForm(cycleId, templateKey, data);
-      setDirty(false);
+      try {
+        await saveForm(cycleId, templateKey, data, scope);
+        setDirty(false);
+        setError(null);
+      } catch (e) {
+        setError(failure(e));
+      }
     });
   };
 
   const submit = () =>
     start(async () => {
-      await saveForm(cycleId, templateKey, data);
-      const result = await submitForm(cycleId, templateKey);
-      setError(result && "error" in result ? (result.error ?? null) : null);
+      try {
+        await saveForm(cycleId, templateKey, data, scope);
+        setDirty(false);
+        const result = await submitForm(cycleId, templateKey, scope);
+        setError(result && "error" in result ? (result.error ?? null) : null);
+      } catch (e) {
+        setError(failure(e));
+      }
     });
 
+  const jumpTo = (f: Field) => {
+    const home = schema.sections.find((s) => s.fields.some((x) => x.id === f.id));
+    focusId.current = f.id;
+    if (home && home.id !== active) setActive(home.id);
+    else {
+      // Already on the right section: nothing will re-render, so focus now.
+      focusId.current = null;
+      const el = document.getElementById(f.id);
+      el?.scrollIntoView({ block: "center" });
+      (el as HTMLElement | null)?.focus?.();
+    }
+  };
+
   if (!section) return <p className="help p-4">This template has no sections yet.</p>;
+
+  const readOnly = !canEdit;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -87,7 +132,7 @@ export function SchemaForm({
             />
           </div>
           <nav>
-            {progress.map((p) => (
+            {progress.map((p, i) => (
               <button
                 key={p.id}
                 onClick={() => setActive(p.id)}
@@ -95,9 +140,12 @@ export function SchemaForm({
                   section.id === p.id ? "bg-wash-blue font-medium" : "hover:bg-primary/5"
                 }`}
               >
-                <span className="min-w-0 truncate">{p.title}</span>
+                <span className="min-w-0 truncate">
+                  <span className="num mr-1.5 text-xs text-faint">{i + 1}</span>
+                  {p.title}
+                </span>
                 <span className={`num text-xs ${p.complete ? "text-pen-green" : "text-muted"}`}>
-                  {p.done}/{p.total}
+                  {p.total === 0 ? "—" : `${p.done}/${p.total}`}
                 </span>
               </button>
             ))}
@@ -114,16 +162,31 @@ export function SchemaForm({
               {pending ? "Working…" : submitLabel}
             </button>
             {missing.length > 0 && (
-              <p className="help">
-                {missing.length} required answer{missing.length === 1 ? "" : "s"} still needed.
-              </p>
+              <details className="panel text-sm">
+                <summary className="cursor-pointer px-3 py-2 text-xs text-muted">
+                  {missing.length} required answer{missing.length === 1 ? "" : "s"} still needed
+                </summary>
+                <ul className="max-h-64 overflow-y-auto border-t border-outline-variant">
+                  {missing.map((f) => (
+                    <li key={f.id}>
+                      <button
+                        type="button"
+                        onClick={() => jumpTo(f)}
+                        className="w-full truncate px-3 py-1.5 text-left text-xs hover:bg-primary/5"
+                      >
+                        {f.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
-            {error && <p className="text-xs text-pen-red">{error}</p>}
           </div>
         )}
+        {error && <p className="mt-2 text-xs text-pen-red">{error}</p>}
 
         {submittedAt && !previewOnly && (
-          <form action={reopenForm.bind(null, cycleId, templateKey)} className="mt-3">
+          <form action={reopenForm.bind(null, cycleId, templateKey, scope)} className="mt-3">
             <p className="stamp">Submitted {new Date(submittedAt).toLocaleDateString("en-GB")}</p>
             <button className="btn btn-quiet mt-2 w-full justify-center" type="submit">
               Reopen for editing
@@ -136,7 +199,14 @@ export function SchemaForm({
         <div className="panel-head">
           <h2 className="text-base font-medium">{section.title}</h2>
           <span className="stamp">
-            {dirty ? "Unsaved" : pending ? "Saving" : "Saved"} · v{schema.version}
+            {readOnly
+              ? "Read only"
+              : dirty
+                ? "Unsaved"
+                : pending
+                  ? "Saving"
+                  : "Saved"}{" "}
+            · v{schema.version}
           </span>
         </div>
         {section.intro && (
@@ -160,12 +230,37 @@ export function SchemaForm({
                 <FieldInput
                   field={f}
                   value={data[f.id]}
-                  disabled={!canEdit}
+                  disabled={readOnly}
                   onChange={(v) => set(f.id, v)}
                   onBlur={persist}
                 />
               </div>
             ))}
+          {section.fields.filter((f) => visible(f, data)).length === 0 && (
+            <p className="help sm:col-span-2">Nothing to answer in this section for the choices made so far.</p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-outline-variant bg-ground px-4 py-2.5">
+          <button
+            type="button"
+            className="btn btn-quiet btn-sm"
+            disabled={index === 0}
+            onClick={() => setActive(schema.sections[index - 1].id)}
+          >
+            <ChevronLeft size={14} aria-hidden /> Previous
+          </button>
+          <span className="num text-xs text-muted">
+            {index + 1} / {schema.sections.length}
+          </span>
+          <button
+            type="button"
+            className="btn btn-quiet btn-sm"
+            disabled={index >= schema.sections.length - 1}
+            onClick={() => setActive(schema.sections[index + 1].id)}
+          >
+            Next <ChevronRight size={14} aria-hidden />
+          </button>
         </div>
       </section>
     </div>
@@ -210,6 +305,7 @@ function FieldInput({
 
       {f.type === "table" && (
         <TableField
+          id={f.id}
           columns={f.columns ?? []}
           rows={Array.isArray(value) ? (value as Record<string, unknown>[]) : []}
           disabled={disabled}
@@ -259,7 +355,7 @@ function FieldInput({
       )}
 
       {f.type === "multiselect" && (
-        <div className="flex flex-wrap gap-1.5">
+        <div id={f.id} className="flex flex-wrap gap-1.5">
           {f.options?.map((o) => {
             const list = Array.isArray(value) ? (value as string[]) : [];
             const on = list.includes(o);
@@ -268,6 +364,7 @@ function FieldInput({
                 key={o}
                 type="button"
                 disabled={disabled}
+                aria-pressed={on}
                 onClick={() => {
                   onChange(on ? list.filter((x) => x !== o) : [...list, o]);
                   onBlur();
@@ -351,12 +448,14 @@ function RichText({
 }
 
 function TableField({
+  id,
   columns,
   rows,
   disabled,
   onChange,
   onBlur,
 }: {
+  id: string;
   columns: Column[];
   rows: Record<string, unknown>[];
   disabled: boolean;
@@ -373,7 +472,7 @@ function TableField({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-surface-container-low">
+    <div id={id} className="overflow-hidden rounded-2xl bg-surface-container-low">
       <div className="overflow-x-auto">
         <table className="data">
           <thead>
@@ -396,7 +495,15 @@ function TableField({
                       aria-label={c.label}
                       onBlur={onBlur}
                       onChange={(e) =>
-                        update(i, c.id, c.type === "number" ? Number(e.target.value) : e.target.value)
+                        update(
+                          i,
+                          c.id,
+                          c.type === "number"
+                            ? e.target.value === ""
+                              ? ""
+                              : Number(e.target.value)
+                            : e.target.value,
+                        )
                       }
                       className="w-full bg-transparent px-3 py-1.5 text-sm focus:bg-wash-blue focus:outline-none"
                     />

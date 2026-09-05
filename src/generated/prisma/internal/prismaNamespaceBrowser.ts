@@ -202,9 +202,12 @@ export const FormRecordScalarFieldEnum = {
   id: 'id',
   cycleId: 'cycleId',
   templateKey: 'templateKey',
+  scope: 'scope',
   templateVersion: 'templateVersion',
   title: 'title',
   data: 'data',
+  schemaSnapshot: 'schemaSnapshot',
+  submittedBy: 'submittedBy',
   submittedAt: 'submittedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

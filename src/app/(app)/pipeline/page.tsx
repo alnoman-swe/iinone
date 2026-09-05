@@ -1,10 +1,10 @@
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { board, visibleOnBoard, type BoardStage } from "@/lib/pipeline";
+import { visibleOnBoard, type BoardStage } from "@/lib/pipeline";
 import { NewCycleForm } from "@/components/NewCycleForm";
 import { PipelineBoard, type LeadView } from "@/components/PipelineBoard";
 import { StageManager, type StageRow } from "@/components/StageManager";
-import { Callout, Empty, fmtMoney, PageHeader, Stat, StatRow } from "@/components/ui";
+import { Callout, Empty, PageHeader } from "@/components/ui";
 
 export default async function PipelinePage() {
   const [stageRows, cycles, users, actor] = await Promise.all([
@@ -57,7 +57,6 @@ export default async function PipelinePage() {
     contactPhone: c.organization.contactPhone,
   }));
 
-  const totals = board(stages, leads);
   const canEdit = actor.roles.includes("SALES") || actor.roles.includes("ADMIN");
 
   return (
@@ -73,31 +72,6 @@ export default async function PipelinePage() {
           </>
         }
       />
-
-      {/* Instrument readout: what the board is worth, and what is going wrong. */}
-      <StatRow>
-        <Stat
-          label="Open pipeline"
-          value={fmtMoney(totals.openValue)}
-          note={`${totals.openCount} lead${totals.openCount === 1 ? "" : "s"}`}
-        />
-        <Stat
-          label="Weighted forecast"
-          value={fmtMoney(totals.forecast)}
-          note="By column probability"
-        />
-        <Stat
-          label="Converted"
-          value={fmtMoney(totals.wonValue)}
-          note={`${totals.wonCount} in 60 days`}
-        />
-        <Stat
-          label="Needs chasing"
-          value={String(totals.stale)}
-          note="Overdue or stalled"
-          tone={totals.stale > 0 ? "alert" : undefined}
-        />
-      </StatRow>
 
       {!canEdit && (
         <Callout tone="warn" title="Read-only board">

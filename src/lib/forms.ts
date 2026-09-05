@@ -92,6 +92,89 @@ export function completeness(schema: FormSchema, data: FormData): number {
   return Math.round((done / required.length) * 100);
 }
 
+/*
+  ============================================================================
+  Template lint
+  ============================================================================
+  A template is edited by staff, not by a developer, so the mistakes a compiler
+  would catch have to be caught here: a question whose reveal rule points at a
+  deleted question, a "choose one" with nothing to choose, a table with no
+  columns. Errors stop publishing; warnings are shown and let through.
+*/
+
+export type LintIssue = {
+  level: "error" | "warning";
+  fieldId?: string;
+  sectionId: string;
+  message: string;
+};
+
+export function lintSchema(schema: FormSchema): LintIssue[] {
+  const issues: LintIssue[] = [];
+  const all = schema.sections.flatMap((s) => s.fields.map((f) => ({ f, s })));
+  const byId = new Map<string, Field>();
+  const seen = new Set<string>();
+
+  if (schema.sections.length === 0)
+    issues.push({ level: "error", sectionId: "", message: "The template has no sections." });
+
+  for (const { f, s } of all) {
+    if (seen.has(f.id))
+      issues.push({ level: "error", fieldId: f.id, sectionId: s.id, message: `Duplicate question id “${f.id}”.` });
+    seen.add(f.id);
+    byId.set(f.id, f);
+  }
+
+  for (const s of schema.sections) {
+    if (!s.title.trim())
+      issues.push({ level: "warning", sectionId: s.id, message: "A section has no title." });
+    if (s.fields.length === 0)
+      issues.push({ level: "warning", sectionId: s.id, message: `“${s.title}” has no questions.` });
+
+    for (const f of s.fields) {
+      const at = { fieldId: f.id, sectionId: s.id };
+      if (!f.label.trim())
+        issues.push({ level: "error", ...at, message: "A question has no wording." });
+      if ((f.type === "select" || f.type === "multiselect") && !(f.options?.length))
+        issues.push({ level: "error", ...at, message: `“${f.label}” offers no choices.` });
+      if (f.type === "table" && !(f.columns?.length))
+        issues.push({ level: "error", ...at, message: `“${f.label}” is a table with no columns.` });
+      if (f.type === "static" && !f.body?.trim())
+        issues.push({ level: "warning", ...at, message: `Guidance note “${f.label}” is empty.` });
+
+      const c = f.visibleWhen;
+      if (c) {
+        const source = byId.get(c.field);
+        if (!source)
+          issues.push({ level: "error", ...at, message: `“${f.label}” is revealed by a question that no longer exists.` });
+        else if (source.id === f.id)
+          issues.push({ level: "error", ...at, message: `“${f.label}” cannot be revealed by itself.` });
+        else if (c.in.length === 0)
+          issues.push({ level: "error", ...at, message: `“${f.label}” has a reveal rule with no values, so it would never show.` });
+        else if (source.options && !c.in.every((v) => source.options!.includes(String(v))))
+          issues.push({
+            level: "warning",
+            ...at,
+            message: `“${f.label}” waits for a value “${source.label}” does not offer.`,
+          });
+      }
+    }
+  }
+  return issues;
+}
+
+export const hasErrors = (issues: LintIssue[]) => issues.some((i) => i.level === "error");
+
+/**
+ * "2026.1" → "2026.2", "3" → "4", "v1-draft" → "v1-draft.2". Raised for the
+ * author when a template already in use is republished without a new version,
+ * so records can always say which wording they were completed under.
+ */
+export function bumpVersion(v: string): string {
+  const m = /^(.*?)(\d+)$/.exec(v.trim());
+  return m ? `${m[1]}${Number(m[2]) + 1}` : `${v.trim() || "1"}.2`;
+}
+
 export function sectionProgress(schema: FormSchema, data: FormData) {
   return schema.sections.map((s) => {
     const fields = s.fields.filter((f) => visible(f, data));

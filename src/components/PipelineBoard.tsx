@@ -1,21 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
-  ArrowRight,
+  useActionState,
+  useEffect,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
+import {
+  ArrowDownUp,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock3,
   ExternalLink,
-  Filter,
+  FoldHorizontal,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { moveLead, updateLead } from "@/app/actions";
 import { SCHEME_NAMES } from "@/lib/domain";
-import { ageInDays, staleReason, summarise, type BoardStage } from "@/lib/pipeline";
+import {
+  ageInDays,
+  board,
+  dueIn,
+  ribbon,
+  sortLeads,
+  staleReason,
+  summarise,
+  weightedValue,
+  type BoardStage,
+  type SortKey,
+} from "@/lib/pipeline";
 import { Callout, fmtMoney } from "@/components/ui";
 
 export type LeadView = {
@@ -41,14 +62,9 @@ export type LeadView = {
 };
 
 /*
-  Colour discipline on this board: a pen belongs to the COLUMN, never to the
-  card. A card only earns colour when something is wrong with it.
-
-  Each column publishes its pen and its confidence as custom properties, and
-  the .lane rules in globals.css mix every surface in the column from those
-  two. Every column keeps the same low floor of tint so the row of heads reads
-  as one band; confidence only decides how far above that floor it sits. See
-  globals.css.
+  Colour discipline: a pen belongs to the COLUMN, never to the card. Each
+  column publishes its pen and its confidence as custom properties and the
+  .lane / .ribbon-seg rules in globals.css derive every tint from those two.
 */
 const PEN_VAR: Record<string, string> = {
   blue: "var(--color-pen-blue)",
@@ -58,13 +74,18 @@ const PEN_VAR: Record<string, string> = {
   muted: "var(--color-charcoal-500)",
 };
 
-/**
- * How settled a column is, 0–1. Open columns run on win probability. Won runs
- * at 1; lost sits low, because a closed-lost column is resolved but is the
- * last thing on the board that should shout in red.
- */
 const confidence = (stage: BoardStage) =>
-  stage.kind === "OPEN" ? stage.probability / 100 : stage.kind === "LOST" ? 0.35 : 1;
+  stage.kind === "OPEN"
+    ? stage.probability / 100
+    : stage.kind === "LOST"
+      ? 0.35
+      : 1;
+
+const penStyle = (stage: BoardStage) =>
+  ({
+    "--pen": PEN_VAR[stage.pen] ?? PEN_VAR.blue,
+    "--conf": confidence(stage),
+  }) as React.CSSProperties;
 
 const initials = (name: string) =>
   name
@@ -73,6 +94,65 @@ const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
+
+/** $64K, $19.5K, $1.2M. Hand-rolled: Intl's compact notation differs between Node and browsers, which breaks hydration. */
+const compact = (n: number) => {
+  const abs = Math.abs(n);
+  const [v, unit] =
+    abs >= 1e6 ? [n / 1e6, "M"] : abs >= 1e3 ? [n / 1e3, "K"] : [n, ""];
+  return `$${v.toFixed(unit ? 1 : 0).replace(/\.0$/, "")}${unit}`;
+};
+
+const shortDate = (d: Date) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(
+    d,
+  );
+
+const SORTS: Record<SortKey, string> = {
+  age: "Longest waiting",
+  value: "Highest value",
+  due: "Due soonest",
+};
+
+type Prefs = { folded: string[]; sort: SortKey };
+const DEFAULT_PREFS: Prefs = { folded: [], sort: "age" };
+
+/**
+ * Per-person board layout: which columns are folded and the card order. Lives
+ * in the browser. An external store, so the server render shows the defaults
+ * and the client corrects itself in the same pass as hydration.
+ */
+const PREFS_KEY = "pipeline.board";
+const prefListeners = new Set<() => void>();
+let prefMemory: string | null = null;
+const prefStore = {
+  subscribe(cb: () => void) {
+    prefListeners.add(cb);
+    return () => prefListeners.delete(cb);
+  },
+  get() {
+    try {
+      return prefMemory ?? localStorage.getItem(PREFS_KEY) ?? "";
+    } catch {
+      return prefMemory ?? "";
+    }
+  },
+  server: () => "",
+  set(next: Prefs) {
+    prefMemory = JSON.stringify(next);
+    try {
+      localStorage.setItem(PREFS_KEY, prefMemory);
+    } catch {}
+    prefListeners.forEach((cb) => cb());
+  },
+};
+const parsePrefs = (raw: string): Prefs => {
+  try {
+    return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : DEFAULT_PREFS;
+  } catch {
+    return DEFAULT_PREFS;
+  }
+};
 
 export function PipelineBoard({
   stages,
@@ -85,21 +165,61 @@ export function PipelineBoard({
   users: { id: string; name: string }[];
   canEdit: boolean;
 }) {
+  // The card lands in its new column the moment it is dropped; the server
+  // catches up, or the move is rolled back with the reason on screen.
+  const [shownLeads, applyMove] = useOptimistic(
+    leads,
+    (current, move: { id: string; stageId: string }) =>
+      current.map((l) =>
+        l.id === move.id
+          ? { ...l, stageId: move.stageId, stageEnteredAt: new Date() }
+          : l,
+      ),
+  );
+
   const [dragId, setDragId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [landedId, setLandedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("");
   const [onlyStale, setOnlyStale] = useState(false);
   const [pending, start] = useTransition();
+  const railRef = useRef<HTMLDivElement>(null);
 
-  const byStage = useMemo(() => new Map(stages.map((s) => [s.id, s])), [stages]);
+  const rawPrefs = useSyncExternalStore(
+    prefStore.subscribe,
+    prefStore.get,
+    prefStore.server,
+  );
+  const prefs = useMemo(() => parsePrefs(rawPrefs), [rawPrefs]);
+  const savePrefs = (patch: Partial<Prefs>) =>
+    prefStore.set({ ...prefs, ...patch });
+  const folded = useMemo(() => new Set(prefs.folded), [prefs.folded]);
+  const toggleFold = (id: string) =>
+    savePrefs({
+      folded: folded.has(id)
+        ? prefs.folded.filter((f) => f !== id)
+        : [...prefs.folded, id],
+    });
 
-  const shown = useMemo(() => {
+  useEffect(() => {
+    if (!landedId) return;
+    const t = setTimeout(() => setLandedId(null), 1200);
+    return () => clearTimeout(t);
+  }, [landedId]);
+
+  const byStage = useMemo(
+    () => new Map(stages.map((s) => [s.id, s])),
+    [stages],
+  );
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return leads.filter((l) => {
-      if (owner === "none" ? l.ownerId !== null : owner && l.ownerId !== owner) return false;
+    return shownLeads.filter((l) => {
+      if (owner === "none" ? l.ownerId !== null : owner && l.ownerId !== owner)
+        return false;
       if (onlyStale) {
         const stage = l.stageId ? byStage.get(l.stageId) : undefined;
         if (!stage || !staleReason(l, stage)) return false;
@@ -109,26 +229,59 @@ export function PipelineBoard({
         .toLowerCase()
         .includes(q);
     });
-  }, [leads, query, owner, onlyStale, byStage]);
+  }, [shownLeads, query, owner, onlyStale, byStage]);
 
-  const cols = useMemo(() => stages.map((s) => summarise(s, shown)), [stages, shown]);
+  const cols = useMemo(
+    () =>
+      stages.map((s) => {
+        const c = summarise(s, filtered);
+        return { ...c, leads: sortLeads(c.leads, prefs.sort) };
+      }),
+    [stages, filtered, prefs.sort],
+  );
 
-  const filtered = shown.length !== leads.length;
-  const active = useMemo(() => leads.find((l) => l.id === openId) ?? null, [leads, openId]);
+  // The readout is always the whole board, whatever the filters show.
+  const totals = useMemo(() => board(stages, shownLeads), [stages, shownLeads]);
+
+  const narrowed = filtered.length !== shownLeads.length;
+  const active = useMemo(
+    () => leads.find((l) => l.id === openId) ?? null,
+    [leads, openId],
+  );
 
   const move = (cycleId: string, stageId: string) => {
     setError(null);
     start(async () => {
+      applyMove({ id: cycleId, stageId });
       const result = await moveLead(cycleId, stageId);
       if (result && "error" in result && result.error) setError(result.error);
+      else setLandedId(cycleId);
     });
   };
 
+  const jumpTo = (stageId: string) => {
+    if (folded.has(stageId)) toggleFold(stageId);
+    railRef.current
+      ?.querySelector(`[data-stage="${stageId}"]`)
+      ?.scrollIntoView({
+        inline: "center",
+        block: "nearest",
+        behavior: "smooth",
+      });
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <Instruments
+        totals={totals}
+        chasing={onlyStale}
+        onChase={() => setOnlyStale((v) => !v)}
+        onJump={jumpTo}
+      />
+
       {error && <Callout tone="danger">{error}</Callout>}
 
-      {/* One toolbar. Everything that narrows the board lives here and nowhere else. */}
+      {/* One toolbar. Everything that narrows or orders the board lives here. */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-outline-variant bg-surface-container px-3 py-2.5">
         <div className="relative min-w-52 flex-1">
           <Search
@@ -143,7 +296,7 @@ export function PipelineBoard({
             id="board-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search client, reference, next action…"
+            placeholder="Search leads"
             className="input input-dense pl-8"
           />
         </div>
@@ -176,11 +329,11 @@ export function PipelineBoard({
               : "border-charcoal-300 text-muted hover:bg-charcoal-50 hover:text-ink"
           }`}
         >
-          <Filter size={14} aria-hidden />
+          <Clock3 size={14} aria-hidden />
           Needs chasing
         </button>
 
-        {filtered && (
+        {narrowed && (
           <button
             type="button"
             onClick={() => {
@@ -191,136 +344,191 @@ export function PipelineBoard({
             className="stamp inline-flex min-h-9 items-center gap-1 px-1.5 hover:text-ink"
           >
             <X size={13} aria-hidden />
-            {shown.length} of {leads.length} — clear
+            {filtered.length} of {shownLeads.length}. Clear
           </button>
         )}
+
+        <label className="sr-only" htmlFor="board-sort">
+          Order cards by
+        </label>
+        <span className="relative ml-auto">
+          <ArrowDownUp
+            size={13}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-charcoal-500"
+            aria-hidden
+          />
+          <select
+            id="board-sort"
+            value={prefs.sort}
+            onChange={(e) => savePrefs({ sort: e.target.value as SortKey })}
+            className="input input-dense w-auto pl-7 text-xs font-semibold"
+          >
+            {Object.entries(SORTS).map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </span>
       </div>
 
-      {/*
-        The rail bleeds to the page edge so a wide funnel reads as something
-        you scroll through, not something clipped inside a card. `.board-rail`
-        fades the edge with board still behind it, so the cut reads as more
-        board rather than as a sheared column.
-      */}
-      <div className="board-rail -mx-6 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-6 pb-4">
-        {stages.map((stage, i) => {
-          const col = cols[i]!;
-          const hot = overStage === stage.id && dragId !== null;
-          const accent = PEN_VAR[stage.pen] ?? PEN_VAR.blue;
-
-          return (
-            <section
-              key={stage.id}
-              onDragOver={(e) => {
-                if (!canEdit) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-                setOverStage(stage.id);
-              }}
-              onDragLeave={() => setOverStage((s) => (s === stage.id ? null : s))}
-              onDrop={(e) => {
-                e.preventDefault();
-                setOverStage(null);
-                const id = e.dataTransfer.getData("text/plain");
-                if (id) move(id, stage.id);
-              }}
-              style={
-                {
-                  "--pen": accent,
-                  "--conf": confidence(stage),
-                } as React.CSSProperties
-              }
-              className={`lane w-[20rem] shrink-0 snap-start ${hot ? "lane-hot" : ""}`}
-            >
-              {/* The gauge. Ruled in quarters; the fill stops on the stage's odds. */}
-              <div
-                className="lane-gauge"
-                role="img"
-                aria-label={`${stage.probability}% win probability`}
-              >
-                <i style={{ width: `${stage.probability}%` }} />
-              </div>
-
-              {/* The detail behind each number is a tooltip, not a stack. */}
-              <header
-                className="lane-head"
-                title={
-                  stage.kind === "OPEN"
-                    ? `${fmtMoney(col.weighted)} weighted at ${stage.probability}% win probability`
-                    : `${stage.probability}% win probability`
+      <div className="board-well">
+        <div ref={railRef} className="board-rail">
+          {stages.map((stage, i) => {
+            const col = cols[i]!;
+            const hot = overStage === stage.id && dragId !== null;
+            const dropProps = canEdit
+              ? {
+                  onDragOver: (e: React.DragEvent) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    setOverStage(stage.id);
+                  },
+                  onDragLeave: () =>
+                    setOverStage((s) => (s === stage.id ? null : s)),
+                  onDrop: (e: React.DragEvent) => {
+                    e.preventDefault();
+                    setOverStage(null);
+                    const id = e.dataTransfer.getData("text/plain");
+                    if (id) move(id, stage.id);
+                  },
                 }
-              >
-                <span className="lane-mark" aria-hidden />
-                <h2 className="min-w-0 truncate text-[0.8125rem] font-semibold tracking-tight">
-                  {stage.name}
-                </h2>
-                <span
-                  className={`num shrink-0 text-xs tabular-nums ${
-                    col.overLimit ? "font-semibold text-pen-red" : "text-charcoal-500"
-                  }`}
-                  title={
-                    stage.wipLimit > 0
-                      ? `${col.count} of a ${stage.wipLimit}-lead limit`
-                      : `${col.count} lead${col.count === 1 ? "" : "s"}`
-                  }
+              : {};
+
+            if (folded.has(stage.id)) {
+              return (
+                <section
+                  key={stage.id}
+                  data-stage={stage.id}
+                  data-kind={stage.kind}
+                  style={penStyle(stage)}
+                  className={`lane lane-folded ${hot ? "lane-hot" : ""}`}
+                  {...dropProps}
                 >
-                  {col.count}
-                  {stage.wipLimit > 0 && `/${stage.wipLimit}`}
-                </span>
-                {col.stale > 0 && (
-                  <span
-                    className="lane-chase shrink-0"
-                    title={`${col.stale} lead${col.stale === 1 ? "" : "s"} overdue or stalled`}
+                  <span className="lane-bar" aria-hidden />
+                  <button
+                    type="button"
+                    onClick={() => toggleFold(stage.id)}
+                    className="lane-spine"
+                    title={`Unfold ${stage.name}`}
                   >
-                    <Clock3 size={11} aria-hidden />
-                    <span className="num">{col.stale}</span>
+                    <span className="lane-mark" aria-hidden />
+                    <h2 className="lane-name">{stage.name}</h2>
+                    <span
+                      className={`lane-count ${col.overLimit ? "is-over" : ""}`}
+                    >
+                      {col.count}
+                    </span>
+                  </button>
+                </section>
+              );
+            }
+
+            return (
+              <section
+                key={stage.id}
+                data-stage={stage.id}
+                data-kind={stage.kind}
+                style={penStyle(stage)}
+                className={`lane ${hot ? "lane-hot" : ""}`}
+                {...dropProps}
+              >
+                <span className="lane-bar" aria-hidden />
+                <header
+                  className="lane-head"
+                  title={[
+                    stage.kind === "OPEN"
+                      ? `${stage.probability}% win probability, ${compact(col.weighted)} weighted`
+                      : null,
+                    stage.guidance || null,
+                  ]
+                    .filter(Boolean)
+                    .join(". ")}
+                >
+                  <span className="lane-mark" aria-hidden />
+                  <h2 className="lane-name">{stage.name}</h2>
+                  <span
+                    className={`lane-count ${col.overLimit ? "is-over" : ""}`}
+                    title={
+                      stage.wipLimit > 0
+                        ? `${col.count} of a ${stage.wipLimit}-lead limit`
+                        : `${col.count} lead${col.count === 1 ? "" : "s"}`
+                    }
+                  >
+                    {col.count}
+                    {stage.wipLimit > 0 && `/${stage.wipLimit}`}
                   </span>
-                )}
-                <span className="num ml-auto shrink-0 text-[0.8125rem] font-semibold tracking-tight text-muted">
-                  {fmtMoney(col.value)}
-                </span>
-              </header>
+                  {col.stale > 0 && (
+                    <span
+                      className="lane-chase"
+                      title={`${col.stale} lead${col.stale === 1 ? "" : "s"} overdue or stalled`}
+                    >
+                      <Clock3 size={11} aria-hidden />
+                      {col.stale}
+                    </span>
+                  )}
+                  <span className="lane-value">{compact(col.value)}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleFold(stage.id)}
+                    className="lane-fold"
+                    title={`Fold ${stage.name}`}
+                  >
+                    <FoldHorizontal size={14} aria-hidden />
+                    <span className="sr-only">Fold {stage.name}</span>
+                  </button>
+                </header>
+                <div
+                  className="lane-gauge"
+                  role="img"
+                  aria-label={`${stage.probability}% win probability`}
+                >
+                  <i style={{ width: `${stage.probability}%` }} />
+                </div>
 
-              <div className="lane-body flex flex-1 flex-col gap-2 overflow-y-auto p-2.5">
-                {col.leads.length === 0 ? (
-                  <p className="lane-slot m-0.5 flex flex-1 items-center justify-center px-3 text-center text-xs">
-                    {hot ? "Drop to move here" : filtered ? "Nothing matches" : "Nothing here yet"}
-                  </p>
-                ) : (
-                  col.leads.map((lead) => (
-                    <LeadCard
-                      key={lead.id}
-                      lead={lead}
-                      stale={staleReason(lead, stage)}
-                      canEdit={canEdit}
-                      dragging={dragId === lead.id}
-                      pending={pending}
-                      prev={i > 0 ? stages[i - 1] : undefined}
-                      next={i < stages.length - 1 ? stages[i + 1] : undefined}
-                      onOpen={() => setOpenId(lead.id)}
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("text/plain", lead.id);
-                        e.dataTransfer.effectAllowed = "move";
-                        setDragId(lead.id);
-                      }}
-                      onDragEnd={() => {
-                        setDragId(null);
-                        setOverStage(null);
-                      }}
-                      onMove={(stageId) => move(lead.id, stageId)}
-                    />
-                  ))
-                )}
-              </div>
-
-              {stage.guidance && (
-                <p className="lane-foot px-3.5 py-2.5 text-xs leading-snug text-on-surface-variant">
-                  {stage.guidance}
-                </p>
-              )}
-            </section>
-          );
-        })}
+                <div className="lane-body">
+                  {col.leads.length === 0 ? (
+                    <p className="lane-slot">
+                      {hot
+                        ? `Move to ${stage.name}`
+                        : narrowed
+                          ? "Nothing matches"
+                          : "Nothing here yet"}
+                    </p>
+                  ) : (
+                    col.leads.map((lead) => (
+                      <LeadCard
+                        key={lead.id}
+                        lead={lead}
+                        stage={stage}
+                        canEdit={canEdit}
+                        dragging={dragId === lead.id}
+                        landed={landedId === lead.id}
+                        pending={pending}
+                        prev={i > 0 ? stages[i - 1] : undefined}
+                        next={i < stages.length - 1 ? stages[i + 1] : undefined}
+                        onOpen={() => setOpenId(lead.id)}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData("text/plain", lead.id);
+                          e.dataTransfer.effectAllowed = "move";
+                          setDragId(lead.id);
+                        }}
+                        onDragEnd={() => {
+                          setDragId(null);
+                          setOverStage(null);
+                        }}
+                        onMove={(stageId) => move(lead.id, stageId)}
+                      />
+                    ))
+                  )}
+                  {hot && col.leads.length > 0 && (
+                    <p className="lane-slot flex-none">Move to {stage.name}</p>
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
 
       <LeadSheet
@@ -336,11 +544,130 @@ export function PipelineBoard({
   );
 }
 
+function Instruments({
+  totals,
+  chasing,
+  onChase,
+  onJump,
+}: {
+  totals: ReturnType<typeof board>;
+  chasing: boolean;
+  onChase: () => void;
+  onJump: (stageId: string) => void;
+}) {
+  const segs = ribbon(totals.columns);
+  const closed = totals.columns.filter((c) => c.stage.kind !== "OPEN");
+
+  return (
+    <section className="panel px-5 py-4" aria-label="Pipeline readout">
+      <div className="instrument-row">
+        <div className="instrument instrument-lead">
+          <span className="instrument-label">Weighted forecast</span>
+          <span className="instrument-value">{fmtMoney(totals.forecast)}</span>
+          <span className="instrument-note">
+            At each column&apos;s win probability
+          </span>
+        </div>
+        <div className="instrument">
+          <span className="instrument-label">Open pipeline</span>
+          <span className="instrument-value">{fmtMoney(totals.openValue)}</span>
+          <span className="instrument-note">
+            {totals.openCount} lead{totals.openCount === 1 ? "" : "s"}
+          </span>
+        </div>
+        <div className="instrument">
+          <span className="instrument-label">Converted</span>
+          <span className="instrument-value">{fmtMoney(totals.wonValue)}</span>
+          <span className="instrument-note">Last 60 days</span>
+        </div>
+        <button
+          type="button"
+          onClick={onChase}
+          aria-pressed={chasing}
+          className={`instrument ${totals.stale > 0 ? "instrument-alert" : ""}`}
+          title={
+            chasing
+              ? "Show every lead"
+              : "Show only the leads that need chasing"
+          }
+        >
+          <span className="instrument-label">Needs chasing</span>
+          <span className="instrument-value">{totals.stale}</span>
+          <span className="instrument-note">
+            {chasing ? "Showing only these" : "Overdue or stalled"}
+          </span>
+        </button>
+      </div>
+
+      {totals.columns.length > 0 && (
+        <div className="ribbon" role="list" aria-label="Open value by column">
+          {segs.map((seg) => (
+            <button
+              key={seg.stage.id}
+              type="button"
+              role="listitem"
+              onClick={() => onJump(seg.stage.id)}
+              style={{ ...penStyle(seg.stage), flex: `${seg.share} 1 0` }}
+              className="ribbon-seg"
+              title={`${seg.count} lead${seg.count === 1 ? "" : "s"} at ${seg.stage.probability}%. Go to ${seg.stage.name}`}
+            >
+              <span className="ribbon-name">{seg.stage.name}</span>
+              <span className="ribbon-value">{compact(seg.value)}</span>
+            </button>
+          ))}
+          {closed.length > 0 && segs.length > 0 && (
+            <span className="ribbon-gap" aria-hidden />
+          )}
+          {closed.map((c) => (
+            <button
+              key={c.stage.id}
+              type="button"
+              role="listitem"
+              data-kind={c.stage.kind}
+              onClick={() => onJump(c.stage.id)}
+              style={penStyle(c.stage)}
+              className="ribbon-seg"
+              title={`${c.count} lead${c.count === 1 ? "" : "s"}. Go to ${c.stage.name}`}
+            >
+              <span className="ribbon-name">{c.stage.name}</span>
+              <span className="ribbon-value">{compact(c.value)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Due({ lead }: { lead: LeadView }) {
+  const days = dueIn(lead);
+  if (days === null || !lead.nextActionAt) return null;
+  const tone = days < 0 ? "overdue" : days === 0 ? "today" : "later";
+  const text =
+    days < 0
+      ? `${-days}d overdue`
+      : days === 0
+        ? "Today"
+        : days <= 7
+          ? `In ${days}d`
+          : shortDate(lead.nextActionAt);
+  return (
+    <span className="lead-due" data-tone={tone}>
+      {text}
+    </span>
+  );
+}
+
+/**
+ * A card says four things: who, how much, what happens next, and who owns it.
+ * Everything else waits in the sheet.
+ */
 function LeadCard({
   lead,
-  stale,
+  stage,
   canEdit,
   dragging,
+  landed,
   pending,
   prev,
   next,
@@ -350,9 +677,10 @@ function LeadCard({
   onMove,
 }: {
   lead: LeadView;
-  stale: string | null;
+  stage: BoardStage;
   canEdit: boolean;
   dragging: boolean;
+  landed: boolean;
   pending: boolean;
   prev?: BoardStage;
   next?: BoardStage;
@@ -362,105 +690,96 @@ function LeadCard({
   onMove: (stageId: string) => void;
 }) {
   const age = ageInDays(lead.stageEnteredAt);
+  const stale = staleReason(lead, stage);
 
   return (
     <article
       draggable={canEdit}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className={`lead-card group relative ${stale ? "lead-card-stale" : ""} ${
-        dragging ? "opacity-40" : ""
-      } ${canEdit ? "cursor-grab active:cursor-grabbing" : ""} ${pending ? "opacity-60" : ""}`}
+      className={[
+        "lead-card group",
+        stale ? "lead-card-stale" : "",
+        stage.kind === "LOST" ? "lead-card-lost" : "",
+        dragging ? "lead-card-ghost" : "",
+        landed ? "lead-card-landed" : "",
+        pending ? "opacity-70" : "",
+        canEdit ? "cursor-grab active:cursor-grabbing" : "",
+      ].join(" ")}
     >
-      <div className="px-3.5 py-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="stamp">{lead.reference}</span>
-          <span className="num text-sm font-semibold tracking-tight">
-            {fmtMoney(lead.estimatedValue)}
-          </span>
+      <div className="lead-body">
+        <div className="flex items-start justify-between gap-3">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="lead-name"
+            title={`${lead.reference}. ${lead.client}`}
+          >
+            {lead.client}
+          </button>
+          <span className="lead-value">{fmtMoney(lead.estimatedValue)}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpen}
-          className="mt-0.5 block w-full truncate text-left text-[0.9375rem] font-semibold leading-snug tracking-tight hover:text-primary"
-          title={lead.client}
-        >
-          {lead.client}
-        </button>
-
-        {lead.standards.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {lead.standards.map((s) => (
-              <span key={s} className="tag bg-charcoal-100 text-on-surface-variant">
-                {SCHEME_NAMES[s] ?? s}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {lead.nextAction && (
-          <p className="mt-2 line-clamp-2 text-xs leading-snug text-muted">{lead.nextAction}</p>
-        )}
-
-        {stale && (
-          <p className="mt-2 inline-flex items-center gap-1 rounded-xs bg-error-container px-1.5 py-0.5 text-[0.6875rem] font-semibold text-on-error-container">
-            <Clock3 size={12} aria-hidden />
-            {stale}
+        {stage.kind === "WON" ? (
+          <p className="lead-won">
+            <Check size={13} strokeWidth={2.5} aria-hidden />
+            Application underway
           </p>
-        )}
-
-        {lead.lostReason && (
-          <p className="mt-2 border-l-2 border-outline-variant pl-2 text-xs leading-snug text-muted">
-            {lead.lostReason}
+        ) : stage.kind === "LOST" ? (
+          <p className="lead-reason" title={lead.lostReason}>
+            {lead.lostReason || "No reason recorded yet"}
           </p>
+        ) : (
+          (lead.nextAction || lead.nextActionAt) && (
+            <div className="lead-next">
+              <p title={lead.nextAction}>
+                {lead.nextAction || "Next action not written down"}
+              </p>
+              <Due lead={lead} />
+            </div>
+          )
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-outline-variant px-3.5 py-2">
+      <div className="lead-foot">
+        <span className="lead-avatar" aria-hidden>
+          {lead.ownerName ? initials(lead.ownerName) : "–"}
+        </span>
+        <span className="lead-owner">{lead.ownerName ?? "Unassigned"}</span>
         <span
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary-container text-[0.5625rem] font-bold text-on-secondary-container"
-          aria-hidden
+          className="lead-age"
+          title={stale ?? `${age} day${age === 1 ? "" : "s"} in this column`}
         >
-          {lead.ownerName ? initials(lead.ownerName) : "—"}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-xs text-muted">
-          {lead.ownerName ?? "Unassigned"}
-        </span>
-        <span className="stamp transition-opacity group-focus-within:opacity-0 group-hover:opacity-0">
-          {age === 0 ? "today" : `${age}d`}
+          {age === 0 ? "Today" : `${age}d`}
         </span>
       </div>
 
       {/* Dragging is mouse-only, so every move stays reachable from the keyboard. */}
       {canEdit && (
-        <div className="absolute bottom-1.5 right-2 flex items-center gap-0.5 rounded-md border border-outline-variant bg-surface-container p-0.5 opacity-0 shadow-sm transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="lead-actions">
           <button
             type="button"
             disabled={!prev}
             onClick={() => prev && onMove(prev.id)}
             title={prev ? `Move to ${prev.name}` : "First column"}
-            className="rounded-xs p-1 text-muted hover:bg-charcoal-100 hover:text-ink disabled:opacity-30"
           >
             <ChevronLeft size={14} aria-hidden />
-            <span className="sr-only">Move {lead.client} to the previous column</span>
+            <span className="sr-only">
+              Move {lead.client} to the previous column
+            </span>
           </button>
           <button
             type="button"
             disabled={!next}
             onClick={() => next && onMove(next.id)}
             title={next ? `Move to ${next.name}` : "Last column"}
-            className="rounded-xs p-1 text-muted hover:bg-charcoal-100 hover:text-ink disabled:opacity-30"
           >
             <ChevronRight size={14} aria-hidden />
-            <span className="sr-only">Move {lead.client} to the next column</span>
+            <span className="sr-only">
+              Move {lead.client} to the next column
+            </span>
           </button>
-          <button
-            type="button"
-            onClick={onOpen}
-            title="Open lead"
-            className="rounded-xs p-1 text-muted hover:bg-charcoal-100 hover:text-ink"
-          >
+          <button type="button" onClick={onOpen} title="Open lead">
             <SlidersHorizontal size={14} aria-hidden />
             <span className="sr-only">Edit {lead.client}</span>
           </button>
@@ -471,9 +790,8 @@ function LeadCard({
 }
 
 /**
- * Editing moved off the card and into a sheet. A 300px column is the wrong
- * place for a twelve-field form: fields fit at full size here, and the board
- * behind never reflows while you type. <dialog> gives the focus trap and the
+ * Editing lives in a sheet beside the board: fields fit at full size and the
+ * board never reflows while you type. <dialog> gives the focus trap and the
  * Escape key for free.
  */
 function LeadSheet({
@@ -500,7 +818,8 @@ function LeadSheet({
     if (!lead && d.open) d.close();
   }, [lead]);
 
-  const stage = stages.find((s) => s.id === lead?.stageId);
+  const current = stages.findIndex((s) => s.id === lead?.stageId);
+  const stage = current >= 0 ? stages[current] : undefined;
 
   return (
     <dialog ref={ref} onClose={onClose} className="sheet">
@@ -508,9 +827,13 @@ function LeadSheet({
         <div className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
-              <p className="stamp">{lead.reference}</p>
-              <h2 className="mt-0.5 truncate text-xl font-semibold tracking-tight">{lead.client}</h2>
-              <p className="mt-0.5 text-xs text-muted">{lead.sector || "Sector not recorded"}</p>
+              <p className="stamp font-mono">{lead.reference}</p>
+              <h2 className="mt-0.5 truncate text-xl font-semibold tracking-tight">
+                {lead.client}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted">
+                {lead.sector || "Sector not recorded"}
+              </p>
             </div>
             <Link
               href={`/cycles/${lead.id}`}
@@ -529,33 +852,67 @@ function LeadSheet({
             </button>
           </header>
 
-          {canEdit && (
-            <div className="border-b border-outline-variant px-6 py-4">
-              <p className="eyebrow mb-2">Column</p>
-              <div className="flex flex-wrap gap-1.5">
-                {stages.map((s) => (
-                  <button
+          <div className="border-b border-outline-variant px-6 py-4">
+            {/* The funnel, lit as far as this lead has come. Each bar moves the lead. */}
+            <div className="step-rail" role="group" aria-label="Column">
+              {stages.map((s, i) => {
+                const isCurrent = s.id === stage?.id;
+                const El = canEdit && !isCurrent ? "button" : "div";
+                return (
+                  <El
                     key={s.id}
-                    type="button"
-                    onClick={() => onMove(s.id)}
-                    aria-current={s.id === stage?.id}
-                    className={`inline-flex items-center gap-1 rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors ${
-                      s.id === stage?.id
-                        ? "border-primary bg-secondary-container text-on-secondary-container"
-                        : "border-outline-variant text-muted hover:border-forest-300 hover:bg-forest-100 hover:text-primary"
-                    }`}
+                    {...(El === "button"
+                      ? {
+                          type: "button",
+                          onClick: () => onMove(s.id),
+                          title: `Move to ${s.name}`,
+                        }
+                      : {})}
+                    className="step"
+                    style={penStyle(s)}
+                    data-reached={i <= current}
+                    aria-current={isCurrent || undefined}
                   >
-                    {s.id !== stage?.id && <ArrowRight size={12} aria-hidden />}
-                    {s.name}
-                  </button>
-                ))}
-              </div>
+                    <span className="step-bar" />
+                    <span className="step-name">{s.name}</span>
+                  </El>
+                );
+              })}
             </div>
-          )}
+
+            <dl className="facts mt-5">
+              <div>
+                <dt className="instrument-label">Value</dt>
+                <dd className="fact-value">{fmtMoney(lead.estimatedValue)}</dd>
+              </div>
+              <div>
+                <dt className="instrument-label">Weighted</dt>
+                <dd className="fact-value">
+                  {stage ? fmtMoney(weightedValue(lead, stage)) : "–"}
+                </dd>
+              </div>
+              <div>
+                <dt className="instrument-label">In column</dt>
+                <dd className="fact-value">
+                  {ageInDays(lead.stageEnteredAt)}d
+                </dd>
+              </div>
+              <div>
+                <dt className="instrument-label">Next action</dt>
+                <dd className="fact-value">
+                  {lead.nextActionAt ? shortDate(lead.nextActionAt) : "Not set"}
+                </dd>
+              </div>
+            </dl>
+          </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
             {canEdit ? (
-              <LeadEditor lead={lead} users={users} isLost={stage?.kind === "LOST"} />
+              <LeadEditor
+                lead={lead}
+                users={users}
+                isLost={stage?.kind === "LOST"}
+              />
             ) : (
               <ReadOnly lead={lead} />
             )}
@@ -569,17 +926,19 @@ function LeadSheet({
 function ReadOnly({ lead }: { lead: LeadView }) {
   const rows: [string, string][] = [
     ["Owner", lead.ownerName ?? "Unassigned"],
-    ["Value", fmtMoney(lead.estimatedValue)],
-    ["Source", lead.source || "—"],
-    ["Next action", lead.nextAction || "—"],
-    ["Scope", lead.scopeStatement || "—"],
-    ["Contact", [lead.contactName, lead.contactEmail].filter(Boolean).join(" · ") || "—"],
+    ["Source", lead.source || "–"],
+    ["Next action", lead.nextAction || "–"],
+    ["Scope", lead.scopeStatement || "–"],
+    [
+      "Contact",
+      [lead.contactName, lead.contactEmail].filter(Boolean).join(", ") || "–",
+    ],
   ];
   return (
     <dl className="divide-y divide-outline-variant px-6">
       {rows.map(([k, v]) => (
         <div key={k} className="grid grid-cols-[7rem_1fr] gap-3 py-3">
-          <dt className="eyebrow pt-0.5">{k}</dt>
+          <dt className="instrument-label pt-0.5">{k}</dt>
           <dd className="text-sm leading-relaxed">{v}</dd>
         </div>
       ))}
@@ -596,7 +955,10 @@ function LeadEditor({
   users: { id: string; name: string }[];
   isLost: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(updateLead.bind(null, lead.id), null);
+  const [state, formAction, pending] = useActionState(
+    updateLead.bind(null, lead.id),
+    null,
+  );
 
   return (
     <form action={formAction} className="space-y-5 px-6 py-5">
@@ -638,7 +1000,12 @@ function LeadEditor({
         <label className="label" htmlFor={`source-${lead.id}`}>
           Where it came from
         </label>
-        <input id={`source-${lead.id}`} name="source" defaultValue={lead.source} className="input" />
+        <input
+          id={`source-${lead.id}`}
+          name="source"
+          defaultValue={lead.source}
+          className="input"
+        />
       </div>
 
       <fieldset>
@@ -679,7 +1046,11 @@ function LeadEditor({
             id={`actionAt-${lead.id}`}
             name="nextActionAt"
             type="date"
-            defaultValue={lead.nextActionAt ? lead.nextActionAt.toISOString().slice(0, 10) : ""}
+            defaultValue={
+              lead.nextActionAt
+                ? lead.nextActionAt.toISOString().slice(0, 10)
+                : ""
+            }
             className="input"
           />
         </div>
@@ -722,7 +1093,11 @@ function LeadEditor({
           />
         </div>
       </div>
-      <input type="hidden" name="contactPhone" defaultValue={lead.contactPhone} />
+      <input
+        type="hidden"
+        name="contactPhone"
+        defaultValue={lead.contactPhone}
+      />
 
       {isLost ? (
         <div>
@@ -734,7 +1109,7 @@ function LeadEditor({
             name="lostReason"
             defaultValue={lead.lostReason}
             className="input min-h-20"
-            placeholder="Price, timing, competitor, scope we are not accredited for…"
+            placeholder="Price, timing, competitor, scope we are not accredited for"
           />
         </div>
       ) : (
@@ -743,10 +1118,14 @@ function LeadEditor({
 
       <div className="sticky bottom-0 -mx-6 flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
         <button className="btn" type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save lead"}
+          {pending ? "Saving" : "Save lead"}
         </button>
-        {state && "error" in state && <span className="text-xs text-pen-red">{state.error}</span>}
-        {state && "saved" in state && <span className="text-xs text-pen-green">Saved.</span>}
+        {state && "error" in state && (
+          <span className="text-xs text-pen-red">{state.error}</span>
+        )}
+        {state && "saved" in state && (
+          <span className="text-xs text-pen-green">Saved.</span>
+        )}
       </div>
     </form>
   );

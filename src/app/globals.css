@@ -855,6 +855,31 @@ html {
     height: 100%;
     background: var(--pen);
   }
+  /*
+    One orchestrated moment on load: each gauge fills to its stage's odds,
+    a beat after the column to its left, so the funnel measures itself once
+    and then holds still. Nothing on this board animates on its own again.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .lane-gauge > i {
+      animation: gauge-fill 700ms var(--ease-standard) both;
+      animation-delay: calc(var(--i, 0) * 110ms);
+    }
+    .lane-mark {
+      animation: mark-in 500ms var(--ease-standard) both;
+      animation-delay: calc(var(--i, 0) * 110ms);
+    }
+  }
+  @keyframes gauge-fill {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes mark-in {
+    from {
+      box-shadow: 0 0 0 0 var(--tint);
+    }
+  }
 
   .lane-body {
     display: flex;

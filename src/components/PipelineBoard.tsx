@@ -81,10 +81,12 @@ const confidence = (stage: BoardStage) =>
       ? 0.35
       : 1;
 
-const penStyle = (stage: BoardStage) =>
+/** `i` staggers the gauge fill, so the row of columns reads left to right on load. */
+const penStyle = (stage: BoardStage, i?: number) =>
   ({
     "--pen": PEN_VAR[stage.pen] ?? PEN_VAR.blue,
     "--conf": confidence(stage),
+    ...(i === undefined ? {} : { "--i": i }),
   }) as React.CSSProperties;
 
 const initials = (name: string) =>
@@ -429,7 +431,7 @@ export function PipelineBoard({
                 key={stage.id}
                 data-stage={stage.id}
                 data-kind={stage.kind}
-                style={penStyle(stage)}
+                style={penStyle(stage, i)}
                 className={`lane ${hot ? "lane-hot" : ""}`}
                 {...dropProps}
               >

@@ -21,10 +21,13 @@ export type StageRow = {
   leadCount: number;
 };
 
-const PENS = ["muted", "blue", "green", "amber", "red"] as const;
+const PENS = ["teal", "blue", "indigo", "violet", "green", "amber", "red", "muted"] as const;
 
 const PEN_VAR: Record<string, string> = {
+  teal: "var(--color-pen-teal)",
   blue: "var(--color-pen-blue)",
+  indigo: "var(--color-pen-indigo)",
+  violet: "var(--color-pen-violet)",
   green: "var(--color-pen-green)",
   amber: "var(--color-pen-amber)",
   red: "var(--color-pen-red)",

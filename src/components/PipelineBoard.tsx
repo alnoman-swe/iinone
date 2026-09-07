@@ -29,6 +29,7 @@ import {
   ageInDays,
   board,
   dueIn,
+  dwell,
   ribbon,
   sortLeads,
   staleReason,
@@ -67,7 +68,10 @@ export type LeadView = {
   .lane / .ribbon-seg rules in globals.css derive every tint from those two.
 */
 const PEN_VAR: Record<string, string> = {
+  teal: "var(--color-pen-teal)",
   blue: "var(--color-pen-blue)",
+  indigo: "var(--color-pen-indigo)",
+  violet: "var(--color-pen-violet)",
   green: "var(--color-pen-green)",
   amber: "var(--color-pen-amber)",
   red: "var(--color-pen-red)",
@@ -81,11 +85,12 @@ const confidence = (stage: BoardStage) =>
       ? 0.35
       : 1;
 
-/** `i` staggers the gauge fill, so the row of columns reads left to right on load. */
+/** `i` staggers the ring, so the row of columns reads left to right on load. */
 const penStyle = (stage: BoardStage, i?: number) =>
   ({
     "--pen": PEN_VAR[stage.pen] ?? PEN_VAR.blue,
     "--conf": confidence(stage),
+    "--p": stage.probability,
     ...(i === undefined ? {} : { "--i": i }),
   }) as React.CSSProperties;
 
@@ -187,8 +192,35 @@ export function PipelineBoard({
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("");
   const [onlyStale, setOnlyStale] = useState(false);
-  const [pending, start] = useTransition();
+  const [, start] = useTransition();
   const railRef = useRef<HTMLDivElement>(null);
+
+  // dragover fires on every frame the cursor moves: remembering the lane
+  // outside React keeps a drag from re-rendering the whole board 60x a second.
+  const overRef = useRef<string | null>(null);
+  const hover = (id: string | null) => {
+    if (overRef.current === id) return;
+    overRef.current = id;
+    setOverStage(id);
+  };
+
+  // A lane you cannot scroll to is a lane you cannot drop into. dragover ticks
+  // as slowly as 350ms when the cursor holds still, so the nudge gets its own
+  // frame loop and dragover only sets the speed.
+  const edge = useRef(0);
+  useEffect(() => {
+    if (!dragId) return;
+    let raf = 0;
+    const step = () => {
+      if (edge.current) railRef.current?.scrollBy(edge.current, 0);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+      edge.current = 0;
+    };
+  }, [dragId]);
 
   const rawPrefs = useSyncExternalStore(
     prefStore.subscribe,
@@ -374,8 +406,21 @@ export function PipelineBoard({
         </span>
       </div>
 
-      <div className="board-well">
-        <div ref={railRef} className="board-rail">
+      <div className="board-ground">
+        <div
+          ref={railRef}
+          className="board-rail"
+          onDragOver={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const zone = 96;
+            edge.current =
+              e.clientX < r.left + zone
+                ? (e.clientX - r.left - zone) / 4
+                : e.clientX > r.right - zone
+                  ? (e.clientX - r.right + zone) / 4
+                  : 0;
+          }}
+        >
           {stages.map((stage, i) => {
             const col = cols[i]!;
             const hot = overStage === stage.id && dragId !== null;
@@ -384,15 +429,21 @@ export function PipelineBoard({
                   onDragOver: (e: React.DragEvent) => {
                     e.preventDefault();
                     e.dataTransfer.dropEffect = "move";
-                    setOverStage(stage.id);
+                    hover(stage.id);
                   },
-                  onDragLeave: () =>
-                    setOverStage((s) => (s === stage.id ? null : s)),
+                  onDragLeave: (e: React.DragEvent) => {
+                    // dragleave bubbles up from every child, so only a move
+                    // that truly leaves the lane counts as leaving it.
+                    if (e.currentTarget.contains(e.relatedTarget as Node))
+                      return;
+                    hover(null);
+                  },
                   onDrop: (e: React.DragEvent) => {
                     e.preventDefault();
-                    setOverStage(null);
+                    hover(null);
                     const id = e.dataTransfer.getData("text/plain");
-                    if (id) move(id, stage.id);
+                    const lead = shownLeads.find((l) => l.id === id);
+                    if (lead && lead.stageId !== stage.id) move(id, stage.id);
                   },
                 }
               : {};
@@ -407,14 +458,13 @@ export function PipelineBoard({
                   className={`lane lane-folded ${hot ? "lane-hot" : ""}`}
                   {...dropProps}
                 >
-                  <span className="lane-bar" aria-hidden />
                   <button
                     type="button"
                     onClick={() => toggleFold(stage.id)}
                     className="lane-spine"
                     title={`Unfold ${stage.name}`}
                   >
-                    <span className="lane-mark" aria-hidden />
+                    <Ring stage={stage} />
                     <h2 className="lane-name">{stage.name}</h2>
                     <span
                       className={`lane-count ${col.overLimit ? "is-over" : ""}`}
@@ -435,7 +485,6 @@ export function PipelineBoard({
                 className={`lane ${hot ? "lane-hot" : ""}`}
                 {...dropProps}
               >
-                <span className="lane-bar" aria-hidden />
                 <header
                   className="lane-head"
                   title={[
@@ -447,7 +496,7 @@ export function PipelineBoard({
                     .filter(Boolean)
                     .join(". ")}
                 >
-                  <span className="lane-mark" aria-hidden />
+                  <Ring stage={stage} />
                   <h2 className="lane-name">{stage.name}</h2>
                   <span
                     className={`lane-count ${col.overLimit ? "is-over" : ""}`}
@@ -480,13 +529,6 @@ export function PipelineBoard({
                     <span className="sr-only">Fold {stage.name}</span>
                   </button>
                 </header>
-                <div
-                  className="lane-gauge"
-                  role="img"
-                  aria-label={`${stage.probability}% win probability`}
-                >
-                  <i style={{ width: `${stage.probability}%` }} />
-                </div>
 
                 <div className="lane-body">
                   {col.leads.length === 0 ? (
@@ -506,18 +548,17 @@ export function PipelineBoard({
                         canEdit={canEdit}
                         dragging={dragId === lead.id}
                         landed={landedId === lead.id}
-                        pending={pending}
                         prev={i > 0 ? stages[i - 1] : undefined}
                         next={i < stages.length - 1 ? stages[i + 1] : undefined}
                         onOpen={() => setOpenId(lead.id)}
                         onDragStart={(e) => {
                           e.dataTransfer.setData("text/plain", lead.id);
                           e.dataTransfer.effectAllowed = "move";
-                          setDragId(lead.id);
+                          requestAnimationFrame(() => setDragId(lead.id));
                         }}
                         onDragEnd={() => {
                           setDragId(null);
-                          setOverStage(null);
+                          hover(null);
                         }}
                         onMove={(stageId) => move(lead.id, stageId)}
                       />
@@ -641,27 +682,50 @@ function Instruments({
   );
 }
 
-function Due({ lead }: { lead: LeadView }) {
+/**
+ * When the next action is promised for, as the card's urgency chip. A lead a
+ * column has simply been sitting on too long has no date to show, so it says
+ * so rather than leaving the row empty.
+ */
+function DueChip({ lead, stale }: { lead: LeadView; stale: boolean }) {
   const days = dueIn(lead);
-  if (days === null || !lead.nextActionAt) return null;
-  const tone = days < 0 ? "overdue" : days === 0 ? "today" : "later";
-  const text =
-    days < 0
-      ? `${-days}d overdue`
-      : days === 0
-        ? "Today"
-        : days <= 7
-          ? `In ${days}d`
-          : shortDate(lead.nextActionAt);
+  if (days === null || !lead.nextActionAt)
+    return stale ? (
+      <span className="lead-chip lead-chip-due" data-tone="overdue">
+        Stalled
+      </span>
+    ) : null;
   return (
-    <span className="lead-due" data-tone={tone}>
-      {text}
+    <span
+      className="lead-chip lead-chip-due"
+      data-tone={days < 0 ? "overdue" : days === 0 ? "today" : "later"}
+    >
+      {days < 0
+        ? `${-days}d overdue`
+        : days === 0
+          ? "Due today"
+          : days <= 7
+            ? `Due in ${days}d`
+            : `Due ${shortDate(lead.nextActionAt)}`}
     </span>
   );
 }
 
+/** The head's mark: the stage's win probability drawn as a ring in its pen. */
+function Ring({ stage }: { stage: BoardStage }) {
+  return (
+    <span
+      className="lane-ring"
+      role="img"
+      aria-label={`${stage.probability}% win probability`}
+      title={`${stage.probability}% win probability`}
+    />
+  );
+}
+
 /**
- * A card says four things: who, how much, what happens next, and who owns it.
+ * A card says five things, in the order you read it: how urgent, what kind of
+ * work, who it is, what happens next, and how long it has been sitting.
  * Everything else waits in the sheet.
  */
 function LeadCard({
@@ -670,7 +734,6 @@ function LeadCard({
   canEdit,
   dragging,
   landed,
-  pending,
   prev,
   next,
   onOpen,
@@ -683,7 +746,6 @@ function LeadCard({
   canEdit: boolean;
   dragging: boolean;
   landed: boolean;
-  pending: boolean;
   prev?: BoardStage;
   next?: BoardStage;
   onOpen: () => void;
@@ -693,6 +755,7 @@ function LeadCard({
 }) {
   const age = ageInDays(lead.stageEnteredAt);
   const stale = staleReason(lead, stage);
+  const pace = dwell(lead, stage);
 
   return (
     <article
@@ -705,49 +768,62 @@ function LeadCard({
         stage.kind === "LOST" ? "lead-card-lost" : "",
         dragging ? "lead-card-ghost" : "",
         landed ? "lead-card-landed" : "",
-        pending ? "opacity-70" : "",
         canEdit ? "cursor-grab active:cursor-grabbing" : "",
       ].join(" ")}
     >
       <div className="lead-body">
-        <div className="flex items-start justify-between gap-3">
-          <button
-            type="button"
-            onClick={onOpen}
-            className="lead-name"
-            title={`${lead.reference}. ${lead.client}`}
-          >
-            {lead.client}
-          </button>
-          <span className="lead-value">{fmtMoney(lead.estimatedValue)}</span>
+        <div className="lead-chips">
+          <DueChip lead={lead} stale={Boolean(stale)} />
+          {lead.sector && (
+            <span className="lead-chip lead-chip-sector" title={lead.sector}>
+              {lead.sector}
+            </span>
+          )}
         </div>
 
+        <button
+          type="button"
+          onClick={onOpen}
+          className="lead-name"
+          title={`${lead.reference}. ${lead.client}`}
+        >
+          {lead.client}
+        </button>
+
         {stage.kind === "WON" ? (
-          <p className="lead-won">
+          <p className="lead-note" data-tone="won">
             <Check size={13} strokeWidth={2.5} aria-hidden />
             Application underway
           </p>
         ) : stage.kind === "LOST" ? (
-          <p className="lead-reason" title={lead.lostReason}>
+          <p className="lead-note" title={lead.lostReason}>
             {lead.lostReason || "No reason recorded yet"}
           </p>
         ) : (
-          (lead.nextAction || lead.nextActionAt) && (
-            <div className="lead-next">
-              <p title={lead.nextAction}>
-                {lead.nextAction || "Next action not written down"}
-              </p>
-              <Due lead={lead} />
-            </div>
-          )
+          <p className="lead-note" title={lead.nextAction}>
+            {lead.nextAction || "Next action not written down"}
+          </p>
+        )}
+
+        {pace !== null && (
+          <div className="lead-gauge" data-tone={stale ? "overdue" : undefined}>
+            <p>
+              <span>{stale ? "Needs chasing" : "Time in column"}</span>
+              <span>{Math.round(pace * 100)}%</span>
+            </p>
+            <i aria-hidden>
+              <b style={{ width: `${Math.max(4, pace * 100)}%` }} />
+            </i>
+          </div>
         )}
       </div>
 
       <div className="lead-foot">
         <span className="lead-avatar" aria-hidden>
-          {lead.ownerName ? initials(lead.ownerName) : "–"}
+          {lead.ownerName ? initials(lead.ownerName) : "\u2013"}
         </span>
         <span className="lead-owner">{lead.ownerName ?? "Unassigned"}</span>
+        <span className="lead-value">{fmtMoney(lead.estimatedValue)}</span>
         <span
           className="lead-age"
           title={stale ?? `${age} day${age === 1 ? "" : "s"} in this column`}

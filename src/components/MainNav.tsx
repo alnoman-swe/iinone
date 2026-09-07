@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookMarked,
-  Bell,
   CalendarDays,
   Contact,
   Flag,
@@ -22,18 +21,16 @@ type NavLink = {
   label: string;
   icon: typeof BookMarked;
   also: string[];
-  /** Which count from `badges` this link shows, if any. */
-  badge?: "activity";
 };
 
 /**
  * Four groups, and the first of them is the point.
  *
  * The registers below it are nouns — files, organisations, visits, money — and
- * a register can only ever tell you what exists. Work, Reviews and Activity are
- * the verbs: what is waiting on you, what needs signing, what changed since you
- * last looked. A product that only has the nouns makes seven different roles
- * share one screen and hunt.
+ * a register can only ever tell you what exists. Work and Reviews are the
+ * verbs: what is waiting on you, what needs signing. A product that only has
+ * the nouns makes seven different roles share one screen and hunt. What changed
+ * since you last looked is the bell in the chrome, not a fourth destination.
  */
 const GROUPS: { label: string; links: NavLink[] }[] = [
   {
@@ -41,7 +38,6 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     links: [
       { href: "/work", label: "My work", icon: Inbox, also: [] },
       { href: "/reviews", label: "Reviews", icon: Gavel, also: [] },
-      { href: "/activity", label: "Activity", icon: Bell, also: [], badge: "activity" },
     ],
   },
   {
@@ -73,8 +69,6 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
   },
 ];
 
-export type NavBadges = { activity?: number };
-
 function useActiveHref() {
   const pathname = usePathname();
   // Longest matching prefix wins, so /cycles beats /register.
@@ -87,42 +81,24 @@ function useActiveHref() {
   return best;
 }
 
-function Badge({ count }: { count: number }) {
-  return (
-    <span className="ml-auto rounded-full bg-mint-300 px-1.5 py-px text-[0.625rem] font-bold text-spine">
-      {count > 99 ? "99+" : count}
-    </span>
-  );
-}
-
 /** The spine's nav. `horizontal` is the compact mobile strip. */
-export function MainNav({
-  horizontal = false,
-  badges = {},
-}: {
-  horizontal?: boolean;
-  badges?: NavBadges;
-}) {
+export function MainNav({ horizontal = false }: { horizontal?: boolean }) {
   const active = useActiveHref();
 
   if (horizontal)
     return (
       <nav className="flex items-center gap-1 overflow-x-auto">
-        {GROUPS.flatMap((g) => g.links).map(({ href, label, icon: Icon, badge }) => {
-          const count = badge ? badges[badge] : undefined;
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active === href ? "page" : undefined}
-              className="spine-link shrink-0"
-            >
-              <Icon size={15} strokeWidth={2} aria-hidden />
-              {label}
-              {count ? <Badge count={count} /> : null}
-            </Link>
-          );
-        })}
+        {GROUPS.flatMap((g) => g.links).map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active === href ? "page" : undefined}
+            className="spine-link shrink-0"
+          >
+            <Icon size={15} strokeWidth={2} aria-hidden />
+            {label}
+          </Link>
+        ))}
       </nav>
     );
 
@@ -132,21 +108,17 @@ export function MainNav({
         <div key={group.label}>
           <p className="spine-group mb-2">{group.label}</p>
           <div className="flex flex-col gap-0.5">
-            {group.links.map(({ href, label, icon: Icon, badge }) => {
-              const count = badge ? badges[badge] : undefined;
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active === href ? "page" : undefined}
-                  className="spine-link"
-                >
-                  <Icon size={16} strokeWidth={2} aria-hidden />
-                  {label}
-                  {count ? <Badge count={count} /> : null}
-                </Link>
-              );
-            })}
+            {group.links.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active === href ? "page" : undefined}
+                className="spine-link"
+              >
+                <Icon size={16} strokeWidth={2} aria-hidden />
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
       ))}

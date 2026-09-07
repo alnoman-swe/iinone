@@ -6,7 +6,8 @@ import { ROLES } from "@/lib/domain";
 import { ActorSwitcher } from "@/components/ActorSwitcher";
 import { MainNav } from "@/components/MainNav";
 import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
-import { unreadFor } from "@/lib/activity-server";
+import { NotificationBell } from "@/components/NotificationBell";
+import { feed, unreadFor } from "@/lib/activity-server";
 
 const SPINE_SELECT =
   "input min-h-0 h-9 w-full cursor-pointer border-spine-line bg-spine-raised py-0 text-[0.8125rem] font-semibold text-spine-ink";
@@ -19,7 +20,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (isClient(actor.roles)) redirect("/portal");
 
   const actorList = actors.map((a) => ({ id: a.id, name: a.name, roles: a.roles }));
-  const badges = { activity: await unreadFor(actor) };
+  // The bell's own contents: a count for the glyph and the newest few for the
+  // panel behind it, both cheap enough to sit in a layout that renders on
+  // every page.
+  const [unread, recent] = await Promise.all([unreadFor(actor), feed(actor, 8)]);
+  const bell = { entries: recent, unread, seenAt: actor.activitySeenAt, actorId: actor.id };
 
   return (
     <div className="min-h-dvh bg-surface text-on-surface">
@@ -44,12 +49,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </span>
         </Link>
 
-        <div className="mx-3 mt-5">
+        <div className="mx-3 mt-5 flex items-center gap-2">
           <CommandTrigger />
+          <NotificationBell id="notif-spine" {...bell} />
         </div>
 
         <div className="mt-5 flex-1">
-          <MainNav badges={badges} />
+          <MainNav />
         </div>
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
@@ -82,9 +88,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="ml-auto w-44">
             <ActorSwitcher actors={actorList} current={actor.id} className={SPINE_SELECT} />
           </div>
+          <NotificationBell id="notif-strip" {...bell} />
         </div>
         <div className="border-t border-spine-line px-3 py-2">
-          <MainNav horizontal badges={badges} />
+          <MainNav horizontal />
         </div>
       </header>
 

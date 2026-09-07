@@ -143,11 +143,21 @@
   --color-rule: var(--color-outline-variant);
   --color-hairline: var(--color-surface-variant);
 
-  /* Text tier: readable on white and on their own containers. */
-  --color-pen-red: #b81735;
-  --color-pen-blue: var(--color-tertiary);
-  --color-pen-green: var(--color-forest-800);
-  --color-pen-amber: var(--color-warning);
+  /*
+    Text tier: readable on white and on their own containers — every one of
+    these clears 5:1 on white, so a pen can also carry a wash or a fill.
+    Each says its own thing: teal is cold and unworked, blue is in hand,
+    indigo and violet are committed, amber is waiting on someone, green is
+    done, red is lost. Blue is a real blue rather than the tertiary
+    periwinkle, which sat too close to indigo to tell apart in a row.
+  */
+  --color-pen-red: #cf0a35;
+  --color-pen-blue: #1160cf;
+  --color-pen-green: #0b7a52;
+  --color-pen-amber: #a35d02;
+  --color-pen-teal: #00707e;
+  --color-pen-indigo: #4a2ee0;
+  --color-pen-violet: #8412c4;
 
   /* Block tier: solid fills that carry on-colour text. */
   --color-block-red: var(--color-error);
@@ -157,7 +167,7 @@
 
   /* Containers, used as chip and row tints. */
   --color-wash-red: var(--color-error-container);
-  --color-wash-blue: var(--color-iris-100);
+  --color-wash-blue: #e8f0fd; /* Tinted from --color-pen-blue, not from iris. */
   --color-wash-green: var(--color-secondary-container);
   --color-wash-amber: var(--color-warning-container);
 
@@ -697,34 +707,44 @@ html {
   /* ==========================================================================
      Pipeline board
      ==========================================================================
-     Porcelain columns on the porcelain page, white cards on the columns: the
-     board is the workspace itself, ruled into lanes, not an object placed on
-     it. A column carries two custom properties and derives every tint from
-     them: --pen, its funnel colour, and --conf, its win probability. Chroma
-     stays a hairline — the mark, the gauge, the drop glow. A card is always
-     white and only earns colour when something has gone wrong with it.
+     A machined tray, not a pegboard. The columns are white panels standing in a
+     recess, and each one owns a colour it never lends to the page: --pen, plus
+     --conf and --p, its win probability as a fraction and as a number. The
+     colour surfaces in exactly four places per column — the head's ring, its
+     wash, the card's sector chip and the card's dwell bar — so six columns side
+     by side read as six, and a single column still reads as one instrument
+     rather than a paint sample.
   */
   /*
-    The tray: a recessed, slightly deeper porcelain well the columns stand in,
-    so white columns read as raised panels rather than as more page.
+    The ground had a dot grid, which is the stock kanban texture and, behind six
+    coloured columns, only noise. It carries the one thing the ground actually
+    knows instead: the board runs left to right, so the tray does too — cool and
+    unresolved where leads land, lit where they are decided. Two percent of
+    contrast, so it never competes with a column. Depth is the hairline and a
+    shallow recess, the same way every other surface in the product gets it.
   */
-  .board-well {
-    padding: 0.25rem;
+  .board-ground {
+    padding: 1rem 0.25rem;
     border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-2xl);
-    background: var(--color-surface-variant);
-    box-shadow: inset 0 1px 3px rgb(19 24 34 / 0.06);
+    border-radius: var(--radius-3xl);
+    background: linear-gradient(
+      100deg,
+      var(--color-charcoal-100) 0%,
+      var(--color-charcoal-50) 52%,
+      var(--color-charcoal-100) 100%
+    );
+    box-shadow: inset 0 1px 3px rgb(19 24 34 / 0.07);
   }
   .board-rail {
     --edge-l: 0rem;
     --edge-r: 0rem;
     display: flex;
-    align-items: stretch;
-    gap: 0.75rem;
-    padding: 0.75rem;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.25rem 1rem 0.75rem;
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 0.75rem;
+    scroll-padding-inline: 1rem;
     scrollbar-width: thin;
     scrollbar-color: var(--color-charcoal-300) transparent;
     mask-image: linear-gradient(
@@ -737,50 +757,58 @@ html {
   }
 
   .lane {
-    --tint: color-mix(in oklab, var(--pen) 8%, transparent);
+    --tint: color-mix(in oklab, var(--pen) 10%, transparent);
     /* The head's wash: a floor every column shares, deepening with the odds. */
-    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 7% + 4%), var(--color-surface-container));
+    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 7% + 8%), var(--color-surface-container));
+    /* The pen taken down to something that reads as text on its own wash. */
+    --pen-ink: color-mix(in oklab, var(--pen) 74%, var(--color-charcoal-900));
     display: flex;
     flex: none;
     flex-direction: column;
-    width: 18.5rem;
-    min-height: min(28rem, 58vh);
+    width: 19.5rem;
     overflow: hidden;
     scroll-snap-align: start;
+    border-radius: var(--radius-3xl);
     border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-xl);
     background: var(--color-surface-container);
     box-shadow: var(--shadow-md);
-    transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+    transition: box-shadow 160ms var(--ease-standard);
   }
   .lane[data-kind="LOST"] {
-    --pen: var(--color-charcoal-500);
+    --pen: var(--color-charcoal-600);
   }
-  /* The pen bar: the column's colour, drawn once, across the top. */
-  .lane-bar {
-    height: 3px;
-    background: var(--pen);
-  }
-  /* Aiming a card at a column lights it in that column's own pen. */
+  /* Aiming a card at a column lifts it and rings it in that column's own pen. */
   .lane-hot {
-    border-color: var(--pen);
-    box-shadow: 0 0 0 3px var(--tint), var(--shadow-md);
+    box-shadow: 0 0 0 2px var(--pen), 0 0 0 6px var(--tint), var(--shadow-lg);
   }
 
   .lane-head {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 0.875rem 0.625rem;
+    padding: 0.875rem 0.875rem 0.75rem 0.75rem;
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--pen) 22%, var(--color-outline-variant));
     background: var(--wash);
   }
-  .lane-mark {
+  /*
+    The head's mark is the stage's own win probability, drawn as a ring. It
+    replaces both the coloured dot and the underline the old board carried:
+    one object, in the column's pen, holding the one number that makes the
+    column different from its neighbours. Six columns, six different rings.
+  */
+  .lane-ring {
+    position: relative;
     flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 1.375rem;
+    height: 1.375rem;
     border-radius: 9999px;
-    background: var(--pen);
-    box-shadow: 0 0 0 3px var(--tint);
+    background: conic-gradient(
+      var(--pen) calc(var(--p) * 1%),
+      color-mix(in oklab, var(--pen) 20%, var(--color-surface-container)) 0
+    );
+    -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 57%);
+    mask: radial-gradient(closest-side, transparent 56%, #000 57%);
   }
   .lane-name {
     min-width: 0;
@@ -788,27 +816,27 @@ html {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-family: var(--font-display);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     color: var(--color-ink);
   }
   .lane-count {
     flex: none;
-    min-width: 1.25rem;
-    padding: 0.125rem 0.375rem;
+    min-width: 1.375rem;
+    padding: 0.125rem 0.4375rem;
     border-radius: 9999px;
-    background: var(--color-surface-container);
-    border: 1px solid color-mix(in oklab, var(--pen) 25%, var(--color-outline-variant));
+    background: color-mix(in oklab, var(--pen) 18%, var(--color-surface-container));
     text-align: center;
     font-size: 0.6875rem;
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-charcoal-600);
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--pen-ink);
   }
   .lane-count.is-over {
+    background: var(--color-error-container);
     color: var(--color-pen-red);
-    border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
   }
   .lane-chase {
     display: inline-flex;
@@ -825,13 +853,14 @@ html {
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
     color: var(--color-charcoal-600);
   }
   .lane-fold {
     flex: none;
     margin-right: -0.25rem;
     padding: 0.25rem;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
     color: var(--color-charcoal-500);
     opacity: 0;
     transition: opacity 120ms var(--ease-standard), color 120ms var(--ease-standard);
@@ -841,97 +870,78 @@ html {
     opacity: 1;
   }
   .lane-fold:hover {
-    color: var(--color-ink);
+    color: var(--pen-ink);
     background: var(--color-surface-container);
   }
 
-  /* The head's underline is the stage's odds. The fill stops dead on the number. */
-  .lane-gauge {
-    height: 2px;
-    background: color-mix(in oklab, var(--pen) 14%, var(--color-surface-container));
-  }
-  .lane-gauge > i {
-    display: block;
-    height: 100%;
-    background: var(--pen);
-  }
   /*
-    One orchestrated moment on load: each gauge fills to its stage's odds,
-    a beat after the column to its left, so the funnel measures itself once
-    and then holds still. Nothing on this board animates on its own again.
+    One orchestrated moment on load: the rings arrive left to right, so the
+    funnel states its odds once and then holds still. Nothing on this board
+    animates on its own again.
   */
   @media (prefers-reduced-motion: no-preference) {
-    .lane-gauge > i {
-      animation: gauge-fill 700ms var(--ease-standard) both;
-      animation-delay: calc(var(--i, 0) * 110ms);
-    }
-    .lane-mark {
-      animation: mark-in 500ms var(--ease-standard) both;
-      animation-delay: calc(var(--i, 0) * 110ms);
+    .lane-ring {
+      animation: ring-in 520ms var(--ease-standard) both;
+      animation-delay: calc(var(--i, 0) * 90ms);
     }
   }
-  @keyframes gauge-fill {
+  @keyframes ring-in {
     from {
-      width: 0;
-    }
-  }
-  @keyframes mark-in {
-    from {
-      box-shadow: 0 0 0 0 var(--tint);
+      opacity: 0;
+      transform: scale(0.5) rotate(-90deg);
     }
   }
 
   .lane-body {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.625rem;
     max-height: min(64vh, 42rem);
-    padding: 0.625rem;
+    padding: 0.75rem;
     overflow-y: auto;
-    background: var(--color-charcoal-25);
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--color-charcoal-300) transparent;
   }
+  /* The drop target, and the empty column: the same dashed box either way. */
   .lane-slot {
     display: flex;
-    flex: 1;
+    flex: none;
     align-items: center;
     justify-content: center;
-    min-height: 5rem;
+    min-height: 4.5rem;
     padding: 1rem;
-    border: 1px dashed var(--color-charcoal-300);
-    border-radius: var(--radius-md);
+    border: 1.5px dashed var(--color-charcoal-300);
+    border-radius: var(--radius-xl);
     text-align: center;
     font-size: 0.75rem;
+    font-weight: 500;
     color: var(--color-charcoal-500);
-    transition: border-color 160ms var(--ease-standard), background-color 160ms var(--ease-standard);
+    transition: border-color 160ms var(--ease-standard), background-color 160ms var(--ease-standard),
+      color 160ms var(--ease-standard);
   }
   .lane-hot .lane-slot {
     border-color: var(--pen);
     background: var(--tint);
-    color: var(--pen);
+    font-weight: 600;
+    color: var(--pen-ink);
   }
 
-  /* Folded to a spine: name read top-to-bottom, count at the foot. */
+  /* Folded to a spine: name read top-to-bottom, ring and count at the ends. */
   .lane-folded {
-    width: 2.75rem;
-    min-height: 16rem;
+    width: 3.25rem;
   }
   .lane-spine {
     display: flex;
-    flex: 1;
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.875rem 0 0.75rem;
+    min-height: 16rem;
+    padding: 0.875rem 0 0.875rem;
     border-radius: inherit;
+    background: var(--wash);
     color: var(--color-ink);
-  }
-  .lane-spine:hover {
-    background: var(--color-charcoal-25);
   }
   .lane-spine .lane-name {
     flex: 1;
@@ -940,21 +950,24 @@ html {
   }
 
   /*
-    Cards: a white sheet, a hairline, almost no shadow. Hover lifts it and
-    lends the column's pen to the edge — just long enough to say where it is.
+    Cards: a white sheet with a hairline and almost no shadow, built in the
+    order you read it — what kind of lead, who it is, what happens next, how
+    long it has been sitting, and whose name is on it. Hover lifts it; the
+    only colour it carries while nothing is wrong is the sector chip and the
+    dwell bar, both in the column's pen.
   */
   .lead-card {
     position: relative;
     border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     background: var(--color-surface-container);
     box-shadow: var(--shadow-sm);
     transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
       border-color 160ms var(--ease-standard), opacity 160ms var(--ease-standard);
   }
   .lead-card:hover {
-    transform: translateY(-1px);
-    border-color: color-mix(in oklab, var(--pen) 45%, var(--color-outline-variant));
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--pen) 40%, var(--color-outline-variant));
     box-shadow: var(--shadow-md);
   }
   /* Overdue outranks the column: a red rule down the spine of the card. */
@@ -964,21 +977,63 @@ html {
   .lead-card-stale:hover {
     box-shadow: inset 3px 0 0 var(--color-error), var(--shadow-md);
   }
-  .lead-card-ghost {
-    opacity: 0.35;
-    border-style: dashed;
+  /* The card being dragged stays behind as its own dashed outline. */
+  .lead-card-ghost,
+  .lead-card-ghost:hover {
+    transform: none;
+    border: 1.5px dashed var(--pen);
+    background: var(--tint);
+    box-shadow: none;
+    opacity: 0.5;
   }
   .lead-card-lost {
     background: var(--color-surface-container-low);
   }
-  .lead-card-lost .lead-name,
-  .lead-card-lost .lead-value {
+  .lead-card-lost .lead-name {
     color: var(--color-charcoal-600);
   }
 
   .lead-body {
-    padding: 0.75rem 0.875rem;
+    padding: 0.75rem 0.875rem 0.625rem;
   }
+  /* The chip row: how urgent, and what kind of work it is. */
+  .lead-chips {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.25rem;
+    margin-bottom: 0.5rem;
+    padding-right: 1.5rem;
+  }
+  .lead-chip {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  /* The sector: the only chip that takes the column's colour. */
+  .lead-chip-sector {
+    background: color-mix(in oklab, var(--pen) 13%, var(--color-surface-container));
+    color: var(--pen-ink);
+  }
+  .lead-chip-due {
+    flex: none;
+    background: var(--color-charcoal-100);
+    color: var(--color-charcoal-600);
+  }
+  .lead-chip-due[data-tone="overdue"] {
+    background: var(--color-error-container);
+    color: var(--color-pen-red);
+  }
+  .lead-chip-due[data-tone="today"] {
+    background: var(--color-warning-container);
+    color: var(--color-pen-amber);
+  }
+
   .lead-name {
     display: block;
     min-width: 0;
@@ -990,64 +1045,74 @@ html {
     font-size: 0.9375rem;
     font-weight: 600;
     letter-spacing: -0.015em;
-    line-height: 1.3;
+    line-height: 1.35;
   }
   .lead-name:hover {
     color: var(--color-primary);
   }
-  .lead-value {
-    flex: none;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-  }
-  .lead-next {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    margin-top: 0.375rem;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    color: var(--color-charcoal-600);
-  }
-  .lead-next p {
-    flex: 1;
-    min-width: 0;
+  .lead-note {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    margin-top: 0.1875rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--color-charcoal-600);
   }
-  .lead-due {
-    flex: none;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--color-charcoal-500);
-  }
-  .lead-due[data-tone="overdue"] {
-    color: var(--color-pen-red);
-  }
-  .lead-due[data-tone="today"] {
-    color: var(--color-pen-amber);
-  }
-  .lead-won {
-    display: inline-flex;
+  .lead-note[data-tone="won"] {
+    display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin-top: 0.375rem;
-    font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-pen-green);
   }
-  .lead-reason {
-    margin-top: 0.375rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.75rem;
-    color: var(--color-charcoal-600);
+
+  /*
+    How far through this column's patience the lead is — the same measure the
+    head's ring draws for the stage, drawn again per card. It turns red at the
+    exact point the card starts needing a chase, so the bar and the red spine
+    rule always agree with each other.
+  */
+  .lead-gauge {
+    margin-top: 0.75rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--color-hairline);
   }
+  .lead-gauge > p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-charcoal-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .lead-gauge > i {
+    display: block;
+    height: 5px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--pen) 12%, var(--color-charcoal-100));
+  }
+  .lead-gauge > i > b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--pen) 42%, var(--color-surface-container)),
+      var(--pen)
+    );
+    transition: width 320ms var(--ease-standard);
+  }
+  .lead-gauge[data-tone="overdue"] > p {
+    color: var(--color-pen-red);
+  }
+  .lead-gauge[data-tone="overdue"] > i > b {
+    background: var(--color-error);
+  }
+
   .lead-foot {
     display: flex;
     align-items: center;
@@ -1059,8 +1124,8 @@ html {
     display: grid;
     flex: none;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.375rem;
+    height: 1.375rem;
     border-radius: 9999px;
     background: var(--color-secondary-container);
     font-size: 0.5625rem;
@@ -1076,22 +1141,25 @@ html {
     font-size: 0.75rem;
     color: var(--color-charcoal-600);
   }
+  .lead-value {
+    flex: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
   .lead-age {
+    flex: none;
     font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     color: var(--color-charcoal-500);
-    transition: opacity 120ms var(--ease-standard);
-  }
-  .lead-card:hover .lead-age,
-  .lead-card:focus-within .lead-age {
-    opacity: 0;
   }
 
-  /* Move and edit, shown when the card is under the hand. */
+  /* Move and edit, in the corner the card's own menu would sit in. */
   .lead-actions {
     position: absolute;
-    right: 0.5rem;
-    bottom: 0.375rem;
+    right: 0.375rem;
+    top: 0.5rem;
     display: flex;
     gap: 2px;
     padding: 2px;
@@ -1107,7 +1175,7 @@ html {
     opacity: 1;
   }
   .lead-actions button {
-    padding: 0.25rem;
+    padding: 0.1875rem;
     border-radius: var(--radius-sm);
     color: var(--color-charcoal-600);
   }
@@ -2279,5 +2347,317 @@ html {
     border-color: var(--color-spine-line);
     background: var(--color-spine);
     color: var(--color-spine-muted);
+  }
+}
+
+/*
+  ============================================================================
+  The work desk
+  ============================================================================
+  Work is the only screen that is not a register, so it is the only screen
+  that does not open on white. The spine's own material comes onto the page as
+  one readout — the greeting and the four counts on a single ruled strip —
+  and the panels beneath it stop being interchangeable: each owns one pen,
+  spent on its head and nowhere else.
+
+  Everything left over is porcelain, which is the point. When the only other
+  colour on the screen is urgency, urgency is legible without reading a date:
+  a red edge is overdue, an amber edge is today.
+*/
+
+@layer components {
+  .desk {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background: var(--color-spine);
+    color: var(--color-spine-ink);
+  }
+  /* One lift, on its own layer: mint off the near corner, iris at the far one. */
+  .desk::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(80% 130% at 0% 0%, rgb(75 235 192 / 0.13) 0%, transparent 58%),
+      radial-gradient(60% 95% at 100% 0%, rgb(99 88 222 / 0.2) 0%, transparent 62%);
+  }
+  .desk-head {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+  .desk-role {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-mint-300);
+  }
+  .desk-title {
+    margin-top: 0.625rem;
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: #fff;
+  }
+  .desk-lead {
+    max-width: 44ch;
+    margin-top: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-spine-muted);
+  }
+
+  /* The counts. One strip, ruled — not four tiles competing for the same eye. */
+  .desk-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    border-top: 1px solid var(--color-spine-line);
+    background: rgb(255 255 255 / 0.02);
+  }
+  .desk-stat {
+    padding: 1.125rem 1.75rem 1.25rem;
+  }
+  .desk-stat + .desk-stat {
+    border-left: 1px solid var(--color-spine-line);
+  }
+  .desk-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-spine-muted);
+  }
+  .desk-value {
+    display: block;
+    margin-top: 0.375rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-spine-ink);
+  }
+  .desk-lead-stat .desk-value {
+    font-size: 2.5rem;
+    color: #fff;
+  }
+  /* A count only takes a colour when the count is a problem. */
+  .desk-stat[data-alert="true"] .desk-value {
+    color: #ff7a90;
+  }
+  .desk-note {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-spine-muted);
+  }
+  @media (max-width: 56rem) {
+    .desk-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .desk-stat:nth-child(3) {
+      border-left: 0;
+    }
+    .desk-stat:nth-child(n + 3) {
+      border-top: 1px solid var(--color-spine-line);
+    }
+  }
+
+  /*
+    A panel's pen. Held in the head only — a wash too faint to read as a
+    colour block, closed by a line of the same pen — so four panels read as
+    four without four candy stripes.
+  */
+  .work-panel > .panel-head {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--pen) 28%, var(--color-outline-variant));
+    /*
+      The wash is a token, not a mix. A mix falls back to the pen at full
+      strength where `color-mix` is missing, and a head painted solid error-red
+      is worse than no wash at all.
+    */
+    background: var(--wash);
+  }
+  .work-panel .panel-title {
+    color: color-mix(in oklab, var(--pen) 55%, var(--color-on-surface));
+  }
+
+  /*
+    A queue row. The left edge is the whole status language: nothing when the
+    row is merely open, viridian on hover when it is yours to move, amber when
+    it is due today, red once it is late.
+  */
+  .work-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.8125rem 1.5rem;
+    box-shadow: inset 0 0 0 var(--color-primary);
+    transition: background-color 140ms var(--ease-standard),
+      box-shadow 140ms var(--ease-standard);
+  }
+  /*
+    Hover may draw the edge, never overwrite it: a late row stays red under the
+    cursor, or the one thing the edge exists to say goes missing on the way to
+    clicking it.
+  */
+  .work-row:hover {
+    background: var(--color-charcoal-25);
+  }
+  .work-row:not([data-due]):hover {
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+  .work-row[data-due="today"] {
+    box-shadow: inset 3px 0 0 var(--color-warning);
+  }
+  .work-row[data-due="over"] {
+    background: var(--color-error-container);
+    box-shadow: inset 3px 0 0 var(--color-error);
+  }
+  .work-row-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  /* The reference is mono because every number in this trade cites something. */
+  .work-ref {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.01em;
+    color: var(--color-charcoal-500);
+  }
+  .work-row .work-arrow {
+    transition: transform 140ms var(--ease-standard);
+  }
+  .work-row:hover .work-arrow {
+    transform: translateX(2px);
+  }
+
+  /* The diary reads down a rail, so a week looks like a week and not a list. */
+  .work-when {
+    position: relative;
+    width: 4.25rem;
+    flex: none;
+    padding-right: 0.875rem;
+    border-right: 1px solid var(--color-outline-variant);
+  }
+  .work-when::after {
+    content: "";
+    position: absolute;
+    top: 0.375rem;
+    right: -3.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-surface-container);
+    box-shadow: 0 0 0 1.5px var(--color-forest-600);
+  }
+  .work-day {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--color-ink);
+  }
+
+  /* A refusal, quoted. Ruled off in the pen of the thing that is refusing. */
+  .work-refusal {
+    display: flex;
+    gap: 0.5rem;
+    padding-left: 0.6875rem;
+    border-left: 2px solid var(--color-error-container);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-row:hover .work-arrow {
+      transform: none;
+    }
+  }
+
+  /* ==========================================================================
+     Notifications — the bell in the chrome, and the panel behind it
+     ========================================================================== */
+  .bell {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    width: 2rem;
+    border: 1px solid var(--color-spine-line);
+    border-radius: var(--radius-md);
+    background: var(--color-spine-raised);
+    color: var(--color-spine-muted);
+    cursor: pointer;
+    transition: border-color 150ms var(--ease-standard), color 150ms var(--ease-standard);
+  }
+  .bell:hover {
+    border-color: var(--color-charcoal-600);
+    color: var(--color-spine-ink);
+  }
+
+  /* The count rides the glyph's shoulder, in the accent the spine reserves
+     for "this one is yours to deal with". */
+  .bell-count {
+    position: absolute;
+    top: -0.3125rem;
+    right: -0.3125rem;
+    min-width: 1.0625rem;
+    padding-inline: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-mint-300);
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1.0625rem;
+    color: var(--color-spine);
+  }
+
+  /*
+    The panel is a native popover, so it lives in the top layer and is
+    positioned against the viewport rather than the rail it hangs off — hence
+    fixed coordinates rather than an absolute offset from the button.
+  */
+  .notif {
+    position: fixed;
+    inset: auto;
+    top: 3.75rem;
+    right: 0.75rem;
+    width: min(26rem, calc(100vw - 1.5rem));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-2xl);
+    background: var(--color-surface-container);
+    box-shadow: var(--shadow-xl);
+  }
+  @media (min-width: 1024px) {
+    /* Beside the spine, top-aligned with the row the bell sits in. */
+    .notif {
+      top: 5.5rem;
+      left: 15.75rem;
+      right: auto;
+    }
+  }
+
+  .notif-row {
+    display: block;
+    padding: 0.625rem 1.5rem;
+  }
+  a.notif-row:hover {
+    background: var(--color-surface-variant);
   }
 }

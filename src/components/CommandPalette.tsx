@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
@@ -70,15 +70,20 @@ export function CommandPalette() {
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<Hit[]>(RESTING);
+  // The last answer and the query it answers. Everything else is derived from
+  // the pair, so no effect ever has to reset state by hand.
+  const [result, setResult] = useState<{ q: string; hits: Hit[] }>({ q: "", hits: [] });
   const [cursor, setCursor] = useState(0);
-  const [busy, setBusy] = useState(false);
+
+  const q = query.trim();
+  const hits = q.length < 2 ? RESTING : result.hits;
+  const busy = q.length >= 2 && result.q !== q;
 
   const close = useCallback(() => {
     dialog.current?.close();
     setOpen(false);
     setQuery("");
-    setHits(RESTING);
+    setResult({ q: "", hits: [] });
     setCursor(0);
   }, []);
 
@@ -134,32 +139,22 @@ export function CommandPalette() {
 
   /* ---- searching, debounced ---- */
   useEffect(() => {
-    if (!open) return;
-    const q = query.trim();
+    if (!open || q.length < 2) return;
 
-    if (q.length < 2) {
-      setHits(RESTING);
-      setCursor(0);
-      setBusy(false);
-      return;
-    }
-
-    setBusy(true);
     let live = true;
     const t = setTimeout(async () => {
       const found = await lookup(q);
       // A slow response for a query the user has moved on from must not land.
       if (!live) return;
-      setHits(found);
+      setResult({ q, hits: found });
       setCursor(0);
-      setBusy(false);
     }, 140);
 
     return () => {
       live = false;
       clearTimeout(t);
     };
-  }, [query, open]);
+  }, [q, open]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -193,10 +188,18 @@ export function CommandPalette() {
           <input
             ref={input}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setCursor(0);
+            }}
             onKeyDown={onKeyDown}
             placeholder="Search clients, cycles, invoices, findings…"
             aria-label="Search"
+            role="combobox"
+            aria-expanded={hits.length > 0}
+            aria-controls="palette-results"
+            aria-activedescendant={hits[cursor] ? `palette-hit-${cursor}` : undefined}
+            aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
           />
@@ -204,31 +207,33 @@ export function CommandPalette() {
         </div>
 
         {hits.length === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-muted">
-            {busy ? "Searching…" : `Nothing matches “${query.trim()}”.`}
+          <p role="status" className="px-5 py-8 text-center text-sm text-muted">
+            {busy ? "Searching…" : `Nothing matches “${q}”.`}
           </p>
         ) : (
-          <ul className="palette-list">
+          /* A combobox listbox: focus stays in the field, the cursor row is the
+             active descendant, and each row is an option rather than a button. */
+          <ul id="palette-results" role="listbox" aria-label="Results" className="palette-list">
             {hits.map((hit, i) => {
               const Icon = ICON[hit.kind];
               return (
-                <li key={hit.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(hit)}
-                    onMouseEnter={() => setCursor(i)}
-                    aria-selected={i === cursor}
-                    className="palette-row"
-                  >
-                    <Icon size={16} strokeWidth={2} className="shrink-0" aria-hidden />
-                    <span className="min-w-0 flex-1 text-left">
-                      <span className="block truncate font-medium">{hit.title}</span>
-                      {hit.detail && (
-                        <span className="block truncate text-xs text-muted">{hit.detail}</span>
-                      )}
-                    </span>
-                    <span className="palette-kind">{LABEL[hit.kind]}</span>
-                  </button>
+                <li
+                  key={hit.id}
+                  id={`palette-hit-${i}`}
+                  role="option"
+                  aria-selected={i === cursor}
+                  onClick={() => go(hit)}
+                  onMouseEnter={() => setCursor(i)}
+                  className="palette-row"
+                >
+                  <Icon size={16} strokeWidth={2} className="shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="block truncate font-medium">{hit.title}</span>
+                    {hit.detail && (
+                      <span className="block truncate text-xs text-muted">{hit.detail}</span>
+                    )}
+                  </span>
+                  <span className="palette-kind">{LABEL[hit.kind]}</span>
                 </li>
               );
             })}
@@ -253,9 +258,13 @@ export function CommandPalette() {
 }
 
 /** The spine's affordance for the palette — a search box that is really a button. */
+const noop = () => () => {};
+const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform ?? "");
+
 export function CommandTrigger({ className = "" }: { className?: string }) {
-  const [mac, setMac] = useState(true);
-  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform ?? "")), []);
+  // Server and client disagree about the platform; this is the sanctioned way
+  // to hold that without a setState-in-effect or a hydration mismatch.
+  const mac = useSyncExternalStore(noop, isMac, () => true);
 
   return (
     <button

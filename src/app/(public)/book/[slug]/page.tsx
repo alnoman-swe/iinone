@@ -4,6 +4,12 @@ import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { Callout } from "@/components/ui";
 
+export async function generateMetadata({ params }: PageProps<"/book/[slug]">) {
+  const { slug } = await params;
+  const link = await prisma.bookingLink.findUnique({ where: { slug }, select: { name: true } });
+  return { title: link?.name ?? "Book a time" };
+}
+
 /**
  * The shared booking page.
  *

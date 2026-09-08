@@ -103,12 +103,14 @@ export function InvoiceEditor({
         <table className="data w-full">
           <thead>
             <tr>
-              <th>Description</th>
-              <th className="w-24 text-right">Qty</th>
-              <th className="w-32 text-right">Unit</th>
-              <th className="w-24 text-right">Tax %</th>
-              <th className="w-32 text-right">Amount</th>
-              <th className="w-10" />
+              <th scope="col">Description</th>
+              <th scope="col" className="w-24 text-right">Qty</th>
+              <th scope="col" className="w-32 text-right">Unit</th>
+              <th scope="col" className="w-24 text-right">Tax %</th>
+              <th scope="col" className="w-32 text-right">Amount</th>
+              <th scope="col" className="w-10">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -121,6 +123,7 @@ export function InvoiceEditor({
                     onChange={(e) => set(r.key, { label: e.target.value })}
                     className="input input-dense w-full"
                     placeholder="Audit time — Stage 2"
+                    aria-label="Description"
                   />
                 </td>
                 <td>
@@ -130,6 +133,7 @@ export function InvoiceEditor({
                     step="0.01"
                     value={r.qty}
                     onChange={(e) => set(r.key, { qty: Number(e.target.value) })}
+                    aria-label="Quantity"
                     className="input input-dense num w-full text-right"
                   />
                 </td>
@@ -140,6 +144,7 @@ export function InvoiceEditor({
                     step="0.01"
                     value={r.unit}
                     onChange={(e) => set(r.key, { unit: Number(e.target.value) })}
+                    aria-label="Unit price"
                     className="input input-dense num w-full text-right"
                   />
                 </td>
@@ -150,6 +155,7 @@ export function InvoiceEditor({
                     step="0.01"
                     value={r.taxRate}
                     onChange={(e) => set(r.key, { taxRate: Number(e.target.value) })}
+                    aria-label="Tax rate percent"
                     className="input input-dense num w-full text-right"
                   />
                 </td>
@@ -227,7 +233,7 @@ export function InvoiceEditor({
         <button className="btn" disabled={pending}>
           {pending ? "Saving…" : "Save draft"}
         </button>
-        {note && <span className="stamp">{note}</span>}
+        <span role="status" className="stamp">{note}</span>
       </div>
     </form>
   );

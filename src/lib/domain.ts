@@ -88,6 +88,49 @@ export const FINDING_STATES = {
   CLOSED: "Closed",
 } as const;
 
+export const REVIEW_OUTCOMES = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REFUSED: "Refused",
+} as const;
+
+export const RISK_STATUSES = {
+  OPEN: "Open",
+  TREATED: "Treated",
+  ACCEPTED: "Accepted",
+} as const;
+
+export const APR_STATUSES = {
+  DRAFT: "Draft",
+  APPROVED: "Approved",
+} as const;
+
+export const PROPOSAL_STATUSES = {
+  DRAFT: "Draft",
+  SENT: "Sent",
+  ACCEPTED: "Accepted",
+  DECLINED: "Declined",
+} as const;
+
+export const EMAIL_STATUSES = {
+  PENDING: "Queued",
+  SENT: "Sent",
+  FAILED: "Failed",
+} as const;
+
+export const TEMPLATE_CATEGORIES = {
+  SALES: "Sales",
+  AUDIT: "Audit",
+  REVIEW: "Review",
+  GENERAL: "General",
+} as const;
+
+export const DUE_STATUSES = {
+  OVERDUE: "Overdue",
+  DUE_SOON: "Due soon",
+  SCHEDULED: "Scheduled",
+} as const;
+
 export const REVIEW_TYPES = {
   APPLICATION: "Application review",
   PRIMARY: "Primary review",

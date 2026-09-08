@@ -35,7 +35,10 @@ export function ProposalActions({
           <button className="btn" disabled={pending} onClick={() => run(() => setProposalStatus(proposal.id, "ACCEPTED"))}>
             Client accepted
           </button>
-          <button className="btn btn-danger" disabled={pending} onClick={() => run(() => setProposalStatus(proposal.id, "DECLINED"))}>
+          <button className="btn btn-danger" disabled={pending} onClick={() =>
+              window.confirm("Record that the client declined this proposal?") &&
+              run(() => setProposalStatus(proposal.id, "DECLINED"))
+            }>
             Client declined
           </button>
         </>
@@ -45,7 +48,7 @@ export function ProposalActions({
         Print / save PDF
       </button>
 
-      {error && <span className="text-xs text-pen-red">{error}</span>}
+      {error && <span role="alert" className="text-xs text-pen-red">{error}</span>}
     </div>
   );
 }

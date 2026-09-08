@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { EMAIL_KINDS } from "@/lib/domain";
+import { EMAIL_KINDS, EMAIL_STATUSES } from "@/lib/domain";
 import { ResendButton } from "@/components/ResendButton";
 import {
   Breadcrumb,
@@ -11,6 +11,8 @@ import {
   STATUS_PEN,
   Tag,
 } from "@/components/ui";
+
+export const metadata = { title: "Email outbox" };
 
 /**
  * What the certification body has sent, and what it failed to send.
@@ -61,13 +63,15 @@ export default async function OutboxPage() {
             <table className="data w-full">
               <thead>
                 <tr>
-                  <th>When</th>
-                  <th>Kind</th>
-                  <th>Subject</th>
-                  <th>To</th>
-                  <th>Invoice</th>
-                  <th>Status</th>
-                  <th className="w-24" />
+                  <th scope="col">When</th>
+                  <th scope="col">Kind</th>
+                  <th scope="col">Subject</th>
+                  <th scope="col">To</th>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className="w-24">
+                <span className="sr-only">Actions</span>
+              </th>
                 </tr>
               </thead>
               <tbody>
@@ -92,7 +96,7 @@ export default async function OutboxPage() {
                       )}
                     </td>
                     <td>
-                      <Tag pen={STATUS_PEN[m.status] ?? "muted"}>{m.status}</Tag>
+                      <Tag pen={STATUS_PEN[m.status] ?? "muted"}>{EMAIL_STATUSES[m.status as keyof typeof EMAIL_STATUSES] ?? m.status}</Tag>
                       {m.error && <p className="stamp mt-0.5 max-w-64 whitespace-normal">{m.error}</p>}
                     </td>
                     <td>{m.status !== "SENT" && configured && <ResendButton emailId={m.id} />}</td>

@@ -7,6 +7,8 @@ import { nextDue } from "@/lib/schedule";
 import { ClientDetails } from "@/components/ClientForms";
 import { Callout, Empty, fmtDate, Tag } from "@/components/ui";
 
+export const metadata = { title: "Client" };
+
 /** The client at a glance, and the details themselves, editable in place. */
 export default async function ClientOverview({ params }: PageProps<"/clients/[id]">) {
   const { id } = await params;

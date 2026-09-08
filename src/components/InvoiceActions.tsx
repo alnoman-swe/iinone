@@ -99,9 +99,9 @@ export function InvoiceActions({
           </button>
         )}
 
-        <a className="btn btn-quiet" href={`?`} onClick={(e) => { e.preventDefault(); window.print(); }}>
+        <button type="button" className="btn btn-quiet" onClick={() => window.print()}>
           <Printer size={14} aria-hidden /> Print
-        </a>
+        </button>
 
         {status !== "VOID" && !hasPayments && (
           <button className="btn btn-danger" disabled={pending} onClick={() => setVoiding((v) => !v)}>
@@ -146,7 +146,7 @@ export function InvoiceActions({
         </p>
       )}
 
-      {message && <p className="text-xs text-pen-red">{message}</p>}
+      {message && <p role="alert" className="text-xs text-pen-red">{message}</p>}
     </div>
   );
 }

@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { REVIEW_TYPES, RISK_CATEGORIES, ROLES } from "@/lib/domain";
+import { REVIEW_OUTCOMES, REVIEW_TYPES, RISK_CATEGORIES, RISK_STATUSES, ROLES } from "@/lib/domain";
 import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
 import { sampleSize } from "@/lib/manday";
 import { invoiceRows } from "@/lib/invoicing-server";
 import { Callout, Empty, fmtDate, fmtMoneyExact, STATUS_PEN, Tag } from "@/components/ui";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+
+export const metadata = { title: "Certification overview" };
 
 export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
@@ -89,10 +92,12 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
           <table className="data">
             <thead>
               <tr>
-                <th>Site</th>
-                <th className="text-right">Employees</th>
-                <th>Type</th>
-                <th />
+                <th scope="col">Site</th>
+                <th scope="col" className="text-right">Employees</th>
+                <th scope="col">Type</th>
+                <th scope="col">
+                <span className="sr-only">Actions</span>
+              </th>
               </tr>
             </thead>
             <tbody>
@@ -115,9 +120,12 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
                   <td className="text-right">
                     {cycle.organization.sites.length > 1 && (
                       <form action={removeSite.bind(null, cycle.id, s.id)}>
-                        <button className="stamp hover:text-pen-red" type="submit">
+                        <ConfirmSubmit
+                          message={`Remove ${s.name}? Headcount and audit duration are recalculated without it.`}
+                          className="btn-text btn-sm"
+                        >
                           Remove
-                        </button>
+                        </ConfirmSubmit>
                       </form>
                     )}
                   </td>
@@ -173,7 +181,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
                       <span className="stamp">
                         L{r.likelihood} × I{r.impact} = {r.likelihood * r.impact}
                       </span>
-                      <Tag pen={STATUS_PEN[r.status] ?? "muted"}>{r.status}</Tag>
+                      <Tag pen={STATUS_PEN[r.status] ?? "muted"}>{RISK_STATUSES[r.status as keyof typeof RISK_STATUSES] ?? r.status}</Tag>
                     </span>
                   </div>
                   <p className="mt-1 text-sm leading-relaxed">{r.description}</p>
@@ -251,7 +259,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
                     <span className="text-sm font-medium">
                       {REVIEW_TYPES[r.type as keyof typeof REVIEW_TYPES] ?? r.type}
                     </span>
-                    <Tag pen={STATUS_PEN[r.outcome] ?? "muted"}>{r.outcome}</Tag>
+                    <Tag pen={STATUS_PEN[r.outcome] ?? "muted"}>{REVIEW_OUTCOMES[r.outcome as keyof typeof REVIEW_OUTCOMES] ?? r.outcome}</Tag>
                   </div>
                   <div className="stamp mt-0.5">
                     {r.reviewer.name} · {fmtDate(r.completedAt)}

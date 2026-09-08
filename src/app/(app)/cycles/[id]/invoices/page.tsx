@@ -7,6 +7,8 @@ import { isLive, receivables } from "@/lib/invoice";
 import { InvoiceCreate } from "@/components/InvoiceCreate";
 import { Callout, Empty, fmtDate, fmtMoneyExact, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
+export const metadata = { title: "Invoices" };
+
 export default async function CycleInvoicesPage({ params }: PageProps<"/cycles/[id]/invoices">) {
   const { id } = await params;
 
@@ -95,13 +97,13 @@ export default async function CycleInvoicesPage({ params }: PageProps<"/cycles/[
             <table className="data w-full">
               <thead>
                 <tr>
-                  <th>Document</th>
-                  <th>For</th>
-                  <th>Issued</th>
-                  <th>Due</th>
-                  <th className="text-right">Total</th>
-                  <th className="text-right">Outstanding</th>
-                  <th>Status</th>
+                  <th scope="col">Document</th>
+                  <th scope="col">For</th>
+                  <th scope="col">Issued</th>
+                  <th scope="col">Due</th>
+                  <th scope="col" className="text-right">Total</th>
+                  <th scope="col" className="text-right">Outstanding</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>

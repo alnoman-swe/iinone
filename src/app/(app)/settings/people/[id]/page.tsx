@@ -13,6 +13,9 @@ import {
 import { Area, Text } from "@/components/SettingsUI";
 import { ZoneSelect } from "@/components/ZoneSelect";
 import { Breadcrumb, Callout, Empty, fmtDate, Tag } from "@/components/ui";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+
+export const metadata = { title: "Person" };
 
 const REASONS = {
   CONSULTANCY: "Provided consultancy to this client",
@@ -154,9 +157,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   {editable && (
                     <form action={removeDeclaration}>
                       <input type="hidden" name="id" value={d.id} />
-                      <button className="btn-text" type="submit">
+                      <ConfirmSubmit
+                        message="Remove this declaration? The person is no longer barred from this client."
+                        className="btn-text"
+                      >
                         Remove
-                      </button>
+                      </ConfirmSubmit>
                     </form>
                   )}
                 </li>
@@ -229,9 +235,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                 <p className="min-w-0 flex-1 text-sm text-on-surface-variant">
                   This person appears nowhere in the audit trail, so the record can be removed.
                 </p>
-                <button className="btn-danger" type="submit">
+                <ConfirmSubmit message={`Delete ${user.name}? This cannot be undone.`} className="btn-danger">
                   Delete person
-                </button>
+                </ConfirmSubmit>
               </form>
             )}
           </div>

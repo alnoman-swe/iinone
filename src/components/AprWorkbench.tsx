@@ -6,7 +6,7 @@ import { computeAudit, ADJUSTMENTS, TABLES } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, Override, SchemeId } from "@/lib/manday/types";
 import type { SchemeTable } from "@/lib/manday/tables";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { APR_STATUSES, SCHEME_NAMES } from "@/lib/domain";
 import type { FormData } from "@/lib/forms";
 import { suggestApr } from "@/lib/bridge";
 import { saveApr } from "@/app/actions";
@@ -154,9 +154,10 @@ export function AprWorkbench({
             {derivation.warnings.length > 0 && (
               <Tag pen="amber">{derivation.warnings.length} to check</Tag>
             )}
-            <Tag pen={STATUS_PEN[status] ?? "muted"}>{status}</Tag>
-            {state === "dirty" && <span className="text-xs text-pen-amber">Unsaved changes</span>}
-            {state === "saved" && <span className="text-xs text-pen-green">Saved</span>}
+            <Tag pen={STATUS_PEN[status] ?? "muted"}>{APR_STATUSES[status as keyof typeof APR_STATUSES] ?? status}</Tag>
+            {state === "dirty" && <span role="status" className="text-xs text-pen-amber">Unsaved changes</span>}
+            {state === "saved" && <span role="status" className="text-xs text-pen-green">Saved</span>}
+            {!canEdit && <span className="stamp">Read only — {status === "APPROVED" ? "an approved programme is fixed" : "scheme managers edit the programme"}</span>}
             {canEdit && (
               <button className="btn btn-sm" onClick={save} disabled={pending}>
                 {saveLabel}
@@ -169,7 +170,7 @@ export function AprWorkbench({
               actions
             )}
           </div>
-          {error && <p className="w-full text-xs text-pen-red">{error}</p>}
+          {error && <p role="alert" className="w-full text-xs text-pen-red">{error}</p>}
         </div>
       </div>
 
@@ -319,9 +320,9 @@ export function AprWorkbench({
           <table className="data">
             <thead>
               <tr>
-                <th>Site</th>
-                <th className="text-right">Employees</th>
-                <th>Role</th>
+                <th scope="col">Site</th>
+                <th scope="col" className="text-right">Employees</th>
+                <th scope="col">Role</th>
               </tr>
             </thead>
             <tbody>
@@ -607,7 +608,7 @@ export function AprWorkbench({
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Derivation</h2>
-            <Tag pen={status === "APPROVED" ? "green" : "muted"}>{status}</Tag>
+            <Tag pen={status === "APPROVED" ? "green" : "muted"}>{APR_STATUSES[status as keyof typeof APR_STATUSES] ?? status}</Tag>
           </div>
           <Derivation derivation={derivation} />
         </section>
@@ -620,10 +621,10 @@ export function AprWorkbench({
           <table className="data">
             <thead>
               <tr>
-                <th>Year</th>
-                <th>Activity</th>
-                <th className="text-right">Days</th>
-                <th className="text-right">Fee</th>
+                <th scope="col">Year</th>
+                <th scope="col">Activity</th>
+                <th scope="col" className="text-right">Days</th>
+                <th scope="col" className="text-right">Fee</th>
               </tr>
             </thead>
             <tbody>

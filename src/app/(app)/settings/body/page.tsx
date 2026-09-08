@@ -7,6 +7,8 @@ import { ZoneSelect } from "@/components/ZoneSelect";
 import { zoneLabel } from "@/lib/timezone";
 import { Callout } from "@/components/ui";
 
+export const metadata = { title: "Certification body" };
+
 export default async function BodyPage() {
   const [body, actor] = await Promise.all([getBody(), currentActor()]);
   const editable = canEditSettings(actor.roles);

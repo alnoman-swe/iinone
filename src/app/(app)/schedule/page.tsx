@@ -2,6 +2,9 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { addMonths, programme } from "@/lib/schedule";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+import { DUE_STATUSES } from "@/lib/domain";
+
+export const metadata = { title: "Surveillance schedule" };
 
 const PEN_HEX: Record<string, string> = {
   OVERDUE: "var(--color-pen-red)",
@@ -123,7 +126,12 @@ export default async function SchedulePage() {
                                   item.type === "EXPIRY" ? "transparent" : PEN_HEX[item.status],
                                 border: `1.5px solid ${PEN_HEX[item.status]}`,
                               }}
+                              aria-hidden
                             />
+                            {/* The marker's colour is its status; say it in words too. */}
+                            <span className="sr-only">
+                              {item.label}, {fmtDate(item.dueDate)}, {DUE_STATUSES[item.status]}
+                            </span>
                           </span>
                         ))}
                     </div>
@@ -152,11 +160,11 @@ export default async function SchedulePage() {
           <table className="data">
             <thead>
               <tr>
-                <th>Activity</th>
-                <th>Due</th>
-                <th className="text-right">Days</th>
-                <th>Status</th>
-                <th>Basis</th>
+                <th scope="col">Activity</th>
+                <th scope="col">Due</th>
+                <th scope="col" className="text-right">Days</th>
+                <th scope="col">Status</th>
+                <th scope="col">Basis</th>
               </tr>
             </thead>
             <tbody>
@@ -166,7 +174,7 @@ export default async function SchedulePage() {
                   <td>{fmtDate(item.dueDate)}</td>
                   <td className="text-right">{item.daysRemaining}</td>
                   <td>
-                    <Tag pen={STATUS_PEN[item.status] ?? "muted"}>{item.status.replace("_", " ")}</Tag>
+                    <Tag pen={STATUS_PEN[item.status] ?? "muted"}>{DUE_STATUSES[item.status as keyof typeof DUE_STATUSES] ?? item.status}</Tag>
                   </td>
                   <td className="font-sans text-xs text-muted">{item.rule}</td>
                 </tr>

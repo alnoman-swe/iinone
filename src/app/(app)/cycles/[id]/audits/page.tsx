@@ -9,6 +9,9 @@ import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@
 import { AuditActions } from "@/components/AuditActions";
 import { FindingRow } from "@/components/FindingRow";
 import { Callout, Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+
+export const metadata = { title: "Audits" };
 
 export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
@@ -153,9 +156,12 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                         </span>
                       </span>
                       <form action={removeTeamMember.bind(null, m.id)}>
-                        <button className="stamp hover:text-pen-red" type="submit">
+                        <ConfirmSubmit
+                          message={`Remove ${m.user.name} from this audit team?`}
+                          className="btn-text btn-sm"
+                        >
                           Remove
-                        </button>
+                        </ConfirmSubmit>
                       </form>
                     </li>
                   ))}

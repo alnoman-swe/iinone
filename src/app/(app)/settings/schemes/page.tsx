@@ -7,6 +7,8 @@ import { bandDiff, parseBands, resolveTable } from "@/lib/manday/resolve";
 import type { SchemeId } from "@/lib/manday/types";
 import { Callout, fmtDate, Tag } from "@/components/ui";
 
+export const metadata = { title: "Schemes" };
+
 export default async function SchemesPage() {
   const [configs, actor] = await Promise.all([
     prisma.schemeTableConfig.findMany({ include: { verifiedBy: true } }),

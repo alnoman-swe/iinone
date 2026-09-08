@@ -5,6 +5,8 @@ import { dayKeyIn } from "@/lib/timezone";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
 
+export const metadata = { title: "Client appointments" };
+
 /** This client's diary — the same component the whole-register diary uses. */
 export default async function ClientAppointments({
   params,

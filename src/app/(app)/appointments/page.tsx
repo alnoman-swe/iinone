@@ -9,6 +9,8 @@ import { BookingLinks, type LinkRow } from "@/components/BookingLinks";
 import { CopyLink } from "@/components/CopyLink";
 import { PageHeader, Stat, StatRow } from "@/components/ui";
 
+export const metadata = { title: "Diary" };
+
 /**
  * The diary, and the links that fill it.
  *

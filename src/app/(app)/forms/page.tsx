@@ -3,6 +3,9 @@ import { prisma } from "@/lib/db";
 import type { FormSchema } from "@/lib/forms";
 import { createTemplate } from "@/app/actions";
 import { Empty, fmtDate, PageHeader, Tag } from "@/components/ui";
+import { TEMPLATE_CATEGORIES } from "@/lib/domain";
+
+export const metadata = { title: "Templates" };
 
 export default async function TemplatesPage() {
   const [templates, counts] = await Promise.all([
@@ -41,7 +44,7 @@ export default async function TemplatesPage() {
                       <Link href={`/forms/${t.key}`} className="text-[0.9375rem] font-semibold hover:underline">
                         {t.name}
                       </Link>
-                      <Tag>{t.category}</Tag>
+                      <Tag>{TEMPLATE_CATEGORIES[t.category as keyof typeof TEMPLATE_CATEGORIES] ?? t.category}</Tag>
                       <span className="stamp">v{t.version}</span>
                     </div>
                     {t.intro && <p className="mt-0.5 text-sm text-muted">{t.intro}</p>}

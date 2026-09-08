@@ -5,6 +5,8 @@ import { SCHEME_NAMES, STATES, type State } from "@/lib/domain";
 import { nextDue } from "@/lib/schedule";
 import { Empty, fmtDate, fmtMoney, Tag } from "@/components/ui";
 
+export const metadata = { title: "Client certifications" };
+
 /** Every file this client has ever had, live or closed. */
 export default async function ClientCycles({ params }: PageProps<"/clients/[id]/cycles">) {
   const { id } = await params;
@@ -37,14 +39,14 @@ export default async function ClientCycles({ params }: PageProps<"/clients/[id]/
           <table className="data">
             <thead>
               <tr>
-                <th>Reference</th>
-                <th>Standards</th>
-                <th>State</th>
-                <th>Sales column</th>
-                <th>Owner</th>
-                <th>Next activity</th>
-                <th className="text-right">Majors</th>
-                <th className="text-right">Value</th>
+                <th scope="col">Reference</th>
+                <th scope="col">Standards</th>
+                <th scope="col">State</th>
+                <th scope="col">Sales column</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Next activity</th>
+                <th scope="col" className="text-right">Majors</th>
+                <th scope="col" className="text-right">Value</th>
               </tr>
             </thead>
             <tbody>

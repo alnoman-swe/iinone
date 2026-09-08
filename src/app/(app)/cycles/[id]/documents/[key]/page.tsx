@@ -12,6 +12,8 @@ import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
 import { Callout, fmtDate, Tag } from "@/components/ui";
 
+export const metadata = { title: "Document" };
+
 export default async function DocumentPage({
   params,
   searchParams,

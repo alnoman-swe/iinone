@@ -74,12 +74,13 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
         ref={ref}
         onClose={() => setOpen(false)}
         className="sheet w-[min(52rem,100vw)]"
+        aria-labelledby="stage-sheet-title"
       >
         <div className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
               <p className="eyebrow">Pipeline columns</p>
-              <h2 className="mt-0.5 text-xl font-semibold tracking-tight">
+              <h2 id="stage-sheet-title" className="mt-0.5 text-xl font-semibold tracking-tight">
                 Shape the funnel to how you sell
               </h2>
               <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
@@ -114,7 +115,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                       <button
                         type="button"
                         onClick={() => setPicked(s.id)}
-                        aria-current={on}
+                        aria-current={on ? "true" : undefined}
                         className={`flex w-full items-center gap-2.5 rounded-md py-2 pl-2 pr-14 text-left transition-colors ${
                           on ? "bg-secondary-container text-on-secondary-container" : "hover:bg-charcoal-100"
                         }`}
@@ -128,7 +129,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                           <span className="block truncate text-sm font-medium">{s.name}</span>
                           <span className="num block text-[0.6875rem] text-muted">
                             {s.probability}% · {s.leadCount} lead{s.leadCount === 1 ? "" : "s"}
-                            {s.kind !== "OPEN" && ` · ${s.kind.toLowerCase()}`}
+                            {s.kind !== "OPEN" && ` · ${STAGE_KINDS[s.kind as keyof typeof STAGE_KINDS] ?? s.kind}`}
                           </span>
                         </span>
                       </button>
@@ -162,7 +163,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                 <button
                   type="button"
                   onClick={() => setPicked("new")}
-                  aria-current={isNew}
+                  aria-current={isNew ? "true" : undefined}
                   className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
                     isNew
                       ? "bg-secondary-container text-on-secondary-container"
@@ -181,6 +182,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                 stage={isNew ? null : selected}
                 onCreated={(id) => setPicked(id)}
                 onRemove={(s) =>
+                  window.confirm(`Remove the “${s.name}” column? Leads already in it must be moved first.`) &&
                   start(async () => {
                     const result = await archiveStage(s.id);
                     setError(result?.error ?? null);
@@ -365,7 +367,7 @@ function StageForm({
         <button className="btn" type="submit" disabled={pending}>
           {pending ? "Saving…" : stage ? "Save column" : "Add column"}
         </button>
-        {state && "saved" in state && <span className="text-xs text-pen-green">Saved.</span>}
+        {state && "saved" in state && <span role="status" className="text-xs text-pen-green">Saved.</span>}
 
         {stage && (
           <button

@@ -6,6 +6,8 @@ import { computeFees } from "@/lib/manday/fees";
 import { Group, SaveBar, Text } from "@/components/SettingsUI";
 import { Callout, fmtMoney } from "@/components/ui";
 
+export const metadata = { title: "Fees" };
+
 export default async function FeesPage() {
   const [body, actor, derivation] = await Promise.all([
     getBody(),

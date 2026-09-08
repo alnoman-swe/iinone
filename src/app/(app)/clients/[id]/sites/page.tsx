@@ -2,6 +2,8 @@ import { prisma } from "@/lib/db";
 import { sitesLocked } from "@/lib/portal";
 import { ClientSites } from "@/components/ClientForms";
 
+export const metadata = { title: "Client sites" };
+
 /**
  * Sites belong to the client, not to one file — and their headcount is an input
  * to the duration calculation on every cycle the client holds, which is why an

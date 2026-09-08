@@ -6,6 +6,8 @@ import { totals, statusOf } from "@/lib/invoice";
 import { ClientSheet } from "@/components/ClientForms";
 import { Empty, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
 
+export const metadata = { title: "Clients" };
+
 /**
  * The client register.
  *
@@ -104,13 +106,13 @@ export default async function ClientsPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>Client</th>
-                  <th>Contact</th>
-                  <th className="text-right">Sites</th>
-                  <th className="text-right">People</th>
-                  <th>Position</th>
-                  <th>Next appointment</th>
-                  <th className="text-right">Outstanding</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Contact</th>
+                  <th scope="col" className="text-right">Sites</th>
+                  <th scope="col" className="text-right">People</th>
+                  <th scope="col">Position</th>
+                  <th scope="col">Next appointment</th>
+                  <th scope="col" className="text-right">Outstanding</th>
                 </tr>
               </thead>
               <tbody>

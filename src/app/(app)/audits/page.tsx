@@ -1,8 +1,10 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/db";
-import { AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
 import { Callout, Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+
+export const metadata = { title: "Audits" };
 
 const DAY = 86_400_000;
 
@@ -106,12 +108,12 @@ export default async function AuditsPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>Planned</th>
-                  <th>Client</th>
-                  <th>Visit</th>
-                  <th className="text-right">Days</th>
-                  <th>Team</th>
-                  <th>Status</th>
+                  <th scope="col">Planned</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Visit</th>
+                  <th scope="col" className="text-right">Days</th>
+                  <th scope="col">Team</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -146,7 +148,7 @@ export default async function AuditsPage() {
                         )}
                       </td>
                       <td>
-                        <Tag pen={STATUS_PEN[e.status] ?? "muted"}>{e.status}</Tag>
+                        <Tag pen={STATUS_PEN[e.status] ?? "muted"}>{AUDIT_STATUSES[e.status as keyof typeof AUDIT_STATUSES] ?? e.status}</Tag>
                       </td>
                     </tr>
                   );
@@ -170,12 +172,12 @@ export default async function AuditsPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>Ended</th>
-                  <th>Client</th>
-                  <th>Visit</th>
-                  <th className="text-right">Days</th>
-                  <th className="text-right">Findings</th>
-                  <th>Recommendation</th>
+                  <th scope="col">Ended</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Visit</th>
+                  <th scope="col" className="text-right">Days</th>
+                  <th scope="col" className="text-right">Findings</th>
+                  <th scope="col">Recommendation</th>
                 </tr>
               </thead>
               <tbody>

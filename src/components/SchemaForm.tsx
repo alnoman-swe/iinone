@@ -496,9 +496,11 @@ function TableField({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.id}>{c.label}</th>
+                <th scope="col" key={c.id}>{c.label}</th>
               ))}
-              <th className="w-8" />
+              <th scope="col" className="w-8">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>

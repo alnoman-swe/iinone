@@ -17,6 +17,8 @@ import { forRoles, type Task, type TaskKind } from "@/lib/worklist";
 import { workBoard } from "@/lib/worklist-server";
 import { Empty, Tag, fmtDate, fmtTime } from "@/components/ui";
 
+export const metadata = { title: "My work" };
+
 /**
  * What is waiting on you.
  *

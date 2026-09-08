@@ -2,12 +2,14 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { computeFees } from "@/lib/manday/fees";
 import type { Derivation as D } from "@/lib/manday/types";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { PROPOSAL_STATUSES, SCHEME_NAMES } from "@/lib/domain";
 import { getIssuer } from "@/lib/settings-server";
 import { Derivation } from "@/components/Derivation";
 import { Letterhead } from "@/components/Letterhead";
 import { ProposalActions } from "@/components/ProposalActions";
 import { Empty, fmtDate, fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
+
+export const metadata = { title: "Proposal" };
 
 export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
@@ -50,7 +52,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
           {proposal ? (
             <>
               <Tag pen={STATUS_PEN[proposal.status] ?? "muted"}>
-                v{proposal.version} {proposal.status}
+                v{proposal.version} · {PROPOSAL_STATUSES[proposal.status as keyof typeof PROPOSAL_STATUSES] ?? proposal.status}
               </Tag>
               <span className="stamp">
                 Built from APR v{apr.version} · valid to {fmtDate(proposal.validUntil)}
@@ -116,10 +118,10 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
           <table className="data overflow-hidden rounded-2xl bg-surface-container-low">
             <thead>
               <tr>
-                <th>Year</th>
-                <th>Activity</th>
-                <th className="text-right">Audit days</th>
-                <th className="text-right">Fee</th>
+                <th scope="col">Year</th>
+                <th scope="col">Activity</th>
+                <th scope="col" className="text-right">Audit days</th>
+                <th scope="col" className="text-right">Fee</th>
               </tr>
             </thead>
             <tbody>

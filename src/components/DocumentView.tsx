@@ -120,7 +120,7 @@ function DocumentField({ field: f, value }: { field: Field; value: unknown }) {
               <thead>
                 <tr>
                   {f.columns?.map((c) => (
-                    <th key={c.id}>{c.label}</th>
+                    <th scope="col" key={c.id}>{c.label}</th>
                   ))}
                 </tr>
               </thead>

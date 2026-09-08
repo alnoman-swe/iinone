@@ -7,6 +7,8 @@ import { createUser } from "@/app/settings-actions";
 import { Text } from "@/components/SettingsUI";
 import { Callout, Empty, Tag } from "@/components/ui";
 
+export const metadata = { title: "People" };
+
 export default async function PeoplePage() {
   const [users, organizations, actor] = await Promise.all([
     prisma.user.findMany({

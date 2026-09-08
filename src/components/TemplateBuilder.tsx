@@ -201,10 +201,10 @@ export function TemplateBuilder({
             />
           </div>
           <div className="flex items-center gap-2">
-            <button className={`btn ${whole ? "btn-quiet" : ""}`} onClick={() => setWhole(false)}>
+            <button className={`btn ${whole ? "btn-quiet" : ""}`} aria-pressed={!whole} onClick={() => setWhole(false)}>
               Build
             </button>
-            <button className={`btn ${whole ? "" : "btn-quiet"}`} onClick={() => setWhole(true)}>
+            <button className={`btn ${whole ? "" : "btn-quiet"}`} aria-pressed={whole} onClick={() => setWhole(true)}>
               Whole document
             </button>
             {whole && <PrintButton />}
@@ -355,10 +355,7 @@ export function TemplateBuilder({
                   <button
                     className="btn btn-danger"
                     onClick={() => {
-                      if (
-                        section.fields.length > 0 &&
-                        !window.confirm(`Delete “${section.title}” and its ${section.fields.length} question(s)?`)
-                      )
+                      if (!window.confirm(`Delete “${section.title}” and its ${section.fields.length} question(s)?`))
                         return;
                       edit((d) => {
                         const next = d.sections.filter((s) => s.id !== section.id);
@@ -436,7 +433,7 @@ export function TemplateBuilder({
                             ]
                               .filter(Boolean)
                               .join(" ");
-                            if (message && !window.confirm(`${message} Delete anyway?`)) return;
+                            if (!window.confirm(message ? `${message} Delete anyway?` : `Delete “${f.label}”?`)) return;
                             editSection((s) => void (s.fields = s.fields.filter((x) => x.id !== f.id)));
                           }}
                         >

@@ -643,12 +643,11 @@ function Instruments({
       </div>
 
       {totals.columns.length > 0 && (
-        <div className="ribbon" role="list" aria-label="Open value by column">
+        <div className="ribbon" role="group" aria-label="Open value by column">
           {segs.map((seg) => (
             <button
               key={seg.stage.id}
               type="button"
-              role="listitem"
               onClick={() => onJump(seg.stage.id)}
               style={{ ...penStyle(seg.stage), flex: `${seg.share} 1 0` }}
               className="ribbon-seg"
@@ -665,7 +664,6 @@ function Instruments({
             <button
               key={c.stage.id}
               type="button"
-              role="listitem"
               data-kind={c.stage.kind}
               onClick={() => onJump(c.stage.id)}
               style={penStyle(c.stage)}
@@ -900,13 +898,13 @@ function LeadSheet({
   const stage = current >= 0 ? stages[current] : undefined;
 
   return (
-    <dialog ref={ref} onClose={onClose} className="sheet">
+    <dialog ref={ref} onClose={onClose} className="sheet" aria-labelledby="lead-sheet-title">
       {lead && (
         <div className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
               <p className="stamp font-mono">{lead.reference}</p>
-              <h2 className="mt-0.5 truncate text-xl font-semibold tracking-tight">
+              <h2 id="lead-sheet-title" className="mt-0.5 truncate text-xl font-semibold tracking-tight">
                 {lead.client}
               </h2>
               <p className="mt-0.5 text-xs text-muted">
@@ -1199,10 +1197,10 @@ function LeadEditor({
           {pending ? "Saving" : "Save lead"}
         </button>
         {state && "error" in state && (
-          <span className="text-xs text-pen-red">{state.error}</span>
+          <span role="alert" className="text-xs text-pen-red">{state.error}</span>
         )}
         {state && "saved" in state && (
-          <span className="text-xs text-pen-green">Saved.</span>
+          <span role="status" className="text-xs text-pen-green">Saved.</span>
         )}
       </div>
     </form>

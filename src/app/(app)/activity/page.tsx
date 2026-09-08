@@ -10,6 +10,8 @@ import { byDay, describe, isUnread } from "@/lib/activity";
 import { feed } from "@/lib/activity-server";
 import { Empty, fmtTime, PageHeader, Stat, StatRow } from "@/components/ui";
 
+export const metadata = { title: "Activity" };
+
 /**
  * What changed, and whether you have seen it.
  *
@@ -77,10 +79,13 @@ export default async function ActivityPage() {
                         {fresh && (
                           <span
                             className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-pen-blue"
-                            aria-label="New"
+                            aria-hidden
                           />
                         )}
-                        <span className="text-sm">{describe(e)}</span>
+                        <span className="text-sm">
+                          {fresh && <span className="sr-only">New: </span>}
+                          {describe(e)}
+                        </span>
                       </div>
                       <div className="stamp mt-0.5 whitespace-normal">
                         {e.actorName ?? "Public form"}

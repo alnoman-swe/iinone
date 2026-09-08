@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { statusOf, totals } from "@/lib/invoice";
-import { INVOICE_STATUSES } from "@/lib/domain";
+import { EMAIL_STATUSES, INVOICE_STATUSES } from "@/lib/domain";
 import { getIssuer } from "@/lib/settings-server";
 import { InvoiceActions } from "@/components/InvoiceActions";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
@@ -15,6 +15,8 @@ import {
   STATUS_PEN,
   Tag,
 } from "@/components/ui";
+
+export const metadata = { title: "Invoice" };
 
 /**
  * The document itself. A draft shows the editor; anything issued shows the
@@ -178,11 +180,11 @@ export default async function InvoicePage({
             <table className="data w-full">
               <thead>
                 <tr>
-                  <th>Description</th>
-                  <th className="text-right">Qty</th>
-                  <th className="text-right">Unit</th>
-                  <th className="text-right">Tax</th>
-                  <th className="text-right">Amount</th>
+                  <th scope="col">Description</th>
+                  <th scope="col" className="text-right">Qty</th>
+                  <th scope="col" className="text-right">Unit</th>
+                  <th scope="col" className="text-right">Tax</th>
+                  <th scope="col" className="text-right">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -277,10 +279,10 @@ export default async function InvoicePage({
             <table className="data w-full">
               <thead>
                 <tr>
-                  <th>Sent</th>
-                  <th>Subject</th>
-                  <th>To</th>
-                  <th>Status</th>
+                  <th scope="col">Sent</th>
+                  <th scope="col">Subject</th>
+                  <th scope="col">To</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -290,7 +292,7 @@ export default async function InvoicePage({
                     <td className="font-sans">{e.subject}</td>
                     <td className="text-muted">{e.to}</td>
                     <td>
-                      <Tag pen={STATUS_PEN[e.status] ?? "muted"}>{e.status}</Tag>
+                      <Tag pen={STATUS_PEN[e.status] ?? "muted"}>{EMAIL_STATUSES[e.status as keyof typeof EMAIL_STATUSES] ?? e.status}</Tag>
                       {e.error && <p className="stamp mt-0.5 whitespace-normal">{e.error}</p>}
                     </td>
                   </tr>

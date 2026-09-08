@@ -112,6 +112,7 @@ export function BookingLinks({
                     className="btn btn-quiet btn-sm"
                     type="button"
                     title={l.active ? "Stop taking bookings" : "Start taking bookings"}
+                    aria-pressed={l.active}
                     onClick={() => start(() => void toggleBookingLink(l.id))}
                   >
                     <Power size={14} aria-hidden />
@@ -121,6 +122,7 @@ export function BookingLinks({
                     className="btn btn-danger btn-sm"
                     type="button"
                     onClick={() =>
+                      window.confirm(`Delete “${l.name}”? Anyone holding its link will see a closed page.`) &&
                       start(async () => {
                         const res = await deleteBookingLink(l.id);
                         setError(res && "error" in res ? (res.error ?? null) : null);
@@ -188,12 +190,12 @@ function LinkEditor({
     setWindows((ws) => ws.map((w, n) => (n === i ? { ...w, ...patch } : w)));
 
   return (
-    <dialog ref={ref} onClose={onClose} className="sheet">
+    <dialog ref={ref} onClose={onClose} className="sheet" aria-labelledby="link-sheet-title">
       <form action={action} className="flex h-full flex-col">
         <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
           <div className="min-w-0 flex-1">
             <p className="eyebrow">Shareable</p>
-            <h2 className="mt-0.5 text-xl font-semibold tracking-tight">
+            <h2 id="link-sheet-title" className="mt-0.5 text-xl font-semibold tracking-tight">
               {link ? link.name : "New booking link"}
             </h2>
             <p className="mt-0.5 text-xs text-muted">

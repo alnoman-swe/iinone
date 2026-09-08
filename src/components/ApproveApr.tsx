@@ -21,7 +21,7 @@ export function ApproveApr({ aprId }: { aprId: string }) {
       >
         {pending ? "Approving…" : "Approve programme"}
       </button>
-      {error && <span className="text-xs text-pen-red">{error}</span>}
+      {error && <span role="alert" className="text-xs text-pen-red">{error}</span>}
     </span>
   );
 }

@@ -142,12 +142,12 @@ export function ClientSheet() {
         Add a client
       </button>
 
-      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet">
+      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet" aria-labelledby="new-client-title">
         <form action={action} className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
               <p className="eyebrow">Client register</p>
-              <h2 className="mt-0.5 text-xl font-semibold tracking-tight">New client</h2>
+              <h2 id="new-client-title" className="mt-0.5 text-xl font-semibold tracking-tight">New client</h2>
               <p className="mt-0.5 text-xs text-muted">
                 An organisation on the books. A certification cycle can be opened against it now or
                 later.
@@ -316,11 +316,13 @@ export function ClientSites({
       <table className="data">
         <thead>
           <tr>
-            <th>Site</th>
-            <th>Address</th>
-            <th>Processes</th>
-            <th className="text-right">Employees</th>
-            <th />
+            <th scope="col">Site</th>
+            <th scope="col">Address</th>
+            <th scope="col">Processes</th>
+            <th scope="col" className="text-right">Employees</th>
+            <th scope="col">
+                <span className="sr-only">Actions</span>
+              </th>
           </tr>
         </thead>
         <tbody>
@@ -341,6 +343,7 @@ export function ClientSites({
                     type="button"
                     className="btn btn-danger btn-sm"
                     onClick={() =>
+                      window.confirm(`Remove ${s.name}? Headcount and audit duration are recalculated without it.`) &&
                       start(async () => {
                         const res = await removeClientSite(organizationId, s.id);
                         setError(res && "error" in res ? (res.error ?? null) : null);
@@ -441,12 +444,12 @@ export function OpenCycle({ organizationId }: { organizationId: string }) {
         Open a certification
       </button>
 
-      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet">
+      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet" aria-labelledby="open-cycle-title">
         <form action={action} className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
               <p className="eyebrow">New file</p>
-              <h2 className="mt-0.5 text-xl font-semibold tracking-tight">Open a certification</h2>
+              <h2 id="open-cycle-title" className="mt-0.5 text-xl font-semibold tracking-tight">Open a certification</h2>
               <p className="mt-0.5 text-xs text-muted">
                 Starts as a lead against this client, in the first column of the sales board.
               </p>

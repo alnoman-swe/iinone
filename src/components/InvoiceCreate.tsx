@@ -42,7 +42,7 @@ export function InvoiceCreate({ cycleId, canGenerate }: { cycleId: string; canGe
         <FilePlus2 size={14} aria-hidden /> New invoice
       </button>
 
-      {error && <span className="text-xs text-pen-red">{error}</span>}
+      {error && <span role="alert" className="text-xs text-pen-red">{error}</span>}
     </div>
   );
 }

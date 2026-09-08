@@ -7,7 +7,10 @@ import { PAYMENT_TERMS_DAYS } from "@/lib/invoice";
 import { Area, Group, SaveBar, Text } from "@/components/SettingsUI";
 import { Tag } from "@/components/ui";
 
+export const metadata = { title: "Billing settings" };
+
 const TONE_PEN = { notice: "blue", chase: "amber", final: "red" } as const;
+const TONE_LABEL = { notice: "Notice", chase: "Chase", final: "Final notice" } as const;
 
 const when = (offset: number) =>
   offset < 0
@@ -82,7 +85,7 @@ export default async function BillingPage() {
           <ul className="divide-y divide-outline-variant rounded-xl border border-outline-variant">
             {STEPS.map((step, i) => (
               <li key={step.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <Tag pen={TONE_PEN[step.tone]}>{step.tone}</Tag>
+                <Tag pen={TONE_PEN[step.tone]}>{TONE_LABEL[step.tone]}</Tag>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">{step.subject}</p>
                   <p className="help mt-0.5">Currently sent {when(offsets[i])}.</p>

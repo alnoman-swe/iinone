@@ -115,7 +115,7 @@ export function Diary({
               key={id}
               type="button"
               className="doc-tab"
-              aria-current={scope === id ? "page" : undefined}
+              aria-pressed={scope === id}
               onClick={() => setScope(id)}
             >
               {label}
@@ -266,7 +266,7 @@ export function Diary({
                               <button
                                 className="btn btn-quiet btn-sm"
                                 type="button"
-                                onClick={() => move(r.id, "NO_SHOW")}
+                                onClick={() => window.confirm("Mark this appointment as a no-show?") && move(r.id, "NO_SHOW")}
                               >
                                 <CircleSlash size={13} aria-hidden />
                                 No show

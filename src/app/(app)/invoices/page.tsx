@@ -15,6 +15,8 @@ import {
   Tag,
 } from "@/components/ui";
 
+export const metadata = { title: "Receivables" };
+
 /**
  * Receivables across every cycle.
  *
@@ -98,9 +100,9 @@ export default async function ReceivablesPage() {
           <table className="data w-full">
             <thead>
               <tr>
-                <th>Bracket</th>
-                <th className="text-right">Invoices</th>
-                <th className="text-right">Amount</th>
+                <th scope="col">Bracket</th>
+                <th scope="col" className="text-right">Invoices</th>
+                <th scope="col" className="text-right">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -131,13 +133,13 @@ export default async function ReceivablesPage() {
             <table className="data w-full">
               <thead>
                 <tr>
-                  <th>Invoice</th>
-                  <th>Client</th>
-                  <th>File</th>
-                  <th>Due</th>
-                  <th className="text-right">Total</th>
-                  <th className="text-right">Outstanding</th>
-                  <th>Status</th>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Due</th>
+                  <th scope="col" className="text-right">Total</th>
+                  <th scope="col" className="text-right">Outstanding</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>

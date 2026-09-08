@@ -41,7 +41,7 @@ export function NotificationBell({
         {unread > 0 && <span className="bell-count">{unread > 99 ? "99+" : unread}</span>}
       </button>
 
-      <div id={id} popover="auto" className="notif">
+      <div id={id} popover="auto" className="notif" role="dialog" aria-label="Activity">
         <div className="panel-head">
           <h2 className="panel-title">Activity</h2>
           <span className="stamp">{unread === 0 ? "Nothing new" : `${unread} new`}</span>
@@ -58,12 +58,12 @@ export function NotificationBell({
                 <>
                   <span className="flex items-baseline gap-2">
                     {isUnread(e, seenAt, actorId) && (
-                      <span
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-pen-blue"
-                        aria-label="New"
-                      />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-pen-blue" aria-hidden />
                     )}
-                    <span className="min-w-0 flex-1 text-sm">{describe(e)}</span>
+                    <span className="min-w-0 flex-1 text-sm">
+                      {isUnread(e, seenAt, actorId) && <span className="sr-only">New: </span>}
+                      {describe(e)}
+                    </span>
                     <span className="num shrink-0 text-xs text-muted">{fmtTime(e.at)}</span>
                   </span>
                   <span className="stamp mt-0.5 block whitespace-normal">

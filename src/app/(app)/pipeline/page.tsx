@@ -6,6 +6,8 @@ import { PipelineBoard, type LeadView } from "@/components/PipelineBoard";
 import { StageManager, type StageRow } from "@/components/StageManager";
 import { Callout, Empty, PageHeader } from "@/components/ui";
 
+export const metadata = { title: "Pipeline" };
+
 export default async function PipelinePage() {
   const [stageRows, cycles, users, actor] = await Promise.all([
     prisma.pipelineStage.findMany({ where: { archived: false }, orderBy: { order: "asc" } }),

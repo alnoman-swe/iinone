@@ -28,14 +28,14 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
         Add a lead
       </button>
 
-      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet">
+      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet" aria-labelledby="new-lead-title">
         <form action={createCycle} className="flex h-full flex-col">
           {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
 
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
               <p className="eyebrow">Business development</p>
-              <h2 className="mt-0.5 text-xl font-semibold tracking-tight">New lead</h2>
+              <h2 id="new-lead-title" className="mt-0.5 text-xl font-semibold tracking-tight">New lead</h2>
               <p className="mt-0.5 text-xs text-muted">
                 Lands in the first column of the board. Only the name is required.
               </p>

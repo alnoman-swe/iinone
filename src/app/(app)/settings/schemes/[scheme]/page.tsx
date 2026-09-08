@@ -9,6 +9,9 @@ import type { SchemeId } from "@/lib/manday/types";
 import { revokeSignOff, saveSchemeBands, signOffTable } from "@/app/settings-actions";
 import { Area, Text } from "@/components/SettingsUI";
 import { Breadcrumb, Callout, fmtDate, Tag } from "@/components/ui";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+
+export const metadata = { title: "Scheme" };
 
 export default async function SchemeTablePage({
   params,
@@ -67,9 +70,12 @@ export default async function SchemeTablePage({
                   Verified by <strong>{cfg.verifiedBy?.name ?? "—"}</strong> on{" "}
                   {fmtDate(cfg.verifiedAt)} against <strong>{cfg.controlledCopy}</strong>.
                 </p>
-                <button className="btn-quiet" type="submit">
+                <ConfirmSubmit
+                  message="Withdraw this verification? Durations for the scheme are unverified until someone signs off again."
+                  className="btn-quiet"
+                >
                   Withdraw sign-off
-                </button>
+                </ConfirmSubmit>
               </form>
             ) : (
               <form action={signOffTable} className="flex flex-wrap items-end gap-3 rounded-xl border border-outline-variant px-4 py-4">
@@ -95,9 +101,9 @@ export default async function SchemeTablePage({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-outline-variant text-left">
-                <th className="px-6 py-2.5 font-medium text-muted">Up to employees</th>
-                <th className="px-6 py-2.5 font-medium text-muted">Published baseline</th>
-                <th className="px-6 py-2.5 font-medium text-muted">In use</th>
+                <th scope="col" className="px-6 py-2.5 font-medium text-muted">Up to employees</th>
+                <th scope="col" className="px-6 py-2.5 font-medium text-muted">Published baseline</th>
+                <th scope="col" className="px-6 py-2.5 font-medium text-muted">In use</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">

@@ -69,7 +69,7 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
               className="group inline-flex max-w-64 items-center gap-1 text-muted hover:text-primary"
             >
               <span>{o.blockedBy}</span>
-              <ArrowRight size={12} className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+              <ArrowRight size={12} className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />
             </Link>
           ) : (
             <span className="max-w-52 text-muted">{o.blockedBy}</span>
@@ -77,7 +77,7 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
         </span>
       ))}
 
-      {error && <p className="w-full text-xs text-pen-red">{error}</p>}
+      {error && <p role="alert" className="w-full text-xs text-pen-red">{error}</p>}
     </div>
   );
 }

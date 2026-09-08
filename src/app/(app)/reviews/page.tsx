@@ -3,9 +3,11 @@ import { CircleSlash } from "lucide-react";
 
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { REVIEW_TYPES } from "@/lib/domain";
+import { REVIEW_OUTCOMES, REVIEW_TYPES } from "@/lib/domain";
 import { pendingReviews } from "@/lib/worklist-server";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+
+export const metadata = { title: "Reviews" };
 
 /**
  * The sign-off queue.
@@ -116,12 +118,12 @@ export default async function ReviewsPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>Client</th>
-                  <th>Reference</th>
-                  <th>Review</th>
-                  <th>Outcome</th>
-                  <th>Reviewer</th>
-                  <th>Recorded</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Reference</th>
+                  <th scope="col">Review</th>
+                  <th scope="col">Outcome</th>
+                  <th scope="col">Reviewer</th>
+                  <th scope="col">Recorded</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,7 +142,7 @@ export default async function ReviewsPage() {
                       {REVIEW_TYPES[r.type as keyof typeof REVIEW_TYPES] ?? r.type}
                     </td>
                     <td>
-                      <Tag pen={STATUS_PEN[r.outcome] ?? "muted"}>{r.outcome}</Tag>
+                      <Tag pen={STATUS_PEN[r.outcome] ?? "muted"}>{REVIEW_OUTCOMES[r.outcome as keyof typeof REVIEW_OUTCOMES] ?? r.outcome}</Tag>
                     </td>
                     <td className="font-sans">{r.reviewer.name}</td>
                     <td>{fmtDate(r.completedAt ?? r.createdAt)}</td>

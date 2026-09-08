@@ -5,6 +5,8 @@ import { statusOf, totals } from "@/lib/invoice";
 import { INVOICE_KINDS } from "@/lib/domain";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
+export const metadata = { title: "Client billing" };
+
 /**
  * Every invoice this client has, across every file they hold. The register
  * lists money by cycle; a finance conversation is had by client, and reconciling
@@ -65,14 +67,14 @@ export default async function ClientBilling({ params }: PageProps<"/clients/[id]
             <table className="data">
               <thead>
                 <tr>
-                  <th>Number</th>
-                  <th>File</th>
-                  <th>Title</th>
-                  <th>Issued</th>
-                  <th>Due</th>
-                  <th>Status</th>
-                  <th className="text-right">Total</th>
-                  <th className="text-right">Outstanding</th>
+                  <th scope="col">Number</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Title</th>
+                  <th scope="col">Issued</th>
+                  <th scope="col">Due</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className="text-right">Total</th>
+                  <th scope="col" className="text-right">Outstanding</th>
                 </tr>
               </thead>
               <tbody>

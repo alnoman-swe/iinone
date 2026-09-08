@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES } from "@/lib/domain";
 import { Empty, fmtDate, FINDING_PEN, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
+export const metadata = { title: "Findings" };
+
 export default async function FindingsPage() {
   const findings = await prisma.finding.findMany({
     where: { status: { not: "CLOSED" } },
@@ -56,14 +58,14 @@ export default async function FindingsPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>Ref</th>
-                  <th>Client</th>
-                  <th>Audit</th>
-                  <th>Type</th>
-                  <th>Clause</th>
-                  <th>Finding</th>
-                  <th>Due</th>
-                  <th>Status</th>
+                  <th scope="col">Ref</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Audit</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Clause</th>
+                  <th scope="col">Finding</th>
+                  <th scope="col">Due</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>

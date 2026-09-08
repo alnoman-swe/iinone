@@ -9,6 +9,9 @@ import { ApproveApr } from "@/components/ApproveApr";
 import { PrintButton } from "@/components/PrintButton";
 import { Callout, fmtDate, Tag } from "@/components/ui";
 import { currentTables, feeBookOf, getBody } from "@/lib/settings-server";
+import { APR_STATUSES } from "@/lib/domain";
+
+export const metadata = { title: "Audit programme" };
 
 /** Which sites, at what size, an APR was computed from — for the staleness check. */
 const siteKey = (sites: Site[]) =>
@@ -130,11 +133,11 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
           <table className="data">
             <thead>
               <tr>
-                <th>Version</th>
-                <th>Status</th>
-                <th className="text-right">Mandays</th>
-                <th>Approved by</th>
-                <th>Date</th>
+                <th scope="col">Version</th>
+                <th scope="col">Status</th>
+                <th scope="col" className="text-right">Mandays</th>
+                <th scope="col">Approved by</th>
+                <th scope="col">Date</th>
               </tr>
             </thead>
             <tbody>
@@ -142,7 +145,7 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
                 <tr key={a.id}>
                   <td>v{a.version}</td>
                   <td>
-                    <Tag pen={a.status === "APPROVED" ? "green" : "muted"}>{a.status}</Tag>
+                    <Tag pen={a.status === "APPROVED" ? "green" : "muted"}>{APR_STATUSES[a.status as keyof typeof APR_STATUSES] ?? a.status}</Tag>
                   </td>
                   <td className="text-right">{JSON.parse(a.derivation).initial.toFixed(1)}</td>
                   <td className="font-sans">{a.approvedBy?.name ?? "—"}</td>

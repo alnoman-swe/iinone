@@ -7,6 +7,8 @@ import { Letterhead } from "@/components/Letterhead";
 import { PrintButton } from "@/components/PrintButton";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
 
+export const metadata = { title: "Certificate" };
+
 export default async function CertificatePage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
   const issuer = await getIssuer();
@@ -140,9 +142,9 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
           <table className="data mt-8">
             <thead>
               <tr>
-                <th>Site</th>
-                <th>Address</th>
-                <th className="text-right">Employees</th>
+                <th scope="col">Site</th>
+                <th scope="col">Address</th>
+                <th scope="col" className="text-right">Employees</th>
               </tr>
             </thead>
             <tbody>
@@ -175,10 +177,10 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
         <table className="data">
           <thead>
             <tr>
-              <th>Activity</th>
-              <th>Due</th>
-              <th className="text-right">Days remaining</th>
-              <th>Basis</th>
+              <th scope="col">Activity</th>
+              <th scope="col">Due</th>
+              <th scope="col" className="text-right">Days remaining</th>
+              <th scope="col">Basis</th>
             </tr>
           </thead>
           <tbody>

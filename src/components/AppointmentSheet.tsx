@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { CalendarPlus, Pencil, X } from "lucide-react";
 
 import { createAppointment, updateAppointment } from "@/app/booking-actions";
@@ -61,6 +61,8 @@ export function AppointmentSheet({
   trigger?: "btn" | "btn btn-quiet" | "btn btn-quiet btn-sm";
 }) {
   const [open, setOpen] = useState(false);
+  // Several sheets can sit on one page (one per diary row), so ids are prefixed.
+  const uid = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const editing = Boolean(appointment);
 
@@ -97,12 +99,12 @@ export function AppointmentSheet({
         {editing ? "Edit" : "Book an appointment"}
       </button>
 
-      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet">
+      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet" aria-labelledby={`${uid}-title-h`}>
         <form action={action} className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
               <p className="eyebrow">Diary</p>
-              <h2 className="mt-0.5 text-xl font-semibold tracking-tight">
+              <h2 id={`${uid}-title-h`} className="mt-0.5 text-xl font-semibold tracking-tight">
                 {editing ? "Amend this appointment" : "New appointment"}
               </h2>
               <p className="mt-0.5 text-xs text-muted">
@@ -125,11 +127,11 @@ export function AppointmentSheet({
 
             <div className="grid grid-cols-[1fr_9rem] gap-3">
               <div>
-                <label className="label" htmlFor="title">
+                <label className="label" htmlFor={`${uid}-title`}>
                   What is it
                 </label>
                 <input
-                  id="title"
+                  id={`${uid}-title`}
                   name="title"
                   className="input"
                   defaultValue={appointment?.title}
@@ -137,10 +139,10 @@ export function AppointmentSheet({
                 />
               </div>
               <div>
-                <label className="label" htmlFor="kind">
+                <label className="label" htmlFor={`${uid}-kind`}>
                   Kind
                 </label>
-                <select id="kind" name="kind" className="input" defaultValue={appointment?.kind ?? "MEETING"}>
+                <select id={`${uid}-kind`} name="kind" className="input" defaultValue={appointment?.kind ?? "MEETING"}>
                   {Object.entries(APPOINTMENT_KINDS).map(([id, label]) => (
                     <option key={id} value={id}>
                       {label}
@@ -152,23 +154,23 @@ export function AppointmentSheet({
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="label" htmlFor="date">
+                <label className="label" htmlFor={`${uid}-date`}>
                   Date
                 </label>
-                <input id="date" name="date" type="date" className="input" defaultValue={when.date} required />
+                <input id={`${uid}-date`} name="date" type="date" className="input" defaultValue={when.date} required />
               </div>
               <div>
-                <label className="label" htmlFor="time">
+                <label className="label" htmlFor={`${uid}-time`}>
                   Start ({zone.split("/").pop()?.replace(/_/g, " ")})
                 </label>
-                <input id="time" name="time" type="time" className="input" defaultValue={when.time} required />
+                <input id={`${uid}-time`} name="time" type="time" className="input" defaultValue={when.time} required />
               </div>
               <div>
-                <label className="label" htmlFor="durationMins">
+                <label className="label" htmlFor={`${uid}-durationMins`}>
                   Minutes
                 </label>
                 <input
-                  id="durationMins"
+                  id={`${uid}-durationMins`}
                   name="durationMins"
                   type="number"
                   min={5}
@@ -182,11 +184,11 @@ export function AppointmentSheet({
             {!editing && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label" htmlFor="organizationId">
+                  <label className="label" htmlFor={`${uid}-organizationId`}>
                     Client
                   </label>
                   <select
-                    id="organizationId"
+                    id={`${uid}-organizationId`}
                     name="organizationId"
                     className="input"
                     value={orgId}
@@ -201,15 +203,16 @@ export function AppointmentSheet({
                   </select>
                 </div>
                 <div>
-                  <label className="label" htmlFor="cycleId">
+                  <label className="label" htmlFor={`${uid}-cycleId`}>
                     Against certification
                   </label>
                   <select
-                    id="cycleId"
+                    id={`${uid}-cycleId`}
                     name="cycleId"
                     className="input"
                     defaultValue={defaultCycleId ?? ""}
                     disabled={!orgId}
+                    aria-describedby={`${uid}-cycle-help`}
                   >
                     <option value="">None</option>
                     {cycles
@@ -220,16 +223,19 @@ export function AppointmentSheet({
                         </option>
                       ))}
                   </select>
+                  <p id={`${uid}-cycle-help`} className="help mt-1">
+                    {orgId ? "Optional. Ties the meeting to one file." : "Choose a client first to attach a certification."}
+                  </p>
                 </div>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label" htmlFor="ownerId">
+                <label className="label" htmlFor={`${uid}-ownerId`}>
                   Who is taking it
                 </label>
-                <select id="ownerId" name="ownerId" className="input" defaultValue={appointment?.ownerId ?? ""}>
+                <select id={`${uid}-ownerId`} name="ownerId" className="input" defaultValue={appointment?.ownerId ?? ""}>
                   <option value="">Unassigned</option>
                   {owners.map((u) => (
                     <option key={u.id} value={u.id}>
@@ -239,11 +245,11 @@ export function AppointmentSheet({
                 </select>
               </div>
               <div>
-                <label className="label" htmlFor="location">
+                <label className="label" htmlFor={`${uid}-location`}>
                   Where
                 </label>
                 <input
-                  id="location"
+                  id={`${uid}-location`}
                   name="location"
                   className="input"
                   defaultValue={appointment?.location}
@@ -256,22 +262,22 @@ export function AppointmentSheet({
               <legend className="eyebrow px-1">Who we are meeting</legend>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label" htmlFor="contactName">
+                  <label className="label" htmlFor={`${uid}-contactName`}>
                     Name
                   </label>
                   <input
-                    id="contactName"
+                    id={`${uid}-contactName`}
                     name="contactName"
                     className="input input-dense"
                     defaultValue={appointment?.contactName}
                   />
                 </div>
                 <div>
-                  <label className="label" htmlFor="contactPhone">
+                  <label className="label" htmlFor={`${uid}-contactPhone`}>
                     Phone
                   </label>
                   <input
-                    id="contactPhone"
+                    id={`${uid}-contactPhone`}
                     name="contactPhone"
                     className="input input-dense"
                     defaultValue={appointment?.contactPhone}
@@ -279,11 +285,11 @@ export function AppointmentSheet({
                 </div>
               </div>
               <div className="mt-3">
-                <label className="label" htmlFor="contactEmail">
+                <label className="label" htmlFor={`${uid}-contactEmail`}>
                   Email
                 </label>
                 <input
-                  id="contactEmail"
+                  id={`${uid}-contactEmail`}
                   name="contactEmail"
                   type="email"
                   className="input input-dense"
@@ -293,10 +299,10 @@ export function AppointmentSheet({
             </fieldset>
 
             <div>
-              <label className="label" htmlFor="notes">
+              <label className="label" htmlFor={`${uid}-notes`}>
                 Notes
               </label>
-              <textarea id="notes" name="notes" className="input" defaultValue={appointment?.notes} />
+              <textarea id={`${uid}-notes`} name="notes" className="input" defaultValue={appointment?.notes} />
             </div>
 
             {!editing && (

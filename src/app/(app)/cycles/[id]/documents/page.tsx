@@ -7,6 +7,8 @@ import { AUDIT_STATUSES, AUDIT_TYPES } from "@/lib/domain";
 import { startForm } from "@/app/actions";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
 
+export const metadata = { title: "Documents" };
+
 type Template = { key: string; name: string; version: string; intro: string; schema: string };
 type Record_ = {
   templateKey: string;

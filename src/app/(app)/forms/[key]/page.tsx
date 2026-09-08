@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import type { FormSchema } from "@/lib/forms";
 import { TemplateBuilder } from "@/components/TemplateBuilder";
 
+export const metadata = { title: "Template builder" };
+
 export default async function BuilderPage({ params }: PageProps<"/forms/[key]">) {
   const { key } = await params;
   const [template, inUse] = await Promise.all([

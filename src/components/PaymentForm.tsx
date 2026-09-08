@@ -40,11 +40,13 @@ export function PaymentForm({
         <table className="data w-full">
           <thead>
             <tr>
-              <th>Received</th>
-              <th>Method</th>
-              <th>Reference</th>
-              <th className="text-right">Amount</th>
-              {editable && <th className="w-10" />}
+              <th scope="col">Received</th>
+              <th scope="col">Method</th>
+              <th scope="col">Reference</th>
+              <th scope="col" className="text-right">Amount</th>
+              {editable && <th scope="col" className="w-10">
+                <span className="sr-only">Actions</span>
+              </th>}
             </tr>
           </thead>
           <tbody>
@@ -60,7 +62,10 @@ export function PaymentForm({
                       aria-label="Remove payment"
                       className="btn btn-quiet btn-sm"
                       disabled={pending}
-                      onClick={() => start(async () => void (await deletePayment(p.id)))}
+                      onClick={() =>
+                        window.confirm(`Remove the ${fmtMoneyExact(p.amount, currency)} payment received ${fmtDate(p.receivedAt)}?`) &&
+                        start(async () => void (await deletePayment(p.id)))
+                      }
                     >
                       <X size={14} aria-hidden />
                     </button>

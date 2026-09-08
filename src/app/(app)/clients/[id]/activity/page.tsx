@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { STATES, type State } from "@/lib/domain";
 import { Empty, fmtDateTime, Tag } from "@/components/ui";
 
+export const metadata = { title: "Client activity" };
+
 /**
  * What has happened to this client, in order.
  *

@@ -62,7 +62,9 @@
   --color-charcoal-100: #eaedf1;
   --color-charcoal-200: #dde1e7;
   --color-charcoal-300: #c3c9d3;
-  --color-charcoal-500: #7d8697;
+  /* The quietest text tone. 5.0:1 on white, 4.5:1 on every surface tint —
+     the old #7d8697 measured 3.67:1 and carried real content (dates, notes). */
+  --color-charcoal-500: #667080;
   --color-charcoal-600: #5f6878;
   --color-charcoal-700: #3d4454;
   --color-charcoal-900: #131822;
@@ -125,7 +127,7 @@
   --color-inverse-surface: #131822;
   --color-inverse-on-surface: #f6f7f9;
 
-  --color-outline: #7d8697;
+  --color-outline: #667080;
   --color-outline-variant: #dde1e7;
 
   /* ==========================================================================
@@ -266,6 +268,28 @@ table.data th {
 ::selection {
   background: var(--color-mint-200);
   color: var(--color-forest-900);
+}
+
+/*
+  Skip link. Off-screen until a keyboard user reaches it — the first tab stop
+  on every page with a spine, so content is one keystroke away, not twelve.
+*/
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 120ms var(--ease-standard);
+}
+.skip-link:focus-visible {
+  transform: none;
 }
 
 /*
@@ -543,6 +567,16 @@ html {
     padding: 0.25rem 0.75rem;
     font-size: 0.8125rem;
     border-radius: var(--radius-md);
+  }
+
+  /* A finger is not a pointer: everything tappable clears 44px on touch. */
+  @media (pointer: coarse) {
+    .btn-sm,
+    .spine-link,
+    .doc-tab,
+    .input-dense {
+      min-height: 2.75rem;
+    }
   }
 
   /* Floating action button — the same slab, squared off and lifted. */
@@ -1481,7 +1515,7 @@ html {
   /* Group label in the spine. */
   .spine-group {
     padding: 0 0.75rem;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1513,7 +1547,8 @@ html {
     color: var(--color-on-surface);
     border-bottom-color: var(--color-charcoal-300);
   }
-  .doc-tab[aria-current="page"] {
+  .doc-tab[aria-current],
+  .doc-tab[aria-pressed="true"] {
     color: var(--color-primary);
     font-weight: 600;
     border-bottom-color: var(--color-primary);
@@ -2621,7 +2656,7 @@ html {
     padding-inline: 0.25rem;
     border-radius: 999px;
     background: var(--color-mint-300);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1.0625rem;
     color: var(--color-spine);

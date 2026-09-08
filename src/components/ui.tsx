@@ -142,10 +142,11 @@ export function StatRow({ children }: { children: ReactNode }) {
 }
 
 const CALLOUT = {
-  info: { wrap: "border-iris-400/40 bg-iris-100 text-iris-900", Icon: Info },
-  success: { wrap: "border-forest-300 bg-forest-100 text-forest-900", Icon: CircleCheck },
-  warn: { wrap: "border-warning/30 bg-warning-container text-on-warning-container", Icon: CircleAlert },
-  danger: { wrap: "border-error/30 bg-error-container text-on-error-container", Icon: TriangleAlert },
+  info: { wrap: "border-iris-400/40 bg-iris-100 text-iris-900", Icon: Info, role: undefined },
+  success: { wrap: "border-forest-300 bg-forest-100 text-forest-900", Icon: CircleCheck, role: "status" },
+  warn: { wrap: "border-warning/30 bg-warning-container text-on-warning-container", Icon: CircleAlert, role: undefined },
+  // A refusal that appears after an action has to be announced, not just shown.
+  danger: { wrap: "border-error/30 bg-error-container text-on-error-container", Icon: TriangleAlert, role: "alert" },
 } as const;
 
 /**
@@ -161,9 +162,9 @@ export function Callout({
   title?: string;
   children: ReactNode;
 }) {
-  const { wrap, Icon } = CALLOUT[tone];
+  const { wrap, Icon, role } = CALLOUT[tone];
   return (
-    <div className={`flex gap-3 rounded-xl border px-4 py-3.5 ${wrap}`}>
+    <div role={role} className={`flex gap-3 rounded-xl border px-4 py-3.5 ${wrap}`}>
       <Icon size={18} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1 text-sm leading-relaxed">
         {title && <p className="font-semibold">{title}</p>}

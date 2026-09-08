@@ -10,6 +10,8 @@ import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { fmtDate, Tag } from "@/components/ui";
 
+export const metadata = { title: "Application" };
+
 export default async function PortalApplicationPage({
   params,
 }: PageProps<"/portal/[cycleId]/application">) {

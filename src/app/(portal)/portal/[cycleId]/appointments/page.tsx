@@ -11,6 +11,8 @@ import { BookingFlow } from "@/components/BookingFlow";
 import { LocalTime } from "@/components/LocalTime";
 import { Callout, Empty, STATUS_PEN, Tag } from "@/components/ui";
 
+export const metadata = { title: "Appointments" };
+
 /**
  * The client's own diary.
  *

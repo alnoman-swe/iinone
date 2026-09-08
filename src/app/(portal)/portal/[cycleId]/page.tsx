@@ -10,6 +10,8 @@ import { fmtDate, Stat, StatRow } from "@/components/ui";
 import { Journey } from "@/components/Journey";
 import { ProposalDecision } from "@/components/PortalForms";
 
+export const metadata = { title: "Overview" };
+
 /** Where am I, what happens next, and what is waiting on me. Nothing else. */
 export default async function PortalOverview({ params }: PageProps<"/portal/[cycleId]">) {
   const { cycleId } = await params;

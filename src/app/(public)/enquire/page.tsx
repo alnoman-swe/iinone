@@ -5,6 +5,8 @@ import { submitEnquiry } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@/lib/domain";
 import { Callout } from "@/components/ui";
 
+export const metadata = { title: "Enquiry" };
+
 /**
  * The new-lead URL.
  *

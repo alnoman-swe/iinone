@@ -105,7 +105,7 @@ export default async function PortalCycleLayout({
             current={actor.id}
             className={SPINE_SELECT}
           />
-          <p className="px-1 text-[0.625rem] leading-relaxed text-spine-muted/80">
+          <p className="px-1 text-[0.6875rem] leading-relaxed text-spine-muted/80">
             IINONE is accredited to ISO/IEC 17021-1. Prototype — no authentication.
           </p>
         </div>
@@ -134,7 +134,7 @@ export default async function PortalCycleLayout({
         </div>
       </header>
 
-      <main className="min-h-dvh px-6 py-8 lg:pl-66 lg:pr-10 xl:pl-70">
+      <main id="main" tabIndex={-1} className="min-h-dvh px-6 py-8 outline-none lg:pl-66 lg:pr-10 xl:pl-70">
         <div className="mx-auto max-w-5xl">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-outline-variant pb-5">
             <div>

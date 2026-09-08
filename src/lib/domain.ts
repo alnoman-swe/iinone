@@ -55,6 +55,19 @@ export const AUDIT_TYPES = {
   SPECIAL: "Special / short notice",
 } as const;
 
+/** An audit visit's status. Shown to clients, so never the raw enum. */
+export const AUDIT_STATUSES = {
+  PLANNED: "Planned",
+  COMPLETE: "Complete",
+} as const;
+
+export const CERTIFICATE_STATUSES = {
+  ACTIVE: "Active",
+  SUSPENDED: "Suspended",
+  WITHDRAWN: "Withdrawn",
+  EXPIRED: "Expired",
+} as const;
+
 export const TEAM_ROLES = {
   TEAM_LEADER: "Team leader",
   AUDITOR: "Auditor",

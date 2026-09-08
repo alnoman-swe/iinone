@@ -5,6 +5,8 @@ import { Letterhead } from "@/components/Letterhead";
 import { PayButton } from "@/components/PayButton";
 import { Callout, fmtDate, fmtMoneyExact } from "@/components/ui";
 
+export const metadata = { title: "Pay invoice" };
+
 /**
  * The one route in this application reachable without the staff cookie.
  *

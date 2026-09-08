@@ -5,6 +5,8 @@ import { requireClientCycle } from "@/lib/portal-server";
 import { daysOverdue, isLive, statusOf, totals } from "@/lib/invoice";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
 
+export const metadata = { title: "Invoices" };
+
 const STATUS_LABEL: Record<string, string> = {
   ISSUED: "Due",
   OVERDUE: "Overdue",

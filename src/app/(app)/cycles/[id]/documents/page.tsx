@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { completeness, type FormSchema } from "@/lib/forms";
 import { isPerVisit } from "@/lib/bridge";
-import { AUDIT_TYPES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES } from "@/lib/domain";
 import { startForm } from "@/app/actions";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
 
@@ -159,7 +159,9 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
                 <span className="text-sm font-medium">
                   {AUDIT_TYPES[event.type as keyof typeof AUDIT_TYPES] ?? event.type}
                 </span>
-                <Tag pen={STATUS_PEN[event.status] ?? "muted"}>{event.status}</Tag>
+                <Tag pen={STATUS_PEN[event.status] ?? "muted"}>
+                  {AUDIT_STATUSES[event.status as keyof typeof AUDIT_STATUSES] ?? event.status}
+                </Tag>
                 <span className="stamp">
                   {fmtDate(event.actualStart ?? event.plannedStart)} · {event.mandays} mandays
                 </span>

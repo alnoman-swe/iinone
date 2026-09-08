@@ -3,6 +3,8 @@ import { CheckCircle2 } from "lucide-react";
 
 import { prisma } from "@/lib/db";
 
+export const metadata = { title: "Thank you" };
+
 /** Where an enquiry lands. Offers the booking link, because the next step after
  *  "we have your details" is a conversation, not another form. */
 export default async function EnquiryThanks() {

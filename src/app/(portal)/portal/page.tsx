@@ -8,6 +8,8 @@ import { clientTodos } from "@/lib/portal";
 import { SCHEME_NAMES, STATES } from "@/lib/domain";
 import { Empty, fmtDate, Tag } from "@/components/ui";
 
+export const metadata = { title: "Your certifications" };
+
 /**
  * The chooser. Most clients hold one certification and never see this page —
  * they are sent straight to it. It earns its place only for a group holding
@@ -32,7 +34,7 @@ export default async function PortalHome() {
   if (cycles.length === 1) redirect(`/portal/${cycles[0].id}`);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-14">
+    <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-14 outline-none">
       <header className="mb-8">
         <span className="flex h-9 w-9 items-center justify-center rounded-md bg-spine font-display text-xs font-bold tracking-tight text-white">
           IIN
@@ -89,6 +91,6 @@ export default async function PortalHome() {
           })}
         </ul>
       )}
-    </div>
+    </main>
   );
 }

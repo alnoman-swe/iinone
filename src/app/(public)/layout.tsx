@@ -16,6 +16,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <header className="border-b border-outline-variant bg-surface-container">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5 outline-offset-4">
@@ -32,7 +35,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 outline-none">
+        {children}
+      </main>
 
       <footer className="border-t border-outline-variant px-6 py-6">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">

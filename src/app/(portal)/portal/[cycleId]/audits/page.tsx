@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 
 import { requireClientCycle } from "@/lib/portal-server";
-import { AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
 import { Empty, fmtDate, Tag } from "@/components/ui";
+
+export const metadata = { title: "Audits" };
 
 export default async function PortalAudits({ params }: PageProps<"/portal/[cycleId]/audits"> ) {
   const { cycleId } = await params;
@@ -33,7 +35,9 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
                 <h3 className="text-sm font-semibold">
                   {AUDIT_TYPES[a.type as keyof typeof AUDIT_TYPES] ?? a.type}
                 </h3>
-                <Tag pen={a.status === "COMPLETE" ? "green" : "blue"}>{a.status}</Tag>
+                <Tag pen={a.status === "COMPLETE" ? "green" : "blue"}>
+                  {AUDIT_STATUSES[a.status as keyof typeof AUDIT_STATUSES] ?? a.status}
+                </Tag>
                 <span className="ml-auto flex items-center gap-1.5 text-xs text-muted">
                   <CalendarClock size={13} aria-hidden />
                   {a.plannedStart ? fmtDate(a.plannedStart) : "Dates to be agreed"}

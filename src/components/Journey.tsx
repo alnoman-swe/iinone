@@ -109,7 +109,7 @@ export function Journey({ state, reached: dates = {} }: { state: string; reached
                 >
                   <span>{STATES[stage]}</span>
                   {current && (
-                    <span className="align-middle text-[0.625rem] font-bold uppercase tracking-[0.12em] text-pen-green">
+                    <span className="align-middle text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-pen-green">
                       You are here
                     </span>
                   )}
@@ -170,7 +170,7 @@ export function Stepper({ state, reached: dates = {} }: { state: string; reached
               >
                 {STATES[stage]}
               </div>
-              <div className="num text-[0.625rem] text-faint">
+              <div className="num text-[0.6875rem] text-faint">
                 {when && (done || current) ? fmtDate(when) : " "}
               </div>
             </li>

@@ -12,5 +12,12 @@ export default async function PortalLayout({ children }: { children: React.React
   const actor = await currentActor();
   if (!isClient(actor.roles)) redirect("/register");
 
-  return <div className="min-h-dvh bg-surface text-on-surface">{children}</div>;
+  return (
+    <div className="min-h-dvh bg-surface text-on-surface">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      {children}
+    </div>
+  );
 }

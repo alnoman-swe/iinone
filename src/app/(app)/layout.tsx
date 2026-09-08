@@ -28,6 +28,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh bg-surface text-on-surface">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <CommandPalette />
 
       {/* The spine: fixed dark rail, the registrar's furniture. */}
@@ -67,7 +70,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </div>
           <ActorSwitcher actors={actorList} current={actor.id} className={SPINE_SELECT} />
-          <p className="px-1 text-[0.625rem] leading-relaxed text-spine-muted/80">
+          <p className="px-1 text-[0.6875rem] leading-relaxed text-spine-muted/80">
             Prototype — no authentication. Durations require verification against
             controlled copies of the IAF mandatory documents.
           </p>
@@ -95,7 +98,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </header>
 
-      <main className="min-h-dvh px-6 py-8 lg:pl-66 lg:pr-10 xl:pl-70">
+      <main id="main" tabIndex={-1} className="min-h-dvh px-6 py-8 outline-none lg:pl-66 lg:pr-10 xl:pl-70">
         <div className="mx-auto max-w-7xl">{children}</div>
       </main>
     </div>

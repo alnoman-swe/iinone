@@ -62,7 +62,7 @@ export function PortalNav({
             <Icon size={horizontal ? 15 : 16} strokeWidth={2} aria-hidden />
             {label}
             {count ? (
-              <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.625rem] font-bold text-spine">
+              <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.6875rem] font-bold text-spine">
                 {count}
               </span>
             ) : null}

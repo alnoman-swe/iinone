@@ -5,6 +5,8 @@ import { AUDIT_TYPES } from "@/lib/domain";
 import { Callout, Empty } from "@/components/ui";
 import { FindingResponse } from "@/components/PortalForms";
 
+export const metadata = { title: "Findings" };
+
 export default async function PortalFindings({ params }: PageProps<"/portal/[cycleId]/findings"> ) {
   const { cycleId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);

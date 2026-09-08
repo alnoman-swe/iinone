@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { completeness, type FormSchema } from "@/lib/forms";
 import { currentActor } from "@/lib/session";
-import { AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@/lib/domain";
 import { impartialityBlock } from "@/lib/workflow";
 import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";
@@ -79,7 +79,9 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               <span className="text-base font-medium">
                 {AUDIT_TYPES[event.type as keyof typeof AUDIT_TYPES] ?? event.type}
               </span>
-              <Tag pen={STATUS_PEN[event.status] ?? "muted"}>{event.status}</Tag>
+              <Tag pen={STATUS_PEN[event.status] ?? "muted"}>
+                {AUDIT_STATUSES[event.status as keyof typeof AUDIT_STATUSES] ?? event.status}
+              </Tag>
             </h2>
             <span className="stamp">
               {event.mandays} mandays · {fmtDate(event.actualStart ?? event.plannedStart)}

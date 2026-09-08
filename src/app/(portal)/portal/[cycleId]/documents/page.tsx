@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import { Award, FileText } from "lucide-react";
 
 import { requireClientCycle } from "@/lib/portal-server";
+import { CERTIFICATE_STATUSES } from "@/lib/domain";
 import { Empty, fmtDate, Tag } from "@/components/ui";
+
+export const metadata = { title: "Documents" };
 
 export default async function PortalDocuments({ params }: PageProps<"/portal/[cycleId]/documents"> ) {
   const { cycleId } = await params;
@@ -17,7 +20,9 @@ export default async function PortalDocuments({ params }: PageProps<"/portal/[cy
         <section className="panel overflow-hidden">
           <div className="panel-head">
             <h2 className="panel-title">Certificate</h2>
-            <Tag pen={cert.status === "ACTIVE" ? "green" : "red"}>{cert.status}</Tag>
+            <Tag pen={cert.status === "ACTIVE" ? "green" : "red"}>
+              {CERTIFICATE_STATUSES[cert.status as keyof typeof CERTIFICATE_STATUSES] ?? cert.status}
+            </Tag>
           </div>
           <div className="panel-body flex flex-wrap items-start gap-6">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brass-100 text-brass-700">

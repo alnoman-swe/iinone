@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { CERTIFICATE_STATUSES, SCHEME_NAMES } from "@/lib/domain";
 import { programme } from "@/lib/schedule";
 import { getIssuer } from "@/lib/settings-server";
 import { Letterhead } from "@/components/Letterhead";
@@ -48,7 +48,9 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Tag pen={STATUS_PEN[cert.status] ?? "muted"}>{cert.status}</Tag>
+          <Tag pen={STATUS_PEN[cert.status] ?? "muted"}>
+            {CERTIFICATE_STATUSES[cert.status as keyof typeof CERTIFICATE_STATUSES] ?? cert.status}
+          </Tag>
           <span className="stamp">
             {cert.number} · issue {cert.version}
           </span>

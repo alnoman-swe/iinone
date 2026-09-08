@@ -9,6 +9,8 @@ import { bodyZone } from "@/lib/timezone-server";
 import { dateTimeIn, safeZone } from "@/lib/timezone";
 import { Callout } from "@/components/ui";
 
+export const metadata = { title: "Your appointment" };
+
 /**
  * A booker's own handle on one meeting.
  *

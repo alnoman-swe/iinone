@@ -26,7 +26,12 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IINONE — one record, the whole certification cycle",
+  // Every screen names itself, so tabs, history and screen readers can tell
+  // Findings from Invoices. The default is the front door's own line.
+  title: {
+    default: "IINONE — one record, the whole certification cycle",
+    template: "%s · IINONE",
+  },
   description:
     "Certification lifecycle management for ISO 17021 certification bodies. Enter the client once; the application, audit programme, proposal, audit reports and certificate all derive from it.",
 };

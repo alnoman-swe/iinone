@@ -4,6 +4,8 @@ import { requireClientCycle } from "@/lib/portal-server";
 import { sitesLocked } from "@/lib/portal";
 import { ContactForm, SiteEditor } from "@/components/PortalForms";
 
+export const metadata = { title: "Your organisation" };
+
 export default async function PortalOrganisation({
   params,
 }: PageProps<"/portal/[cycleId]/organisation">) {

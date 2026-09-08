@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { listActors } from "@/lib/session";
+import { getIssuer } from "@/lib/settings-server";
 import { SCHEME_NAMES, STATES } from "@/lib/domain";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import { totals, statusOf } from "@/lib/invoice";
@@ -29,7 +30,7 @@ export default async function PortalCycleLayout({
   if (!loaded) notFound();
   const { actor, cycle } = loaded;
 
-  const [siblings, actors, invoices] = await Promise.all([
+  const [siblings, actors, invoices, issuer] = await Promise.all([
     prisma.certificationCycle.findMany({
       where: { organizationId: cycle.organizationId },
       orderBy: { createdAt: "desc" },
@@ -40,6 +41,7 @@ export default async function PortalCycleLayout({
       where: { cycleId, kind: "INVOICE" },
       include: { lines: true, payments: true },
     }),
+    getIssuer(),
   ]);
 
   // What is actually waiting on the client, shown against the nav item that
@@ -149,6 +151,22 @@ export default async function PortalCycleLayout({
             </div>
           </div>
           {children}
+
+          {/* Every portal screen ends with a way to reach a person. The portal
+              tells a client to "contact us" in several places; this is where. */}
+          <footer className="mt-12 border-t border-outline-variant pt-5 text-sm text-muted">
+            <p>
+              Questions about your certification?{" "}
+              {issuer.contact ? (
+                <>
+                  Contact <span className="font-medium text-ink">{issuer.name}</span> at{" "}
+                  <span className="whitespace-pre-line font-medium text-ink">{issuer.contact}</span>.
+                </>
+              ) : (
+                <>Reply to any email from {issuer.name} and we will pick it up.</>
+              )}
+            </p>
+          </footer>
         </div>
       </main>
     </>

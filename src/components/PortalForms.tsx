@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useState, useTransition, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 
 import {
   clientDecideProposal,
@@ -183,14 +183,21 @@ export function ProposalDecision({
           <button
             className="btn btn-sm"
             disabled={pending}
-            onClick={() => run(() => clientDecideProposal(proposal.id, "ACCEPTED"))}
+            onClick={() =>
+              window.confirm(
+                `Accept proposal v${proposal.version} for ${fmtMoney(proposal.total, proposal.currency)}? This records your agreement and raises the fees.`,
+              ) && run(() => clientDecideProposal(proposal.id, "ACCEPTED"))
+            }
           >
             Accept
           </button>
           <button
             className="btn btn-quiet btn-sm"
             disabled={pending}
-            onClick={() => run(() => clientDecideProposal(proposal.id, "DECLINED"))}
+            onClick={() =>
+              window.confirm(`Decline proposal v${proposal.version}? We will be in touch to discuss it.`) &&
+              run(() => clientDecideProposal(proposal.id, "DECLINED"))
+            }
           >
             Decline
           </button>
@@ -240,60 +247,28 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
       <ul className="divide-y divide-outline-variant">
         {sites.map((site) => (
           <li key={site.id} className="py-4 first:pt-0">
-            <form onSubmit={save(site.id)} className="grid gap-3 sm:grid-cols-[1fr_7rem]">
-              <div className="space-y-2">
-                <input
-                  name="name"
-                  defaultValue={site.name}
-                  disabled={!!locked}
-                  aria-label="Site name"
-                  className="input font-semibold"
-                />
-                <input
-                  name="address"
-                  defaultValue={site.address}
-                  disabled={!!locked}
-                  placeholder="Address"
-                  aria-label="Site address"
-                  className="input input-dense"
-                />
-                <input
-                  name="processes"
-                  defaultValue={site.processes}
-                  disabled={!!locked}
-                  placeholder="Processes carried out here"
-                  aria-label="Processes"
-                  className="input input-dense"
-                />
-              </div>
-              <div className="space-y-2">
-                <input
-                  name="employees"
-                  type="number"
-                  min={0}
-                  defaultValue={site.employees}
-                  disabled={!!locked}
-                  aria-label="Employees"
-                  className="input input-dense"
-                />
-                {!locked && (
-                  <>
-                    <button type="submit" className="btn btn-quiet btn-sm w-full" disabled={pending}>
-                      Save
+            <form onSubmit={save(site.id)} className="space-y-3">
+              <SiteFields site={site} disabled={!!locked} />
+              {!locked && (
+                <div className="flex items-center gap-3">
+                  <button type="submit" className="btn btn-quiet btn-sm" disabled={pending}>
+                    Save {site.isHeadOffice ? "head office" : "site"}
+                  </button>
+                  {!site.isHeadOffice && (
+                    <button
+                      type="button"
+                      className="btn-text btn-sm"
+                      disabled={pending}
+                      onClick={() =>
+                        window.confirm(`Remove ${site.name || "this site"} from your organisation?`) &&
+                        run(() => clientRemoveSite(site.id))
+                      }
+                    >
+                      Remove
                     </button>
-                    {!site.isHeadOffice && (
-                      <button
-                        type="button"
-                        className="btn-text text-xs"
-                        disabled={pending}
-                        onClick={() => run(() => clientRemoveSite(site.id))}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </form>
           </li>
         ))}
@@ -301,17 +276,8 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
 
       {!locked &&
         (adding ? (
-          <form onSubmit={save(null)} className="space-y-2 rounded-lg bg-surface-container-low p-4">
-            <input name="name" placeholder="Site name" aria-label="New site name" className="input" required />
-            <input name="address" placeholder="Address" aria-label="New site address" className="input input-dense" />
-            <input
-              name="employees"
-              type="number"
-              min={0}
-              defaultValue={0}
-              aria-label="Employees at new site"
-              className="input input-dense"
-            />
+          <form onSubmit={save(null)} className="space-y-3 rounded-lg bg-surface-container-low p-4">
+            <SiteFields site={null} disabled={false} />
             <div className="flex gap-2">
               <button type="submit" className="btn btn-sm" disabled={pending}>
                 Add site
@@ -328,6 +294,50 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
         ))}
 
       <Error>{error}</Error>
+    </div>
+  );
+}
+
+/**
+ * One site's fields, labelled. `site` null is the blank "add" form. Labels are
+ * visible, not placeholders: a filled-in placeholder-only field is unlabelled.
+ */
+function SiteFields({ site, disabled }: { site: PortalSite | null; disabled: boolean }) {
+  const id = site?.id ?? "new";
+  const field = (name: string, label: string, extra: InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div>
+      <label className="label" htmlFor={`${id}-${name}`}>
+        {label}
+      </label>
+      <input
+        id={`${id}-${name}`}
+        name={name}
+        disabled={disabled}
+        className="input input-dense"
+        {...extra}
+      />
+    </div>
+  );
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+      {field("name", site?.isHeadOffice ? "Head office" : "Site name", {
+        defaultValue: site?.name ?? "",
+        required: true,
+        className: "input input-dense font-semibold",
+      })}
+      {field("employees", "Employees", {
+        type: "number",
+        min: 0,
+        inputMode: "numeric",
+        defaultValue: site?.employees ?? 0,
+      })}
+      <div className="sm:col-span-2">
+        {field("address", "Address", { defaultValue: site?.address ?? "", autoComplete: "street-address" })}
+      </div>
+      <div className="sm:col-span-2">
+        {field("processes", "Processes carried out here", { defaultValue: site?.processes ?? "" })}
+      </div>
     </div>
   );
 }
@@ -360,11 +370,12 @@ export function ContactForm({
   };
 
   const fields = [
-    { name: "contactName", label: "Contact name", value: o.contactName, type: "text" },
-    { name: "contactEmail", label: "Contact email", value: o.contactEmail, type: "email" },
-    { name: "contactPhone", label: "Contact phone", value: o.contactPhone, type: "tel" },
-    { name: "address", label: "Registered address", value: o.address, type: "text" },
-    { name: "website", label: "Website", value: o.website, type: "url" },
+    { name: "contactName", label: "Contact name", value: o.contactName, type: "text", auto: "name" },
+    { name: "contactEmail", label: "Contact email", value: o.contactEmail, type: "email", auto: "email" },
+    { name: "contactPhone", label: "Contact phone", value: o.contactPhone, type: "tel", auto: "tel" },
+    { name: "address", label: "Registered address", value: o.address, type: "text", auto: "street-address" },
+    // Plain text, not type="url": people type "acme.com" and a URL field rejects it.
+    { name: "website", label: "Website", value: o.website, type: "text", auto: "url" },
   ];
 
   return (
@@ -374,14 +385,24 @@ export function ContactForm({
           <label className="label" htmlFor={f.name}>
             {f.label}
           </label>
-          <input id={f.name} name={f.name} type={f.type} defaultValue={f.value} className="input input-dense" />
+          <input
+            id={f.name}
+            name={f.name}
+            type={f.type}
+            defaultValue={f.value}
+            autoComplete={f.auto}
+            inputMode={f.auto === "url" ? "url" : undefined}
+            className="input input-dense"
+          />
         </div>
       ))}
       <div className="flex items-center gap-3">
         <button type="submit" className="btn btn-sm" disabled={pending}>
           {pending ? "Saving…" : "Save details"}
         </button>
-        {saved && <span className="text-xs text-pen-green">Saved.</span>}
+        <span role="status" className="text-xs text-pen-green">
+          {saved ? "Saved." : ""}
+        </span>
       </div>
       <Error>{error}</Error>
     </form>

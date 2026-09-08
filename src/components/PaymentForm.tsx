@@ -115,7 +115,11 @@ export function PaymentForm({
         </form>
       )}
 
-      {error && <p className="text-xs text-pen-red">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-pen-red">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

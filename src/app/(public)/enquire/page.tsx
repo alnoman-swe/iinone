@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { submitEnquiry } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@/lib/domain";
-import { Callout } from "@/components/ui";
+import { Callout, Req } from "@/components/ui";
 
 export const metadata = { title: "Enquiry" };
 
@@ -64,11 +64,16 @@ export default async function EnquirePage({ searchParams }: PageProps<"/enquire"
             <input id="nickname" name="nickname" tabIndex={-1} autoComplete="off" />
           </div>
 
+          <p className="help">
+            Fields marked <span aria-hidden>*</span>
+            <span className="sr-only">with an asterisk</span> are required.
+          </p>
+
           <div>
             <label className="label" htmlFor="name">
-              Organisation name
+              Organisation name <Req />
             </label>
-            <input id="name" name="name" className="input" required />
+            <input id="name" name="name" className="input" required autoComplete="organization" />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -82,7 +87,7 @@ export default async function EnquirePage({ searchParams }: PageProps<"/enquire"
               <label className="label" htmlFor="country">
                 Country
               </label>
-              <input id="country" name="country" className="input" />
+              <input id="country" name="country" className="input" autoComplete="country-name" />
             </div>
           </div>
 
@@ -91,13 +96,20 @@ export default async function EnquirePage({ searchParams }: PageProps<"/enquire"
               <label className="label" htmlFor="contactName">
                 Your name
               </label>
-              <input id="contactName" name="contactName" className="input" />
+              <input id="contactName" name="contactName" className="input" autoComplete="name" />
             </div>
             <div>
               <label className="label" htmlFor="contactEmail">
-                Email
+                Email <Req />
               </label>
-              <input id="contactEmail" name="contactEmail" type="email" className="input" required />
+              <input
+                id="contactEmail"
+                name="contactEmail"
+                type="email"
+                className="input"
+                required
+                autoComplete="email"
+              />
             </div>
           </div>
 
@@ -106,7 +118,7 @@ export default async function EnquirePage({ searchParams }: PageProps<"/enquire"
               <label className="label" htmlFor="contactPhone">
                 Phone
               </label>
-              <input id="contactPhone" name="contactPhone" className="input" />
+              <input id="contactPhone" name="contactPhone" type="tel" className="input" autoComplete="tel" />
             </div>
             <div>
               <label className="label" htmlFor="employees">
@@ -155,7 +167,14 @@ export default async function EnquirePage({ searchParams }: PageProps<"/enquire"
             <label className="label" htmlFor="website">
               Website
             </label>
-            <input id="website" name="website" className="input" placeholder="https://" />
+            <input
+              id="website"
+              name="website"
+              className="input"
+              placeholder="https://"
+              inputMode="url"
+              autoComplete="url"
+            />
           </div>
         </div>
 

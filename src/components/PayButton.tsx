@@ -33,7 +33,11 @@ export function PayButton({ token, label, demo }: { token: string; label: string
           directly against the invoice.
         </p>
       )}
-      {error && <p className="text-center text-xs text-pen-red">{error}</p>}
+      {error && (
+        <p role="alert" className="text-center text-xs text-pen-red">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

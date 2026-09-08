@@ -182,7 +182,7 @@ export function BookingFlow({
                 key={d.key}
                 type="button"
                 className="doc-tab"
-                aria-current={day?.key === d.key ? "page" : undefined}
+                aria-pressed={day?.key === d.key}
                 onClick={() => setDayKey(d.key)}
               >
                 <span className="block text-left">
@@ -193,11 +193,16 @@ export function BookingFlow({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 px-6 py-5 sm:grid-cols-4">
+          <div
+            role="group"
+            aria-label={`Times on ${day?.dayLabel} ${day?.dateLabel}`}
+            className="grid grid-cols-2 gap-2 px-6 py-5 sm:grid-cols-4"
+          >
             {day?.slots.map((iso) => (
               <button
                 key={iso}
                 type="button"
+                aria-pressed={picked === iso}
                 onClick={() => setPicked(iso)}
                 className={`num rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
                   picked === iso
@@ -242,6 +247,7 @@ export function BookingFlow({
                     className="input"
                     defaultValue={prefill?.contactName}
                     required
+                    autoComplete="name"
                   />
                 </div>
                 <div>
@@ -255,6 +261,7 @@ export function BookingFlow({
                     className="input"
                     defaultValue={prefill?.contactEmail}
                     required
+                    autoComplete="email"
                   />
                 </div>
               </div>
@@ -270,13 +277,20 @@ export function BookingFlow({
                     className="input"
                     defaultValue={prefill?.company}
                     readOnly={Boolean(prefill?.company)}
+                    autoComplete="organization"
                   />
                 </div>
                 <div>
                   <label className="label" htmlFor="contactPhone">
                     Phone
                   </label>
-                  <input id="contactPhone" name="contactPhone" className="input" />
+                  <input
+                    id="contactPhone"
+                    name="contactPhone"
+                    type="tel"
+                    className="input"
+                    autoComplete="tel"
+                  />
                 </div>
               </div>
 

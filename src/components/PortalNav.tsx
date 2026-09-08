@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
   CalendarDays,
@@ -49,7 +49,12 @@ export function PortalNav({
     slug ? pathname.startsWith(`${base}/${slug}`) : pathname === base;
 
   return (
-    <nav className={horizontal ? "flex items-center gap-1 overflow-x-auto" : "flex flex-col gap-0.5 px-3"}>
+    <nav
+      aria-label="Your certification"
+      // Narrow screens wrap onto a second row rather than hiding items off the
+      // edge of a scroll strip nobody can see the end of.
+      className={horizontal ? "flex flex-wrap items-center gap-1" : "flex flex-col gap-0.5 px-3"}
+    >
       {SECTIONS.map(({ slug, label, icon: Icon }) => {
         const count = badges[slug];
         return (
@@ -64,6 +69,7 @@ export function PortalNav({
             {count ? (
               <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.6875rem] font-bold text-spine">
                 {count}
+                <span className="sr-only"> waiting on you</span>
               </span>
             ) : null}
           </Link>
@@ -83,6 +89,7 @@ export function CycleSwitcher({
   current: string;
   className: string;
 }) {
+  const router = useRouter();
   return (
     <>
       <label className="sr-only" htmlFor="cycleId">
@@ -91,9 +98,7 @@ export function CycleSwitcher({
       <select
         id="cycleId"
         defaultValue={current}
-        onChange={(e) => {
-          window.location.href = `/portal/${e.currentTarget.value}`;
-        }}
+        onChange={(e) => router.push(`/portal/${e.currentTarget.value}`)}
         className={className}
       >
         {cycles.map((c) => (

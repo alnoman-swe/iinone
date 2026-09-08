@@ -14,6 +14,7 @@ import {
 } from "@/lib/forms";
 import { reopenForm, saveForm, submitForm } from "@/app/actions";
 import { Prose } from "@/components/Prose";
+import { Req } from "@/components/ui";
 
 const failure = (e: unknown) => (e instanceof Error ? e.message : "The change was refused.");
 
@@ -119,23 +120,33 @@ export function SchemaForm({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-4 lg:self-start">
+      {/* On a phone the questions come first and the section list, with the
+          Submit button, follows them — the action sits after the work. */}
+      <aside className="order-last lg:order-0 lg:sticky lg:top-4 lg:self-start">
         <div className="panel">
           <div className="panel-head">
             <span className="eyebrow">Sections</span>
-            <span className="num text-sm">{percent}%</span>
+            <span className="num text-sm">{percent}% complete</span>
           </div>
-          <div className="h-1 bg-ground">
+          <div
+            role="progressbar"
+            aria-label="Answers completed"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1 bg-ground"
+          >
             <div
               className="h-full bg-pen-blue transition-[width] duration-200"
               style={{ width: `${percent}%` }}
             />
           </div>
-          <nav>
+          <nav aria-label="Form sections">
             {progress.map((p, i) => (
               <button
                 key={p.id}
                 onClick={() => setActive(p.id)}
+                aria-current={section.id === p.id ? "true" : undefined}
                 className={`flex w-full items-baseline justify-between gap-2 border-b border-outline-variant px-3 py-2 text-left text-sm last:border-b-0 ${
                   section.id === p.id ? "bg-wash-blue font-medium" : "hover:bg-primary/5"
                 }`}
@@ -146,6 +157,7 @@ export function SchemaForm({
                 </span>
                 <span className={`num text-xs ${p.complete ? "text-pen-green" : "text-muted"}`}>
                   {p.total === 0 ? "—" : `${p.done}/${p.total}`}
+                  <span className="sr-only"> answered</span>
                 </span>
               </button>
             ))}
@@ -158,13 +170,15 @@ export function SchemaForm({
               className="btn w-full justify-center"
               onClick={submit}
               disabled={pending || missing.length > 0}
+              aria-describedby={missing.length > 0 ? "missing-answers" : undefined}
             >
               {pending ? "Working…" : submitLabel}
             </button>
             {missing.length > 0 && (
               <details className="panel text-sm">
-                <summary className="cursor-pointer px-3 py-2 text-xs text-muted">
-                  {missing.length} required answer{missing.length === 1 ? "" : "s"} still needed
+                <summary id="missing-answers" className="cursor-pointer px-3 py-2 text-xs text-muted">
+                  {missing.length} required answer{missing.length === 1 ? "" : "s"} still needed before
+                  you can submit
                 </summary>
                 <ul className="max-h-64 overflow-y-auto border-t border-outline-variant">
                   {missing.map((f) => (
@@ -183,7 +197,11 @@ export function SchemaForm({
             )}
           </div>
         )}
-        {error && <p className="mt-2 text-xs text-pen-red">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-2 text-xs text-pen-red">
+            {error}
+          </p>
+        )}
 
         {submittedAt && !previewOnly && (
           <form action={reopenForm.bind(null, cycleId, templateKey, scope)} className="mt-3">
@@ -198,7 +216,7 @@ export function SchemaForm({
       <section className="panel">
         <div className="panel-head">
           <h2 className="text-base font-medium">{section.title}</h2>
-          <span className="stamp">
+          <span className="stamp" role="status">
             {readOnly
               ? "Read only"
               : dirty
@@ -295,7 +313,7 @@ function FieldInput({
     <>
       <label className="label" htmlFor={f.id}>
         {f.label}
-        {f.required && <span className="ml-1 text-pen-red">*</span>}
+        {f.required && <Req />}
         {f.unit && <span className="ml-1 font-normal text-faint">({f.unit})</span>}
       </label>
 
@@ -355,7 +373,7 @@ function FieldInput({
       )}
 
       {f.type === "multiselect" && (
-        <div id={f.id} className="flex flex-wrap gap-1.5">
+        <div id={f.id} role="group" aria-label={f.label} tabIndex={-1} className="flex flex-wrap gap-1.5">
           {f.options?.map((o) => {
             const list = Array.isArray(value) ? (value as string[]) : [];
             const on = list.includes(o);

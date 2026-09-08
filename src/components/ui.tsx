@@ -28,6 +28,18 @@ export function Tag({ pen = "muted", children }: { pen?: Pen; children: ReactNod
   return <span className={`tag ${PEN[pen]} ${WASH[pen]}`}>{children}</span>;
 }
 
+/** The required mark. A screen reader hears "required", not "star". */
+export function Req() {
+  return (
+    <>
+      <span aria-hidden className="ml-0.5 text-pen-red">
+        *
+      </span>
+      <span className="sr-only"> (required)</span>
+    </>
+  );
+}
+
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>

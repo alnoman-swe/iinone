@@ -34,7 +34,12 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
 
   const rows = await prisma.invoice.findMany({
     where: { cycleId },
-    include: { lines: { orderBy: { order: "asc" } }, payments: true },
+    include: {
+      lines: { orderBy: { order: "asc" } },
+      payments: true,
+      // A live payment link, if one has been sent: the same token as the email.
+      intents: { where: { status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 1 },
+    },
     orderBy: { issueDate: "desc" },
   });
 
@@ -42,9 +47,13 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
   const documents = rows
     .map((inv) => {
       const t = totals(inv.lines, inv.payments, inv.fxRate);
-      return { inv, t, status: statusOf(inv, t, now) };
+      const intent = inv.intents[0];
+      const payToken =
+        intent && (!intent.expiresAt || intent.expiresAt > now) && t.balance > 0 ? intent.token : null;
+      return { inv, t, status: statusOf(inv, t, now), payToken };
     })
     .filter((d) => isLive(d.status));
+  const payable = documents.some((d) => d.payToken);
 
   const outstanding = documents.reduce((sum, d) => sum + (d.status === "PAID" ? 0 : d.t.balance), 0);
   const overdue = documents.filter((d) => d.status === "OVERDUE");
@@ -75,21 +84,29 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Invoices</h2>
-          <span className="stamp">Contact us to arrange payment</span>
+          <span className="stamp">
+            {payable ? "Pay online, or by transfer using the details on the invoice" : "Contact us to arrange payment"}
+          </span>
         </div>
 
         {documents.length === 0 ? (
           <Empty>Nothing has been invoiced yet. Fees are raised once you accept a proposal.</Empty>
         ) : (
           <ul className="divide-y divide-outline-variant">
-            {documents.map(({ inv, t, status }) => (
+            {documents.map(({ inv, t, status, payToken }) => (
               <li key={inv.id} className="px-6 py-4">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="num shrink-0 text-xs text-muted">{inv.number}</span>
                   <span className="min-w-0 flex-1 text-sm font-medium">
                     {inv.title || (inv.kind === "CREDIT_NOTE" ? "Credit note" : "Certification fees")}
                   </span>
                   <Tag pen={STATUS_TONE[status] ?? "muted"}>{STATUS_LABEL[status] ?? status}</Tag>
+                  {payToken && (
+                    <a href={`/pay/${payToken}`} className="btn btn-sm">
+                      Pay {fmtMoneyExact(t.balance, inv.currency)}
+                      <span className="sr-only"> for invoice {inv.number}</span>
+                    </a>
+                  )}
                 </div>
 
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-xs text-muted">

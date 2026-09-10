@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ArrowRight, Lock } from "lucide-react";
 import { moveCycle } from "@/app/actions";
+import { useToast } from "@/components/Toast";
 import type { State } from "@/lib/domain";
 
 export type OfferView = {
@@ -24,6 +25,7 @@ export type OfferView = {
 export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: OfferView[] }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { confirm } = useToast();
   const open = offers.filter((o) => !o.blockedBy);
   const blocked = offers.filter((o) => o.blockedBy);
 
@@ -32,7 +34,9 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
   }
 
   const confirmIfDestructive = (o: OfferView) =>
-    !o.destructive || window.confirm(`${o.action}? This cannot be undone from here.`);
+    o.destructive
+      ? confirm(`${o.action}? This cannot be undone from here.`, { tone: "danger", confirmLabel: o.action })
+      : Promise.resolve(true);
 
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
@@ -41,8 +45,8 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
           key={o.to}
           className={`btn btn-sm ${o.destructive ? "btn-danger" : ""}`}
           disabled={pending}
-          onClick={() => {
-            if (!confirmIfDestructive(o)) return;
+          onClick={async () => {
+            if (!(await confirmIfDestructive(o))) return;
             start(async () => {
               try {
                 const result = await moveCycle(cycleId, o.to);

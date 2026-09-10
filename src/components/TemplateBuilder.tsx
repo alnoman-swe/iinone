@@ -22,6 +22,7 @@ import { saveTemplate } from "@/app/actions";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
+import { useToast } from "@/components/Toast";
 import { Callout } from "@/components/ui";
 
 const NEEDS_OPTIONS: FieldType[] = ["select", "multiselect"];
@@ -46,6 +47,7 @@ export function TemplateBuilder({
   const [previewData, setPreviewData] = useState<FormData>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { confirm } = useToast();
 
   const section = schema.sections.find((s) => s.id === activeId) ?? schema.sections[0];
   const allFields = useMemo(() => schema.sections.flatMap((s) => s.fields), [schema]);
@@ -354,8 +356,13 @@ export function TemplateBuilder({
                 {schema.sections.length > 1 && (
                   <button
                     className="btn btn-danger"
-                    onClick={() => {
-                      if (!window.confirm(`Delete “${section.title}” and its ${section.fields.length} question(s)?`))
+                    onClick={async () => {
+                      if (
+                        !(await confirm(`Delete “${section.title}” and its ${section.fields.length} question(s)?`, {
+                          tone: "danger",
+                          confirmLabel: "Delete",
+                        }))
+                      )
                         return;
                       edit((d) => {
                         const next = d.sections.filter((s) => s.id !== section.id);
@@ -423,7 +430,7 @@ export function TemplateBuilder({
                         <button
                           className="stamp px-1 hover:text-pen-red"
                           aria-label={`Delete ${f.label}`}
-                          onClick={() => {
+                          onClick={async () => {
                             const dependants = allFields.filter((x) => x.visibleWhen?.field === f.id);
                             const message = [
                               linked ? `“${f.label}” is linked to the CRM (${linked}). Deleting it breaks that link.` : "",
@@ -433,7 +440,13 @@ export function TemplateBuilder({
                             ]
                               .filter(Boolean)
                               .join(" ");
-                            if (!window.confirm(message ? `${message} Delete anyway?` : `Delete “${f.label}”?`)) return;
+                            if (
+                              !(await confirm(message ? `${message} Delete anyway?` : `Delete “${f.label}”?`, {
+                                tone: "danger",
+                                confirmLabel: "Delete",
+                              }))
+                            )
+                              return;
                             editSection((s) => void (s.fields = s.fields.filter((x) => x.id !== f.id)));
                           }}
                         >

@@ -1,0 +1,1037 @@
+<title>Drive the Cycle</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --paper:        #F5F7F4;
+    --paper-2:      #FFFFFF;
+    --paper-sunk:   #EBEEE9;
+    --ink:          #14211C;
+    --ink-2:        #33443D;
+    --muted:        #69796F;
+    --rule:         #D6DCD5;
+    --rule-soft:    #E4E9E2;
+
+    --accent:       #1B6A53;
+    --accent-deep:  #124A3A;
+    --accent-wash:  #E2EEE8;
+    --accent-line:  #9FC7B7;
+
+    --warn:         #8A5D06;
+    --warn-wash:    #F6EDD8;
+    --stop:         #9B2F24;
+    --stop-wash:    #F7E4E1;
+
+    --display: "Spectral", "Iowan Old Style", Georgia, serif;
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --measure: 70ch;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0E1513;
+      --paper-2:    #151E1B;
+      --paper-sunk: #0A100E;
+      --ink:        #E3EAE6;
+      --ink-2:      #B7C4BE;
+      --muted:      #84968D;
+      --rule:       #27352F;
+      --rule-soft:  #1D2926;
+      --accent:      #55BE99;
+      --accent-deep: #7FD4B5;
+      --accent-wash: #17302A;
+      --accent-line: #2E5A4B;
+      --warn:       #D9A63E;
+      --warn-wash:  #2C2515;
+      --stop:       #E08A7E;
+      --stop-wash:  #2E1B18;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0E1513;
+    --paper-2:    #151E1B;
+    --paper-sunk: #0A100E;
+    --ink:        #E3EAE6;
+    --ink-2:      #B7C4BE;
+    --muted:      #84968D;
+    --rule:       #27352F;
+    --rule-soft:  #1D2926;
+    --accent:      #55BE99;
+    --accent-deep: #7FD4B5;
+    --accent-wash: #17302A;
+    --accent-line: #2E5A4B;
+    --warn:       #D9A63E;
+    --warn-wash:  #2C2515;
+    --stop:       #E08A7E;
+    --stop-wash:  #2E1B18;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:hover { color: var(--accent-deep); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+  p { margin: 0; }
+  code { font-family: var(--mono); font-size: .84em; }
+
+  .wrap { max-width: 54rem; margin: 0 auto; padding: 0 1.5rem 7rem; }
+
+  /* ---------- masthead ---------- */
+  .masthead { padding: 3.25rem 0 2rem; border-bottom: 1px solid var(--rule); }
+  .eyebrow {
+    font-family: var(--mono); font-size: .6875rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .masthead h1 {
+    font-size: clamp(2.5rem, 6vw, 3.9rem); font-weight: 700;
+    letter-spacing: -.022em; margin: .5rem 0 .8rem;
+  }
+  .masthead h1 em { font-style: italic; color: var(--accent); font-weight: 600; }
+  .standfirst {
+    font-family: var(--display); font-size: 1.2rem; line-height: 1.5;
+    color: var(--ink-2); max-width: 48ch;
+  }
+
+  /* ---------- progress readout ---------- */
+  .readout {
+    display: flex; align-items: center; gap: 1rem;
+    margin-top: 2rem; padding: .85rem 1.1rem;
+    background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px;
+  }
+  .readout .count {
+    font-family: var(--mono); font-size: 1.25rem; font-variant-numeric: tabular-nums;
+    color: var(--accent); flex: none;
+  }
+  .meter { flex: 1; height: 5px; background: var(--paper-sunk); border-radius: 999px; overflow: hidden; }
+  .meter span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .3s ease; }
+  .readout button {
+    font: inherit; font-size: .8125rem; color: var(--muted); background: none;
+    border: 1px solid var(--rule); border-radius: 5px; padding: .25rem .6rem; cursor: pointer;
+  }
+  .readout button:hover { color: var(--ink); border-color: var(--accent-line); }
+
+  /* ---------- setup block ---------- */
+  .setup { margin: 3rem 0; }
+  .setup h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: .75rem; }
+  pre {
+    font-family: var(--mono); font-size: .8125rem; line-height: 1.7;
+    background: var(--paper-sunk); border: 1px solid var(--rule);
+    border-radius: 6px; padding: .9rem 1.1rem; overflow-x: auto; margin: 1rem 0;
+  }
+  pre .c { color: var(--muted); }
+
+  .cast { margin: 1.5rem 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper-2); }
+  .cast table { border-collapse: collapse; width: 100%; font-size: .875rem; min-width: 30rem; }
+  .cast caption {
+    text-align: left; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); padding: .75rem .9rem .5rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .cast th, .cast td { padding: .5rem .9rem; text-align: left; vertical-align: top; border-top: 1px solid var(--rule-soft); }
+  .cast thead th {
+    border-top: none; font-size: .6875rem; font-weight: 600; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--muted); background: var(--paper-sunk); white-space: nowrap;
+  }
+  .scroller { overflow-x: auto; }
+
+  /* ---------- labs ---------- */
+  .labs { display: flex; flex-direction: column; gap: 3.5rem; margin-top: 3.5rem; }
+
+  .lab { scroll-margin-top: 1.5rem; }
+
+  .lab-head {
+    display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1.1rem;
+    align-items: start; padding-bottom: 1rem; border-bottom: 2px solid var(--accent-line);
+  }
+  .lab-n {
+    font-family: var(--mono); font-size: 1.75rem; line-height: 1;
+    color: var(--accent); font-variant-numeric: tabular-nums; padding-top: .15rem;
+  }
+  .lab-head h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -.012em; }
+  .lab-meta {
+    display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: .5rem;
+    font-family: var(--mono); font-size: .6875rem; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .lab-meta b { color: var(--accent); font-weight: 500; }
+  .lab-why { margin-top: .75rem; font-size: .9375rem; color: var(--ink-2); max-width: var(--measure); }
+
+  /* ---------- steps ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+
+  .step {
+    display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .9rem;
+    padding: 1rem 0 1rem .2rem; border-bottom: 1px solid var(--rule-soft);
+  }
+  .step:last-child { border-bottom: none; }
+
+  .step input[type="checkbox"] {
+    appearance: none; width: 1.1rem; height: 1.1rem; margin: .28rem 0 0;
+    border: 1.5px solid var(--rule); border-radius: 4px; background: var(--paper-2);
+    cursor: pointer; flex: none; display: grid; place-content: center;
+  }
+  .step input[type="checkbox"]:hover { border-color: var(--accent-line); }
+  .step input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+  .step input[type="checkbox"]:checked::after {
+    content: ""; width: .3rem; height: .55rem; border: solid var(--paper-2);
+    border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .step:has(input:checked) .do, .step:has(input:checked) .where { opacity: .5; }
+  .step:has(input:checked) .do { text-decoration: line-through; text-decoration-color: var(--accent-line); }
+
+  .step-body { min-width: 0; display: flex; flex-direction: column; gap: .4rem; }
+
+  .where {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+    font-family: var(--mono); font-size: .7188rem; color: var(--muted);
+  }
+  .actor {
+    background: var(--accent-wash); color: var(--accent-deep);
+    border-radius: 999px; padding: .1rem .5rem; font-weight: 500;
+    font-family: var(--sans); font-size: .6875rem; white-space: nowrap;
+  }
+  .path { color: var(--accent); }
+  .where .sep { opacity: .5; }
+
+  .do { font-size: .9375rem; line-height: 1.55; }
+  .do b { font-weight: 600; }
+  .btn {
+    font-family: var(--sans); font-size: .8125rem; font-weight: 600;
+    background: var(--paper-sunk); border: 1px solid var(--rule);
+    border-radius: 4px; padding: .05rem .35rem; white-space: nowrap;
+  }
+
+  .notice {
+    font-size: .875rem; line-height: 1.55; color: var(--ink-2);
+    border-left: 2px solid var(--accent-line); padding-left: .8rem;
+  }
+  .notice::before {
+    content: "Notice"; display: block; font-family: var(--mono);
+    font-size: .625rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: .15rem;
+  }
+  .notice--stop { border-left-color: var(--stop); }
+  .notice--stop::before { content: "It refuses"; color: var(--stop); }
+  .notice--try { border-left-color: var(--warn); }
+  .notice--try::before { content: "Try breaking it"; color: var(--warn); }
+
+  .note {
+    border-left: 3px solid var(--accent-line); background: var(--accent-wash);
+    padding: .85rem 1.1rem; border-radius: 0 5px 5px 0; font-size: .9375rem;
+    max-width: var(--measure); margin: 1.25rem 0; color: var(--ink-2);
+  }
+  .note--warn { border-left-color: var(--warn); background: var(--warn-wash); }
+  .note b { color: var(--ink); }
+
+  footer {
+    margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule);
+    font-size: .8125rem; color: var(--muted); max-width: var(--measure);
+  }
+
+  @media (max-width: 40rem) {
+    .lab-head { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+    .lab-n { font-size: 1.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">IINONE — guided walkthrough</p>
+    <h1>Drive the <em>Cycle</em></h1>
+    <p class="standfirst">
+      Eleven labs, about three and a half hours. Every step names who to be, where to go and
+      what to click — and then tells you what just happened underneath.
+    </p>
+
+    <div class="readout">
+      <span class="count" id="count">0 / 0</span>
+      <span class="meter"><span id="bar"></span></span>
+      <button type="button" id="reset">Clear progress</button>
+    </div>
+  </header>
+
+  <section class="setup">
+    <h2>Before you begin</h2>
+    <p>Two commands. The first wipes the database and reseeds it, so run it whenever you want a clean start.</p>
+<pre><span class="c"># reset and seed the demo data</span>
+npm run db
+
+<span class="c"># start the app — http://localhost:3000</span>
+npm run dev</pre>
+
+    <div class="note">
+      <b>There is no login.</b> You change who you are with the <b>actor switcher</b> in the top
+      bar — a dropdown grouped by role. Every instruction below starts by telling you which hat to
+      put on. This is the prototype's most important control, and the reason the impartiality rules
+      can be felt rather than described.
+    </div>
+
+    <h3 style="font-size:1.1rem;font-weight:600;margin-top:2rem">The cast</h3>
+    <div class="cast scroller">
+      <table>
+        <caption>Seeded staff — switch between them in the top bar</caption>
+        <thead><tr><th>Person</th><th>Role</th><th>You need them for</th></tr></thead>
+        <tbody>
+          <tr><td>Sara Ahmed</td><td>Business Development</td><td>Leads, proposals, recording acceptance</td></tr>
+          <tr><td>Imran Hossain</td><td>Application Reviewer · Administrator</td><td>Application review, invoicing</td></tr>
+          <tr><td>Farhana Rahman</td><td>Scheme Manager · Application Reviewer</td><td>The audit programme, planning visits</td></tr>
+          <tr><td>Kamal Uddin</td><td>Auditor</td><td>Conducting audits, raising findings</td></tr>
+          <tr><td>Nadia Islam</td><td>Auditor <span style="color:var(--muted)">(London clock)</span></td><td>Second auditor, time-zone behaviour</td></tr>
+          <tr><td>Tanvir Chowdhury</td><td>Technical Reviewer</td><td>The independent review</td></tr>
+          <tr><td>Rashed Karim</td><td>Decision Maker</td><td>Granting, suspending, withdrawing</td></tr>
+          <tr><td>Anwar Kabir</td><td>Client — Meghna Textiles</td><td>The client portal</td></tr>
+          <tr><td>Shirin Akter</td><td>Client — Bengal Agro Foods</td><td>Responding to a finding</td></tr>
+          <tr><td>Rifat Zaman</td><td>Client — Delta Systems</td><td>A live certificate, client-side</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:1.1rem;font-weight:600;margin-top:2rem">The three files you will work</h3>
+    <div class="cast scroller">
+      <table>
+        <caption>Seeded deliberately at three different points in the journey</caption>
+        <thead><tr><th>Client</th><th>Reference</th><th>Sits at</th><th>Set up to teach</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Meghna Textiles</strong></td><td><code>IINONE-2026-0031</code></td><td>Lead</td><td>The full journey. Multi-site (3 sites, 915 staff), ISO 9001 + ISO 14001.</td></tr>
+          <tr><td><strong>Bengal Agro Foods</strong></td><td><code>IINONE-2025-0114</code></td><td>Stage 2</td><td>A blocked gate — one open major non-conformity. ISO 9001 + ISO 22000.</td></tr>
+          <tr><td><strong>Delta Systems</strong></td><td><code>IINONE-2025-0042</code></td><td>Certified</td><td>The three-year annuity — surveillance already overdue. ISO 27001.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem;font-size:.9375rem;color:var(--ink-2)">
+      Plus eight open leads on the pipeline board, so the sales screens have something to say.
+    </p>
+  </section>
+
+  <div class="labs">
+
+    <!-- ================= LAB 0 ================= -->
+    <section class="lab" id="lab0">
+      <div class="lab-head">
+        <span class="lab-n">00</span>
+        <div>
+          <h2>Get your bearings</h2>
+          <p class="lab-meta"><span>≈ 10 min</span><span class="sep">·</span><span>Act as <b>Farhana Rahman</b></span></p>
+          <p class="lab-why">Before touching a real file, see the shape of the thing. The landing page is a working demo, not a brochure.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s0-1"><div class="step-body">
+          <p class="where"><span class="path">/</span></p>
+          <p class="do">Open the front page and scroll through the five exhibits. Stop at <b>03 — The engine</b> and drag the dials: headcount, standards, sites, shifts.</p>
+          <p class="notice">That calculator runs the <em>same code</em> that prices a real proposal. Every line cites the IAF document it came from. Nothing here is a mock-up.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s0-2"><div class="step-body">
+          <p class="where"><span class="path">/</span> <span class="sep">→</span> exhibit 05</p>
+          <p class="do">At <b>The bench</b>, edit the template on the left and watch the form on the right change. Tick the shift question and a field nobody coded appears.</p>
+          <p class="notice">Every form in the product is a schema in the database drawn by one renderer. This is why you can change what you ask clients without a developer.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s0-3"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="path">/register</span></p>
+          <p class="do">Click <span class="btn">Open the register</span>. Then walk the left-hand nav top to bottom: <b>My work</b>, <b>Reviews</b>, then the five registers, then Pipeline and Receivables.</p>
+          <p class="notice">The nav is grouped on purpose. Registers are nouns — they can only tell you what exists. <b>Work</b> and <b>Reviews</b> are the verbs: what is waiting on <em>you</em>.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s0-4"><div class="step-body">
+          <p class="where"><span class="path">/work</span></p>
+          <p class="do">Read your queue. Now switch the actor to <b>Rashed Karim</b> and read it again.</p>
+          <p class="notice">Same data, completely different list. The queue is computed from the same rules that enforce every gate, so it can never drift out of step with them.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 1 ================= -->
+    <section class="lab" id="lab1">
+      <div class="lab-head">
+        <span class="lab-n">01</span>
+        <div>
+          <h2>Drive one client from enquiry to certificate</h2>
+          <p class="lab-meta"><span>≈ 45 min</span><span class="sep">·</span><span>File: <b>Meghna Textiles</b></span><span class="sep">·</span><span>6 role changes</span></p>
+          <p class="lab-why">The spine of the whole product. You will take a lead through all eleven states, changing hats as the standard requires. Do this one first and everything else makes sense.</p>
+        </div>
+      </div>
+      <ol class="steps">
+
+        <li class="step">
+          <input type="checkbox" id="s1-1"><div class="step-body">
+          <p class="where"><span class="actor">Sara Ahmed</span> <span class="path">/pipeline</span></p>
+          <p class="do">Find <b>Meghna Textiles Ltd</b> in the <em>Quote discussed</em> column. Read the column header: count, value, weighted forecast.</p>
+          <p class="notice">The card is flagged stale — Sara promised to call Anwar about the Gazipur headcount and the date has passed. Staleness is your setting, not a hard-coded rule.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-2"><div class="step-body">
+          <p class="where"><span class="actor">Sara Ahmed</span> <span class="path">/cycles/…</span> <span class="sep">→</span> Overview</p>
+          <p class="do">Open the card. Read the transition rail: available moves are buttons, gated ones are grey padlocks with the reason beside them.</p>
+          <p class="notice">Three sites are listed, and the panel tells you this cycle is in the <b>multi-site</b> regime and how big each sample will be. You never chose that — it follows from the sites.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-3"><div class="step-body">
+          <p class="where"><span class="actor">Sara Ahmed</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Convert to application</span>.</p>
+          <p class="notice">State moves to <em>Application in progress</em>. Scroll to the audit trail at the foot of the page — the move is already recorded, with who and when.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-4"><div class="step-body">
+          <p class="where"><span class="actor">Sara Ahmed</span> <span class="sep">→</span> <b>Documents</b> tab</p>
+          <p class="do">Start the <b>Application for Certification</b>. Fill it in — legal name, scope of certification, standards (ISO 9001 and ISO 14001), sites, shifts — then click <span class="btn">Submit</span>.</p>
+          <p class="notice">Submitting does <em>three</em> things at once: it freezes a snapshot of the template so the signed document always renders as signed; it copies the scope statement and standards onto the cycle; and it moves the cycle to <em>Application under review</em> by itself. You never clicked a transition.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-5"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> Overview <span class="sep">→</span> Reviews and decisions</p>
+          <p class="do">Switch actor. Under <em>Record a review as Imran Hossain</em>, choose type <b>Application review</b>, outcome <b>Approved</b>, add a comment, click <span class="btn">Record review</span>.</p>
+          <p class="notice">There is no "pick a reviewer" dropdown. The reviewer <em>is</em> whoever you are acting as — which is the only way the record can be evidence of who actually did it.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-6"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Accept application</span>. → <em>Audit programme (APR)</em>.</p>
+          <p class="notice">Before you recorded the review, this button was a padlock reading "Complete the application review before building the audit programme." The gate is the record, not a tick-box.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-7"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">→</span> <b>Audit programme</b> tab</p>
+          <p class="do">The workbench. Read the <b>Derivation</b> panel bottom-up: the base days for 915 combined permanent staff, then the multi-site step naming the sampled satellites, then the integrated-system reduction across your two standards.</p>
+          <p class="notice">Every step carries its clause — <code>IAF MD 5:2019</code>, <code>MD 1:2018 §9.1.2</code>, <code>MD 11:2019 §6.3</code>. This panel is your answer when an assessor asks where the number came from.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-8"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> Audit programme</p>
+          <p class="do">Untick <b>Combined (integrated) audit</b>, save, and watch the total jump. Tick it back on.</p>
+          <p class="notice--try">Now push it: add reductions past 30% and watch a <em>cap</em> step appear with a warning. Type a manual override and leave the justification blank — it is silently ignored and reported as a warning, never applied.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-9"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> Audit programme</p>
+          <p class="do">Save, then click <span class="btn">Approve programme</span>.</p>
+          <p class="notice">The APR is now frozen as version 1 — input, derivation and fee basis all stored. Go back to <b>Overview</b> and try to delete a site: you can't. Approving locked the basis of the calculation.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-10"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">→</span> <b>Proposal</b> tab</p>
+          <p class="do">Click <span class="btn">Draft proposal</span>, read the three-year schedule it produced, then <span class="btn">Mark as sent</span>.</p>
+          <p class="notice">Five billable rows across three years: Stage 1 and Stage 2 in year one, a surveillance in year two, and a surveillance plus the recertification in year three. That is the annuity.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-11"><div class="step-body">
+          <p class="where"><span class="actor">Sara Ahmed</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Switch back to Sara and look for <span class="btn">Record acceptance</span>. It is locked.</p>
+          <p class="notice--stop">"Record the impartiality risk assessment for this client before contracting <code>(ISO 17021-1 §5.2)</code>." Click the reason — it links you straight to the tab that clears it. A gate is information, not an error.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-12"><div class="step-body">
+          <p class="where"><span class="actor">Sara Ahmed</span> <span class="sep">·</span> Overview <span class="sep">→</span> Impartiality risk register</p>
+          <p class="do">Record a risk — category <b>Impartiality</b>, a description, likelihood and impact, and how you will treat it. Click <span class="btn">Record risk</span>.</p>
+          <p class="notice">You may not contract with a client whose impartiality risks you have not documented. Now go to the Proposal tab, click <span class="btn">Client accepted</span>, and back on Overview <span class="btn">Record acceptance</span> works. → <em>Contracted</em>.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-13"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">→</span> <b>Audits &amp; findings</b> tab</p>
+          <p class="do">Click <span class="btn">Plan Stage 1</span>. Then in the team box pick <b>Kamal Uddin</b>, role <b>Team leader</b>, and click <span class="btn">Appoint</span>.</p>
+          <p class="notice">The visit card names the <em>sites sampled</em> for this trip — head office always, plus a rotated square-root sample of the satellites. Planning wrote that down so it can be audited later.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-14"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Start Stage 1</span>.</p>
+          <p class="notice--try">Before you appointed Kamal, this said "Appoint a team leader to the Stage 1 audit first." Remove him and watch the button lock again — <code>ISO 17021-1 §9.2.2</code>.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-15"><div class="step-body">
+          <p class="where"><span class="actor">Kamal Uddin</span> <span class="sep">·</span> Audits &amp; findings</p>
+          <p class="do">On the Stage 1 card, write a conclusion and a recommendation, then click <span class="btn">Report audit complete</span>.</p>
+          <p class="notice">Marking the visit complete is <em>not</em> enough to move the cycle. The card now tells you it still owes an audit report.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-16"><div class="step-body">
+          <p class="where"><span class="actor">Kamal Uddin</span> <span class="sep">→</span> <b>Documents</b> tab</p>
+          <p class="do">Under <em>Audit documents</em>, start the <b>Audit Report</b> for the Stage 1 visit, fill it, and <span class="btn">Submit</span>. Then on Overview click <span class="btn">Stage 1 complete, proceed to Stage 2</span>.</p>
+          <p class="notice">One report <em>per visit</em>, not per cycle — a three-year cycle carries several. The report is what the technical reviewer and the decision maker actually read, so <code>§9.4.8</code> makes it the thing that closes a visit.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-17"><div class="step-body">
+          <p class="where"><span class="actor">Kamal Uddin</span> <span class="sep">·</span> Audits &amp; findings</p>
+          <p class="do">Click <span class="btn">Plan Stage 2</span>. Appoint Kamal as <b>Team leader</b> and <b>Nadia Islam</b> as <b>Auditor</b>. Raise two findings on the visit: one <b>Minor</b> and one <b>Major</b>. Then report it complete and submit its audit report.</p>
+          <p class="notice">Compare the Stage 2 site sample with the Stage 1 one. Least-visited satellites come first, so the estate gets seen across the cycle rather than the same big sites every year.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-18"><div class="step-body">
+          <p class="where"><span class="actor">Kamal Uddin</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Submit for technical review</span>. It works — even with your major still open.</p>
+          <p class="notice">Deliberate. Handing work to a reviewer is not the same as certifying. The majors gate bites at the <em>next</em> two transitions, where it matters.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-19"><div class="step-body">
+          <p class="where"><span class="actor">Tanvir Chowdhury</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Switch to the technical reviewer and try <span class="btn">Technical review passed</span>.</p>
+          <p class="notice--stop">"1 major non-conformity(ies) still open. Close them before proceeding." Go to <b>Audits &amp; findings</b>, open your major, walk it through <em>Response submitted</em> → <em>Evidence verified</em> → <b>Closed</b>.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-20"><div class="step-body">
+          <p class="where"><span class="actor">Tanvir Chowdhury</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Record a review of type <b>Technical review</b>, outcome <b>Approved</b>. Then click <span class="btn">Technical review passed</span>. → <em>Certification decision</em>.</p>
+          <p class="notice">Three separate gates just cleared in order: you are not on the audit team, no majors are open, and the review is on the record.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-21"><div class="step-body">
+          <p class="where"><span class="actor">Rashed Karim</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Switch to the decision maker. Record a review of type <b>Certification decision</b>, outcome <b>Approved</b>. Then click <span class="btn">Grant certification</span>.</p>
+          <p class="notice">Try it as Tanvir first and it refuses: the decision must be taken by someone other than the technical reviewer. Three distinct people were needed to finish this cycle, and the software counted them.</p></div>
+        </li>
+
+        <li class="step">
+          <input type="checkbox" id="s1-22"><div class="step-body">
+          <p class="where"><span class="sep">→</span> <b>Certificate</b> tab</p>
+          <p class="do">Read the certificate you just issued. Scroll to the bottom.</p>
+          <p class="notice">A number built from your body's prefix, the standards and the year. An expiry exactly 36 months out. And a printed <b>site annex</b> listing all three Meghna sites — because naming only the head office on a multi-site certificate is an accreditation finding <code>(IAF MD 1 §9.5.3)</code>.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 2 ================= -->
+    <section class="lab" id="lab2">
+      <div class="lab-head">
+        <span class="lab-n">02</span>
+        <div>
+          <h2>Hit a gate and clear it</h2>
+          <p class="lab-meta"><span>≈ 15 min</span><span class="sep">·</span><span>File: <b>Bengal Agro Foods</b></span></p>
+          <p class="lab-why">This file was seeded one open major away from technical review, so you can feel a real blockage instead of manufacturing one.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s2-1"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="path">/register</span> <span class="sep">→</span> <code>IINONE-2025-0114</code></p>
+          <p class="do">Open Bengal Agro, go to <b>Audits &amp; findings</b>, and read the three Stage 2 findings: a major on blast-freezer CCP records, a minor on thermometer calibration, and an OFI.</p>
+          <p class="notice">The major is already at <em>Response submitted</em> — the client has proposed a correction. Root cause still says "Awaiting verification." That is your job now.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s2-2"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Submit for technical review</span>. The Stage 2 report is already submitted, so it moves.</p>
+          <p class="notice">Watch <b>My work</b> before and after. The file leaves your queue and appears in Tanvir's.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s2-3"><div class="step-body">
+          <p class="where"><span class="actor">Tanvir Chowdhury</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Try <span class="btn">Technical review passed</span>.</p>
+          <p class="notice--stop">Refused, and it counts them for you: one major still open. The reason links to the Audits tab.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s2-4"><div class="step-body">
+          <p class="where"><span class="actor">Tanvir Chowdhury</span> <span class="sep">·</span> Audits &amp; findings</p>
+          <p class="do">Open finding <b>S2-01</b>. Fill in the root cause properly, then set status to <b>Evidence verified</b>, save, then to <b>Closed</b>.</p>
+          <p class="notice">Four statuses exist for a reason: open, responded, verified, closed. A client can only ever push a finding as far as <em>responded</em> — verifying is the certification body's act.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s2-5"><div class="step-body">
+          <p class="where"><span class="actor">Tanvir Chowdhury</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Record the technical review as <b>Approved</b>, then click <span class="btn">Technical review passed</span>. It goes through.</p>
+          <p class="notice">The minor and the OFI are still open and did not block anything. Only <em>majors</em> gate certification — which is exactly the grading distinction the standard makes.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 3 ================= -->
+    <section class="lab" id="lab3">
+      <div class="lab-head">
+        <span class="lab-n">03</span>
+        <div>
+          <h2>Watch impartiality refuse you</h2>
+          <p class="lab-meta"><span>≈ 10 min</span><span class="sep">·</span><span>File: <b>Bengal Agro Foods</b></span></p>
+          <p class="lab-why">The two rules your accreditation actually rests on. They are enforced at the transition, so you cannot click past them.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s3-1"><div class="step-body">
+          <p class="where"><span class="actor">Kamal Uddin</span> <span class="sep">·</span> Bengal Agro <span class="sep">→</span> Audits &amp; findings</p>
+          <p class="do">Switch to Kamal — who led both Bengal audits — and open the file.</p>
+          <p class="notice--stop">A banner appears before you try anything: "You are on the audit team for this cycle, so you cannot carry out its technical review or certification decision." Stated up front, not sprung on you at the moment of signing.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s3-2"><div class="step-body">
+          <p class="where"><span class="actor">Kamal Uddin</span> <span class="sep">·</span> Overview</p>
+          <p class="do">Look at the transition rail. The technical review move is a padlock.</p>
+          <p class="notice--stop">"Technical review cannot be carried out by a member of the audit team <code>(ISO 17021-1 §9.5)</code>." It knows because it read the actual team list — not a declaration someone filled in.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s3-3"><div class="step-body">
+          <p class="where"><span class="actor">Tanvir Chowdhury</span> <span class="sep">·</span> Bengal Agro, at Decision</p>
+          <p class="do">Now that Bengal is at <em>Certification decision</em>, try <span class="btn">Grant certification</span> as Tanvir — the man who just approved the technical review.</p>
+          <p class="notice--stop">"The certification decision must be taken by someone other than the technical reviewer." Only <b>Rashed Karim</b> can finish this file. Switch to him and grant it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s3-4"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="path">/settings/people</span></p>
+          <p class="do">Open <b>Kamal Uddin</b> and add an impartiality declaration against a client — say <em>Consultancy</em>, with a cooling-off expiry.</p>
+          <p class="notice">Declared against the person and the client, not the cycle, so one entry binds across every future engagement instead of being re-typed each time.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 4 ================= -->
+    <section class="lab" id="lab4">
+      <div class="lab-head">
+        <span class="lab-n">04</span>
+        <div>
+          <h2>Bill it, chase it, bank it</h2>
+          <p class="lab-meta"><span>≈ 25 min</span><span class="sep">·</span><span>Act as <b>Imran Hossain</b></span><span class="sep">·</span><span>File: <b>Meghna Textiles</b></span></p>
+          <p class="lab-why">Where the fee schedule becomes money. Every figure here derives from the approved APR you froze in Lab 1.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s4-1"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> Meghna <span class="sep">→</span> <b>Invoices</b> tab</p>
+          <p class="do">Click <span class="btn">Generate from fee schedule</span>. Five drafts appear, one per row of the approved programme.</p>
+          <p class="notice">The lines were <em>copied</em>, not linked. Revise the APR later and these do not silently restate themselves — an issued invoice is the record of what you billed.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-2"><div class="step-body">
+          <p class="where"><span class="path">/invoices</span></p>
+          <p class="do">Go to the Receivables register. Your five new drafts have changed none of the four figures at the top.</p>
+          <p class="notice">Drafts are not receivables — they are unissued intent, and they burn no invoice number. Generating drafts is not billing; issuing is.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-3"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> Invoices <span class="sep">→</span> Year 1 Stage 1</p>
+          <p class="do">Open it, adjust a line if you like, then click <span class="btn">Issue invoice</span>.</p>
+          <p class="notice">Only now does it get a number (<code>GRS-…</code>), a due date 30 days out from your payment terms, and a frozen exchange rate. Check the Receivables totals again.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-4"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> the issued invoice</p>
+          <p class="do">Click <span class="btn">Email to client</span>, then visit <span class="path">/invoices/outbox</span>.</p>
+          <p class="notice">The outbox row was written <em>before</em> the transport was called, so a crash mid-send still leaves evidence. This is an audit trail, not a queue.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-5"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> the issued invoice</p>
+          <p class="do">Record a payment for roughly half the total. Watch the badge change to <b>Part paid</b>. Then record the rest.</p>
+          <p class="notice">Nothing stored the word "paid". The badge is computed from the payments and the due date every time it is drawn, so it cannot disagree with the money underneath it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-6"><div class="step-body">
+          <p class="where"><span class="path">/invoices</span></p>
+          <p class="do">Find a seeded invoice that is past due and part paid. Read its badge.</p>
+          <p class="notice">It says <b>Overdue</b>, not <em>Part paid</em>. Deliberate precedence: a half-paid invoice three weeks late is a collections problem, and calling it part paid hides it from the one screen that exists to find it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-7"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> an issued invoice</p>
+          <p class="do">Click <span class="btn">Raise credit note</span>. Open the note it created.</p>
+          <p class="notice">The quantities went negative, not the unit prices — so the unit price still reads as the price you charged, which is what a client reconciling the two documents is looking for. It also posted an offsetting payment against the parent.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-8"><div class="step-body">
+          <p class="where"><span class="path">/invoices</span></p>
+          <p class="do">Read the ageing profile: not yet due, 1–30, 31–60, 60+. Then click <span class="btn">Run reminders</span> — twice.</p>
+          <p class="notice">Only the most advanced due step sends, so a neglected invoice gets one final notice rather than four emails at once. Running it twice sends nothing the second time: the database itself refuses to chase the same step twice.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-9"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> an unpaid issued invoice</p>
+          <p class="do">Click <span class="btn">Payment link</span>, copy the URL, and open it in a private browser window.</p>
+          <p class="notice">No login, no account — the token <em>is</em> the credential, and it exposes exactly one invoice. Settle it there and watch the register update. A replayed settlement cannot double-credit: the check and the write happen in one transaction.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s4-10"><div class="step-body">
+          <p class="where"><span class="actor">Imran Hossain</span> <span class="sep">·</span> any issued invoice</p>
+          <p class="do">Open the invoice PDF route from the invoice page.</p>
+          <p class="notice">The PDF is rendered from the same totals function the screen uses. There is exactly one place in this codebase that multiplies money.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 5 ================= -->
+    <section class="lab" id="lab5">
+      <div class="lab-head">
+        <span class="lab-n">05</span>
+        <div>
+          <h2>Multi-site, without a mode switch</h2>
+          <p class="lab-meta"><span>≈ 15 min</span><span class="sep">·</span><span>Act as <b>Farhana Rahman</b></span></p>
+          <p class="lab-why">The product never asks you to pick single- or multi-site. It is a consequence of the sites, and every downstream flow reads that same fact.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s5-1"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="path">/clients</span> <span class="sep">→</span> Delta Systems <span class="sep">→</span> Sites</p>
+          <p class="do">Delta has one site. Open its cycle's <b>Audit programme</b> tab and read the derivation — there is no multi-site step at all.</p>
+          <p class="notice">Single-site falls out naturally: no satellites, so nothing is sampled. No branch in the code, no toggle in the UI.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s5-2"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> a cycle with an unapproved APR</p>
+          <p class="do">On the Overview, add a second site — give it a name, address and headcount. Now reopen the Audit programme tab.</p>
+          <p class="notice">Three things changed on their own: the duration gained a sampling step citing <code>MD 1 §9.1.2</code>, the panel now reports the multi-site regime, and the certificate will carry an annex.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s5-3"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> same cycle</p>
+          <p class="do">Add a third site and mark it <b>Temporary</b> — a construction or installation site.</p>
+          <p class="notice">The headcount does not move and the sample does not grow. Temporary sites are excluded from both <code>(IAF MD 1 §9.1)</code>.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s5-4"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> Meghna <span class="sep">→</span> Audits &amp; findings</p>
+          <p class="do">Compare the sites sampled on the Stage 1 card against the Stage 2 card. Then plan a surveillance and compare again.</p>
+          <p class="notice">Head office every time; satellites rotate least-visited-first. The sample also shrinks for the lighter visits — 60% of the square root for surveillance, 80% for recertification.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s5-5"><div class="step-body">
+          <p class="where"><span class="sep">·</span> Meghna <span class="sep">→</span> Certificate</p>
+          <p class="do">Read the site annex on Meghna's certificate. Try deleting sites down to one.</p>
+          <p class="notice--try">The last site cannot be deleted — the duration tables need a headcount to sit on. And if the APR is approved, you cannot delete any of them.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 6 ================= -->
+    <section class="lab" id="lab6">
+      <div class="lab-head">
+        <span class="lab-n">06</span>
+        <div>
+          <h2>Sit on the client's side of the desk</h2>
+          <p class="lab-meta"><span>≈ 20 min</span><span class="sep">·</span><span>Act as <b>Anwar Kabir</b> and <b>Shirin Akter</b></span></p>
+          <p class="lab-why">Switch to a client account and the whole application becomes a different product. This is what your customers experience.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s6-1"><div class="step-body">
+          <p class="where"><span class="actor">Rifat Zaman</span> <span class="path">/portal</span></p>
+          <p class="do">Switch to a client and go to the portal. Try navigating to <span class="path">/register</span> or another client's cycle.</p>
+          <p class="notice">You cannot. A client sees their own organisation's cycles and nothing else — one predicate enforces that on every query in the portal.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s6-2"><div class="step-body">
+          <p class="where"><span class="actor">Rifat Zaman</span> <span class="path">/portal/…</span></p>
+          <p class="do">Read the <b>journey</b> on the overview. Each stage is written in the client's language, and says whose court the ball is in.</p>
+          <p class="notice">"A readiness review: is your management system ready to be audited." No state codes, no jargon. The dates come from the append-only log, so a stage shows when it was genuinely reached.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s6-3"><div class="step-body">
+          <p class="where"><span class="actor">Shirin Akter</span> <span class="path">/portal/…/findings</span></p>
+          <p class="do">Switch to Bengal Agro's contact and respond to an open finding — correction, root cause, corrective action.</p>
+          <p class="notice">The status can only reach <b>Response submitted</b>. Closing and verifying belong to the certification body <code>(§9.4.5)</code> — the status is fixed in code, not read from what the client posted.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s6-4"><div class="step-body">
+          <p class="where"><span class="actor">Anwar Kabir</span> <span class="path">/portal/…/organisation</span></p>
+          <p class="do">Try to change Meghna's sites.</p>
+          <p class="notice--stop">Locked, because you approved their APR in Lab 1. The basis of a frozen calculation must stop moving — and the rule holds on the client's screen exactly as it does on yours.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s6-5"><div class="step-body">
+          <p class="where"><span class="actor">Anwar Kabir</span> <span class="path">/portal/…/invoices</span></p>
+          <p class="do">Look at the invoices you issued in Lab 4, and pay one.</p>
+          <p class="notice">Same money, same numbers, drawn from the same function as the staff register. There is no second copy of the arithmetic to reconcile.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s6-6"><div class="step-body">
+          <p class="where"><span class="actor">Anwar Kabir</span> <span class="path">/portal</span></p>
+          <p class="do">Check the nav badges and the to-do list on the overview.</p>
+          <p class="notice">Each to-do links straight to the screen that clears it, rather than describing a problem and leaving the client to hunt for it.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 7 ================= -->
+    <section class="lab" id="lab7">
+      <div class="lab-head">
+        <span class="lab-n">07</span>
+        <div>
+          <h2>The doors with no login</h2>
+          <p class="lab-meta"><span>≈ 15 min</span><span class="sep">·</span><span>Use a private window</span></p>
+          <p class="lab-why">Four public surfaces feed the system from outside. Each hands out exactly one capability and nothing more.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s7-1"><div class="step-body">
+          <p class="where"><span class="path">/enquire?src=linkedin</span></p>
+          <p class="do">Submit an enquiry in a private window. Then, as staff, open <span class="path">/pipeline</span>.</p>
+          <p class="notice">A new lead, an organisation and a head-office site all exist — and the card records that it came from LinkedIn. One stable URL, tagged per channel, tells you which marketing actually produces work.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s7-2"><div class="step-body">
+          <p class="where"><span class="path">/book/discovery-call</span></p>
+          <p class="do">Book a slot as a stranger. Then check <span class="path">/appointments</span> as staff.</p>
+          <p class="notice">The slots were computed from weekly availability windows, not stored — so changing your working week never has to migrate a calendar. Because this link is marked <em>creates lead</em>, a stranger booking a call also opened a file.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s7-3"><div class="step-body">
+          <p class="where"><span class="path">/book/certification-review</span></p>
+          <p class="do">Compare with the second link: different hours, 45 minutes, 48 hours' notice, and no lead created.</p>
+          <p class="notice">Booking links are data, not code. Add one per purpose and put each in a different place.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s7-4"><div class="step-body">
+          <p class="where"><span class="path">/appointment/&lt;token&gt;</span></p>
+          <p class="do">Open the confirmation link from a booking and cancel the meeting from it.</p>
+          <p class="notice">The booker never had an account, yet controls exactly one meeting — the same capability pattern as the payment link. Check the time it displays: it is written in the zone the booker was reading when they agreed to it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s7-5"><div class="step-body">
+          <p class="where"><span class="actor">Nadia Islam</span> <span class="path">/appointments</span></p>
+          <p class="do">Switch to Nadia, who works out of London, and read the diary.</p>
+          <p class="notice">Same appointments, her clock. The body has a zone, a person can override it, and a booking link carries its own — three levels, resolved in that order.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 8 ================= -->
+    <section class="lab" id="lab8">
+      <div class="lab-head">
+        <span class="lab-n">08</span>
+        <div>
+          <h2>Keep a certificate alive for three years</h2>
+          <p class="lab-meta"><span>≈ 20 min</span><span class="sep">·</span><span>File: <b>Delta Systems</b></span></p>
+          <p class="lab-why">Delta was certified in June 2025 and its first surveillance is already overdue. This is the recurring revenue you cannot afford to miss.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s8-1"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="path">/audits</span></p>
+          <p class="do">Find Delta on the surveillance horizon. Note how far overdue it is.</p>
+          <p class="notice">Nobody typed that date into a reminder. It is derived from the decision date every time the page renders — 12 months, 24 months, recertification three months before expiry, then expiry.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s8-2"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">·</span> Delta <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Open surveillance audit</span>, then on the Audits tab <span class="btn">Plan Surveillance</span>, appoint a team, report it complete and submit its report.</p>
+          <p class="notice">The surveillance visit is about a third of the original audit days — read the mandays on the card against the Stage 2 figure.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s8-3"><div class="step-body">
+          <p class="where"><span class="actor">Rashed Karim</span> <span class="sep">·</span> Delta <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Close surveillance</span>. The cycle returns to <em>Certified</em>.</p>
+          <p class="notice">Check <span class="path">/audits</span> again — the horizon has moved on to surveillance 2. Completed visits drop out of the forecast automatically.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s8-4"><div class="step-body">
+          <p class="where"><span class="actor">Rashed Karim</span> <span class="sep">·</span> Delta <span class="sep">·</span> Overview</p>
+          <p class="do">Click <span class="btn">Suspend certificate</span>, then look at the Certificate tab and at Rifat Zaman's portal.</p>
+          <p class="notice">The certificate's own status followed the cycle, so the register and the client's screen agree instantly. Then <span class="btn">Lift suspension</span> — it will refuse if any major is open.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s8-5"><div class="step-body">
+          <p class="where"><span class="actor">Farhana Rahman</span> <span class="sep">→</span> <span class="actor">Rashed Karim</span></p>
+          <p class="do">Open recertification, plan and complete the visit with its report, then <span class="btn">Grant recertification</span>.</p>
+          <p class="notice">A fresh three-year cycle: new decision date, new expiry, and the certificate reissued as <b>version 2</b>. The whole surveillance programme resets with it.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 9 ================= -->
+    <section class="lab" id="lab9">
+      <div class="lab-head">
+        <span class="lab-n">09</span>
+        <div>
+          <h2>Change the machine</h2>
+          <p class="lab-meta"><span>≈ 20 min</span><span class="sep">·</span><span>Act as <b>Farhana Rahman</b></span></p>
+          <p class="lab-why">Four settings genuinely change what the system computes. Move each one and watch what follows.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s9-1"><div class="step-body">
+          <p class="where"><span class="path">/settings/schemes</span></p>
+          <p class="do">Three of six duration tables are unverified. Open Bengal Agro's <b>Audit programme</b> tab first and read the warning about ISO 22000.</p>
+          <p class="notice">"…has not been verified against a controlled copy of the standard. Verify before issuing this proposal." That warning follows onto the proposal itself.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s9-2"><div class="step-body">
+          <p class="where"><span class="path">/settings/schemes/ISO22000</span></p>
+          <p class="do">Sign the table off — name the controlled copy you checked, e.g. <em>IAF MD 5:2019 iss.4</em>. Then reload Bengal's APR.</p>
+          <p class="notice">The warning is gone, and the sign-off is attributed to you with a date. This is the single most important configuration task in the product.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s9-3"><div class="step-body">
+          <p class="where"><span class="path">/settings/fees</span></p>
+          <p class="do">Raise the day rate from 550 to 650. Then open Meghna's approved APR, and then draft a <em>new</em> APR version on another cycle.</p>
+          <p class="notice">Meghna's approved figures did not move — an approved APR keeps its own frozen copy of the fee book. Only new programmes pick up the new rate. Raising your prices can never rewrite a quote you already sent.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s9-4"><div class="step-body">
+          <p class="where"><span class="path">/settings/billing</span></p>
+          <p class="do">Change the payment terms to 14 days and the invoice prefix. Issue a new invoice.</p>
+          <p class="notice">The due date follows the new terms, and the prefix seeds <em>both</em> the invoice and the certificate series — a certification body's mark is set once and appears on both.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s9-5"><div class="step-body">
+          <p class="where"><span class="path">/forms</span></p>
+          <p class="do">Open the <b>Application for Certification</b> template. Add a field — try a <em>Choose one</em> with a <b>visible when</b> condition on an existing answer. Save, then start a new application on any cycle.</p>
+          <p class="notice">Your field is there, and it appears only when the condition is met. No deployment, no developer. Now check a <em>submitted</em> application: it still renders with the old schema, because submission froze it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s9-6"><div class="step-body">
+          <p class="where"><span class="path">/pipeline</span></p>
+          <p class="do">Edit your columns: change a probability, set a WIP limit of 3 on one column, and set a staleness limit of 2 days.</p>
+          <p class="notice">The weighted forecast moves immediately, the column warns when it is over its limit, and cards start flagging themselves stale. Your funnel, your rules.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s9-7"><div class="step-body">
+          <p class="where"><span class="path">/pipeline</span> <span class="sep">→</span> edit a column</p>
+          <p class="do">Give an open column a <b>maps to state</b> of <em>Application</em>. Then drag a lead into it.</p>
+          <p class="notice">The commercial move drove the real lifecycle transition — through the same guards as everywhere else. Try it on a lead that would fail a guard: the card springs back and tells you why. Sales can never talk the process forward.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= LAB 10 ================= -->
+    <section class="lab" id="lab10">
+      <div class="lab-head">
+        <span class="lab-n">10</span>
+        <div>
+          <h2>Read the evidence</h2>
+          <p class="lab-meta"><span>≈ 10 min</span><span class="sep">·</span><span>The assessor's view</span></p>
+          <p class="lab-why">Everything you did in the last three hours left a trail. This is the lab that matters when someone audits <em>you</em>.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" id="s10-1"><div class="step-body">
+          <p class="where"><span class="sep">·</span> Meghna <span class="sep">·</span> Overview <span class="sep">→</span> Audit trail</p>
+          <p class="do">Scroll to the bottom of the file you drove in Lab 1 and read the log from the beginning.</p>
+          <p class="notice">Every transition, every review, every site change — with the actor and the timestamp. Append-only: nothing in that table is ever updated or deleted.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s10-2"><div class="step-body">
+          <p class="where"><span class="path">/activity</span></p>
+          <p class="do">Read the whole-body feed, then check the notification bell in the top bar.</p>
+          <p class="notice">Unread is derived from when you last opened the feed — no per-item read state, because nothing in this product needs it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s10-3"><div class="step-body">
+          <p class="where"><span class="sep">·</span> Meghna <span class="sep">→</span> Audit programme</p>
+          <p class="do">Print the derivation, and print the proposal from its own tab.</p>
+          <p class="notice">Both name every rule they used. If an assessor asks why this client was charged for these days, the answer is on the page — clause by clause, including every manual override and who justified it.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s10-4"><div class="step-body">
+          <p class="where"><span class="path">/reviews</span></p>
+          <p class="do">Read the sign-off queue, then the recent-decisions list beneath it.</p>
+          <p class="notice">Every review names its reviewer. Cross-check one against that cycle's audit team and you have just performed the impartiality check an assessor will perform — except the software already refused to let it go wrong.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s10-5"><div class="step-body">
+          <p class="where"><span class="sep">·</span> Anywhere</p>
+          <p class="do">Press the command palette shortcut in the top bar and search for a client, a reference or an invoice number.</p>
+          <p class="notice">One search across cycles, clients, invoices and appointments. Learn this and you stop navigating by menu.</p></div>
+        </li>
+        <li class="step">
+          <input type="checkbox" id="s10-6"><div class="step-body">
+          <p class="where"><span class="sep">·</span> Terminal</p>
+          <p class="do">Run <code>npm test</code>, then <code>npm run db</code> to reset everything you did and start again.</p>
+          <p class="notice">260 tests over the pure logic — the manday engine, fees, the workflow gates, scheduling, dunning, the pipeline. The rules in this walkthrough are the rules the tests hold in place.</p></div>
+        </li>
+      </ol>
+    </section>
+
+  </div>
+
+  <div class="note note--warn" style="margin-top:3.5rem">
+    <b>When you are done.</b> Run <code>npm run db</code> to wipe and reseed. Every file goes back
+    to where this walkthrough found it, so you can hand the same three demo clients to the next
+    person — or run it again yourself without the mess you made.
+  </div>
+
+  <footer>
+    Companion to the IINONE operating manual. Every button label, path and refusal message in this
+    walkthrough was taken from the running code — if one does not match, the code changed and this
+    page is out of date.
+  </footer>
+
+</div>
+
+<script>
+  // Per-viewer progress. Never leaves this browser; the page reads fine without it.
+  (function () {
+    var KEY = "iinone-walkthrough-v1";
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.step input[type=checkbox]'));
+    var count = document.getElementById('count');
+    var bar = document.getElementById('bar');
+    var reset = document.getElementById('reset');
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+      catch (e) { return {}; }
+    }
+    function save(state) {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+    }
+    function paint() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      count.textContent = done + ' / ' + boxes.length;
+      bar.style.width = boxes.length ? (done / boxes.length * 100) + '%' : '0';
+    }
+
+    var state = load();
+    boxes.forEach(function (b) {
+      if (state[b.id]) b.checked = true;
+      b.addEventListener('change', function () {
+        var s = load();
+        if (b.checked) s[b.id] = 1; else delete s[b.id];
+        save(s);
+        paint();
+      });
+    });
+
+    reset.addEventListener('click', function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      save({});
+      paint();
+    });
+
+    paint();
+  })();
+</script>

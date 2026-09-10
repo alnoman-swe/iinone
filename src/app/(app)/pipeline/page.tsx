@@ -62,11 +62,12 @@ export default async function PipelinePage() {
   const canEdit = actor.roles.includes("SALES") || actor.roles.includes("ADMIN");
 
   return (
-    <div className="space-y-6">
+    /* The board owns the viewport: the header is flex-none, the board flex-1,
+       and only the columns scroll. */
+    <div className="board-page">
       <PageHeader
         eyebrow="Business development"
         title="Sales pipeline"
-        lead="Every lead before application. Reaching a converting column hands the cycle to the accredited lifecycle, which this board cannot edit."
         actions={
           <>
             <StageManager stages={stageRowsWithCounts} />

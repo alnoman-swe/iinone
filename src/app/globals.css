@@ -19,26 +19,67 @@
   workspace; white hairlined cards; viridian actions cut crisp with no gloss;
   brass only where a certificate is the subject; iris only for focus.
   Depth comes from a hairline border, never from a big soft shadow.
+
+  ---- Two themes, one declaration each ----------------------------------
+  Every token below is `light-dark(light, dark)`. The browser picks the arm
+  from the element's used `color-scheme`, so there is exactly ONE place a
+  colour is defined and no duplicated dark block to drift out of sync.
+
+  `color-scheme` is set on <html> from `data-theme` (see below the block).
+  The consequence worth knowing: a subtree can opt out by setting its own
+  `color-scheme`, which is how the front door at `/` stays permanently light
+  while using the same tokens — it spends `--color-cream-100` and
+  `--color-iris-100` as literal lights on fixed-dark grounds, so it must not
+  follow the app into dark.
+
+  The ramps are TONAL, not literal: charcoal-25 is always the tone nearest
+  the ground and charcoal-900 always the strongest ink, whichever way round
+  the ground happens to be. That is why flipping them works at all.
 */
+
+/*
+  Light is the theme. It is what the product IS — a paper-white registry — so
+  it is the default with no attribute set and no dependence on the operating
+  system's preference. Dark is opt-in: the toggle writes <html data-theme>,
+  and nothing else turns it on.
+*/
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+/*
+  The front door at `/` opts the whole document out. It spends
+  --color-cream-100 and --color-iris-100 as literal lights on fixed-dark
+  grounds, so it is a fixed-palette marketing page, not a themed screen.
+  Hung off :root rather than the page's own div so the canvas behind an
+  overscroll bounce is light too.
+*/
+:root:has(.theme-light) {
+  color-scheme: light;
+}
 
 @theme {
   /* ---- Viridian. The certification green, recut colder and sharper. ---- */
-  --color-forest-100: #edf7f4;
-  --color-forest-200: #d5ece5;
-  --color-forest-300: #a9d9cb;
-  --color-forest-600: #0e8a68;
-  --color-forest-800: #0a5c49;
-  --color-forest-900: #073d31;
+  --color-forest-100: light-dark(#edf7f4, #0d2a22);
+  --color-forest-200: light-dark(#d5ece5, #123c30);
+  --color-forest-300: light-dark(#a9d9cb, #1d6b55);
+  --color-forest-600: light-dark(#0e8a68, #2fc294);
+  --color-forest-800: light-dark(#0a5c49, #3fd39c);
+  --color-forest-900: light-dark(#073d31, #7fe3c1);
 
   /* ---- Mint-teal. The live indicator on the dark spine. ---- */
-  --color-mint-100: #f0fdf8;
-  --color-mint-200: #d8fbee;
+  --color-mint-100: light-dark(#f0fdf8, #0c2b22);
+  --color-mint-200: light-dark(#d8fbee, #11493a);
+  /* The one mark that does NOT flip: mint is the live indicator, and it sits
+     on the dark spine in both themes. */
   --color-mint-300: #4bebc0;
 
-  --color-iris-100: #efeefc;
+  --color-iris-100: light-dark(#efeefc, #221e4a);
   --color-iris-400: #8b83e7;
-  --color-iris-500: #6358de;
-  --color-iris-900: #3c3585;
+  --color-iris-500: light-dark(#6358de, #9d8bff);
+  --color-iris-900: light-dark(#3c3585, #c3bdf5);
 
   /*
     ---- Brass. The certificate's metal. A CB's one premium object is a
@@ -46,30 +87,37 @@
     the subject — the seal, the closing plate, the far end of the cycle
     rail. Foil on a working screen is noise. ----
   */
-  --color-brass-100: #fbf3dd;
+  --color-brass-100: light-dark(#fbf3dd, #3a2d08);
   --color-brass-300: #e6c976;
   --color-brass-500: #b58b1f;
-  --color-brass-700: #7a5c10;
+  --color-brass-700: light-dark(#7a5c10, #e2c274);
 
   /* Porcelain. The near-whites, cooled. (Name kept for the call sites.) */
-  --color-cream-100: #fafbfc;
-  --color-cream-200: #f4f6f8;
-  --color-cream-300: #edf0f3;
+  --color-cream-100: light-dark(#fafbfc, #10151f);
+  --color-cream-200: light-dark(#f4f6f8, #171f2e);
+  --color-cream-300: light-dark(#edf0f3, #1e2636);
 
   /* Slate neutrals with a blue undertone — the ink family. */
-  --color-charcoal-25: #f8f9fb;
-  --color-charcoal-50: #f2f4f6;
-  --color-charcoal-100: #eaedf1;
-  --color-charcoal-200: #dde1e7;
-  --color-charcoal-300: #c3c9d3;
+  --color-charcoal-25: light-dark(#f8f9fb, #10151f);
+  --color-charcoal-50: light-dark(#f2f4f6, #141a26);
+  --color-charcoal-100: light-dark(#eaedf1, #1b2333);
+  --color-charcoal-200: light-dark(#dde1e7, #232c3e);
+  --color-charcoal-300: light-dark(#c3c9d3, #323c50);
   /* The quietest text tone. 5.0:1 on white, 4.5:1 on every surface tint —
-     the old #7d8697 measured 3.67:1 and carried real content (dates, notes). */
-  --color-charcoal-500: #667080;
-  --color-charcoal-600: #5f6878;
-  --color-charcoal-700: #3d4454;
-  --color-charcoal-900: #131822;
+     the old #7d8697 measured 3.67:1 and carried real content (dates, notes).
+     The dark arm measures 6.0:1 on the ground and 5.4:1 on a raised card. */
+  --color-charcoal-500: light-dark(#667080, #8891a3);
+  --color-charcoal-600: light-dark(#5f6878, #9aa3b5);
+  --color-charcoal-700: light-dark(#3d4454, #c3cad6);
+  --color-charcoal-900: light-dark(#131822, #e7ebf2);
 
-  /* ---- The spine. The dark registrar's rail the whole app hangs from. ---- */
+  /*
+    ---- The spine. The dark registrar's rail the whole app hangs from. ----
+    These do NOT flip. The spine is dark in both themes — that is the whole
+    identity. In dark the page ground goes one step BELOW it and cards one
+    step above, so the rail still reads as a distinct object rather than
+    dissolving into the window.
+  */
   --color-spine: #0c111d;
   --color-spine-raised: #151c2c;
   --color-spine-ink: #e7ebf2;
@@ -80,55 +128,67 @@
      Role tokens. Names kept; values are the Registry's.
      ========================================================================== */
 
-  /* Action. Viridian is the one and only primary CTA fill. */
-  --color-primary: #0a5c49;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #d5ece5;
-  --color-on-primary-container: #073d31;
+  /*
+    Action. Viridian is the one and only primary CTA fill. On dark it has to
+    inverate: a deep #0a5c49 slab carrying white text measures 4.3:1, under
+    the bar. So dark takes the light-tone-with-dark-ink pairing instead —
+    the same move Material makes, and it lands on the mint the spine already
+    uses for "live".
+  */
+  --color-primary: light-dark(#0a5c49, #3fd39c);
+  --color-on-primary: light-dark(#ffffff, #04241a);
+  --color-primary-container: light-dark(#d5ece5, #0f3b2f);
+  --color-on-primary-container: light-dark(#073d31, #a9d9cb);
+  /* The primary's edge and its hover. Light darkens on hover; dark lightens —
+     which is why these cannot be one hardcoded --color-forest-900. */
+  --color-primary-edge: light-dark(#073d31, #2aa87d);
+  --color-primary-hover: light-dark(#073d31, #6ee2b6);
+  --color-primary-wash: light-dark(#edf7f4, #123c30);
 
   /* Selected / active. A cool tonal lift, not a colour shout. */
-  --color-secondary: #3d4454;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #d8fbee;
-  --color-on-secondary-container: #073d31;
+  --color-secondary: light-dark(#3d4454, #c3cad6);
+  --color-on-secondary: light-dark(#ffffff, #131822);
+  --color-secondary-container: light-dark(#d8fbee, #123a2e);
+  --color-on-secondary-container: light-dark(#073d31, #7fe3c1);
 
   /* Accent. Iris purple is deliberately rationed: focus rings and callouts. */
-  --color-tertiary: #6358de;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #efeefc;
-  --color-on-tertiary-container: #3c3585;
+  --color-tertiary: light-dark(#6358de, #9d8bff);
+  --color-on-tertiary: light-dark(#ffffff, #1a1440);
+  --color-tertiary-container: light-dark(#efeefc, #241f52);
+  --color-on-tertiary-container: light-dark(#3c3585, #c3bdf5);
 
-  --color-error: #dc2645;
-  --color-on-error: #ffffff;
-  --color-error-container: #fdecef;
-  --color-on-error-container: #ad1734;
+  --color-error: light-dark(#dc2645, #ff7a90);
+  --color-on-error: light-dark(#ffffff, #2a0410);
+  --color-error-container: light-dark(#fdecef, #3d1220);
+  --color-on-error-container: light-dark(#ad1734, #ffb3c0);
 
-  --color-success: #0e8a68;
-  --color-on-success: #ffffff;
-  --color-success-container: #d5ece5;
-  --color-on-success-container: #073d31;
+  --color-success: light-dark(#0e8a68, #3fd39c);
+  --color-on-success: light-dark(#ffffff, #04241a);
+  --color-success-container: light-dark(#d5ece5, #0f3b2f);
+  --color-on-success-container: light-dark(#073d31, #a9d9cb);
 
-  /* Amber's mid tones fail contrast on white, so text sits deep. */
-  --color-warning: #8a6a02;
-  --color-on-warning: #ffffff;
-  --color-warning-container: #fdf3cd;
-  --color-on-warning-container: #8a6a02;
+  /* Amber's mid tones fail contrast on white, so light text sits deep. */
+  --color-warning: light-dark(#8a6a02, #e0a33a);
+  --color-on-warning: light-dark(#ffffff, #2b1f02);
+  --color-warning-container: light-dark(#fdf3cd, #3a2d08);
+  --color-on-warning-container: light-dark(#8a6a02, #e8c56b);
 
   /*
     Surfaces. Cool porcelain ground, white cards — the workspace reads as a
-    lit desk inside the dark spine.
+    lit desk inside the dark spine. In dark the same relationship holds, just
+    inverted: the ground falls away and the card is the lit thing.
   */
-  --color-surface: #f6f7f9;
-  --color-on-surface: #131822;
-  --color-surface-container: #ffffff;
-  --color-surface-container-low: #f2f4f6;
-  --color-surface-variant: #eaedf1;
-  --color-on-surface-variant: #5f6878;
-  --color-inverse-surface: #131822;
-  --color-inverse-on-surface: #f6f7f9;
+  --color-surface: light-dark(#f6f7f9, #090d16);
+  --color-on-surface: light-dark(#131822, #e7ebf2);
+  --color-surface-container: light-dark(#ffffff, #141b29);
+  --color-surface-container-low: light-dark(#f2f4f6, #0f141f);
+  --color-surface-variant: light-dark(#eaedf1, #1b2333);
+  --color-on-surface-variant: light-dark(#5f6878, #8891a3);
+  --color-inverse-surface: light-dark(#131822, #e7ebf2);
+  --color-inverse-on-surface: light-dark(#f6f7f9, #131822);
 
-  --color-outline: #667080;
-  --color-outline-variant: #dde1e7;
+  --color-outline: light-dark(#667080, #5b667a);
+  --color-outline-variant: light-dark(#dde1e7, #232b3d);
 
   /* ==========================================================================
      Product semantics, re-pointed at the roles above.
@@ -152,24 +212,29 @@
     indigo and violet are committed, amber is waiting on someone, green is
     done, red is lost. Blue is a real blue rather than the tertiary
     periwinkle, which sat too close to indigo to tell apart in a row.
+
+    The dark arms are the same seven hues lifted until they clear 4.5:1 on a
+    raised card (#141b29); measured, they run 5.4–8.9:1. The board leans on
+    these hard — six columns side by side have to stay six.
   */
-  --color-pen-red: #cf0a35;
-  --color-pen-blue: #1160cf;
-  --color-pen-green: #0b7a52;
-  --color-pen-amber: #a35d02;
-  --color-pen-teal: #00707e;
-  --color-pen-indigo: #4a2ee0;
-  --color-pen-violet: #8412c4;
+  --color-pen-red: light-dark(#cf0a35, #ff7a90);
+  --color-pen-blue: light-dark(#1160cf, #6ba6ff);
+  --color-pen-green: light-dark(#0b7a52, #3fd39c);
+  --color-pen-amber: light-dark(#a35d02, #e0a33a);
+  --color-pen-teal: light-dark(#00707e, #35c8d6);
+  --color-pen-indigo: light-dark(#4a2ee0, #9d8bff);
+  --color-pen-violet: light-dark(#8412c4, #cb8ef5);
 
   /* Block tier: solid fills that carry on-colour text. */
   --color-block-red: var(--color-error);
   --color-block-blue: var(--color-tertiary);
   --color-block-green: var(--color-primary);
-  --color-block-amber: #b68f02;
+  --color-block-amber: light-dark(#b68f02, #c99b1a);
 
   /* Containers, used as chip and row tints. */
   --color-wash-red: var(--color-error-container);
-  --color-wash-blue: #e8f0fd; /* Tinted from --color-pen-blue, not from iris. */
+  /* Tinted from --color-pen-blue, not from iris. */
+  --color-wash-blue: light-dark(#e8f0fd, #132238);
   --color-wash-green: var(--color-secondary-container);
   --color-wash-amber: var(--color-warning-container);
 
@@ -219,18 +284,39 @@
   /*
     ---- Elevation. Cool, tight, shallow. Cards get a hairline border and
     almost no shadow; only popovers and the sheet actually lift. ----
+
+    The four shadows used to hardcode `rgb(19 24 34 / …)`, which is the ink
+    colour and therefore invisible against a dark ground. They now spend four
+    tokens instead, so the whole elevation scale re-tunes for dark in one
+    place — dark needs a heavier, blacker shadow to read at all.
   */
-  --shadow-sm: 0 1px 2px 0 rgb(19 24 34 / 0.06);
-  --shadow-md: 0 2px 4px -2px rgb(19 24 34 / 0.08), 0 4px 10px -2px rgb(19 24 34 / 0.1);
-  --shadow-lg: 0 4px 6px -2px rgb(19 24 34 / 0.04), 0 12px 20px -6px rgb(19 24 34 / 0.12);
-  --shadow-xl: 0 8px 12px -4px rgb(19 24 34 / 0.06), 0 24px 40px -12px rgb(19 24 34 / 0.18);
+  --shadow-tint-1: light-dark(rgb(19 24 34 / 0.06), rgb(0 0 0 / 0.44));
+  --shadow-tint-2: light-dark(rgb(19 24 34 / 0.08), rgb(0 0 0 / 0.5));
+  --shadow-tint-3: light-dark(rgb(19 24 34 / 0.1), rgb(0 0 0 / 0.56));
+  --shadow-tint-4: light-dark(rgb(19 24 34 / 0.18), rgb(0 0 0 / 0.7));
+
+  --shadow-sm: 0 1px 2px 0 var(--shadow-tint-1);
+  --shadow-md: 0 2px 4px -2px var(--shadow-tint-2), 0 4px 10px -2px var(--shadow-tint-3);
+  --shadow-lg: 0 4px 6px -2px var(--shadow-tint-1), 0 12px 20px -6px var(--shadow-tint-3);
+  --shadow-xl: 0 8px 12px -4px var(--shadow-tint-1), 0 24px 40px -12px var(--shadow-tint-4);
 
   /*
     The lift on a filled button: a single crisp top-light and a grounded
-    edge. No gloss — a registrar's button is machined, not moulded.
+    edge. No gloss — a registrar's button is machined, not moulded. In dark
+    the button is a LIGHT slab, so a white top-light says nothing; the
+    highlight goes to a dark grounding edge instead.
   */
-  --shadow-gloss: inset 0 1px 0 hsl(0 0% 100% / 0.14),
-    0 1px 2px rgb(19 24 34 / 0.18);
+  --shadow-gloss: light-dark(
+    inset 0 1px 0 hsl(0 0% 100% / 0.14),
+    inset 0 -1px 0 hsl(0 0% 0% / 0.16)
+  ), 0 1px 2px var(--shadow-tint-4);
+
+  /* The white bordered button's top-light. Near-opaque on a white face; a
+     whisper on a dark one, or it draws a bright rule across the button. */
+  --shadow-inset-top: light-dark(
+    inset 0 1px 0 hsl(0 0% 100% / 0.9),
+    inset 0 1px 0 hsl(0 0% 100% / 0.05)
+  );
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
@@ -477,7 +563,7 @@ html {
     gap: 0.5rem;
     min-height: 2.5rem;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--color-forest-900);
+    border: 1px solid var(--color-primary-edge);
     border-radius: var(--radius-lg);
     background: var(--color-primary);
     color: var(--color-on-primary);
@@ -492,8 +578,8 @@ html {
       transform 120ms var(--ease-standard);
   }
   .btn:hover:not(:disabled) {
-    background: var(--color-forest-900);
-    border-color: var(--color-forest-900);
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
   }
   .btn:active:not(:disabled) {
     transform: translateY(1px);
@@ -511,7 +597,7 @@ html {
     background: var(--color-surface-container);
     border-color: var(--color-charcoal-300);
     color: var(--color-charcoal-700);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.9), 0 1px 2px rgb(19 24 34 / 0.06);
+    box-shadow: var(--shadow-inset-top), 0 1px 2px var(--shadow-tint-1);
   }
   .btn-quiet:hover:not(:disabled) {
     background: var(--color-charcoal-25);
@@ -524,7 +610,7 @@ html {
     background: var(--color-surface-container);
     border-color: var(--color-charcoal-300);
     color: var(--color-error);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.9), 0 1px 2px rgb(19 24 34 / 0.06);
+    box-shadow: var(--shadow-inset-top), 0 1px 2px var(--shadow-tint-1);
   }
   .btn-danger:hover:not(:disabled) {
     background: var(--color-error-container);
@@ -552,7 +638,7 @@ html {
     box-shadow: none;
   }
   .btn-text:hover:not(:disabled) {
-    background: var(--color-forest-100);
+    background: var(--color-primary-wash);
     border-color: transparent;
   }
 
@@ -588,7 +674,7 @@ html {
     height: 3rem;
     min-width: 3rem;
     padding-inline: 1.25rem;
-    border: 1px solid var(--color-forest-900);
+    border: 1px solid var(--color-primary-edge);
     border-radius: var(--radius-lg);
     background: var(--color-primary);
     color: var(--color-on-primary);
@@ -600,8 +686,8 @@ html {
       box-shadow 200ms var(--ease-standard), transform 120ms var(--ease-standard);
   }
   .fab:hover {
-    background: var(--color-forest-900);
-    border-color: var(--color-forest-900);
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
     box-shadow: var(--shadow-lg);
   }
   .fab:active {
@@ -750,35 +836,27 @@ html {
      rather than a paint sample.
   */
   /*
-    The ground had a dot grid, which is the stock kanban texture and, behind six
-    coloured columns, only noise. It carries the one thing the ground actually
-    knows instead: the board runs left to right, so the tray does too — cool and
-    unresolved where leads land, lit where they are decided. Two percent of
-    contrast, so it never competes with a column. Depth is the hairline and a
-    shallow recess, the same way every other surface in the product gets it.
+    The tray is gone. It was a gradient recess between two greys two percent
+    apart, stacked into four near-identical surfaces (page, tray, lane, card)
+    carrying three shadow levels inside 300px — which flattens depth rather
+    than building it. The figure/ground now runs the only way that matches the
+    semantics: the page is flat, the COLUMN is the tray (tinted in its own
+    pen), and the CARD is the object in it (the lit surface). One shadow level
+    on the whole board, spent on the thing being dragged.
   */
-  .board-ground {
-    padding: 1rem 0.25rem;
-    border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-3xl);
-    background: linear-gradient(
-      100deg,
-      var(--color-charcoal-100) 0%,
-      var(--color-charcoal-50) 52%,
-      var(--color-charcoal-100) 100%
-    );
-    box-shadow: inset 0 1px 3px rgb(19 24 34 / 0.07);
-  }
   .board-rail {
     --edge-l: 0rem;
     --edge-r: 0rem;
     display: flex;
+    flex: 1;
+    min-height: 0;
     align-items: stretch;
-    gap: 1rem;
-    padding: 0.25rem 1rem 0.75rem;
+    gap: 0.75rem;
+    padding: 0.125rem 0.25rem 0.5rem;
     overflow-x: auto;
+    overflow-y: hidden;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 1rem;
+    scroll-padding-inline: 0.25rem;
     scrollbar-width: thin;
     scrollbar-color: var(--color-charcoal-300) transparent;
     mask-image: linear-gradient(
@@ -794,34 +872,43 @@ html {
     --tint: color-mix(in oklab, var(--pen) 10%, transparent);
     /* The head's wash: a floor every column shares, deepening with the odds. */
     --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 7% + 8%), var(--color-surface-container));
-    /* The pen taken down to something that reads as text on its own wash. */
+    /*
+      The pen taken down to something that reads as text on its own wash.
+      It mixes toward --color-charcoal-900, which is the strongest ink in
+      whichever theme is running — so on dark this lightens instead of
+      darkening, with no second rule.
+    */
     --pen-ink: color-mix(in oklab, var(--pen) 74%, var(--color-charcoal-900));
     display: flex;
     flex: none;
     flex-direction: column;
-    width: 19.5rem;
+    width: var(--lane-w, 19.5rem);
+    min-height: 0;
     overflow: hidden;
     scroll-snap-align: start;
-    border-radius: var(--radius-3xl);
+    border-radius: var(--radius-2xl);
     border: 1px solid var(--color-outline-variant);
-    background: var(--color-surface-container);
-    box-shadow: var(--shadow-md);
-    transition: box-shadow 160ms var(--ease-standard);
+    /* The column is the tray: tinted in its own pen, and NOT lifted. */
+    background: color-mix(in oklab, var(--pen) 4%, var(--color-surface-container-low));
+    transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
   }
   .lane[data-kind="LOST"] {
     --pen: var(--color-charcoal-600);
   }
-  /* Aiming a card at a column lifts it and rings it in that column's own pen. */
+  /* Aiming a card at a column rings it in that column's own pen. */
   .lane-hot {
-    box-shadow: 0 0 0 2px var(--pen), 0 0 0 6px var(--tint), var(--shadow-lg);
+    border-color: var(--pen);
+    box-shadow: 0 0 0 1px var(--pen), 0 0 0 5px var(--tint);
   }
 
   .lane-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.875rem 0.875rem 0.75rem 0.75rem;
-    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    padding: 0.75rem 0.75rem 0.625rem;
     border-bottom: 1px solid color-mix(in oklab, var(--pen) 22%, var(--color-outline-variant));
     background: var(--wash);
   }
@@ -868,18 +955,19 @@ html {
     font-variant-numeric: tabular-nums;
     color: var(--pen-ink);
   }
-  .lane-count.is-over {
+  /*
+    Over the WIP limit, or holding leads that need chasing — the head used to
+    say those as two separate objects in a row that already held six. One
+    badge says both: it goes red, and the chase count rides it.
+  */
+  .lane-count.is-over,
+  .lane-count.is-chasing {
     background: var(--color-error-container);
     color: var(--color-pen-red);
   }
-  .lane-chase {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 0.1875rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: var(--color-pen-red);
+  .lane-count-chase {
+    margin-left: 0.1875rem;
+    opacity: 0.85;
   }
   .lane-value {
     flex: none;
@@ -890,20 +978,24 @@ html {
     font-variant-numeric: tabular-nums;
     color: var(--color-charcoal-600);
   }
-  .lane-fold {
+  .lane-fold,
+  .lane-add {
     flex: none;
-    margin-right: -0.25rem;
     padding: 0.25rem;
     border-radius: var(--radius-sm);
     color: var(--color-charcoal-500);
-    opacity: 0;
     transition: opacity 120ms var(--ease-standard), color 120ms var(--ease-standard);
+  }
+  .lane-fold {
+    margin-right: -0.25rem;
+    opacity: 0;
   }
   .lane:hover .lane-fold,
   .lane-fold:focus-visible {
     opacity: 1;
   }
-  .lane-fold:hover {
+  .lane-fold:hover,
+  .lane-add:hover {
     color: var(--pen-ink);
     background: var(--color-surface-container);
   }
@@ -926,13 +1018,19 @@ html {
     }
   }
 
+  /*
+    The column scrolls, the page does not. This used to cap at
+    min(64vh, 42rem) inside a page that also scrolled, which gave the board
+    two competing vertical scrollbars and pushed the first card below the
+    fold. Now the board owns the viewport and each column scrolls inside it.
+  */
   .lane-body {
     display: flex;
     flex: 1;
+    min-height: 0;
     flex-direction: column;
-    gap: 0.625rem;
-    max-height: min(64vh, 42rem);
-    padding: 0.75rem;
+    gap: 0.5rem;
+    padding: 0.625rem;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -947,7 +1045,7 @@ html {
     min-height: 4.5rem;
     padding: 1rem;
     border: 1.5px dashed var(--color-charcoal-300);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     text-align: center;
     font-size: 0.75rem;
     font-weight: 500;
@@ -960,6 +1058,41 @@ html {
     background: var(--tint);
     font-weight: 600;
     color: var(--pen-ink);
+  }
+
+  /*
+    Density. Compact narrows the column and drops the next-action line — the
+    two things that decide how many leads you can hold in your head at once.
+    Set on the board root, so one property re-rules every column and card.
+  */
+  .board-compact {
+    --lane-w: 15.5rem;
+  }
+  .board-compact .lead-note,
+  .board-compact .lead-chip-sector {
+    display: none;
+  }
+  .board-compact .lead-body {
+    padding: 0.5rem 0.625rem 0.375rem;
+  }
+
+  /* The page header sits above the board and keeps its full height. */
+  .board-page > header {
+    flex: none;
+  }
+
+  /*
+    The card under the cursor. This is a live clone, so it already has the
+    card's own colours; all it needs is the elevation that says it has been
+    picked up, and no hover transform fighting the pointer offset.
+  */
+  .lead-card-preview {
+    transform: rotate(1.5deg);
+    box-shadow: var(--shadow-xl);
+    cursor: grabbing;
+  }
+  .lead-card-preview:hover {
+    transform: rotate(1.5deg);
   }
 
   /* Folded to a spine: name read top-to-bottom, ring and count at the ends. */
@@ -992,23 +1125,30 @@ html {
     only colour it carries while nothing is wrong is the sector chip and the
     dwell bar, both in the column's pen.
   */
+  /*
+    The card is the lit object on the tinted tray, so it is the one thing on
+    the board that carries the surface colour — and, at rest, no shadow at
+    all. The hairline plus the tone step off the column body is the whole
+    separation. Shadow is reserved for the card under the cursor and the
+    card being dragged, which is the only moment elevation means anything.
+  */
   .lead-card {
     position: relative;
+    overflow: hidden;
     border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--color-surface-container);
-    box-shadow: var(--shadow-sm);
     transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
       border-color 160ms var(--ease-standard), opacity 160ms var(--ease-standard);
   }
   .lead-card:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--pen) 40%, var(--color-outline-variant));
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--pen) 45%, var(--color-outline-variant));
     box-shadow: var(--shadow-md);
   }
   /* Overdue outranks the column: a red rule down the spine of the card. */
   .lead-card-stale {
-    box-shadow: inset 3px 0 0 var(--color-error), var(--shadow-sm);
+    box-shadow: inset 3px 0 0 var(--color-error);
   }
   .lead-card-stale:hover {
     box-shadow: inset 3px 0 0 var(--color-error), var(--shadow-md);
@@ -1030,16 +1170,20 @@ html {
   }
 
   .lead-body {
-    padding: 0.75rem 0.875rem 0.625rem;
+    padding: 0.625rem 0.75rem 0.5rem;
   }
   /* The chip row: how urgent, and what kind of work it is. */
   .lead-chips {
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    min-height: 1.25rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.375rem;
     padding-right: 1.5rem;
+  }
+  /* It carries urgency and nothing else now, so most cards have none — and an
+     empty 20px reserve on every card is 20px of nothing, times sixty. */
+  .lead-chips:empty {
+    display: none;
   }
   .lead-chip {
     overflow: hidden;
@@ -1104,81 +1248,57 @@ html {
   }
 
   /*
-    How far through this column's patience the lead is — the same measure the
-    head's ring draws for the stage, drawn again per card. It turns red at the
-    exact point the card starts needing a chase, so the bar and the red spine
-    rule always agree with each other.
+    How far through this column's patience the lead is. It used to be a
+    labelled block — "Time in column" over "43%" over a bar — which is 40px
+    and two text elements spent on a percentage nobody acts on. It is now a
+    2px rule laid flush along the card's bottom edge: same measure, same red
+    at the same threshold (so it still agrees with the stale spine rule), no
+    label and no number. The exact figure lives in the card's title and in
+    the sheet, where someone who wants it is already looking.
   */
   .lead-gauge {
-    margin-top: 0.75rem;
-    padding-top: 0.625rem;
-    border-top: 1px solid var(--color-hairline);
-  }
-  .lead-gauge > p {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.375rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: var(--color-charcoal-500);
-    font-variant-numeric: tabular-nums;
-  }
-  .lead-gauge > i {
-    display: block;
-    height: 5px;
-    border-radius: 9999px;
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
     background: color-mix(in oklab, var(--pen) 12%, var(--color-charcoal-100));
   }
-  .lead-gauge > i > b {
+  .lead-gauge > b {
     display: block;
     height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--pen) 42%, var(--color-surface-container)),
-      var(--pen)
-    );
+    background: var(--pen);
     transition: width 320ms var(--ease-standard);
   }
-  .lead-gauge[data-tone="overdue"] > p {
-    color: var(--color-pen-red);
-  }
-  .lead-gauge[data-tone="overdue"] > i > b {
+  .lead-gauge[data-tone="overdue"] > b {
     background: var(--color-error);
   }
 
+  /*
+    Avatar, value, age. The owner's NAME is gone: at 300px it truncated to
+    nothing useful, and the avatar already carries it — with the full name in
+    the title and in the sheet. Three objects instead of four, and no rule
+    above them, because the card's own edge already ends the card.
+  */
   .lead-foot {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 0.875rem;
-    border-top: 1px solid var(--color-hairline);
+    padding: 0 0.75rem 0.625rem;
   }
   .lead-avatar {
     display: grid;
     flex: none;
     place-items: center;
-    width: 1.375rem;
-    height: 1.375rem;
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: 9999px;
     background: var(--color-secondary-container);
     font-size: 0.5625rem;
     font-weight: 700;
     color: var(--color-on-secondary-container);
   }
-  .lead-owner {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.75rem;
-    color: var(--color-charcoal-600);
-  }
   .lead-value {
     flex: none;
+    margin-left: auto;
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -1209,6 +1329,17 @@ html {
   .lead-card:hover .lead-actions,
   .lead-card:focus-within .lead-actions {
     opacity: 1;
+  }
+  /*
+    A finger cannot hover. On touch these were the only way to move a card
+    (drag being mouse-only until Pragmatic landed) and they were permanently
+    invisible — so the board was unusable on a tablet. They stay put.
+  */
+  @media (pointer: coarse) {
+    .lead-actions,
+    .lane-fold {
+      opacity: 1;
+    }
   }
   .lead-actions button {
     padding: 0.1875rem;
@@ -1245,126 +1376,151 @@ html {
      Beneath, the funnel ribbon draws every open column as a share of open
      value in its own pen, deepening as the odds firm up.
   */
-  .instrument-row {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  /*
+    The board owns the window. `--chrome` is what the app frame takes off the
+    viewport: main's own py-8 everywhere, plus the compact header that is
+    sticky over the top below `lg`.
+  */
+  .board-page {
+    --chrome: calc(4rem + 7.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: calc(100dvh - var(--chrome));
+    min-height: 34rem;
   }
-  .instrument {
-    padding: 0.25rem 1.25rem 0.25rem 0;
+  @media (min-width: 64rem) {
+    .board-page {
+      --chrome: 4rem;
+    }
+  }
+
+  /*
+    One bar. This was two stacked rows — a four-tile readout panel over a
+    filter toolbar — plus a ribbon of six labelled buttons, which together put
+    roughly 380px of chrome above the first card. The numbers now sit inline
+    with the controls that narrow them, which is also where they belong:
+    reading the forecast and filtering the board are the same gesture.
+  */
+  .board-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-container);
+  }
+  .board-stat {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: 0.4375rem;
+    padding-right: 0.75rem;
     text-align: left;
+    white-space: nowrap;
   }
-  .instrument + .instrument {
-    padding-left: 1.25rem;
+  .board-stat + .board-stat {
+    padding-left: 0.75rem;
     border-left: 1px solid var(--color-outline-variant);
   }
+  .board-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  /* The forecast is the number the board exists to produce. It stays biggest. */
+  .board-stat-lead .board-stat-value {
+    font-size: 1.5rem;
+  }
+  .board-stat-label {
+    font-size: 0.75rem;
+    color: var(--color-on-surface-variant);
+  }
+  button.board-stat {
+    border-radius: var(--radius-sm);
+    transition: color 120ms var(--ease-standard);
+  }
+  button.board-stat:hover .board-stat-label {
+    color: var(--color-ink);
+  }
+  .board-stat-alert .board-stat-value {
+    color: var(--color-error);
+  }
+  button.board-stat[aria-pressed="true"] .board-stat-label {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
   .instrument-label {
     display: block;
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-on-surface-variant);
   }
-  .instrument-value {
-    display: block;
-    margin-top: 0.375rem;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-  }
-  .instrument-lead .instrument-value {
-    font-size: 2.25rem;
-  }
-  .instrument-note {
-    display: block;
-    margin-top: 0.375rem;
-    font-size: 0.75rem;
-    color: var(--color-charcoal-500);
-  }
-  .instrument-alert .instrument-value {
-    color: var(--color-error);
-  }
-  button.instrument {
-    border-radius: var(--radius-md);
-    transition: background-color 120ms var(--ease-standard);
-  }
-  button.instrument:hover {
-    background: var(--color-charcoal-25);
-  }
-  @media (max-width: 56rem) {
-    .instrument-row {
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem 0;
-    }
-    .instrument:nth-child(3) {
-      border-left: 0;
-      padding-left: 0;
-    }
-  }
 
+  /*
+    The ribbon, reduced to a rule. It used to draw six tinted buttons each
+    carrying a name and a value — all of which the lane heads immediately
+    below already print. What only the ribbon knows is the PROPORTION: how
+    open value is distributed across the funnel, and where a column is on a
+    board too wide to see at once. So it keeps the widths and the jump, and
+    loses the text. It reads as a scrollbar that means something.
+  */
   .ribbon {
     display: flex;
-    gap: 3px;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-outline-variant);
-    overflow-x: auto;
+    flex: none;
+    gap: 2px;
+    height: 6px;
   }
   .ribbon-seg {
-    --tint: color-mix(in oklab, var(--pen) calc(var(--conf) * 40% + 8%), var(--color-surface-container));
-    --line: color-mix(in oklab, var(--pen) calc(var(--conf) * 40% + 12%), var(--color-outline-variant));
-    min-width: 7.5rem;
-    padding: 0.5rem 0.75rem;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--tint);
-    text-align: left;
-    color: var(--color-ink);
-    transition: transform 120ms var(--ease-standard), box-shadow 120ms var(--ease-standard);
+    min-width: 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--pen) calc(var(--conf) * 55% + 35%), var(--color-surface-variant));
+    transition: transform 120ms var(--ease-standard), background-color 120ms var(--ease-standard);
   }
   .ribbon-seg:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
-  }
-  .ribbon-seg:first-child {
-    border-start-start-radius: var(--radius-lg);
-    border-end-start-radius: var(--radius-lg);
+    transform: scaleY(1.9);
+    background: var(--pen);
   }
   .ribbon-seg[data-kind="WON"] {
     flex: none;
-    border-color: var(--color-primary);
+    width: 1.5rem;
     background: var(--color-primary);
-    color: var(--color-on-primary);
   }
   .ribbon-seg[data-kind="LOST"] {
     flex: none;
-    border-color: var(--color-outline-variant);
-    background: var(--color-surface-container-low);
-    color: var(--color-muted);
+    width: 1.5rem;
+    background: var(--color-charcoal-300);
   }
   .ribbon-gap {
     flex: none;
-    width: 0.75rem;
-    margin: 0.25rem 0.375rem;
-    border-left: 1px dashed var(--color-charcoal-300);
+    width: 0.375rem;
   }
-  .ribbon-name {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-  .ribbon-value {
-    display: block;
-    margin-top: 0.125rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.75;
+
+  /*
+    A rolled-back move used to render a Callout in flow, which reflowed the
+    whole board at the exact moment the user was watching a card snap back.
+    It is a toast over the board now.
+  */
+  .board-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 1rem;
+    z-index: 5;
+    translate: -50% 0;
+    max-width: min(34rem, calc(100% - 2rem));
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-lg);
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+    font-size: 0.8125rem;
+    box-shadow: var(--shadow-lg);
   }
 
   /* The sheet's stage stepper: the funnel, one bar per column, lit to here. */
@@ -1859,6 +2015,22 @@ html {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast-in {
+    animation: toast-in 220ms var(--ease-standard);
   }
 }
 

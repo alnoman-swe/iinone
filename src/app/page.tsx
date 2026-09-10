@@ -73,7 +73,7 @@ const INK = {
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-full flex-col bg-surface text-on-surface">
+    <div className="theme-light flex min-h-full flex-col bg-surface text-on-surface">
       <SiteHeader />
 
       <main className="flex-1">

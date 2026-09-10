@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Plus, Settings2, Trash2, X } from "lucide-react
 import { archiveStage, createStage, reorderStage, updateStage } from "@/app/actions";
 import { STAGE_KINDS } from "@/lib/pipeline";
 import { STATES, type State } from "@/lib/domain";
+import { useToast } from "@/components/Toast";
 import { Callout } from "@/components/ui";
 
 export type StageRow = {
@@ -50,6 +51,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { confirm } = useToast();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -181,14 +183,20 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                 key={isNew ? "new" : selected!.id}
                 stage={isNew ? null : selected}
                 onCreated={(id) => setPicked(id)}
-                onRemove={(s) =>
-                  window.confirm(`Remove the “${s.name}” column? Leads already in it must be moved first.`) &&
+                onRemove={async (s) => {
+                  if (
+                    !(await confirm(`Remove the “${s.name}” column? Leads already in it must be moved first.`, {
+                      tone: "danger",
+                      confirmLabel: "Remove",
+                    }))
+                  )
+                    return;
                   start(async () => {
                     const result = await archiveStage(s.id);
                     setError(result?.error ?? null);
                     if (!result?.error) setPicked(null);
-                  })
-                }
+                  });
+                }}
                 busy={pending}
               />
             </div>

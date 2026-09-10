@@ -1,11 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useToast } from "@/components/Toast";
 
 /**
  * A submit button for a server-action form that asks before it fires. Server
  * components cannot attach onSubmit, so the confirmation lives on the button:
- * a declined confirm cancels the click and the form never posts.
+ * a declined confirm cancels the click and the form never posts. The confirm
+ * is now a toast rather than a blocking `window.confirm`, so the click always
+ * has to be prevented first and the submit re-fired once the toast resolves —
+ * the `bypass` ref lets that re-fired click through without asking again.
  */
 export function ConfirmSubmit({
   message,
@@ -16,12 +20,25 @@ export function ConfirmSubmit({
   className?: string;
   children: ReactNode;
 }) {
+  const { confirm } = useToast();
+  const bypass = useRef(false);
+
   return (
     <button
       type="submit"
       className={className}
       onClick={(e) => {
-        if (!window.confirm(message)) e.preventDefault();
+        if (bypass.current) {
+          bypass.current = false;
+          return;
+        }
+        e.preventDefault();
+        const button = e.currentTarget;
+        void confirm(message, { tone: "danger" }).then((ok) => {
+          if (!ok) return;
+          bypass.current = true;
+          button.form?.requestSubmit(button);
+        });
       }}
     >
       {children}

@@ -9,6 +9,7 @@ import { SCHEME_NAMES, STATES } from "@/lib/domain";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import { totals, statusOf } from "@/lib/invoice";
 import { ActorSwitcher } from "@/components/ActorSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { CycleSwitcher, PortalNav, type NavBadges } from "@/components/PortalNav";
 
 const SPINE_SELECT =
@@ -107,6 +108,7 @@ export default async function PortalCycleLayout({
             current={actor.id}
             className={SPINE_SELECT}
           />
+          <ThemeToggle />
           <p className="px-1 text-[0.6875rem] leading-relaxed text-spine-muted/80">
             IINONE is accredited to ISO/IEC 17021-1. Prototype — no authentication.
           </p>
@@ -130,6 +132,7 @@ export default async function PortalCycleLayout({
               className={SPINE_SELECT}
             />
           </div>
+          <ThemeToggle />
         </div>
         <div className="border-t border-spine-line px-3 py-2">
           <PortalNav cycleId={cycle.id} badges={badges} horizontal />

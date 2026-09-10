@@ -7,6 +7,7 @@ import { Ban, Building2, CalendarX2, Check, CircleSlash, Clock, Link2, MapPin, U
 import { setAppointmentStatus } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@/lib/domain";
 import { AppointmentSheet, type ApptDraft } from "@/components/AppointmentSheet";
+import { useToast } from "@/components/Toast";
 import { Callout, Empty, STATUS_PEN, Tag } from "@/components/ui";
 
 export type DiaryRow = ApptDraft & {
@@ -66,6 +67,7 @@ export function Diary({
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { confirm } = useToast();
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -266,7 +268,10 @@ export function Diary({
                               <button
                                 className="btn btn-quiet btn-sm"
                                 type="button"
-                                onClick={() => window.confirm("Mark this appointment as a no-show?") && move(r.id, "NO_SHOW")}
+                                onClick={async () => {
+                                  if (await confirm("Mark this appointment as a no-show?", { confirmLabel: "Mark no-show" }))
+                                    move(r.id, "NO_SHOW");
+                                }}
                               >
                                 <CircleSlash size={13} aria-hidden />
                                 No show

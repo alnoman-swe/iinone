@@ -12,6 +12,7 @@ import {
 } from "@/app/client-actions";
 import { SCHEME_NAMES } from "@/lib/domain";
 import type { ActionResult } from "@/lib/action-result";
+import { useToast } from "@/components/Toast";
 import { Callout } from "@/components/ui";
 
 type Result = ActionResult | null;
@@ -301,6 +302,7 @@ export function ClientSites({
   );
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
+  const { confirm } = useToast();
   const total = sites.reduce((n, s) => n + s.employees, 0);
 
   return (
@@ -342,13 +344,19 @@ export function ClientSites({
                   <button
                     type="button"
                     className="btn btn-danger btn-sm"
-                    onClick={() =>
-                      window.confirm(`Remove ${s.name}? Headcount and audit duration are recalculated without it.`) &&
+                    onClick={async () => {
+                      if (
+                        !(await confirm(
+                          `Remove ${s.name}? Headcount and audit duration are recalculated without it.`,
+                          { tone: "danger", confirmLabel: "Remove" },
+                        ))
+                      )
+                        return;
                       start(async () => {
                         const res = await removeClientSite(organizationId, s.id);
                         setError(res && "error" in res ? (res.error ?? null) : null);
-                      })
-                    }
+                      });
+                    }}
                   >
                     <Trash2 size={13} aria-hidden />
                     <span className="sr-only">Remove {s.name}</span>

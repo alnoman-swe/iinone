@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { deletePayment, recordPayment } from "@/app/invoice-actions";
 import { PAYMENT_METHODS } from "@/lib/domain";
+import { useToast } from "@/components/Toast";
 import { fmtDate, fmtMoneyExact } from "@/components/ui";
 
 /**
@@ -27,6 +28,7 @@ export function PaymentForm({
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { confirm } = useToast();
 
   const submit = (formData: FormData) =>
     start(async () => {
@@ -62,10 +64,16 @@ export function PaymentForm({
                       aria-label="Remove payment"
                       className="btn btn-quiet btn-sm"
                       disabled={pending}
-                      onClick={() =>
-                        window.confirm(`Remove the ${fmtMoneyExact(p.amount, currency)} payment received ${fmtDate(p.receivedAt)}?`) &&
-                        start(async () => void (await deletePayment(p.id)))
-                      }
+                      onClick={async () => {
+                        if (
+                          !(await confirm(
+                            `Remove the ${fmtMoneyExact(p.amount, currency)} payment received ${fmtDate(p.receivedAt)}?`,
+                            { tone: "danger", confirmLabel: "Remove" },
+                          ))
+                        )
+                          return;
+                        start(async () => void (await deletePayment(p.id)));
+                      }}
                     >
                       <X size={14} aria-hidden />
                     </button>

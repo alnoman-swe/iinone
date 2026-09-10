@@ -153,7 +153,7 @@ export function StatRow({ children }: { children: ReactNode }) {
   return <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</dl>;
 }
 
-const CALLOUT = {
+export const CALLOUT = {
   info: { wrap: "border-iris-400/40 bg-iris-100 text-iris-900", Icon: Info, role: undefined },
   success: { wrap: "border-forest-300 bg-forest-100 text-forest-900", Icon: CircleCheck, role: "status" },
   warn: { wrap: "border-warning/30 bg-warning-container text-on-warning-container", Icon: CircleAlert, role: undefined },

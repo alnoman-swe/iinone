@@ -8,6 +8,7 @@ import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@/lib/booking";
 import { zoneOffsetLabel, zoneOptions } from "@/lib/timezone";
 import { CopyLink } from "@/components/CopyLink";
+import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
 import { Callout, Empty, Tag } from "@/components/ui";
 
@@ -56,6 +57,7 @@ export function BookingLinks({
   const [editing, setEditing] = useState<LinkRow | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
+  const { confirm } = useToast();
 
   return (
     <section className="panel">
@@ -109,25 +111,42 @@ export function BookingLinks({
                     Edit
                   </button>
                   <button
-                    className="btn btn-quiet btn-sm"
+                    className={`btn btn-sm ${l.active ? "btn-danger" : "btn-quiet"}`}
                     type="button"
-                    title={l.active ? "Stop taking bookings" : "Start taking bookings"}
-                    aria-pressed={l.active}
-                    onClick={() => start(() => void toggleBookingLink(l.id))}
+                    onClick={async () => {
+                      /* Switching a link off closes every URL already pasted
+                         into an email, so it names the consequence and asks
+                         first. Switching on breaks nothing, so it just runs. */
+                      if (
+                        l.active &&
+                        !(await confirm(
+                          `Stop “${l.name}” taking bookings? Anyone holding /book/${l.slug} will see a closed page until you switch it back on.`,
+                          { tone: "danger", confirmLabel: "Stop" },
+                        ))
+                      )
+                        return;
+                      start(() => void toggleBookingLink(l.id));
+                    }}
                   >
                     <Power size={14} aria-hidden />
-                    <span className="sr-only">{l.active ? "Switch off" : "Switch on"}</span>
+                    {l.active ? "Stop taking bookings" : "Start taking bookings"}
                   </button>
                   <button
                     className="btn btn-danger btn-sm"
                     type="button"
-                    onClick={() =>
-                      window.confirm(`Delete “${l.name}”? Anyone holding its link will see a closed page.`) &&
+                    onClick={async () => {
+                      if (
+                        !(await confirm(`Delete “${l.name}”? Anyone holding its link will see a closed page.`, {
+                          tone: "danger",
+                          confirmLabel: "Delete",
+                        }))
+                      )
+                        return;
                       start(async () => {
                         const res = await deleteBookingLink(l.id);
                         setError(res && "error" in res ? (res.error ?? null) : null);
-                      })
-                    }
+                      });
+                    }}
                   >
                     <Trash2 size={14} aria-hidden />
                     <span className="sr-only">Delete</span>

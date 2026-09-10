@@ -7,6 +7,7 @@ import { ActorSwitcher } from "@/components/ActorSwitcher";
 import { MainNav } from "@/components/MainNav";
 import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { feed, unreadFor } from "@/lib/activity-server";
 
 const SPINE_SELECT =
@@ -55,6 +56,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="mx-3 mt-5 flex items-center gap-2">
           <CommandTrigger />
           <NotificationBell id="notif-spine" {...bell} />
+          <ThemeToggle />
         </div>
 
         <div className="mt-5 flex-1">
@@ -92,6 +94,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <ActorSwitcher actors={actorList} current={actor.id} className={SPINE_SELECT} />
           </div>
           <NotificationBell id="notif-strip" {...bell} />
+          <ThemeToggle />
         </div>
         <div className="border-t border-spine-line px-3 py-2">
           <MainNav horizontal />

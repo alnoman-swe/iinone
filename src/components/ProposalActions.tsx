@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createProposal, setProposalStatus } from "@/app/actions";
+import { useToast } from "@/components/Toast";
 
 export function ProposalActions({
   cycleId,
@@ -12,6 +13,7 @@ export function ProposalActions({
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { confirm } = useToast();
 
   const run = (fn: () => Promise<{ error?: string } | void>) =>
     start(async () => {
@@ -35,10 +37,19 @@ export function ProposalActions({
           <button className="btn" disabled={pending} onClick={() => run(() => setProposalStatus(proposal.id, "ACCEPTED"))}>
             Client accepted
           </button>
-          <button className="btn btn-danger" disabled={pending} onClick={() =>
-              window.confirm("Record that the client declined this proposal?") &&
-              run(() => setProposalStatus(proposal.id, "DECLINED"))
-            }>
+          <button
+            className="btn btn-danger"
+            disabled={pending}
+            onClick={async () => {
+              if (
+                await confirm("Record that the client declined this proposal?", {
+                  tone: "danger",
+                  confirmLabel: "Record decline",
+                })
+              )
+                run(() => setProposalStatus(proposal.id, "DECLINED"));
+            }}
+          >
             Client declined
           </button>
         </>

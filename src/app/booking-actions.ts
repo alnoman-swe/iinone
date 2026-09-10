@@ -234,6 +234,15 @@ export async function toggleBookingLink(id: string): Promise<ActionResult> {
   await requireStaff();
   const link = await prisma.bookingLink.findUniqueOrThrow({ where: { id } });
   await prisma.bookingLink.update({ where: { id }, data: { active: !link.active } });
+  // A closed link is a public page going dark, so the record has to be able to
+  // answer who closed it — without this, a dead /book/ URL has no explanation.
+  await log(
+    null,
+    `Booking link ${link.active ? "stopped taking" : "reopened for"} bookings: ${link.name}`,
+    "",
+    "",
+    `/book/${link.slug}`,
+  );
   revalidatePath("/appointments", "layout");
   return { ok: true };
 }

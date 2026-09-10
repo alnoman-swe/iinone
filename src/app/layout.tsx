@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono, Inter } from "next/font/google";
+import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
 
 /*
@@ -43,8 +44,26 @@ export const metadata: Metadata = {
 */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivo.variable} ${plexMono.variable} h-full`}>
-      <body className="relative min-h-full overflow-x-hidden">{children}</body>
+    <html
+      lang="en"
+      className={`${inter.variable} ${archivo.variable} ${plexMono.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/*
+          The stored theme has to land on <html> before first paint, or a dark
+          reader gets a white flash on every navigation that reloads the
+          document. Light is the CSS default, so this only ever writes dark.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("iinone-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="relative min-h-full overflow-x-hidden">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,1382 @@
+<title>Lead to Certificate</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* ---- tokens: complete light palette on bare :root ---- */
+  :root {
+    --paper:        #F5F7F4;
+    --paper-2:      #FFFFFF;
+    --paper-sunk:   #EBEEE9;
+    --ink:          #14211C;
+    --ink-2:        #33443D;
+    --muted:        #69796F;
+    --rule:         #D6DCD5;
+    --rule-soft:    #E4E9E2;
+
+    --accent:       #1B6A53;
+    --accent-deep:  #124A3A;
+    --accent-wash:  #E2EEE8;
+    --accent-line:  #9FC7B7;
+
+    --warn:         #8A5D06;
+    --warn-wash:    #F6EDD8;
+    --stop:         #9B2F24;
+    --stop-wash:    #F7E4E1;
+
+    --shadow:       0 1px 2px rgba(20,33,28,.06), 0 8px 24px -16px rgba(20,33,28,.28);
+
+    --display: "Spectral", "Iowan Old Style", Georgia, serif;
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --measure: 68ch;
+    --rail: 16.5rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0E1513;
+      --paper-2:    #151E1B;
+      --paper-sunk: #0A100E;
+      --ink:        #E3EAE6;
+      --ink-2:      #B7C4BE;
+      --muted:      #84968D;
+      --rule:       #27352F;
+      --rule-soft:  #1D2926;
+
+      --accent:      #55BE99;
+      --accent-deep: #7FD4B5;
+      --accent-wash: #17302A;
+      --accent-line: #2E5A4B;
+
+      --warn:       #D9A63E;
+      --warn-wash:  #2C2515;
+      --stop:       #E08A7E;
+      --stop-wash:  #2E1B18;
+
+      --shadow:     0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0E1513;
+    --paper-2:    #151E1B;
+    --paper-sunk: #0A100E;
+    --ink:        #E3EAE6;
+    --ink-2:      #B7C4BE;
+    --muted:      #84968D;
+    --rule:       #27352F;
+    --rule-soft:  #1D2926;
+
+    --accent:      #55BE99;
+    --accent-deep: #7FD4B5;
+    --accent-wash: #17302A;
+    --accent-line: #2E5A4B;
+
+    --warn:       #D9A63E;
+    --warn-wash:  #2C2515;
+    --stop:       #E08A7E;
+    --stop-wash:  #2E1B18;
+
+    --shadow:     0 1px 2px rgba(0,0,0,.4), 0 10px 28px -18px rgba(0,0,0,.8);
+  }
+
+  /* ---- base ---- */
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration-color: var(--accent-line); text-underline-offset: 2px; }
+  a:hover { color: var(--accent-deep); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+  p { margin: 0; }
+
+  code, .mono { font-family: var(--mono); font-size: .84em; }
+
+  /* ---- shell ---- */
+  .shell {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: 3.5rem;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 1.75rem 7rem;
+  }
+
+  /* ---- masthead ---- */
+  .masthead {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--rule);
+    padding: 3.25rem 0 1.75rem;
+    margin-bottom: 2.5rem;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .6875rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .masthead h1 {
+    font-size: clamp(2.6rem, 6vw, 4.1rem);
+    font-weight: 700;
+    letter-spacing: -.022em;
+    margin: .5rem 0 .75rem;
+  }
+  .masthead h1 em { font-style: italic; color: var(--accent); font-weight: 600; }
+  .standfirst {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+
+  .colophon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2.25rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .colophon div { padding: .35rem 0; }
+  .colophon dt {
+    font-family: var(--mono);
+    font-size: .625rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .colophon dd {
+    margin: .15rem 0 0;
+    font-family: var(--mono);
+    font-size: .9375rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  /* ---- contents rail ---- */
+  .rail { position: relative; }
+  .rail-inner { position: sticky; top: 1.5rem; }
+  .rail h2 {
+    font-family: var(--mono);
+    font-size: .625rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rail ol { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; }
+  .rail a {
+    display: grid;
+    grid-template-columns: 1.9rem 1fr;
+    gap: .25rem;
+    padding: .3rem 0;
+    font-size: .8125rem;
+    line-height: 1.35;
+    color: var(--muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    padding-left: .6rem;
+    margin-left: -.6rem;
+  }
+  .rail a .n { font-family: var(--mono); font-size: .6875rem; padding-top: .1rem; }
+  .rail a:hover { color: var(--ink); }
+  .rail a[aria-current="true"] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---- main column ---- */
+  main { min-width: 0; display: flex; flex-direction: column; gap: 4.5rem; }
+
+  section { scroll-margin-top: 1.5rem; }
+
+  .part-head { display: flex; align-items: baseline; gap: .9rem; margin-bottom: 1.25rem; }
+  .part-n {
+    font-family: var(--mono);
+    font-size: .8125rem;
+    color: var(--accent);
+    padding: .15rem .45rem;
+    background: var(--accent-wash);
+    border-radius: 3px;
+    flex: none;
+  }
+  .part-head h2 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 600;
+    letter-spacing: -.014em;
+  }
+  .lede { font-size: 1.0625rem; color: var(--ink-2); max-width: var(--measure); margin-bottom: 1.75rem; }
+
+  main p, main ul, main ol { max-width: var(--measure); }
+  main > section > p + p { margin-top: 1rem; }
+
+  h3 {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    margin-top: 2.25rem;
+    margin-bottom: .6rem;
+  }
+  h3:first-of-type { margin-top: 0; }
+  h4 {
+    font-family: var(--sans);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.75rem 0 .6rem;
+  }
+
+  ul, ol { padding-left: 1.15rem; margin: .9rem 0; display: flex; flex-direction: column; gap: .45rem; }
+  li::marker { color: var(--accent-line); }
+
+  strong { font-weight: 600; color: var(--ink); }
+
+  /* ---- inline chips ---- */
+  .state {
+    font-family: var(--mono);
+    font-size: .75rem;
+    background: var(--paper-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: .08rem .3rem;
+    white-space: nowrap;
+  }
+  .clause {
+    font-family: var(--mono);
+    font-size: .75rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .role {
+    font-size: .75rem;
+    font-weight: 500;
+    background: var(--accent-wash);
+    color: var(--accent-deep);
+    border-radius: 999px;
+    padding: .1rem .5rem;
+    white-space: nowrap;
+  }
+
+  /* ---- ladder of states ---- */
+  .ladder { display: flex; flex-direction: column; gap: 0; margin-top: 1.5rem; }
+
+  .rung {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--rule-soft);
+    max-width: none;
+  }
+  .rung:first-child { border-top: 1px solid var(--rule); }
+
+  .rung-mark { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+  .rung-n {
+    font-family: var(--mono);
+    font-size: 1.375rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .rung--aside .rung-n { color: var(--muted); }
+  .rung-mark .state { font-size: .6875rem; }
+
+  .rung h3 { margin: 0 0 .4rem; font-size: 1.125rem; }
+  .rung > .rung-body > p { max-width: var(--measure); }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: .75rem 1.75rem;
+    margin: .9rem 0 0;
+    padding: .9rem 0 0;
+    border-top: 1px dashed var(--rule);
+  }
+  .facts > div { min-width: 0; }
+  .facts dt {
+    font-family: var(--mono);
+    font-size: .625rem;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .2rem;
+  }
+  .facts dd { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
+  .facts dd .role { margin-right: .2rem; }
+
+  .gate-yes { color: var(--accent); font-weight: 600; }
+  .gate-no  { color: var(--stop); }
+
+  /* ---- tables ---- */
+  .scroller { overflow-x: auto; margin: 1.25rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper-2); }
+  table { border-collapse: collapse; width: 100%; font-size: .875rem; min-width: 34rem; }
+  caption {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: .6875rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: .75rem .9rem .5rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  th, td { padding: .55rem .9rem; text-align: left; vertical-align: top; border-top: 1px solid var(--rule-soft); }
+  thead th {
+    border-top: none;
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--paper-sunk);
+    white-space: nowrap;
+  }
+  tbody tr:hover { background: var(--accent-wash); }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.key { font-family: var(--mono); font-size: .78rem; white-space: nowrap; }
+
+  /* ---- notes ---- */
+  .note {
+    border-left: 3px solid var(--accent-line);
+    background: var(--accent-wash);
+    padding: .9rem 1.1rem;
+    border-radius: 0 5px 5px 0;
+    font-size: .9375rem;
+    max-width: var(--measure);
+    margin: 1.25rem 0;
+    color: var(--ink-2);
+  }
+  .note--warn { border-left-color: var(--warn); background: var(--warn-wash); }
+  .note--stop { border-left-color: var(--stop); background: var(--stop-wash); }
+  .note b { color: var(--ink); }
+
+  /* ---- pipes: the money chain ---- */
+  .chain { display: flex; flex-direction: column; gap: 0; margin: 1.5rem 0; max-width: none; padding: 0; list-style: none; }
+  .chain li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: .85rem 0;
+    border-top: 1px solid var(--rule-soft);
+    align-items: baseline;
+  }
+  .chain li:first-child { border-top: 1px solid var(--rule); }
+  .chain .step {
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--accent);
+  }
+  .chain .what { font-size: .9375rem; color: var(--ink-2); }
+  .chain .what b { color: var(--ink); }
+
+  /* ---- screen map ---- */
+  .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin: 1.5rem 0; }
+  .screen { background: var(--paper-2); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .3rem; }
+  .screen .path { font-family: var(--mono); font-size: .78rem; color: var(--accent); }
+  .screen .name { font-weight: 600; font-size: .9375rem; }
+  .screen .job { font-size: .8438rem; color: var(--muted); line-height: 1.5; }
+
+  .group-label {
+    font-family: var(--mono);
+    font-size: .625rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 2rem 0 .5rem;
+  }
+
+  /* ---- lever list ---- */
+  .levers { display: flex; flex-direction: column; gap: 0; margin: 1.25rem 0; padding: 0; list-style: none; max-width: none; }
+  .levers li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--rule-soft); align-items: baseline; }
+  .levers li:first-child { border-top: 1px solid var(--rule); }
+  .levers .lever-what { font-size: .9375rem; }
+  .levers .lever-where { font-family: var(--mono); font-size: .75rem; color: var(--muted); text-align: right; white-space: nowrap; }
+
+  footer {
+    grid-column: 1 / -1;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: .8125rem;
+    color: var(--muted);
+    max-width: var(--measure);
+  }
+
+  @media (max-width: 62rem) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 1.25rem 5rem; }
+    .rail { position: static; margin-bottom: 3rem; }
+    .rail-inner { position: static; }
+    .rail ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .1rem .75rem; }
+    .rung { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .rung-mark { flex-direction: row; align-items: center; gap: .6rem; }
+    .chain li { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+    .levers li { grid-template-columns: minmax(0,1fr); }
+    .levers .lever-where { text-align: left; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  html { scroll-behavior: smooth; }
+
+  @media print {
+    .rail { display: none; }
+    .shell { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="shell">
+
+  <header class="masthead">
+    <p class="eyebrow">IINONE — operating manual</p>
+    <h1>Lead to <em>Certificate</em></h1>
+    <p class="standfirst">
+      How every part of this certification body runs, in the order it actually happens —
+      what each screen solves, what unlocks the next step, and where the money is made.
+    </p>
+    <dl class="colophon">
+      <div><dt>Lifecycle states</dt><dd>16</dd></div>
+      <div><dt>Roles</dt><dd>8</dd></div>
+      <div><dt>Certification cycle</dt><dd>36 months</dd></div>
+      <div><dt>Billable events</dt><dd>5 per cycle</dd></div>
+      <div><dt>Rule engine tests</dt><dd>260 passing</dd></div>
+    </dl>
+  </header>
+
+  <nav class="rail" aria-label="Contents">
+    <div class="rail-inner">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#business"><span class="n">01</span><span>The business, in one page</span></a></li>
+        <li><a href="#spine"><span class="n">02</span><span>The spine: one cycle, two tracks</span></a></li>
+        <li><a href="#journey"><span class="n">03</span><span>The journey, state by state</span></a></li>
+        <li><a href="#money"><span class="n">04</span><span>How a day becomes cash</span></a></li>
+        <li><a href="#people"><span class="n">05</span><span>Roles and impartiality</span></a></li>
+        <li><a href="#screens"><span class="n">06</span><span>Every screen, and its job</span></a></li>
+        <li><a href="#client"><span class="n">07</span><span>What the client sees</span></a></li>
+        <li><a href="#after"><span class="n">08</span><span>After the certificate</span></a></li>
+        <li><a href="#config"><span class="n">09</span><span>Settings that change behaviour</span></a></li>
+        <li><a href="#truth"><span class="n">10</span><span>Where the truth lives</span></a></li>
+        <li><a href="#levers"><span class="n">11</span><span>Your levers</span></a></li>
+        <li><a href="#edges"><span class="n">12</span><span>Edges and known gaps</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ============ 01 ============ -->
+    <section id="business">
+      <div class="part-head"><span class="part-n">01</span><h2>The business, in one page</h2></div>
+      <p class="lede">
+        You are an accredited certification body. You sell three-year certification cycles to
+        organisations that want an ISO certificate, and you are paid five times inside each cycle.
+      </p>
+
+      <p>
+        A client comes to you wanting, say, ISO 9001. You establish how big they are, calculate
+        how many auditor-days the international rules say that audit must take, price those days,
+        and put a three-year programme in front of them. If they agree, you audit them twice in
+        year one (Stage 1, then Stage 2), an independent person reviews the audit, a different
+        independent person decides, and you issue a certificate valid for 36 months.
+      </p>
+      <p>
+        The certificate is not the end — it is the beginning of the annuity. You must audit them
+        again within 12 months, again within 24, and reassess them entirely before the 36 months
+        are up. Each of those visits is billable. Miss one and the certificate is not valid.
+      </p>
+
+      <div class="note">
+        <b>The commercial shape.</b> Revenue per client = (audit days × day rate) + travel +
+        expenses + fixed fees, repeated across five billable events, indexed annually. Your
+        margin lives in two numbers you control — the day rate and how efficiently you plan
+        auditor time — and in one number the rules control: how many days the audit must take.
+        The system computes that third number for you and shows its working.
+      </div>
+
+      <h3>Why it cannot just be a spreadsheet</h3>
+      <p>
+        Your accreditation depends on being able to prove that the person who audited did not
+        review their own work, that the person who decided was independent of both, that no major
+        non-conformity was open when you certified, and that every duration you charged for was
+        derived from a published rule. This system enforces all of that at the moment of the
+        transition, not on a checklist afterwards. A blocked step tells you the clause it is
+        blocking on and which tab clears it.
+      </p>
+    </section>
+
+    <!-- ============ 02 ============ -->
+    <section id="spine">
+      <div class="part-head"><span class="part-n">02</span><h2>The spine: one cycle, two tracks</h2></div>
+      <p class="lede">
+        Everything in the product hangs off a single record — the <strong>certification cycle</strong>.
+        One client, one set of standards, one three-year journey. Learn this one object and the
+        rest of the system explains itself.
+      </p>
+
+      <p>
+        A cycle carries two independent positions, and confusing them is the single most common
+        mistake. They are deliberately kept apart in the database and in the UI.
+      </p>
+
+      <div class="scroller">
+        <table>
+          <caption>The two tracks a cycle moves on</caption>
+          <thead>
+            <tr><th>Track</th><th>What it means</th><th>Who defines it</th><th>Where you see it</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Lifecycle state</strong></td>
+              <td>Where the accredited process has actually got to. Guarded, auditable, never editable by hand.</td>
+              <td>Fixed by the standard. 16 states, shipped in the code.</td>
+              <td>The certification record, and the client's portal journey.</td>
+            </tr>
+            <tr>
+              <td><strong>Pipeline stage</strong></td>
+              <td>Where the <em>sale</em> has got to. Your commercial opinion of the deal.</td>
+              <td>You. Columns, names, probabilities and limits are all your data.</td>
+              <td>The Pipeline board.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The two are linked at exactly one point: a pipeline column can be given a
+        <em>maps-to</em> state. Dragging a card into "Converted" then drives the real lifecycle
+        transition through the same guards as every other move. If the guard refuses, the card
+        springs back and tells you why. Sales can never talk the process forward.
+      </p>
+
+      <h3>What hangs off the cycle</h3>
+      <ul>
+        <li><strong>Forms</strong> — the application, and one audit report per visit.</li>
+        <li><strong>APRs</strong> — versioned manday calculations. Approving one freezes it.</li>
+        <li><strong>Proposals</strong> — versioned quotes, each tied to the APR it was priced from.</li>
+        <li><strong>Audit events</strong> — the visits, with their team, their days and the sites they cover.</li>
+        <li><strong>Findings</strong> — non-conformities raised on a visit.</li>
+        <li><strong>Reviews</strong> — application review, technical review and the decision, all the same record type.</li>
+        <li><strong>Risks</strong> — the impartiality risk assessment, required before you may contract.</li>
+        <li><strong>Invoices</strong> — with their payments, reminders and emails.</li>
+        <li><strong>Certificate</strong> — one per cycle, versioned on recertification.</li>
+        <li><strong>Audit log</strong> — append-only. Nothing in it is ever edited or deleted.</li>
+      </ul>
+
+      <div class="note">
+        <b>Sites are the exception.</b> They belong to the <em>organisation</em>, not the cycle,
+        so they survive recertification. Site count and headcount feed the manday calculation, so
+        they are editable right up to the moment an APR is approved — and locked from then on.
+      </div>
+    </section>
+
+    <!-- ============ 03 ============ -->
+    <section id="journey">
+      <div class="part-head"><span class="part-n">03</span><h2>The journey, state by state</h2></div>
+      <p class="lede">
+        Eleven states form the main path from first enquiry to certificate. Five more sit off it.
+        For each: what happens, who can move it forward, and the exact condition that must be
+        true before it will move.
+      </p>
+
+      <div class="note">
+        <b>How to read the gates.</b> The system does not hide unavailable actions. It shows every
+        transition with the reason it is refused and a link to the tab that clears it. "Requires
+        the Technical Reviewer role" means it is someone else's job; anything else means something
+        is genuinely undone.
+      </div>
+
+      <div class="ladder">
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">01</span><code class="state">LEAD</code></div>
+          <div class="rung-body">
+            <h3>Lead</h3>
+            <p>
+              A file exists. It arrived from the public enquiry form, from someone booking a
+              discovery call, or from a salesperson typing it in. Creating a lead also creates the
+              organisation and one head-office site from the headcount you gave — which is why a
+              brand-new lead can already be priced.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Business Development</span><span class="role">Administrator</span></dd></div>
+              <div><dt>Gate</dt><dd><span class="gate-yes">None.</span> Convert whenever you like.</dd></div>
+              <div><dt>Where you work</dt><dd>Pipeline board · Clients</dd></div>
+              <div><dt>Dead end</dt><dd>"Mark lost" → <code class="state">REFUSED</code>, with a reason recorded.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">02</span><code class="state">APPLICATION</code></div>
+          <div class="rung-body">
+            <h3>Application in progress</h3>
+            <p>
+              The ball is in the client's court. They fill in the application form in their portal —
+              scope, sites, shifts, processes, headcount. Staff can fill it on their behalf for
+              applications taken by phone. The form itself is not compiled into the product: it is a
+              template you edit in the app, so you can change what you ask without a developer.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Client</span><span class="role">Business Development</span><span class="role">Administrator</span></dd></div>
+              <div><dt>Gate</dt><dd>An application form must have been started for this cycle.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Documents</strong> tab · Portal → Application</dd></div>
+              <div><dt>Note</dt><dd>Submitting freezes a copy of the template as it stood, so the signed document always renders as it was signed.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">03</span><code class="state">APPLICATION_REVIEW</code></div>
+          <div class="rung-body">
+            <h3>Application under review</h3>
+            <p>
+              A reviewer checks the application is complete, that the scope is one you are actually
+              accredited for, and that you have competent auditors available. This is where you
+              decline business you cannot lawfully take.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Application Reviewer</span><span class="role">Scheme Manager</span></dd></div>
+              <div><dt>Gate</dt><dd>An <em>Application review</em> record with outcome <span class="gate-yes">Approved</span>.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Overview</strong> · Reviews queue</dd></div>
+              <div><dt>Other exits</dt><dd>Return for more information → back to <code class="state">APPLICATION</code>. Decline → <code class="state">REFUSED</code> (Scheme Manager only).</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">04</span><code class="state">APR</code></div>
+          <div class="rung-body">
+            <h3>Audit programme &amp; duration</h3>
+            <p>
+              The engine room. The scheme manager sets the inputs — standards in scope, effective
+              personnel, shifts, integrated management system, any ± adjustments — and the system
+              derives the audit duration from the IAF tables, showing every step with its clause
+              reference. The fee book turns those days into a five-row, three-year fee schedule.
+            </p>
+            <p>
+              Approving the APR <strong>freezes</strong> it: the input, the derivation and the fee
+              basis are stored as a version and never recomputed. A later change makes version 2.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Scheme Manager</span><span class="role">Business Development</span></dd></div>
+              <div><dt>Gate</dt><dd>An APR with status <span class="gate-yes">Approved</span>.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Audit programme</strong> tab</dd></div>
+              <div><dt>Side effect</dt><dd>Approval locks the client's sites and headcount — the basis of the calculation stops moving.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">05</span><code class="state">PROPOSAL</code></div>
+          <div class="rung-body">
+            <h3>Proposal issued</h3>
+            <p>
+              The programme and the fees go to the client. They can accept or decline it in their
+              own portal, and only while it is actually in "Sent" — a draft cannot be accepted and a
+              decided proposal cannot be re-decided.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Business Development</span><span class="role">Administrator</span></dd></div>
+              <div><dt>Gate</dt><dd>A proposal must be <span class="gate-yes">Sent</span> or Accepted — <em>and</em> the impartiality risk assessment must be recorded <span class="clause">ISO 17021-1 §5.2</span>.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Proposal</strong> tab · risks on Overview</dd></div>
+              <div><dt>Why the second gate</dt><dd>You may not contract with a client whose impartiality risks you have not documented. The system will not let you.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">06</span><code class="state">CONTRACTED</code></div>
+          <div class="rung-body">
+            <h3>Contracted</h3>
+            <p>
+              Signed. Now you plan the work: create the Stage 1 audit event, appoint the team, and
+              generate the invoices from the approved fee schedule. Planning an audit automatically
+              records which sites that visit covers.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Scheme Manager</span><span class="role">Administrator</span></dd></div>
+              <div><dt>Gate</dt><dd>A Stage 1 audit planned, <em>and</em> a named <span class="gate-yes">team leader</span> appointed to it <span class="clause">§9.2.2</span>.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Audits &amp; findings</strong> tab</dd></div>
+              <div><dt>Money</dt><dd>Cycle → Invoices → "Generate from schedule" creates one draft per fee-schedule row.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">07</span><code class="state">STAGE1</code></div>
+          <div class="rung-body">
+            <h3>Stage 1 audit</h3>
+            <p>
+              A readiness review, roughly 30% of the initial audit days. Is the management system
+              documented, has an internal audit and management review happened, is the client ready
+              to be assessed? Findings raised here can stop Stage 2.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Auditor / Team Leader</span><span class="role">Scheme Manager</span></dd></div>
+              <div><dt>Gate</dt><dd>Every Stage 1 visit marked <span class="gate-yes">Complete</span>, its <span class="gate-yes">audit report submitted</span> <span class="clause">§9.4.8</span>, and <span class="gate-no">no open major</span> from Stage 1.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Audits &amp; findings</strong> · Findings register</dd></div>
+              <div><dt>Reports</dt><dd>One report per visit, so a three-year cycle carries several — each scoped to its own audit event.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">08</span><code class="state">STAGE2</code></div>
+          <div class="rung-body">
+            <h3>Stage 2 audit</h3>
+            <p>
+              The full assessment on site, the remaining ~70% of the initial days. The team gathers
+              evidence against every clause of the standard and raises findings. Stage 2's end date
+              is what the whole surveillance programme is measured from.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Auditor / Team Leader</span><span class="role">Scheme Manager</span></dd></div>
+              <div><dt>Gate</dt><dd>Every Stage 2 visit <span class="gate-yes">Complete</span> with its <span class="gate-yes">report submitted</span>.</dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Audits &amp; findings</strong> tab</dd></div>
+              <div><dt>Then</dt><dd>Hand off to technical review. The audit team's job is finished.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">09</span><code class="state">TECHNICAL_REVIEW</code></div>
+          <div class="rung-body">
+            <h3>Technical review</h3>
+            <p>
+              An independent competent person reads the audit and confirms the evidence supports
+              the recommendation. This is one of the two places your accreditation is genuinely
+              tested, so the rule is enforced in code and cannot be checkbox-ed away.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Technical Reviewer</span></dd></div>
+              <div><dt>Gate 1 — impartiality</dt><dd>The reviewer <span class="gate-no">must not</span> be on any audit team for this cycle <span class="clause">§9.5</span>.</dd></div>
+              <div><dt>Gate 2 — findings</dt><dd>Zero open major non-conformities across the whole cycle.</dd></div>
+              <div><dt>Gate 3 — record</dt><dd>A <em>Technical review</em> record with outcome Approved.</dd></div>
+              <div><dt>Other exit</dt><dd>"Return to audit team" → back to <code class="state">STAGE2</code>.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">10</span><code class="state">DECISION</code></div>
+          <div class="rung-body">
+            <h3>Certification decision</h3>
+            <p>
+              A third person — not the auditor, not the technical reviewer — grants or refuses
+              certification. This is the strictest gate in the product, and the one an assessor
+              will look at first.
+            </p>
+            <dl class="facts">
+              <div><dt>Moves forward</dt><dd><span class="role">Certification Decision Maker</span></dd></div>
+              <div><dt>Gate 1 — impartiality</dt><dd>Not on any audit team, <em>and</em> not the person who did the technical review <span class="clause">§9.5</span>.</dd></div>
+              <div><dt>Gate 2</dt><dd>Zero open majors.</dd></div>
+              <div><dt>Gate 3</dt><dd>Technical review recorded as Approved.</dd></div>
+              <div><dt>Gate 4</dt><dd>A <em>Certification decision</em> record with outcome Approved <span class="clause">§9.5.2</span>.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung">
+          <div class="rung-mark"><span class="rung-n">11</span><code class="state">CERTIFIED</code></div>
+          <div class="rung-body">
+            <h3>Certified</h3>
+            <p>
+              Granting certification issues the certificate automatically: a number built from your
+              body's prefix, the standards, the year and a sequence; the scope statement; the issue
+              date; and an expiry 36 months out. A multi-site client's certificate carries a printed
+              annex listing every permanent site, because naming only the head office is a
+              conformance failure <span class="clause">IAF MD 1 §9.5.3</span>.
+            </p>
+            <p>
+              From this moment the surveillance clock runs, and it runs off the decision date — so
+              correcting a wrong decision date silently corrects the entire programme.
+            </p>
+            <dl class="facts">
+              <div><dt>Onward moves</dt><dd>Open surveillance · Open recertification <span class="role">Scheme Manager</span><span class="role">Administrator</span></dd></div>
+              <div><dt>Adverse moves</dt><dd>Suspend · Withdraw <span class="role">Decision Maker</span></dd></div>
+              <div><dt>Where you work</dt><dd>Cycle → <strong>Certificate</strong> tab · Audits register</dd></div>
+              <div><dt>Watch</dt><dd>The Audits screen shows the surveillance horizon; anything within 60 days is flagged "due soon".</dd></div>
+            </dl>
+          </div>
+        </article>
+
+      </div>
+
+      <h4>The five states off the main path</h4>
+      <div class="ladder">
+
+        <article class="rung rung--aside">
+          <div class="rung-mark"><span class="rung-n">12</span><code class="state">SURVEILLANCE</code></div>
+          <div class="rung-body">
+            <h3>Surveillance</h3>
+            <p>An in-cycle check that the system is still working. Roughly one third of the initial audit days. Closing it returns the cycle to <code class="state">CERTIFIED</code>.</p>
+            <dl class="facts">
+              <div><dt>Closed by</dt><dd><span class="role">Decision Maker</span><span class="role">Scheme Manager</span></dd></div>
+              <div><dt>Gate</dt><dd>Visit complete, report submitted, no open majors.</dd></div>
+              <div><dt>Timing</dt><dd>First within 12 months of Stage 2, then at least annually <span class="clause">§9.6.2</span>.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung rung--aside">
+          <div class="rung-mark"><span class="rung-n">13</span><code class="state">RECERTIFICATION</code></div>
+          <div class="rung-body">
+            <h3>Recertification</h3>
+            <p>A full reassessment at roughly two thirds of the initial days, which must be <em>completed</em> before expiry, not merely started. Granting it starts a fresh three-year cycle: new decision date, new expiry, certificate reissued as the next version.</p>
+            <dl class="facts">
+              <div><dt>Granted by</dt><dd><span class="role">Decision Maker</span></dd></div>
+              <div><dt>Gate</dt><dd>Impartiality, visit reported complete, no open majors.</dd></div>
+              <div><dt>Deadline shown</dt><dd>Expiry minus 3 months <span class="clause">§9.6.3</span>.</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung rung--aside">
+          <div class="rung-mark"><span class="rung-n">14</span><code class="state">SUSPENDED</code></div>
+          <div class="rung-body">
+            <h3>Suspended</h3>
+            <p>The certificate stops being valid but is not gone. The certificate record's status changes with the cycle, so the register and the client's portal agree instantly. Lifting a suspension requires zero open majors.</p>
+            <dl class="facts">
+              <div><dt>Only</dt><dd><span class="role">Decision Maker</span></dd></div>
+              <div><dt>Exits</dt><dd>Lift → <code class="state">CERTIFIED</code> · Withdraw → <code class="state">WITHDRAWN</code></dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="rung rung--aside">
+          <div class="rung-mark"><span class="rung-n">15</span><code class="state">WITHDRAWN</code></div>
+          <div class="rung-body">
+            <h3>Withdrawn</h3>
+            <p>Terminal. The certificate is marked withdrawn and there is no transition out. Reachable from Certified, Suspended, or a refused recertification.</p>
+          </div>
+        </article>
+
+        <article class="rung rung--aside">
+          <div class="rung-mark"><span class="rung-n">16</span><code class="state">REFUSED</code></div>
+          <div class="rung-body">
+            <h3>Refused</h3>
+            <p>Terminal. The commercial or application dead end — lead lost, application declined, proposal declined, or certification refused at decision. Lost reasons are recorded, and they are the only honest input you have into pricing.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ 04 ============ -->
+    <section id="money">
+      <div class="part-head"><span class="part-n">04</span><h2>How a day becomes cash</h2></div>
+      <p class="lede">
+        One unbroken chain runs from the client's headcount to money in the bank. Every link is
+        pure arithmetic, tested, and shows its working. This is the part to understand if you want
+        to understand the business.
+      </p>
+
+      <ol class="chain">
+        <li><span class="step">Headcount</span><span class="what">Permanent sites' employees, summed. Temporary sites excluded <span class="clause">IAF MD 1 §9.1</span>. You may declare a lower <b>effective personnel</b> figure — part-time pro rata, out-of-scope staff removed — but only with a written justification. An unjustified figure is <b>ignored and said so</b>.</span></li>
+        <li><span class="step">Base days</span><span class="what">The IAF MD 5 duration table for that standard and headcount. If the table has not been signed off against a controlled copy, every derivation carries a warning telling you to verify before quoting.</span></li>
+        <li><span class="step">+ HACCP</span><span class="what">ISO 22000 only: +0.5 day per HACCP study beyond the first <span class="clause">MD 5 §A.4</span>.</span></li>
+        <li><span class="step">+ Multi-site</span><span class="what">Satellites are sampled — <b>y = ⌈√x⌉</b> of them — and each sampled site adds half its own table duration, floored at half a day <span class="clause">MD 1 §9.1.2</span>. The sample is named in the derivation so it is auditable.</span></li>
+        <li><span class="step">+ Shifts</span><span class="what">+10% per additional non-identical shift, capped at 30%.</span></li>
+        <li><span class="step">± Adjustments</span><span class="what">Named increases and reductions the scheme manager ticks. <b>Total reduction can never exceed 30%</b> — request more and it is capped, with the cap printed as its own step <span class="clause">MD 5 §9.1.3–4</span>.</span></li>
+        <li><span class="step">Round</span><span class="what">To the nearest half day, minimum one day. Certification bodies quote in half days.</span></li>
+        <li><span class="step">Combine</span><span class="what">Each standard computed independently, then summed. If it is an integrated management system across 2+ standards, a reduction (default 20%) applies <span class="clause">MD 11 §6.3</span> — but never below the largest single standard on its own.</span></li>
+        <li><span class="step">Split</span><span class="what">Stage 1 = 30%. Stage 2 = the rest. Surveillance = ⅓ of initial. Recertification = ⅔. Each floored at one day.</span></li>
+        <li><span class="step">Override</span><span class="what">A human can replace any figure — <b>with a justification</b>. Without one it is ignored and warned about. Every override is stamped with who made it and why.</span></li>
+        <li><span class="step">Price</span><span class="what">Days × day rate, plus travel days × travel rate, plus expenses per visit, plus the fixed fees, indexed for later years.</span></li>
+        <li><span class="step">Invoice</span><span class="what">One draft per fee-schedule row, lines copied — <b>not referenced</b> — so a later APR revision can never silently restate what you already billed.</span></li>
+      </ol>
+
+      <h3>The fee schedule, in full</h3>
+      <p>Five billable rows across three years. This is what a client actually pays.</p>
+
+      <div class="scroller">
+        <table>
+          <caption>Fee schedule generated from an approved APR</caption>
+          <thead>
+            <tr><th>Year</th><th>Event</th><th>Days billed</th><th>Lines included</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Stage 1 audit</td><td class="num">30% of initial</td><td>Audit time · travel time · travel &amp; subsistence · <strong>application &amp; review fee</strong></td></tr>
+            <tr><td class="num">1</td><td>Stage 2 audit</td><td class="num">70% of initial</td><td>Audit time · travel · expenses · <strong>certificate issue</strong> · annual maintenance</td></tr>
+            <tr><td class="num">2</td><td>Surveillance 1</td><td class="num">⅓ of initial</td><td>Audit time · travel · expenses · annual maintenance</td></tr>
+            <tr><td class="num">3</td><td>Surveillance 2</td><td class="num">⅓ of initial</td><td>Audit time · travel · expenses · annual maintenance</td></tr>
+            <tr><td class="num">3</td><td>Recertification</td><td class="num">⅔ of initial</td><td>Audit time · travel · expenses</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <b>The annual fee is charged once per calendar year, not once per visit.</b> Year 3 holds
+        two events — surveillance 2 and recertification — and the maintenance fee appears on only
+        one of them. Indexation compounds: year <em>n</em> rates are multiplied by
+        (1 + increase%)<sup>n−1</sup>.
+      </div>
+
+      <h3>From invoice to bank</h3>
+
+      <div class="scroller">
+        <table>
+          <caption>Invoice lifecycle and derived status</caption>
+          <thead>
+            <tr><th>Shown as</th><th>When</th><th>Stored or derived?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="key">DRAFT</td><td>Not issued. No number burned. Not a receivable.</td><td>Stored</td></tr>
+            <tr><td class="key">ISSUED</td><td>Number assigned, FX rate frozen, due date set from your payment terms.</td><td>Stored</td></tr>
+            <tr><td class="key">PAID</td><td>Balance within half a cent of zero.</td><td><strong>Derived</strong></td></tr>
+            <tr><td class="key">OVERDUE</td><td>Past due and still owing — checked <em>before</em> part-paid, so a half-paid late invoice shows as a collections problem, not a comfortable one.</td><td><strong>Derived</strong></td></tr>
+            <tr><td class="key">PART_PAID</td><td>Some money in, not yet due.</td><td><strong>Derived</strong></td></tr>
+            <tr><td class="key">VOID</td><td>Cancelled with a reason.</td><td>Stored</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        A <strong>credit note</strong> is the same document mirrored: quantities go negative so the
+        unit price still reads as the price you charged. Issuing one posts an offsetting payment
+        against the parent invoice, which is why credit notes are excluded from the receivables
+        totals — counting them again would subtract the same money twice.
+      </p>
+
+      <h4>Chasing money</h4>
+      <p>
+        Five reminder steps run off the due date: 7 days before, on the day, 7 days after, 30 days
+        after, 60 days after. Three rules make this safe to run on a schedule:
+      </p>
+      <ul>
+        <li><strong>Only the most advanced due step sends.</strong> An invoice nobody has chased in two months gets one final notice, not four emails at once.</li>
+        <li><strong>A step is spent once anything at or beyond it has gone out</strong> — otherwise the sequence would walk backwards and send a polite reminder after a final demand.</li>
+        <li><strong>A payment ends the chase by itself.</strong> Paid invoices are not chaseable, so remaining steps simply never come due. Nothing has to be cancelled.</li>
+      </ul>
+      <p>
+        The database refuses to chase the same invoice twice for the same step, so running the
+        sweep twice by accident is harmless. Every email that goes out is written to an outbox
+        before the transport is called — a crash mid-send leaves evidence, which is what you need
+        when a client says they never received it.
+      </p>
+
+      <h4>Taking payment</h4>
+      <p>
+        "Send a pay link" creates a payment intent with an unguessable token and emails the client
+        a <code>/pay/&lt;token&gt;</code> URL that exposes that one invoice and nothing else. When
+        the provider confirms, a webhook settles it inside a single transaction — so a replayed
+        webhook cannot double-credit the account. The receipt is sent afterwards, best-effort:
+        failing to send a courtesy email must never make a provider think the money did not land.
+      </p>
+    </section>
+
+    <!-- ============ 05 ============ -->
+    <section id="people">
+      <div class="part-head"><span class="part-n">05</span><h2>Roles and impartiality</h2></div>
+      <p class="lede">
+        Eight roles. A person can hold several. The system decides what someone may do purely from
+        the roles they hold and from who has already touched this cycle.
+      </p>
+
+      <div class="scroller">
+        <table>
+          <caption>Who does what</caption>
+          <thead>
+            <tr><th>Role</th><th>Owns</th><th>Can move the cycle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Business Development</strong></td><td>The pipeline, leads, proposals, acceptance.</td><td>Lead → Application, Issue proposal, Record acceptance</td></tr>
+            <tr><td><strong>Application Reviewer</strong></td><td>Checking applications are complete and in scope.</td><td>Accept application</td></tr>
+            <tr><td><strong>Scheme Manager</strong></td><td>The audit programme, durations, team competence, planning.</td><td>Accept/decline application, approve APR, issue proposal, start Stage 1, close surveillance</td></tr>
+            <tr><td><strong>Auditor / Team Leader</strong></td><td>Conducting visits, raising and verifying findings, writing reports.</td><td>Stage 1 → Stage 2, Stage 2 → technical review</td></tr>
+            <tr><td><strong>Technical Reviewer</strong></td><td>Independent check of the audit before any decision.</td><td>Technical review passed, or return to audit team</td></tr>
+            <tr><td><strong>Decision Maker</strong></td><td>Granting, refusing, suspending and withdrawing certification.</td><td>Grant certification, recertify, suspend, withdraw, lift suspension</td></tr>
+            <tr><td><strong>Administrator</strong></td><td>Records, scheduling, invoicing, keeping files moving.</td><td>Convert lead, record acceptance, start Stage 1, open surveillance</td></tr>
+            <tr><td><strong>Client</strong></td><td>Their own portal only. Scoped to their organisation and nothing else.</td><td>Submit application</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The two impartiality rules that are enforced in code</h3>
+      <div class="note note--stop">
+        <b>1. You cannot review your own audit.</b> If you appear on any audit team for a cycle,
+        the technical review transition refuses you by name, citing <span class="clause">ISO 17021-1 §9.5</span>.<br><br>
+        <b>2. You cannot decide on work you audited or reviewed.</b> The decision maker must be
+        neither an audit team member nor the person who signed the technical review.
+      </div>
+      <p>
+        These are checked at the moment of the transition, against the actual team and review
+        records — not against a tick-box someone filled in. The Reviews queue states the refusal
+        up front rather than waiting for you to try.
+      </p>
+
+      <h4>Declared conflicts</h4>
+      <p>
+        Separately, an <strong>impartiality declaration</strong> is recorded against a person and a
+        client organisation — consultancy, employment, family, financial or other — with an optional
+        cooling-off expiry. Declared at the person, not the cycle, so one entry binds across every
+        engagement with that client instead of being re-typed each time. Managed in
+        <strong>Settings → People</strong>.
+      </p>
+    </section>
+
+    <!-- ============ 06 ============ -->
+    <section id="screens">
+      <div class="part-head"><span class="part-n">06</span><h2>Every screen, and its job</h2></div>
+      <p class="lede">
+        The navigation is grouped by what a screen is <em>for</em>. Registers are nouns — they can
+        only tell you what exists. Work and Reviews are the verbs.
+      </p>
+
+      <p class="group-label">Work — what is waiting on you</p>
+      <div class="screens">
+        <div class="screen"><span class="path">/work</span><span class="name">My work</span><span class="job">Your queue: cycles you can move right now, cycles nobody can move and why, tasks with deadlines, and this week's diary. Built from the same rule engine that enforces the gates, so it can never drift out of step with them.</span></div>
+        <div class="screen"><span class="path">/reviews</span><span class="name">Reviews</span><span class="job">The sign-off queue. Application reviews, technical reviews and decisions awaiting someone — with impartiality refusals stated up front rather than at the moment you try to sign.</span></div>
+      </div>
+
+      <p class="group-label">Registers — what exists</p>
+      <div class="screens">
+        <div class="screen"><span class="path">/register</span><span class="name">Certifications</span><span class="job">Every cycle in the body, filterable by state, scheme and owner. The master register an assessor asks to see.</span></div>
+        <div class="screen"><span class="path">/clients</span><span class="name">Clients</span><span class="job">Organisations. Each one opens to tabs: Overview, Certifications, Sites, Appointments, Billing, Activity.</span></div>
+        <div class="screen"><span class="path">/audits</span><span class="name">Audits</span><span class="job">Every planned and completed visit, <em>plus</em> the surveillance horizon — forecast visits sit beside real ones because that is how you actually plan resource.</span></div>
+        <div class="screen"><span class="path">/findings</span><span class="name">Findings</span><span class="job">Every non-conformity across every client, by type and status. Open majors are what block certification, so this is the screen that unblocks revenue.</span></div>
+        <div class="screen"><span class="path">/appointments</span><span class="name">Diary</span><span class="job">Meetings — calls, opening and closing meetings, review meetings. Distinct from audit visits, which carry mandays and a team and cannot be created by a stranger clicking a link.</span></div>
+      </div>
+
+      <p class="group-label">Commercial — what it is worth</p>
+      <div class="screens">
+        <div class="screen"><span class="path">/pipeline</span><span class="name">Pipeline</span><span class="job">Your sales board. Columns you define, with probability, WIP limits and staleness rules. Shows open value, weighted forecast, won value and how many leads have gone quiet.</span></div>
+        <div class="screen"><span class="path">/invoices</span><span class="name">Receivables</span><span class="job">Billed, settled, outstanding and overdue, with a standard ageing profile (not yet due / 1–30 / 31–60 / 60+). An outbox tab shows every email you have sent about money.</span></div>
+      </div>
+
+      <p class="group-label">Configuration — how the machine behaves</p>
+      <div class="screens">
+        <div class="screen"><span class="path">/forms</span><span class="name">Templates</span><span class="job">The application form, the audit report and every other long document, edited in the app. Ten field types, conditional visibility, repeating tables. No developer required to change what you ask.</span></div>
+        <div class="screen"><span class="path">/settings</span><span class="name">Settings</span><span class="job">Body identity, billing, the fee book, the IAF duration tables and their sign-off, and people with their roles and declared conflicts.</span></div>
+      </div>
+
+      <h3>Inside one certification record</h3>
+      <div class="screens">
+        <div class="screen"><span class="path">Overview</span><span class="name">Where it stands</span><span class="job">The journey, the available transitions with their blocking reasons, sites and the regime they put you in, risks, and reviews.</span></div>
+        <div class="screen"><span class="path">Documents</span><span class="name">Forms and records</span><span class="job">The application and every other filled template, each rendered from the schema as it stood when submitted.</span></div>
+        <div class="screen"><span class="path">Audit programme</span><span class="name">The APR workbench</span><span class="job">Inputs, the derivation with every clause reference, warnings, the fee schedule, and the approve button that freezes it all.</span></div>
+        <div class="screen"><span class="path">Proposal</span><span class="name">The quote</span><span class="job">Versioned proposals, send and record the outcome.</span></div>
+        <div class="screen"><span class="path">Invoices</span><span class="name">Billing this cycle</span><span class="job">Generate from schedule, edit lines, issue, take payment, credit, chase, and export a PDF.</span></div>
+        <div class="screen"><span class="path">Audits &amp; findings</span><span class="name">The visits</span><span class="job">Plan visits, appoint teams, see the site sample on each card, complete them, raise and close findings.</span></div>
+        <div class="screen"><span class="path">Certificate</span><span class="name">The output</span><span class="job">The certificate itself, with its multi-site annex where one is required, ready to print.</span></div>
+      </div>
+    </section>
+
+    <!-- ============ 07 ============ -->
+    <section id="client">
+      <div class="part-head"><span class="part-n">07</span><h2>What the client sees</h2></div>
+      <p class="lede">
+        A client sees their own organisation's cycles and nothing else — one predicate enforces
+        that boundary everywhere. A client with no organisation attached sees nothing, which is the
+        safe reading of a half-configured account.
+      </p>
+
+      <h3>The portal</h3>
+      <p>
+        The hero of the client's overview is the <strong>journey</strong> — where am I, what happens
+        next, and crucially <em>whose court is the ball in</em>. Each stage is written in the
+        client's language, not yours: "A readiness review: is your management system ready to be
+        audited." Dates come from the append-only log, so a stage shows when it was genuinely
+        reached.
+      </p>
+      <p>Alongside it, a to-do list of exactly what you are waiting on from them, each linking straight to the screen that clears it.</p>
+
+      <div class="scroller">
+        <table>
+          <caption>Portal sections and what a client can actually do</caption>
+          <thead><tr><th>Section</th><th>They can</th><th>They cannot</th></tr></thead>
+          <tbody>
+            <tr><td>Overview</td><td>See the journey, the to-do list, decide a proposal.</td><td>Decide a proposal that is not in "Sent".</td></tr>
+            <tr><td>Application</td><td>Fill and submit the application form.</td><td>Edit any other template — audit reports and review records are yours.</td></tr>
+            <tr><td>Audits</td><td>See planned and completed visits and the sites covered.</td><td>Create or change a visit.</td></tr>
+            <tr><td>Findings</td><td>Submit a correction, root cause and corrective action.</td><td>Close or verify anything — a client response can only ever reach "Responded" <span class="clause">§9.4.5</span>.</td></tr>
+            <tr><td>Appointments</td><td>See meetings; confirm or cancel via their own link.</td><td>Book an accredited audit visit.</td></tr>
+            <tr><td>Documents</td><td>Read issued documents.</td><td>Alter them.</td></tr>
+            <tr><td>Invoices</td><td>See what is owed and pay online.</td><td>Change an amount.</td></tr>
+            <tr><td>Your organisation</td><td>Update contact details and sites.</td><td>Change sites once an APR is approved — the basis of the calculation is frozen.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Public pages — no login at all</h3>
+      <div class="screens">
+        <div class="screen"><span class="path">/enquire</span><span class="name">Enquiry form</span><span class="job">One stable public URL that creates a lead. A <code>?src=</code> tag says where the link was shared, so the same page on your website, in an email signature and in a tender response still tells you which one produced the enquiry.</span></div>
+        <div class="screen"><span class="path">/book/&lt;slug&gt;</span><span class="name">Booking page</span><span class="job">A shareable page offering real slots from weekly availability windows. Nothing is written until someone books, so changing your working week never migrates a calendar. A stranger booking a discovery call becomes a lead.</span></div>
+        <div class="screen"><span class="path">/appointment/&lt;token&gt;</span><span class="name">Their meeting</span><span class="job">An unguessable link giving a booker control of exactly one meeting — confirm, reschedule, cancel — and nothing else.</span></div>
+        <div class="screen"><span class="path">/pay/&lt;token&gt;</span><span class="name">Pay this invoice</span><span class="job">Same idea for money: one invoice, one link, no account needed.</span></div>
+      </div>
+
+      <div class="note">
+        <b>Time zones are handled properly.</b> Availability is a civil pattern — "Monday 09:00 to
+        17:00" — which only becomes a real instant once you say where. Every booking link carries
+        the zone its hours are kept in, so the same link offers the same instants whether the server
+        runs in Dhaka or Frankfurt, and a booker's confirmation is written in <em>their</em> zone
+        because "10:00" has to mean their 10:00.
+      </div>
+    </section>
+
+    <!-- ============ 08 ============ -->
+    <section id="after">
+      <div class="part-head"><span class="part-n">08</span><h2>After the certificate</h2></div>
+      <p class="lede">
+        The three-year cycle is where your recurring revenue lives, and where certification bodies
+        most often get caught out. Every date is calculated from the decision date rather than
+        stored, so the programme cannot silently go stale.
+      </p>
+
+      <div class="scroller">
+        <table>
+          <caption>The surveillance programme, derived automatically</caption>
+          <thead><tr><th>Milestone</th><th>Due</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td>Surveillance audit 1</td><td class="num">anchor + 12 months</td><td class="clause">§9.6.2 — within 12 months of the Stage 2 audit</td></tr>
+            <tr><td>Surveillance audit 2</td><td class="num">anchor + 24 months</td><td class="clause">§9.6.2 — at least annually thereafter</td></tr>
+            <tr><td>Recertification complete</td><td class="num">expiry − 3 months</td><td class="clause">§9.6.3 — completed before expiry</td></tr>
+            <tr><td>Certificate expires</td><td class="num">decision + 36 months</td><td>Three-year certification cycle</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The <em>anchor</em> is the Stage 2 audit end date when it is known, and the decision date
+        otherwise — because the standard measures from the audit, not from the paperwork. Anything
+        within 60 days shows as <strong>due soon</strong>; anything past shows as
+        <strong>overdue</strong>, on the Audits register and in the work queue.
+      </p>
+
+      <h3>Sample rotation across the cycle</h3>
+      <p>
+        For a multi-site client, sampling the same three biggest satellites for three years running
+        is itself a conformance failure. Each visit's sample is the head office — always — plus
+        satellites chosen <strong>least-often-visited first</strong>, then largest, then by id. The
+        sample size shrinks for the lighter visits: full √x for Stage 1 and 2, 60% of it for
+        surveillance, 80% for recertification.
+      </p>
+      <p>
+        The result is deterministic: the same estate with the same history always produces the same
+        sample, which matters when an assessor asks why a particular site was chosen. But it still
+        works through the whole estate, visit by visit.
+      </p>
+    </section>
+
+    <!-- ============ 09 ============ -->
+    <section id="config">
+      <div class="part-head"><span class="part-n">09</span><h2>Settings that change behaviour</h2></div>
+      <p class="lede">
+        Five settings screens. Some are cosmetic; four of them genuinely change what the system
+        computes or does. Know which is which.
+      </p>
+
+      <div class="scroller">
+        <table>
+          <caption>Settings, and what each one actually moves</caption>
+          <thead><tr><th>Screen</th><th>Holds</th><th>Downstream effect</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Certification body</strong></td>
+              <td>Legal name, address, accreditation body and number, logo, and your operating time zone.</td>
+              <td>Appears on every certificate, invoice and proposal. The time zone is the one place an international deployment is told where it is.</td>
+            </tr>
+            <tr>
+              <td><strong>Billing</strong></td>
+              <td>Base currency, invoice prefix, payment terms, remittance details, reminder offsets.</td>
+              <td>The prefix seeds both invoice <em>and</em> certificate numbering. Terms set every due date. Offsets retime the whole dunning sequence.</td>
+            </tr>
+            <tr>
+              <td><strong>Fee book</strong></td>
+              <td>Day rate, travel day rate, travel days per visit, expenses per visit, annual fee, application fee, certificate fee, annual increase %.</td>
+              <td>Seeds every new APR. An <em>approved</em> APR keeps its own frozen copy, so raising your rates never rewrites a quote you already sent.</td>
+            </tr>
+            <tr>
+              <td><strong>Duration tables</strong></td>
+              <td>Per-standard sign-off: who verified it, which controlled copy, and any deliberate band overrides.</td>
+              <td>An unverified table puts a warning on every derivation it produces. This is your defence when an assessor asks where your numbers came from.</td>
+            </tr>
+            <tr>
+              <td><strong>People</strong></td>
+              <td>Users, their roles, their reading time zone, and declared conflicts of interest.</td>
+              <td>Roles decide every permission in the product. Declarations record conflicts against a person and a client, with an optional cooling-off expiry.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note note--warn">
+        <b>The one to do first.</b> Duration tables ship as a baseline that nobody has verified.
+        Until someone signs each one off against a controlled copy of the standard, every proposal
+        you generate carries a warning saying so. Settings → Duration tables → sign off.
+      </div>
+    </section>
+
+    <!-- ============ 10 ============ -->
+    <section id="truth">
+      <div class="part-head"><span class="part-n">10</span><h2>Where the truth lives</h2></div>
+      <p class="lede">
+        One design decision runs through the whole system and explains most of its behaviour:
+        <strong>anything that can be calculated is calculated, never stored.</strong> A number that
+        is computed cannot disagree with the facts underneath it.
+      </p>
+
+      <div class="scroller">
+        <table>
+          <caption>Derived on read vs. frozen on purpose</caption>
+          <thead><tr><th>Thing</th><th>Handling</th><th>Consequence for you</th></tr></thead>
+          <tbody>
+            <tr><td>Invoice paid / overdue status</td><td class="key">Derived</td><td>A badge can never disagree with the money behind it.</td></tr>
+            <tr><td>Invoice line amounts</td><td class="key">Derived</td><td>Money is multiplied in exactly one place in the codebase.</td></tr>
+            <tr><td>Surveillance &amp; expiry dates</td><td class="key">Derived</td><td>Fix a wrong decision date and the whole programme corrects itself.</td></tr>
+            <tr><td>Your work queue</td><td class="key">Derived</td><td>Reads the same rules that enforce the gates — the queue cannot drift out of step.</td></tr>
+            <tr><td>Multi-site regime &amp; sample</td><td class="key">Derived</td><td>Add a second site and pricing, planning and the certificate all change on their own.</td></tr>
+            <tr><td>Unread activity count</td><td class="key">Derived</td><td>From when you last opened the feed. No per-item bookkeeping.</td></tr>
+            <tr><td>Approved APR</td><td class="key">Frozen</td><td>The quote you sent stays the quote you sent. Changes make a new version.</td></tr>
+            <tr><td>Submitted form</td><td class="key">Frozen</td><td>A signed document keeps rendering as it was signed, whatever the template does later.</td></tr>
+            <tr><td>Issued invoice</td><td class="key">Frozen</td><td>Lines and FX rate are copied at issue. A later APR revision cannot restate a bill.</td></tr>
+            <tr><td>Audit log</td><td class="key">Append-only</td><td>Nothing is ever updated or deleted. This is your evidence trail.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The rule of thumb: <strong>anything you sent to a client is frozen; everything else is
+        computed.</strong> If a figure looks wrong, do not go hunting for a stale record — fix the
+        input it derives from, and it corrects everywhere at once.
+      </p>
+    </section>
+
+    <!-- ============ 11 ============ -->
+    <section id="levers">
+      <div class="part-head"><span class="part-n">11</span><h2>Your levers</h2></div>
+      <p class="lede">
+        What you can actually change to move the business, and where each control lives.
+      </p>
+
+      <h4>Revenue per client</h4>
+      <ul class="levers">
+        <li><span class="lever-what"><strong>Day rate</strong> — multiplies every audit line in every year of every cycle. The single highest-leverage number in the system.</span><span class="lever-where">Settings → Fee book</span></li>
+        <li><span class="lever-what"><strong>Annual increase %</strong> — compounds across the three-year schedule. A quiet 3% is invisible on year one and material by year three.</span><span class="lever-where">Settings → Fee book</span></li>
+        <li><span class="lever-what"><strong>Fixed fees</strong> — application, certificate issue, annual maintenance. Margin that does not consume auditor time.</span><span class="lever-where">Settings → Fee book</span></li>
+        <li><span class="lever-what"><strong>Travel days and expenses per visit</strong> — five visits per cycle, so a wrong assumption here compounds five times.</span><span class="lever-where">Settings → Fee book</span></li>
+        <li><span class="lever-what"><strong>Multi-standard clients</strong> — an integrated audit is discounted 20%, but you bill two standards' base days. Usually your best-margin work.</span><span class="lever-where">APR → integrated</span></li>
+      </ul>
+
+      <h4>Cash collection</h4>
+      <ul class="levers">
+        <li><span class="lever-what"><strong>Payment terms</strong> — sets every due date, which sets the entire dunning sequence.</span><span class="lever-where">Settings → Billing</span></li>
+        <li><span class="lever-what"><strong>Reminder offsets</strong> — chase earlier without writing a word of new copy.</span><span class="lever-where">Settings → Billing</span></li>
+        <li><span class="lever-what"><strong>Pay links</strong> — put one on every issued invoice; card settlement clears in days rather than the bank-transfer chase.</span><span class="lever-where">Cycle → Invoices</span></li>
+        <li><span class="lever-what"><strong>The ageing profile</strong> — the 60+ bucket is the number to manage to zero.</span><span class="lever-where">Receivables</span></li>
+      </ul>
+
+      <h4>Pipeline discipline</h4>
+      <ul class="levers">
+        <li><span class="lever-what"><strong>Stage probabilities</strong> — these are what turn open value into a forecast you can plan hiring against. Set them from your real conversion rates, not optimism.</span><span class="lever-where">Pipeline → edit stages</span></li>
+        <li><span class="lever-what"><strong>Staleness limits</strong> — the number of days before a lead is flagged as going quiet. This is the setting that actually changes behaviour.</span><span class="lever-where">Pipeline → edit stages</span></li>
+        <li><span class="lever-what"><strong>WIP limits</strong> — warn when a column is holding more than the team can work.</span><span class="lever-where">Pipeline → edit stages</span></li>
+        <li><span class="lever-what"><strong>Lost reasons</strong> — the only honest input you have into pricing. Insist they are filled in.</span><span class="lever-where">Pipeline → mark lost</span></li>
+        <li><span class="lever-what"><strong>Enquiry source tags</strong> — one <code>?src=</code> per channel tells you which marketing actually produces leads.</span><span class="lever-where">Booking links / enquiry URL</span></li>
+      </ul>
+
+      <h4>Throughput — turning work into certificates</h4>
+      <ul class="levers">
+        <li><span class="lever-what"><strong>Open major non-conformities</strong> — these block technical review, decision, surveillance close and recertification. They are the literal blockers on revenue recognition.</span><span class="lever-where">Findings register</span></li>
+        <li><span class="lever-what"><strong>Unsubmitted audit reports</strong> — a completed visit with no report cannot advance the cycle. The most common silent stall.</span><span class="lever-where">My work → blocked</span></li>
+        <li><span class="lever-what"><strong>The reviews queue</strong> — sign-offs are usually the longest waits, and the queue sorts by how long each has been sitting.</span><span class="lever-where">Reviews</span></li>
+        <li><span class="lever-what"><strong>Enough independent people</strong> — you need at least three distinct people per cycle at the end: auditor, technical reviewer, decision maker. Too few and cycles stall at the gates.</span><span class="lever-where">Settings → People</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 12 ============ -->
+    <section id="edges">
+      <div class="part-head"><span class="part-n">12</span><h2>Edges and known gaps</h2></div>
+      <p class="lede">
+        Deliberate simplifications, stated plainly. Knowing these is the difference between running
+        the system and being surprised by it.
+      </p>
+
+      <h4>Not built yet, on purpose</h4>
+      <ul>
+        <li><strong>No authentication.</strong> Identity comes from a cookie set by the actor switcher in the top bar — that is how the impartiality rules can be demonstrated by changing who you are. One function has to be replaced to add real auth. <em>Do not put this in front of clients as it stands.</em></li>
+        <li><strong>No per-site scope statements.</strong> One scope covers the whole certificate.</li>
+        <li><strong>No site-level findings.</strong> A finding belongs to the visit, which already records which sites it covered.</li>
+        <li><strong>The multi-site sampling factor is a flat 50%</strong>, not a full per-site duration computation. It is one constant, marked in the source, and replaceable if an accreditation body challenges the model.</li>
+        <li><strong>No automated check of multi-site eligibility</strong> (central control, common system, internal audit programme, <span class="clause">MD 1 §9.1.3</span>). That judgement stays with the scheme manager and is recorded in the application review.</li>
+        <li><strong>SQLite</strong> for now. The schema is Postgres-compatible: change the provider and the connection string and nothing else moves.</li>
+      </ul>
+
+      <h4>Things that will trip you up</h4>
+      <ul>
+        <li><strong>Approving the APR locks the sites.</strong> If the client's estate is still moving, do not approve yet.</li>
+        <li><strong>A lead with no headcount cannot be priced.</strong> Creating a lead creates one head office from the Employees field; the duration tables need a headcount to sit on. The last remaining site can never be deleted.</li>
+        <li><strong>Unjustified overrides are silently ignored</strong> — not applied and not rejected. They come back as a warning on the derivation. Always type the justification.</li>
+        <li><strong>Draft invoices are not receivables.</strong> They burn no number and appear in no total. Generating drafts is not billing; issuing is.</li>
+        <li><strong>Recertification restarts everything.</strong> New decision date, new 36-month expiry, certificate version incremented — and the surveillance clock resets with it.</li>
+      </ul>
+
+      <div class="note">
+        <b>Where to look when something is stuck.</b> Open the cycle's Overview. Every possible
+        transition is listed with the exact reason it is refused and a link to the tab that clears
+        it. If the reason begins "Requires the … role", it is somebody else's job — check the
+        Reviews queue. Anything else is a real piece of undone work.
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    IINONE — a lead-to-certificate system for a management-system certification body.
+    Rules cited are ISO/IEC 17021-1 and the IAF mandatory documents MD 1, MD 5 and MD 11;
+    every duration step in the product names the clause it came from.
+    Full requirements live alongside this manual in <code>docs/SRS.html</code>.
+  </footer>
+
+</div>
+
+<script>
+  // Contents rail follows the reader. Everything is legible without it.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+    if (!('IntersectionObserver' in window) || !sections.length) return;
+
+    var visible = new Set();
+
+    function mark() {
+      var current = sections.filter(function (s) { return visible.has(s.id); })[0];
+      links.forEach(function (a) { a.removeAttribute('aria-current'); });
+      if (current && byId[current.id]) byId[current.id].setAttribute('aria-current', 'true');
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id);
+      });
+      mark();
+    }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { io.observe(s); });
+  })();
+</script>

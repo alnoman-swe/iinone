@@ -10,6 +10,7 @@ import {
   clientSaveSite,
 } from "@/app/portal-actions";
 import { FINDING_STATES, FINDING_TYPES } from "@/lib/domain";
+import { useToast } from "@/components/Toast";
 import { fmtDate, fmtMoney, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
 
 /** A portal action refuses by returning `{ error }` rather than throwing. */
@@ -168,6 +169,7 @@ export function ProposalDecision({
   proposal: { id: string; version: number; total: number; currency: string; validUntil: string | null };
 }) {
   const { pending, error, run } = useAction();
+  const { confirm } = useToast();
 
   return (
     <div className="panel-body">
@@ -183,21 +185,29 @@ export function ProposalDecision({
           <button
             className="btn btn-sm"
             disabled={pending}
-            onClick={() =>
-              window.confirm(
-                `Accept proposal v${proposal.version} for ${fmtMoney(proposal.total, proposal.currency)}? This records your agreement and raises the fees.`,
-              ) && run(() => clientDecideProposal(proposal.id, "ACCEPTED"))
-            }
+            onClick={async () => {
+              if (
+                await confirm(
+                  `Accept proposal v${proposal.version} for ${fmtMoney(proposal.total, proposal.currency)}? This records your agreement and raises the fees.`,
+                  { confirmLabel: "Accept" },
+                )
+              )
+                run(() => clientDecideProposal(proposal.id, "ACCEPTED"));
+            }}
           >
             Accept
           </button>
           <button
             className="btn btn-quiet btn-sm"
             disabled={pending}
-            onClick={() =>
-              window.confirm(`Decline proposal v${proposal.version}? We will be in touch to discuss it.`) &&
-              run(() => clientDecideProposal(proposal.id, "DECLINED"))
-            }
+            onClick={async () => {
+              if (
+                await confirm(`Decline proposal v${proposal.version}? We will be in touch to discuss it.`, {
+                  confirmLabel: "Decline",
+                })
+              )
+                run(() => clientDecideProposal(proposal.id, "DECLINED"));
+            }}
           >
             Decline
           </button>
@@ -225,6 +235,7 @@ export type PortalSite = {
 export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: string | null }) {
   const [adding, setAdding] = useState(false);
   const { pending, error, run } = useAction();
+  const { confirm } = useToast();
 
   const save = (siteId: string | null) => (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -259,10 +270,15 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
                       type="button"
                       className="btn-text btn-sm"
                       disabled={pending}
-                      onClick={() =>
-                        window.confirm(`Remove ${site.name || "this site"} from your organisation?`) &&
-                        run(() => clientRemoveSite(site.id))
-                      }
+                      onClick={async () => {
+                        if (
+                          await confirm(`Remove ${site.name || "this site"} from your organisation?`, {
+                            tone: "danger",
+                            confirmLabel: "Remove",
+                          })
+                        )
+                          run(() => clientRemoveSite(site.id));
+                      }}
                     >
                       Remove
                     </button>

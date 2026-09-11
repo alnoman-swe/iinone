@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Mail, Phone } from "lucide-react";
+import { Envelope, Phone } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { STATES, type State } from "@/lib/domain";
@@ -62,7 +62,7 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
                   href={`mailto:${client.contactEmail}`}
                   className="inline-flex items-center gap-1.5 hover:underline"
                 >
-                  <Mail size={13} aria-hidden />
+                  <Envelope size={13} aria-hidden />
                   {client.contactEmail}
                 </a>
               )}

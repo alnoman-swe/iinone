@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CaretLeft, CaretRight } from "@/components/icons";
 import {
   completeness,
   missingFields,
@@ -266,7 +266,7 @@ export function SchemaForm({
             disabled={index === 0}
             onClick={() => setActive(schema.sections[index - 1].id)}
           >
-            <ChevronLeft size={14} aria-hidden /> Previous
+            <CaretLeft size={14} aria-hidden /> Previous
           </button>
           <span className="num text-xs text-muted">
             {index + 1} / {schema.sections.length}
@@ -277,7 +277,7 @@ export function SchemaForm({
             disabled={index >= schema.sections.length - 1}
             onClick={() => setActive(schema.sections[index + 1].id)}
           >
-            Next <ChevronRight size={14} aria-hidden />
+            Next <CaretRight size={14} aria-hidden />
           </button>
         </div>
       </section>

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { MAIN_PATH, STATES, type State } from "@/lib/domain";
 import { fmtDate } from "@/components/ui";
 
@@ -98,7 +98,7 @@ export function Journey({ state, reached: dates = {} }: { state: string; reached
                       : "border-outline-variant bg-surface text-faint"
                 }`}
               >
-                {done ? <Check size={12} strokeWidth={3} /> : i + 1}
+                {done ? <Check size={12} /> : i + 1}
               </span>
 
               <div className="min-w-0 flex-1 pt-px">

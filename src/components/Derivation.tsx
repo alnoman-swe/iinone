@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { CaretDown } from "@/components/icons";
 import type { Derivation as D, Step } from "@/lib/manday/types";
 import { SCHEME_NAMES } from "@/lib/domain";
 
@@ -109,7 +109,7 @@ export function Derivation({
                 onClick={() => setOpenScheme(open ? null : d.scheme!)}
               >
                 <span className="flex items-center gap-2">
-                  <ChevronDown
+                  <CaretDown
                     size={14}
                     className={`text-faint transition-transform ${open ? "rotate-180" : ""}`}
                     aria-hidden

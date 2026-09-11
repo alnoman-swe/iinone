@@ -2,7 +2,16 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { Ban, Building2, CalendarX2, Check, CircleSlash, Clock, Link2, MapPin, User } from "lucide-react";
+import {
+  Buildings,
+  CalendarX,
+  Check,
+  Clock,
+  LinkSimple,
+  MapPin,
+  Prohibit,
+  User,
+} from "@/components/icons";
 
 import { setAppointmentStatus } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@/lib/domain";
@@ -193,7 +202,7 @@ export function Diary({
                           </Tag>
                           {r.via && (
                             <span className="stamp inline-flex items-center gap-1">
-                              <Link2 size={12} aria-hidden />
+                              <LinkSimple size={12} aria-hidden />
                               {r.via}
                             </span>
                           )}
@@ -202,7 +211,7 @@ export function Diary({
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                           {showClient && r.clientName && (
                             <span className="inline-flex items-center gap-1.5">
-                              <Building2 size={13} aria-hidden />
+                              <Buildings size={13} aria-hidden />
                               {r.clientId ? (
                                 <Link href={`/clients/${r.clientId}`} className="hover:underline">
                                   {r.clientName}
@@ -273,7 +282,7 @@ export function Diary({
                                     move(r.id, "NO_SHOW");
                                 }}
                               >
-                                <CircleSlash size={13} aria-hidden />
+                                <Prohibit size={13} aria-hidden />
                                 No show
                               </button>
                               <button
@@ -284,14 +293,14 @@ export function Diary({
                                   if (reason !== null) move(r.id, "CANCELLED", reason);
                                 }}
                               >
-                                <Ban size={13} aria-hidden />
+                                <Prohibit size={13} aria-hidden />
                                 Cancel
                               </button>
                             </>
                           )}
                           {r.status === "CANCELLED" && (
                             <span className="stamp inline-flex items-center gap-1.5">
-                              <CalendarX2 size={13} aria-hidden />
+                              <CalendarX size={13} aria-hidden />
                               Kept on the record
                             </span>
                           )}

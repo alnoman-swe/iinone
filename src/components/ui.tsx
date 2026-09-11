@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
+import { CaretRight, CheckCircle, Info, Tray, Warning, WarningCircle } from "@/components/icons";
 
 /** Plotter-pen semantics, used identically everywhere in the product. */
 export const PEN = {
@@ -53,7 +53,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-start gap-4 px-6 pb-8 pt-2">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container">
-        <Inbox size={20} strokeWidth={2} aria-hidden />
+        <Tray size={20} aria-hidden />
       </span>
       <p className="max-w-prose pt-3 text-sm leading-relaxed text-on-surface-variant">
         {children}
@@ -106,7 +106,7 @@ export function Breadcrumb({ items }: { items: { href?: string; label: string }[
       <ol className="flex flex-wrap items-center gap-1 text-xs">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-1">
-            {i > 0 && <ChevronRight size={13} className="text-outline" aria-hidden />}
+            {i > 0 && <CaretRight size={13} className="text-outline" aria-hidden />}
             {item.href ? (
               <Link
                 href={item.href}
@@ -155,10 +155,10 @@ export function StatRow({ children }: { children: ReactNode }) {
 
 export const CALLOUT = {
   info: { wrap: "border-iris-400/40 bg-iris-100 text-iris-900", Icon: Info, role: undefined },
-  success: { wrap: "border-forest-300 bg-forest-100 text-forest-900", Icon: CircleCheck, role: "status" },
-  warn: { wrap: "border-warning/30 bg-warning-container text-on-warning-container", Icon: CircleAlert, role: undefined },
+  success: { wrap: "border-forest-300 bg-forest-100 text-forest-900", Icon: CheckCircle, role: "status" },
+  warn: { wrap: "border-warning/30 bg-warning-container text-on-warning-container", Icon: WarningCircle, role: undefined },
   // A refusal that appears after an action has to be announced, not just shown.
-  danger: { wrap: "border-error/30 bg-error-container text-on-error-container", Icon: TriangleAlert, role: "alert" },
+  danger: { wrap: "border-error/30 bg-error-container text-on-error-container", Icon: Warning, role: "alert" },
 } as const;
 
 /**
@@ -177,7 +177,7 @@ export function Callout({
   const { wrap, Icon, role } = CALLOUT[tone];
   return (
     <div role={role} className={`flex gap-3 rounded-xl border px-4 py-3.5 ${wrap}`}>
-      <Icon size={18} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden />
+      <Icon size={18} className="mt-0.5 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1 text-sm leading-relaxed">
         {title && <p className="font-semibold">{title}</p>}
         <div className={title ? "mt-1 opacity-90" : ""}>{children}</div>

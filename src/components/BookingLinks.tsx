@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Link2, Plus, Power, Trash2, X } from "lucide-react";
+import { LinkSimple, Plus, Power, Trash, X } from "@/components/icons";
 
 import { deleteBookingLink, saveBookingLink, toggleBookingLink } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
@@ -64,7 +64,7 @@ export function BookingLinks({
       <div className="panel-head">
         <h2 className="panel-title">Booking links</h2>
         <button className="btn btn-quiet btn-sm" type="button" onClick={() => setEditing("new")}>
-          <Plus size={14} strokeWidth={3} aria-hidden />
+          <Plus size={14} aria-hidden />
           New link
         </button>
       </div>
@@ -148,7 +148,7 @@ export function BookingLinks({
                       });
                     }}
                   >
-                    <Trash2 size={14} aria-hidden />
+                    <Trash size={14} aria-hidden />
                     <span className="sr-only">Delete</span>
                   </button>
                 </div>
@@ -475,7 +475,7 @@ function LinkEditor({
           </button>
           {link && (
             <span className="stamp ml-auto inline-flex items-center gap-1.5">
-              <Link2 size={13} aria-hidden />
+              <LinkSimple size={13} aria-hidden />
               /book/{link.slug}
             </span>
           )}

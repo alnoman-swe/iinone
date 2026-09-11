@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GripVertical, Plus, X } from "lucide-react";
+import { DotsSixVertical, Plus, X } from "@/components/icons";
 
 import { FIELD_TYPES, type Field } from "@/lib/forms";
 
@@ -82,7 +82,7 @@ export function TemplateBench() {
               key={f.id}
               className="site-rise flex items-center gap-2 rounded-lg border border-outline-variant bg-charcoal-25 px-2.5 py-2"
             >
-              <GripVertical size={14} className="shrink-0 text-outline" aria-hidden />
+              <DotsSixVertical size={14} className="shrink-0 text-outline" aria-hidden />
               <span className="truncate text-[0.8125rem] font-medium text-ink">{f.label}</span>
               <span className="site-clause ml-auto shrink-0 rounded-xs bg-charcoal-100 px-1.5 py-0.5 text-charcoal-700">
                 {FIELD_TYPES[f.type]}
@@ -96,7 +96,7 @@ export function TemplateBench() {
                   className="shrink-0 rounded-xs p-0.5 text-outline transition-colors hover:bg-error-container hover:text-error"
                   aria-label={`Remove ${f.label} from the template`}
                 >
-                  <X size={14} strokeWidth={2.5} />
+                  <X size={14} />
                 </button>
               )}
             </li>
@@ -113,7 +113,7 @@ export function TemplateBench() {
                 onClick={() => setChosen([...chosen, f.id])}
                 className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-2 py-1 text-[0.6875rem] font-semibold text-muted transition-colors hover:border-primary hover:bg-forest-100 hover:text-primary"
               >
-                <Plus size={11} strokeWidth={3} aria-hidden />
+                <Plus size={11} aria-hidden />
                 {f.label}
               </button>
             ))}

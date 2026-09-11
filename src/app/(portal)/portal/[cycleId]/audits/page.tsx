@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CalendarClock } from "lucide-react";
+import { ClockCountdown } from "@/components/icons";
 
 import { requireClientCycle } from "@/lib/portal-server";
 import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
@@ -39,7 +39,7 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
                   {AUDIT_STATUSES[a.status as keyof typeof AUDIT_STATUSES] ?? a.status}
                 </Tag>
                 <span className="ml-auto flex items-center gap-1.5 text-xs text-muted">
-                  <CalendarClock size={13} aria-hidden />
+                  <ClockCountdown size={13} aria-hidden />
                   {a.plannedStart ? fmtDate(a.plannedStart) : "Dates to be agreed"}
                   {a.plannedEnd && ` – ${fmtDate(a.plannedEnd)}`}
                 </span>

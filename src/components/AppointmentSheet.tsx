@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { CalendarPlus, Pencil, X } from "lucide-react";
+import { CalendarPlus, PencilSimple, X } from "@/components/icons";
 
 import { createAppointment, updateAppointment } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
@@ -95,7 +95,7 @@ export function AppointmentSheet({
   return (
     <>
       <button className={trigger ?? "btn"} type="button" onClick={() => setOpen(true)}>
-        {editing ? <Pencil size={14} aria-hidden /> : <CalendarPlus size={16} strokeWidth={2.5} aria-hidden />}
+        {editing ? <PencilSimple size={14} aria-hidden /> : <CalendarPlus size={16} aria-hidden />}
         {editing ? "Edit" : "Book an appointment"}
       </button>
 

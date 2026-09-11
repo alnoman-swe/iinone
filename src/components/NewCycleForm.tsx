@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@/components/icons";
 import { createCycle } from "@/app/actions";
 import { SCHEME_NAMES } from "@/lib/domain";
 
@@ -24,7 +24,7 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
   return (
     <>
       <button className={trigger} type="button" onClick={() => setOpen(true)}>
-        <Plus size={16} strokeWidth={3} aria-hidden />
+        <Plus size={16} aria-hidden />
         Add a lead
       </button>
 

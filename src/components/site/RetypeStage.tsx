@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Award, ClipboardList, FileSpreadsheet, FileText, ReceiptText } from "lucide-react";
+import { Certificate, ClipboardText, FileText, FileXls, Receipt } from "@/components/icons";
 
 /*
   The front door's whole argument, as one control.
@@ -30,7 +30,7 @@ type Doc = {
 const DOCS: Doc[] = [
   {
     title: "Application form",
-    Icon: ClipboardList,
+    Icon: ClipboardText,
     keyed: "240",
     hand: "Keyed by Business Development",
     loose: { left: 0, top: 0, rotate: -5 },
@@ -38,7 +38,7 @@ const DOCS: Doc[] = [
   },
   {
     title: "Audit programme (APR)",
-    Icon: FileSpreadsheet,
+    Icon: FileXls,
     keyed: "240",
     hand: "Re-keyed into the manday sheet",
     loose: { left: 40, top: 17, rotate: 4 },
@@ -46,7 +46,7 @@ const DOCS: Doc[] = [
   },
   {
     title: "Proposal",
-    Icon: ReceiptText,
+    Icon: Receipt,
     keyed: "24",
     hand: "Re-keyed from the sheet",
     cost: "Quoted 3 days. The audit needs 12.",
@@ -63,7 +63,7 @@ const DOCS: Doc[] = [
   },
   {
     title: "Certificate annex",
-    Icon: Award,
+    Icon: Certificate,
     keyed: "260",
     hand: "Typed from the old certificate",
     cost: "Annex contradicts the audit report.",
@@ -156,7 +156,6 @@ export function RetypeStage() {
               <div className="flex items-center gap-2">
                 <doc.Icon
                   size={14}
-                  strokeWidth={2.2}
                   className={drifted ? "shrink-0 text-error" : "shrink-0 text-muted"}
                   aria-hidden
                 />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { BellRing } from "lucide-react";
+import { BellRinging } from "@/components/icons";
 import { runDunning } from "@/app/invoice-actions";
 
 /**
@@ -31,7 +31,7 @@ export function DunningButton() {
           })
         }
       >
-        <BellRing size={14} aria-hidden /> {pending ? "Running…" : "Run reminders"}
+        <BellRinging size={14} aria-hidden /> {pending ? "Running…" : "Run reminders"}
       </button>
       {note && <span className="stamp">{note}</span>}
     </div>

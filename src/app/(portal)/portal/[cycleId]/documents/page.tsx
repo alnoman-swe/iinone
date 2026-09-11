@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Award, FileText } from "lucide-react";
+import { Certificate, FileText } from "@/components/icons";
 
 import { requireClientCycle } from "@/lib/portal-server";
 import { CERTIFICATE_STATUSES } from "@/lib/domain";
@@ -26,7 +26,7 @@ export default async function PortalDocuments({ params }: PageProps<"/portal/[cy
           </div>
           <div className="panel-body flex flex-wrap items-start gap-6">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brass-100 text-brass-700">
-              <Award size={22} strokeWidth={1.75} aria-hidden />
+              <Certificate size={22} aria-hidden />
             </span>
             <dl className="grid flex-1 gap-4 sm:grid-cols-3">
               <div>

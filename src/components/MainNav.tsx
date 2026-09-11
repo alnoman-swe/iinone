@@ -2,24 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
-  BookMarked,
-  CalendarDays,
-  Contact,
-  Flag,
-  Gavel,
-  Inbox,
-  LayoutTemplate,
-  ReceiptText,
-  ShieldCheck,
-  SlidersHorizontal,
-  SquareKanban,
-} from "lucide-react";
+  Calendar03Icon,
+  Certificate01Icon,
+  ContactBookIcon,
+  Flag02Icon,
+  InboxIcon,
+  Invoice01Icon,
+  KanbanIcon,
+  LayoutTemplateIcon,
+  Legal01Icon,
+  ShieldCheckIcon,
+  SlidersHorizontalIcon,
+} from "@hugeicons/core-free-icons";
 
 type NavLink = {
   href: string;
   label: string;
-  icon: typeof BookMarked;
+  icon: IconSvgElement;
   also: string[];
 };
 
@@ -36,35 +37,35 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
   {
     label: "Work",
     links: [
-      { href: "/work", label: "My work", icon: Inbox, also: [] },
-      { href: "/reviews", label: "Reviews", icon: Gavel, also: [] },
+      { href: "/work", label: "My work", icon: InboxIcon, also: [] },
+      { href: "/reviews", label: "Reviews", icon: Legal01Icon, also: [] },
     ],
   },
   {
     label: "Registers",
     links: [
       // `also` lists extra path prefixes a link claims for wayfinding.
-      { href: "/register", label: "Certifications", icon: BookMarked, also: ["/cycles"] },
-      { href: "/clients", label: "Clients", icon: Contact, also: [] },
+      { href: "/register", label: "Certifications", icon: Certificate01Icon, also: ["/cycles"] },
+      { href: "/clients", label: "Clients", icon: ContactBookIcon, also: [] },
       // The surveillance horizon used to be its own destination. It is a
       // forecast of visits, so it belongs beside the real ones.
-      { href: "/audits", label: "Audits", icon: ShieldCheck, also: ["/schedule"] },
-      { href: "/findings", label: "Findings", icon: Flag, also: [] },
-      { href: "/appointments", label: "Diary", icon: CalendarDays, also: [] },
+      { href: "/audits", label: "Audits", icon: ShieldCheckIcon, also: ["/schedule"] },
+      { href: "/findings", label: "Findings", icon: Flag02Icon, also: [] },
+      { href: "/appointments", label: "Diary", icon: Calendar03Icon, also: [] },
     ],
   },
   {
     label: "Commercial",
     links: [
-      { href: "/pipeline", label: "Pipeline", icon: SquareKanban, also: [] },
-      { href: "/invoices", label: "Receivables", icon: ReceiptText, also: [] },
+      { href: "/pipeline", label: "Pipeline", icon: KanbanIcon, also: [] },
+      { href: "/invoices", label: "Receivables", icon: Invoice01Icon, also: [] },
     ],
   },
   {
     label: "Configuration",
     links: [
-      { href: "/forms", label: "Templates", icon: LayoutTemplate, also: [] },
-      { href: "/settings", label: "Settings", icon: SlidersHorizontal, also: [] },
+      { href: "/forms", label: "Templates", icon: LayoutTemplateIcon, also: [] },
+      { href: "/settings", label: "Settings", icon: SlidersHorizontalIcon, also: [] },
     ],
   },
 ];
@@ -88,14 +89,14 @@ export function MainNav({ horizontal = false }: { horizontal?: boolean }) {
   if (horizontal)
     return (
       <nav className="flex items-center gap-1 overflow-x-auto">
-        {GROUPS.flatMap((g) => g.links).map(({ href, label, icon: Icon }) => (
+        {GROUPS.flatMap((g) => g.links).map(({ href, label, icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={active === href ? "page" : undefined}
             className="spine-link shrink-0"
           >
-            <Icon size={15} strokeWidth={2} aria-hidden />
+            <HugeiconsIcon icon={icon} size={20} aria-hidden />
             {label}
           </Link>
         ))}
@@ -108,14 +109,14 @@ export function MainNav({ horizontal = false }: { horizontal?: boolean }) {
         <div key={group.label}>
           <p className="spine-group mb-2">{group.label}</p>
           <div className="flex flex-col gap-0.5">
-            {group.links.map(({ href, label, icon: Icon }) => (
+            {group.links.map(({ href, label, icon }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={active === href ? "page" : undefined}
                 className="spine-link"
               >
-                <Icon size={16} strokeWidth={2} aria-hidden />
+                <HugeiconsIcon icon={icon} size={22} aria-hidden />
                 {label}
               </Link>
             ))}

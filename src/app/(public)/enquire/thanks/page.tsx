@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 
@@ -18,7 +18,7 @@ export default async function EnquiryThanks() {
     <div className="mx-auto max-w-lg">
       <div className="panel px-8 py-8">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container">
-          <CheckCircle2 size={20} strokeWidth={2} aria-hidden />
+          <CheckCircle size={20} aria-hidden />
         </span>
         <h1 className="page-title mt-5">Thank you — we have it</h1>
         <p className="mt-2.5 text-sm leading-relaxed text-muted">

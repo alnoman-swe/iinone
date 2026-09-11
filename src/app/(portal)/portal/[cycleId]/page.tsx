@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { ArrowSquareOut, Check, Copy } from "@/components/icons";
 
 /**
  * A public URL, shown in full and copyable in one click.
@@ -39,7 +39,7 @@ export function CopyLink({ url, label }: { url: string; label?: string }) {
           {copied ? "Copied" : "Copy"}
         </button>
         <a className="btn btn-quiet btn-sm shrink-0" href={url} target="_blank" rel="noreferrer">
-          <ExternalLink size={14} aria-hidden />
+          <ArrowSquareOut size={14} aria-hidden />
           <span className="sr-only">Open in a new tab</span>
         </a>
       </div>

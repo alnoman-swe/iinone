@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Copy, Link2, Mail, Printer, Send, Trash2 } from "lucide-react";
+import { Copy, Envelope, LinkSimple, PaperPlaneTilt, Printer, Trash } from "@/components/icons";
 import {
   createCreditNote,
   createPaymentIntent,
@@ -55,7 +55,7 @@ export function InvoiceActions({
             disabled={pending}
             onClick={() => run(() => issueInvoice(invoiceId))}
           >
-            <Send size={14} aria-hidden /> Issue {credit ? "credit note" : "invoice"}
+            <PaperPlaneTilt size={14} aria-hidden /> Issue {credit ? "credit note" : "invoice"}
           </button>
         )}
 
@@ -75,7 +75,7 @@ export function InvoiceActions({
               )
             }
           >
-            <Mail size={14} aria-hidden /> Email to client
+            <Envelope size={14} aria-hidden /> Email to client
           </button>
         )}
 
@@ -85,7 +85,7 @@ export function InvoiceActions({
             disabled={pending}
             onClick={() => run(() => createPaymentIntent(invoiceId), (r) => setPayUrl(r.url ?? null))}
           >
-            <Link2 size={14} aria-hidden /> Payment link
+            <LinkSimple size={14} aria-hidden /> Payment link
           </button>
         )}
 
@@ -105,7 +105,7 @@ export function InvoiceActions({
 
         {status !== "VOID" && !hasPayments && (
           <button className="btn btn-danger" disabled={pending} onClick={() => setVoiding((v) => !v)}>
-            <Trash2 size={14} aria-hidden /> Void
+            <Trash size={14} aria-hidden /> Void
           </button>
         )}
       </div>

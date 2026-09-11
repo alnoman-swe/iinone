@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Building2,
-  CalendarDays,
-  ClipboardList,
+  Buildings,
+  CalendarDots,
+  ClipboardText,
   FileText,
   Flag,
+  Path,
   Receipt,
-  Route,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 
 /**
  * The portal's nav. Same spine vocabulary as the register's MainNav, but scoped
@@ -19,14 +19,14 @@ import {
  * register.
  */
 const SECTIONS = [
-  { slug: "", label: "Overview", icon: Route },
-  { slug: "application", label: "Application", icon: ClipboardList },
+  { slug: "", label: "Overview", icon: Path },
+  { slug: "application", label: "Application", icon: ClipboardText },
   { slug: "audits", label: "Audits", icon: ShieldCheck },
   { slug: "findings", label: "Findings", icon: Flag },
-  { slug: "appointments", label: "Appointments", icon: CalendarDays },
+  { slug: "appointments", label: "Appointments", icon: CalendarDots },
   { slug: "documents", label: "Documents", icon: FileText },
   { slug: "invoices", label: "Invoices", icon: Receipt },
-  { slug: "organisation", label: "Your organisation", icon: Building2 },
+  { slug: "organisation", label: "Your organisation", icon: Buildings },
 ] as const;
 
 /** Counts shown as pills, so a client sees what is waiting without navigating. */
@@ -64,7 +64,11 @@ export function PortalNav({
             aria-current={isActive(slug) ? "page" : undefined}
             className={`spine-link ${horizontal ? "shrink-0" : ""}`}
           >
-            <Icon size={horizontal ? 15 : 16} strokeWidth={2} aria-hidden />
+            <Icon
+              size={horizontal ? 15 : 16}
+              weight={isActive(slug) ? "fill" : "duotone"}
+              aria-hidden
+            />
             {label}
             {count ? (
               <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.6875rem] font-bold text-spine">

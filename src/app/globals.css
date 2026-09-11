@@ -320,6 +320,8 @@
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Decelerating with a touch of overshoot: what a lifted object does. */
+  --ease-lift: cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
 html {
@@ -827,111 +829,163 @@ html {
   /* ==========================================================================
      Pipeline board
      ==========================================================================
-     A machined tray, not a pegboard. The columns are white panels standing in a
-     recess, and each one owns a colour it never lends to the page: --pen, plus
-     --conf and --p, its win probability as a fraction and as a number. The
-     colour surfaces in exactly four places per column — the head's ring, its
-     wash, the card's sector chip and the card's dwell bar — so six columns side
-     by side read as six, and a single column still reads as one instrument
-     rather than a paint sample.
+     Columns of cards, and nothing drawn on top of them. A column is told
+     apart by its name and the pen rule under its head. A card says when,
+     who, what happens next, whose it is and what it is worth — in words, and
+     in one colour only when something is late.
   */
+  .board {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
   /*
-    The tray is gone. It was a gradient recess between two greys two percent
-    apart, stacked into four near-identical surfaces (page, tray, lane, card)
-    carrying three shadow levels inside 300px — which flattens depth rather
-    than building it. The figure/ground now runs the only way that matches the
-    semantics: the page is flat, the COLUMN is the tray (tinted in its own
-    pen), and the CARD is the object in it (the lit surface). One shadow level
-    on the whole board, spent on the thing being dragged.
+    The board owns the window. `--chrome` is what the app frame takes off the
+    viewport: main's own py-8 everywhere, plus the compact header that is
+    sticky over the top below `lg`.
+  */
+  .board-page {
+    --chrome: calc(4rem + 7.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    height: calc(100dvh - var(--chrome));
+    min-height: 34rem;
+  }
+  @media (min-width: 64rem) {
+    .board-page {
+      --chrome: 4rem;
+    }
+  }
+
+  .board-tools {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .board-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-charcoal-600);
+    transition: background-color 120ms var(--ease-standard), color 120ms var(--ease-standard),
+      border-color 120ms var(--ease-standard);
+  }
+  .board-tool:hover {
+    background: var(--color-surface-container);
+    color: var(--color-ink);
+  }
+  .board-tool.is-alert {
+    color: var(--color-pen-red);
+  }
+  .board-tool[aria-pressed="true"] {
+    background: var(--color-primary-container);
+    border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+    color: var(--color-on-primary-container);
+  }
+
+  /*
+    The rail is the board, and the board is a thing on the page rather than
+    part of it: a recessed ground, inset-ruled, holding the columns. Without
+    it six pale columns float on a pale page and the whole instrument reads
+    as background.
   */
   .board-rail {
-    --edge-l: 0rem;
-    --edge-r: 0rem;
     display: flex;
     flex: 1;
     min-height: 0;
     align-items: stretch;
     gap: 0.75rem;
-    padding: 0.125rem 0.25rem 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-charcoal-200);
+    border-radius: var(--radius-2xl);
+    /*
+      The floor of the recess, and the bottom of the board's tone stack:
+      floor, then column, then card, each a step up from the last, in both
+      themes. A token would break that order on one side or the other.
+    */
+    background: light-dark(#e9ecf1, #0b101a);
+    box-shadow: inset 0 1px 4px var(--shadow-tint-2);
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 0.25rem;
+    scroll-padding-inline: 0.75rem;
     scrollbar-width: thin;
     scrollbar-color: var(--color-charcoal-300) transparent;
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 var(--edge-l),
-      #000 calc(100% - var(--edge-r)),
-      transparent 100%
-    );
   }
 
+  /*
+    A column wears its own pen: the body washed in it, the head washed
+    harder, the rule under the head solid. Six columns, six colours, so
+    which column a card is in is answerable without reading a heading.
+  */
   .lane {
     --tint: color-mix(in oklab, var(--pen) 10%, transparent);
-    /* The head's wash: a floor every column shares, deepening with the odds. */
-    --wash: color-mix(in oklab, var(--pen) calc(var(--conf) * 7% + 8%), var(--color-surface-container));
-    /*
-      The pen taken down to something that reads as text on its own wash.
-      It mixes toward --color-charcoal-900, which is the strongest ink in
-      whichever theme is running — so on dark this lightens instead of
-      darkening, with no second rule.
-    */
-    --pen-ink: color-mix(in oklab, var(--pen) 74%, var(--color-charcoal-900));
     display: flex;
     flex: none;
     flex-direction: column;
-    width: var(--lane-w, 19.5rem);
+    width: 19rem;
     min-height: 0;
     overflow: hidden;
     scroll-snap-align: start;
-    border-radius: var(--radius-2xl);
-    border: 1px solid var(--color-outline-variant);
-    /* The column is the tray: tinted in its own pen, and NOT lifted. */
-    background: color-mix(in oklab, var(--pen) 6%, var(--color-surface-container-low));
+    border: 1px solid color-mix(in oklab, var(--pen) 32%, var(--color-hairline));
+    border-radius: var(--radius-xl);
+    background: color-mix(in oklab, var(--pen) 9%, var(--color-surface-container-low));
     transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
   }
   .lane[data-kind="LOST"] {
-    --pen: var(--color-charcoal-600);
+    --pen: var(--color-charcoal-500);
   }
-  /* Aiming a card at a column rings it in that column's own pen. */
+  /*
+    The board's one orchestrated moment: the columns arrive left to right on
+    load, state the shape of the funnel once, and then hold still. Nothing
+    on this board animates again unless a person does something.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .lane {
+      animation: lane-in 440ms var(--ease-standard) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+  }
+  @keyframes lane-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+  /* Aiming a card at a column outlines it in that column's own pen. */
   .lane-hot {
     border-color: var(--pen);
-    box-shadow: 0 0 0 1px var(--pen), 0 0 0 5px var(--tint);
+    box-shadow: 0 0 0 2px var(--pen);
   }
-
   .lane-head {
     position: sticky;
     top: 0;
     z-index: 1;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.5rem;
-    padding: 0.75rem 0.75rem 0.625rem;
-    border-bottom: 1px solid color-mix(in oklab, var(--pen) 22%, var(--color-outline-variant));
-    background: var(--wash);
-  }
-  /*
-    The head's mark is the stage's own win probability, drawn as a ring. It
-    replaces both the coloured dot and the underline the old board carried:
-    one object, in the column's pen, holding the one number that makes the
-    column different from its neighbours. Six columns, six different rings.
-  */
-  .lane-ring {
-    position: relative;
-    flex: none;
-    width: 1.375rem;
-    height: 1.375rem;
-    border-radius: 9999px;
-    background: conic-gradient(
-      var(--pen) calc(var(--p) * 1%),
-      color-mix(in oklab, var(--pen) 20%, var(--color-surface-container)) 0
-    );
-    -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 57%);
-    mask: radial-gradient(closest-side, transparent 56%, #000 57%);
+    padding: 0.75rem 0.875rem 0.625rem;
+    border-bottom: 2px solid var(--pen);
+    background: color-mix(in oklab, var(--pen) 20%, var(--color-surface-container-low));
   }
   .lane-name {
+    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -942,88 +996,19 @@ html {
     letter-spacing: -0.015em;
     color: var(--color-ink);
   }
-  .lane-count {
-    flex: none;
-    min-width: 1.375rem;
-    padding: 0.125rem 0.4375rem;
-    border-radius: 9999px;
-    background: color-mix(in oklab, var(--pen) 18%, var(--color-surface-container));
-    text-align: center;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
-    color: var(--pen-ink);
-  }
-  /*
-    Over the WIP limit, or holding leads that need chasing — the head used to
-    say those as two separate objects in a row that already held six. One
-    badge says both: it goes red, and the chase count rides it.
-  */
-  .lane-count.is-over,
-  .lane-count.is-chasing {
-    background: var(--color-error-container);
-    color: var(--color-pen-red);
-  }
-  .lane-count-chase {
-    margin-left: 0.1875rem;
-    opacity: 0.85;
-  }
+  .lane-count,
   .lane-value {
     flex: none;
-    margin-left: auto;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-size: 0.8125rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-charcoal-500);
   }
-  .lane-fold,
-  .lane-add {
-    flex: none;
-    padding: 0.25rem;
-    border-radius: var(--radius-sm);
-    color: var(--color-charcoal-500);
-    transition: opacity 120ms var(--ease-standard), color 120ms var(--ease-standard);
-  }
-  .lane-fold {
-    margin-right: -0.25rem;
-    opacity: 0;
-  }
-  .lane:hover .lane-fold,
-  .lane-fold:focus-visible {
-    opacity: 1;
-  }
-  .lane-fold:hover,
-  .lane-add:hover {
-    color: var(--pen-ink);
-    background: var(--color-surface-container);
+  .lane-count.is-over {
+    color: var(--color-pen-red);
   }
 
-  /*
-    One orchestrated moment on load: the rings arrive left to right, so the
-    funnel states its odds once and then holds still. Nothing on this board
-    animates on its own again.
-  */
-  @media (prefers-reduced-motion: no-preference) {
-    .lane-ring {
-      animation: ring-in 520ms var(--ease-standard) both;
-      animation-delay: calc(var(--i, 0) * 90ms);
-    }
-  }
-  @keyframes ring-in {
-    from {
-      opacity: 0;
-      transform: scale(0.5) rotate(-90deg);
-    }
-  }
-
-  /*
-    The column scrolls, the page does not. This used to cap at
-    min(64vh, 42rem) inside a page that also scrolled, which gave the board
-    two competing vertical scrollbars and pushed the first card below the
-    fold. Now the board owns the viewport and each column scrolls inside it.
-  */
+  /* The column scrolls; the page does not. */
   .lane-body {
     display: flex;
     flex: 1;
@@ -1057,98 +1042,43 @@ html {
     border-color: var(--pen);
     background: var(--tint);
     font-weight: 600;
-    color: var(--pen-ink);
-  }
-
-  /*
-    Density. Compact narrows the column and drops the next-action line — the
-    two things that decide how many leads you can hold in your head at once.
-    Set on the board root, so one property re-rules every column and card.
-  */
-  .board-compact {
-    --lane-w: 15.5rem;
-  }
-  .board-compact .lead-note {
-    display: none;
-  }
-  .board-compact .lead-body {
-    padding: 0.5rem 0.625rem 0.375rem;
-  }
-
-  /*
-    The card under the cursor. This is a live clone, so it already has the
-    card's own colours; all it needs is the elevation that says it has been
-    picked up, and no hover transform fighting the pointer offset.
-  */
-  .lead-card-preview {
-    transform: rotate(1.5deg);
-    box-shadow: var(--shadow-xl);
-    cursor: grabbing;
-  }
-  .lead-card-preview:hover {
-    transform: rotate(1.5deg);
-  }
-
-  /* Folded to a spine: name read top-to-bottom, ring and count at the ends. */
-  .lane-folded {
-    width: 3.25rem;
-  }
-  .lane-spine {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 16rem;
-    padding: 0.875rem 0 0.875rem;
-    border-radius: inherit;
-    background: var(--wash);
     color: var(--color-ink);
   }
-  .lane-spine .lane-name {
-    flex: 1;
-    writing-mode: vertical-rl;
-    white-space: nowrap;
-  }
 
-  /*
-    Cards: a white sheet with a hairline and almost no shadow, built in the
-    order you read it — what kind of lead, who it is, what happens next, how
-    long it has been sitting, and whose name is on it. Hover lifts it; the
-    only colour it carries while nothing is wrong is the sector chip and the
-    dwell bar, both in the column's pen.
-  */
-  /*
-    The card is the lit object on the tinted tray, so it is the one thing on
-    the board that carries the surface colour — and, at rest, no shadow at
-    all. The hairline plus the tone step off the column body is the whole
-    separation. Shadow is reserved for the card under the cursor and the
-    card being dragged, which is the only moment elevation means anything.
-  */
+  /* Cards: a sheet with a hairline. Shadow only on the one under the cursor or in hand. */
   .lead-card {
     position: relative;
     overflow: hidden;
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-lg);
     background: var(--color-surface-container);
-    transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
+    cursor: pointer;
+    transition: transform 200ms var(--ease-lift), box-shadow 200ms var(--ease-lift),
       border-color 160ms var(--ease-standard), opacity 160ms var(--ease-standard);
   }
-  .lead-card {
-    cursor: pointer;
-  }
+  /* The card answers the pointer by lifting off the column, and nothing else. */
   .lead-card:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     border-color: color-mix(in oklab, var(--pen) 45%, var(--color-outline-variant));
     box-shadow: var(--shadow-md);
   }
-  /* Overdue outranks the column: a red rule down the spine of the card. */
-  .lead-card-stale {
-    box-shadow: inset 3px 0 0 var(--color-error);
+  /*
+    A card that has just been moved says so: a ring in the column's pen that
+    fades out. This is the confirmation that the drop was accepted, so it is
+    the one piece of motion on the board that is worth its pixels.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .lead-card-landed {
+      animation: lead-land 900ms var(--ease-standard);
+    }
   }
-  .lead-card-stale:hover {
-    box-shadow: inset 3px 0 0 var(--color-error), var(--shadow-md);
+  @keyframes lead-land {
+    0% {
+      box-shadow: 0 0 0 1px var(--pen), 0 0 0 5px var(--tint);
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent;
+    }
   }
   /* The card being dragged stays behind as its own dashed outline. */
   .lead-card-ghost,
@@ -1165,49 +1095,38 @@ html {
   .lead-card-lost .lead-name {
     color: var(--color-charcoal-600);
   }
+  /* The card in hand: a live clone, lifted. */
+  .lead-card-preview,
+  .lead-card-preview:hover {
+    box-shadow: var(--shadow-xl);
+    cursor: grabbing;
+  }
 
   .lead-body {
     padding: 0.625rem 0.75rem 0.5rem;
   }
-  /* The chip row: how urgent, and what kind of work it is. */
-  .lead-chips {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    margin-bottom: 0.375rem;
-  }
-  /* It carries urgency and nothing else now, so most cards have none — and an
-     empty 20px reserve on every card is 20px of nothing, times sixty. */
-  .lead-chips:empty {
-    display: none;
-  }
-  .lead-chip {
+  /* When: what is late, what is due, or how long it has sat. */
+  .lead-when {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    padding: 0.1875rem 0.5rem;
-    border-radius: var(--radius-sm);
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-charcoal-500);
   }
-  .lead-chip-due {
-    flex: none;
-    background: var(--color-charcoal-100);
-    color: var(--color-charcoal-600);
-  }
-  .lead-chip-due[data-tone="overdue"] {
-    background: var(--color-error-container);
+  .lead-when[data-tone="overdue"] {
     color: var(--color-pen-red);
   }
-  .lead-chip-due[data-tone="today"] {
-    background: var(--color-warning-container);
+  .lead-when[data-tone="today"] {
     color: var(--color-pen-amber);
   }
-
   .lead-name {
     display: block;
+    width: 100%;
     min-width: 0;
+    margin-top: 0.125rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1217,22 +1136,21 @@ html {
     font-weight: 600;
     letter-spacing: -0.015em;
     line-height: 1.35;
+    color: var(--color-ink);
   }
   .lead-name:hover {
     color: var(--color-primary);
   }
-  /* The move buttons land top-right; the name must not run under them. */
+  /* The move buttons land top-right; the first two lines must not run under them. */
+  .lead-card:has(.lead-actions) .lead-when,
   .lead-card:has(.lead-actions) .lead-name {
-    padding-right: 2.5rem;
-  }
-  .lead-card:has(.lead-actions) .lead-chips {
-    padding-right: 2.5rem;
+    padding-right: 2.75rem;
   }
   .lead-note {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    margin-top: 0.1875rem;
+    margin-top: 0.125rem;
     font-size: 0.75rem;
     line-height: 1.45;
     color: var(--color-charcoal-600);
@@ -1244,55 +1162,19 @@ html {
     font-weight: 600;
     color: var(--color-pen-green);
   }
-
-  /*
-    How far through this column's patience the lead is. It used to be a
-    labelled block — "Time in column" over "43%" over a bar — which is 40px
-    and two text elements spent on a percentage nobody acts on. It is now a
-    2px rule laid flush along the card's bottom edge: same measure, same red
-    at the same threshold (so it still agrees with the stale spine rule), no
-    label and no number. The exact figure lives in the card's title and in
-    the sheet, where someone who wants it is already looking.
-  */
-  .lead-gauge {
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 2px;
-    background: color-mix(in oklab, var(--pen) 12%, var(--color-charcoal-100));
-  }
-  .lead-gauge > b {
-    display: block;
-    height: 100%;
-    background: var(--pen);
-    transition: width 320ms var(--ease-standard);
-  }
-  .lead-gauge[data-tone="overdue"] > b {
-    background: var(--color-error);
-  }
-
-  /*
-    Avatar, value, age. The owner's NAME is gone: at 300px it truncated to
-    nothing useful, and the avatar already carries it — with the full name in
-    the title and in the sheet. Three objects instead of four, and no rule
-    above them, because the card's own edge already ends the card.
-  */
   .lead-foot {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0 0.75rem 0.625rem;
+    padding: 0.125rem 0.75rem 0.625rem;
+    font-size: 0.6875rem;
+    color: var(--color-charcoal-500);
   }
-  .lead-avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 9999px;
-    background: var(--color-secondary-container);
-    font-size: 0.5625rem;
-    font-weight: 700;
-    color: var(--color-on-secondary-container);
+  .lead-owner {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .lead-value {
     flex: none;
@@ -1301,19 +1183,14 @@ html {
     font-weight: 600;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
-  }
-  .lead-age {
-    flex: none;
-    font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-charcoal-500);
+    color: var(--color-ink);
   }
 
-  /* Move and edit, in the corner the card's own menu would sit in. */
+  /* Move left and right, in the corner the card's own menu would sit in. */
   .lead-actions {
     position: absolute;
     right: 0.375rem;
-    top: 0.5rem;
+    top: 0.375rem;
     display: flex;
     gap: 2px;
     padding: 2px;
@@ -1328,14 +1205,9 @@ html {
   .lead-card:focus-within .lead-actions {
     opacity: 1;
   }
-  /*
-    A finger cannot hover. On touch these were the only way to move a card
-    (drag being mouse-only until Pragmatic landed) and they were permanently
-    invisible — so the board was unusable on a tablet. They stay put.
-  */
+  /* A finger cannot hover: on touch the controls stay put. */
   @media (pointer: coarse) {
-    .lead-actions,
-    .lane-fold {
+    .lead-actions {
       opacity: 1;
     }
   }
@@ -1352,199 +1224,6 @@ html {
     opacity: 0.3;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .lead-card-landed {
-      animation: lead-land 1100ms var(--ease-standard);
-    }
-  }
-  @keyframes lead-land {
-    0% {
-      box-shadow: 0 0 0 3px var(--tint), 0 0 0 1px var(--pen);
-    }
-    100% {
-      box-shadow: 0 0 0 0 transparent;
-    }
-  }
-
-  /* ==========================================================================
-     Pipeline readout
-     ==========================================================================
-     One ruled strip, not four tiles: the forecast is the number the board
-     exists to produce, so it is set larger and the rest read as context.
-     Beneath, the funnel ribbon draws every open column as a share of open
-     value in its own pen, deepening as the odds firm up.
-  */
-  /*
-    The board owns the window. `--chrome` is what the app frame takes off the
-    viewport: main's own py-8 everywhere, plus the compact header that is
-    sticky over the top below `lg`.
-  */
-  .board-page {
-    --chrome: calc(4rem + 7.25rem);
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    height: calc(100dvh - var(--chrome));
-    min-height: 34rem;
-  }
-  @media (min-width: 64rem) {
-    .board-page {
-      --chrome: 4rem;
-    }
-  }
-
-  /*
-    The head. One instrument above the lanes, not a page title over a stat
-    panel over a toolbar over a stray ribbon. Two ruled rows and a strip:
-      1. what the board is — the title — and what it is worth, with the two
-         commands that change its shape on the right;
-      2. the controls that narrow and order what is shown;
-      3. the funnel, as the panel's own bottom edge.
-    On this one screen the shared page header is the wrong furniture: the
-    board owns the viewport, so its title lives in the toolbar, as it does in
-    every tool that fills the window.
-  */
-  .board-head {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface-container);
-  }
-  .board-title-row,
-  .board-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-    padding: 0.5rem 0.875rem;
-  }
-  .board-title-row {
-    min-height: 3.25rem;
-    border-bottom: 1px solid var(--color-outline-variant);
-  }
-  .board-tools {
-    min-height: 2.875rem;
-    padding-block: 0.375rem;
-    background: var(--color-charcoal-25);
-  }
-  .board-eyebrow {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-on-surface-variant);
-  }
-  .board-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--color-on-surface);
-  }
-  .board-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
-  }
-
-  /* The numbers, ruled apart, sitting right after the title. */
-  .board-stats {
-    display: flex;
-    align-items: center;
-    margin-left: 0.5rem;
-    padding-left: 1rem;
-    border-left: 1px solid var(--color-outline-variant);
-  }
-  .board-stat {
-    display: flex;
-    flex: none;
-    align-items: baseline;
-    gap: 0.375rem;
-    padding: 0.125rem 0.875rem 0.125rem 0;
-    text-align: left;
-    white-space: nowrap;
-  }
-  .board-stat + .board-stat {
-    padding-left: 0.875rem;
-    border-left: 1px solid var(--color-outline-variant);
-  }
-  .board-stat-value {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink);
-  }
-  /* The forecast is the number the board exists to produce. It stays biggest. */
-  .board-stat-lead .board-stat-value {
-    font-size: 1.375rem;
-  }
-  .board-stat-label {
-    font-size: 0.75rem;
-    color: var(--color-on-surface-variant);
-  }
-  button.board-stat {
-    border-radius: var(--radius-sm);
-    transition: color 120ms var(--ease-standard);
-  }
-  button.board-stat:hover .board-stat-label {
-    color: var(--color-ink);
-  }
-  .board-stat-alert .board-stat-value {
-    color: var(--color-error);
-  }
-  button.board-stat[aria-pressed="true"] .board-stat-label {
-    font-weight: 600;
-    color: var(--color-ink);
-  }
-  @media (max-width: 56rem) {
-    .board-stats {
-      flex-basis: 100%;
-      margin-left: 0;
-      padding-left: 0;
-      border-left: 0;
-    }
-    .board-stat:first-child {
-      padding-left: 0;
-    }
-  }
-
-  /* Icon-only controls in the tools row; the label is the tooltip. */
-  .board-tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    min-height: 2.25rem;
-    min-width: 2.25rem;
-    padding-inline: 0.5rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-charcoal-600);
-    transition: background-color 120ms var(--ease-standard), color 120ms var(--ease-standard),
-      border-color 120ms var(--ease-standard);
-  }
-  .board-tool:hover {
-    background: var(--color-surface-container);
-    border-color: var(--color-outline-variant);
-    color: var(--color-ink);
-  }
-  .board-tool[aria-pressed="true"] {
-    background: var(--color-primary-container);
-    border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
-    color: var(--color-on-primary-container);
-  }
-
   .instrument-label {
     display: block;
     font-size: 0.75rem;
@@ -1552,53 +1231,7 @@ html {
     color: var(--color-on-surface-variant);
   }
 
-  /*
-    The funnel, as the head's own bottom edge. It used to draw six tinted
-    buttons each carrying a name and a value — all of which the lane heads
-    immediately below already print. What only it knows is PROPORTION: how
-    open value is spread across the funnel, and where a column is on a board
-    too wide to see at once. So it keeps the widths and the jump, loses the
-    text, and sits flush where a panel's border would be — an instrument's
-    edge, not a stray progress bar.
-  */
-  .ribbon {
-    display: flex;
-    flex: none;
-    gap: 2px;
-    height: 5px;
-    background: var(--color-outline-variant);
-  }
-  .ribbon-seg {
-    min-width: 0.75rem;
-    background: color-mix(in oklab, var(--pen) calc(var(--conf) * 55% + 35%), var(--color-surface-variant));
-    transition: background-color 120ms var(--ease-standard), filter 120ms var(--ease-standard);
-  }
-  .ribbon-seg:hover,
-  .ribbon-seg:focus-visible {
-    background: var(--pen);
-    filter: brightness(1.1);
-  }
-  .ribbon-seg[data-kind="WON"] {
-    flex: none;
-    width: 1.5rem;
-    background: var(--color-primary);
-  }
-  .ribbon-seg[data-kind="LOST"] {
-    flex: none;
-    width: 1.5rem;
-    background: var(--color-charcoal-300);
-  }
-  .ribbon-gap {
-    flex: none;
-    width: 0.375rem;
-    background: var(--color-surface-container);
-  }
-
-  /*
-    A rolled-back move used to render a Callout in flow, which reflowed the
-    whole board at the exact moment the user was watching a card snap back.
-    It is a toast over the board now.
-  */
+  /* A rolled-back move is a toast over the board, so nothing reflows under the snap-back. */
   .board-toast {
     position: absolute;
     left: 50%;
@@ -1615,48 +1248,6 @@ html {
     box-shadow: var(--shadow-lg);
   }
 
-  /* The sheet's stage stepper: the funnel, one bar per column, lit to here. */
-  .step-rail {
-    display: flex;
-    gap: 4px;
-  }
-  .step {
-    display: block;
-    flex: 1;
-    min-width: 0;
-    padding: 0.25rem 0;
-    text-align: left;
-    border-radius: var(--radius-xs);
-  }
-  .step-bar {
-    display: block;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-charcoal-200);
-    transition: background-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
-  }
-  .step[data-reached="true"] .step-bar {
-    background: var(--pen);
-  }
-  .step[aria-current="true"] .step-bar {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 22%, transparent);
-  }
-  .step:hover .step-bar {
-    background: color-mix(in oklab, var(--pen) 70%, var(--color-charcoal-200));
-  }
-  .step-name {
-    display: block;
-    overflow: hidden;
-    margin-top: 0.5rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: var(--color-charcoal-500);
-  }
-  .step[aria-current="true"] .step-name {
-    color: var(--color-ink);
-  }
   .facts {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -1727,7 +1318,7 @@ html {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-md);
     font-size: 0.875rem;
@@ -1755,6 +1346,12 @@ html {
     border-radius: 0 3px 3px 0;
     background: var(--color-mint-300);
     box-shadow: 0 0 10px color-mix(in oklab, var(--color-mint-300) 60%, transparent);
+  }
+  /* Hugeicons stroke-rounded: one weight, one colour, sized up so the row
+     reads as a destination rather than a list item. The glyph is currentColor,
+     so hover and rest come free from the link; only the active tint is ours. */
+  .spine-link svg {
+    flex: none;
   }
   .spine-link[aria-current="page"] svg {
     color: var(--color-mint-300);
@@ -2462,46 +2059,6 @@ html {
   }
 }
 
-
-/*
-  Registered so the rail's mask can be driven by the rail's own scroll offset:
-  no fade at either end you have actually reached, a fade on the end you have
-  not. Unregistered lengths cannot be animated, and a browser without scroll
-  timelines simply keeps the base values — no fade, which is where we started.
-*/
-@property --edge-l {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0rem;
-}
-@property --edge-r {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0rem;
-}
-
-@supports (animation-timeline: scroll()) {
-  @keyframes board-edges {
-    0% {
-      --edge-l: 0rem;
-      --edge-r: 3rem;
-    }
-    3%, 97% {
-      --edge-l: 3rem;
-      --edge-r: 3rem;
-    }
-    100% {
-      --edge-l: 3rem;
-      --edge-r: 0rem;
-    }
-  }
-  /* An unscrollable rail leaves the timeline inactive, so a board that fits
-     never fades at all. */
-  .board-rail {
-    animation: board-edges linear both;
-    animation-timeline: scroll(self inline);
-  }
-}
 
 /*
   ============================================================================

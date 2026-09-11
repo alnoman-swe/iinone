@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CalendarX2, Clock, MapPin, User } from "lucide-react";
+import { CalendarX, Clock, MapPin, User } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
@@ -158,7 +158,7 @@ export default async function PortalAppointments({
           <ul className="border-t border-outline-variant">
             {past.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-outline-variant px-6 py-3 last:border-b-0">
-                {a.status === "CANCELLED" && <CalendarX2 size={14} className="text-faint" aria-hidden />}
+                {a.status === "CANCELLED" && <CalendarX size={14} className="text-faint" aria-hidden />}
                 <span className="text-sm">
                   {a.title || APPOINTMENT_KINDS[a.kind as keyof typeof APPOINTMENT_KINDS]}
                 </span>

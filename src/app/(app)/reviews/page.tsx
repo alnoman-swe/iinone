@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleSlash } from "lucide-react";
+import { Prohibit } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
@@ -91,7 +91,7 @@ export default async function ReviewsPage() {
 
                 {r.blockedFor ? (
                   <p className="mt-1 flex gap-2 text-xs leading-relaxed text-muted">
-                    <CircleSlash size={13} className="mt-0.5 shrink-0 text-error" aria-hidden />
+                    <Prohibit size={13} className="mt-0.5 shrink-0 text-error" aria-hidden />
                     <span>{r.blockedFor}</span>
                   </p>
                 ) : (

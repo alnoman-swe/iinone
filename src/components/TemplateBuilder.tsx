@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { Copy, Link2 } from "lucide-react";
+import { Copy, LinkSimple } from "@/components/icons";
 import {
   FIELD_TYPES,
   bumpVersion,
@@ -396,7 +396,7 @@ export function TemplateBuilder({
                           {f.visibleWhen && <span className="stamp ml-2 text-pen-blue">conditional</span>}
                           {linked && (
                             <span className="stamp ml-2 inline-flex items-center gap-1 text-pen-green" title={linked}>
-                              <Link2 size={10} aria-hidden /> linked
+                              <LinkSimple size={10} aria-hidden /> linked
                             </span>
                           )}
                           {bad.length > 0 && (
@@ -563,7 +563,7 @@ function FieldEditor({
       )}
       {linked && (
         <p className="sm:col-span-2 flex items-start gap-1.5 text-xs text-pen-green">
-          <Link2 size={12} className="mt-0.5 shrink-0" aria-hidden />
+          <LinkSimple size={12} className="mt-0.5 shrink-0" aria-hidden />
           <span>
             <span className="font-medium">Linked to the CRM.</span> {linked}. The link rides on the
             question id <code className="font-mono">{f.id}</code>; the wording can change freely.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
-import { Sparkles, X } from "lucide-react";
+import { Sparkle, X } from "@/components/icons";
 import { computeAudit, ADJUSTMENTS, TABLES } from "@/lib/manday";
 import { computeFees, type FeeInput } from "@/lib/manday/fees";
 import type { AuditInput, Override, SchemeId } from "@/lib/manday/types";
@@ -179,7 +179,7 @@ export function AprWorkbench({
           <section className="panel border-l-4 border-l-pen-blue">
             <div className="panel-head">
               <h2 className="panel-title flex items-center gap-2">
-                <Sparkles size={15} className="text-pen-blue" aria-hidden />
+                <Sparkle size={15} className="text-pen-blue" aria-hidden />
                 From the application
               </h2>
               <button

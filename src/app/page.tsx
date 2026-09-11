@@ -1,35 +1,35 @@
 import Link from "next/link";
 import {
-  Award,
-  Boxes,
-  CalendarClock,
-  CalendarRange,
-  ClipboardCheck,
-  ClipboardList,
+  ArrowRight,
+  Calendar,
+  Certificate,
+  ClipboardText,
+  ClockCountdown,
   Compass,
-  FileWarning,
+  Diamond,
+  FlowArrow,
   Gauge,
   Gavel,
-  Gem,
+  Grains,
   Handshake,
+  HardDrives,
   HardHat,
-  Inbox,
-  LayoutTemplate,
+  Layout,
   Leaf,
+  ListChecks,
+  ListMagnifyingGlass,
   Lock,
-  MapPinned,
-  MoveRight,
+  MapPinArea,
+  Package,
   PhoneCall,
-  ReceiptText,
-  Scale,
-  ScanSearch,
-  Server,
+  Receipt,
+  Scales,
   ShieldCheck,
   Stamp,
+  Tray,
   Users,
-  Wheat,
-  Workflow,
-} from "lucide-react";
+  Warning,
+} from "@/components/icons";
 
 import { ROLES, SCHEME_NAMES, type Role } from "@/lib/domain";
 import { TABLES } from "@/lib/manday";
@@ -165,12 +165,12 @@ function SiteHeader() {
   this trade the clause reference is the proof, so it is never abbreviated away.
 */
 const SCHEMES: { id: keyof typeof TABLES; Icon: typeof Leaf; ink: string }[] = [
-  { id: "ISO9001", Icon: Gem, ink: "var(--color-forest-800)" },
+  { id: "ISO9001", Icon: Diamond, ink: "var(--color-forest-800)" },
   { id: "ISO14001", Icon: Leaf, ink: "var(--color-forest-600)" },
   { id: "ISO45001", Icon: HardHat, ink: "var(--color-warning)" },
-  { id: "ISO22000", Icon: Wheat, ink: "var(--color-brass-700)" },
+  { id: "ISO22000", Icon: Grains, ink: "var(--color-brass-700)" },
   { id: "ISO27001", Icon: Lock, ink: "var(--color-iris-500)" },
-  { id: "ISO20000", Icon: Server, ink: "var(--color-charcoal-700)" },
+  { id: "ISO20000", Icon: HardDrives, ink: "var(--color-charcoal-700)" },
 ];
 
 function Hero() {
@@ -214,7 +214,7 @@ function Hero() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/register" className="btn btn-lg">
                 Open the register
-                <MoveRight size={18} strokeWidth={2.4} aria-hidden />
+                <ArrowRight size={18} aria-hidden />
               </Link>
               <a href="#engine" className="btn btn-lg btn-quiet">
                 Run the manday engine
@@ -233,7 +233,7 @@ function Hero() {
                   className="flex items-center gap-3"
                 >
                   <span className="site-badge site-badge-sm">
-                    <Icon size={14} strokeWidth={2.2} aria-hidden />
+                    <Icon size={14} aria-hidden />
                   </span>
                   <dt className="text-[0.8125rem] font-semibold text-ink">{SCHEME_NAMES[id]}</dt>
                   <dd className="site-clause ml-auto whitespace-nowrap text-muted">
@@ -273,18 +273,18 @@ function Hero() {
   assessor will ask what came out of each step. The icon is the act, not the
   document — what a person physically does at that state.
 */
-const STAGES: { state: string; makes: string; Icon: typeof Inbox }[] = [
-  { state: "Lead", makes: "Enquiry, owner, estimated value", Icon: Inbox },
-  { state: "Application", makes: "Application form, filled from a template", Icon: ClipboardList },
-  { state: "Application review", makes: "Scope and competence check, recorded", Icon: ScanSearch },
-  { state: "Audit programme (APR)", makes: "Mandays per stage, with the derivation", Icon: CalendarRange },
-  { state: "Proposal", makes: "Priced three-year schedule", Icon: ReceiptText },
+const STAGES: { state: string; makes: string; Icon: typeof Tray }[] = [
+  { state: "Lead", makes: "Enquiry, owner, estimated value", Icon: Tray },
+  { state: "Application", makes: "Application form, filled from a template", Icon: ClipboardText },
+  { state: "Application review", makes: "Scope and competence check, recorded", Icon: ListMagnifyingGlass },
+  { state: "Audit programme (APR)", makes: "Mandays per stage, with the derivation", Icon: Calendar },
+  { state: "Proposal", makes: "Priced three-year schedule", Icon: Receipt },
   { state: "Contracted", makes: "Acceptance, on the record", Icon: Handshake },
   { state: "Stage 1 audit", makes: "Readiness report and site sample", Icon: Compass },
-  { state: "Stage 2 audit", makes: "Audit report, findings graded", Icon: ClipboardCheck },
-  { state: "Technical review", makes: "Independent review by someone who did not audit", Icon: Scale },
+  { state: "Stage 2 audit", makes: "Audit report, findings graded", Icon: ListChecks },
+  { state: "Technical review", makes: "Independent review by someone who did not audit", Icon: Scales },
   { state: "Certification decision", makes: "Decision record and its basis", Icon: Gavel },
-  { state: "Certified", makes: "Certificate, plus a multi-site annex", Icon: Award },
+  { state: "Certified", makes: "Certificate, plus a multi-site annex", Icon: Certificate },
 ];
 
 /*
@@ -316,7 +316,7 @@ function Spine() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-base leading-relaxed text-muted">
-            <Workflow size={20} strokeWidth={2.2} className="mt-1 shrink-0 text-forest-800" aria-hidden />
+            <FlowArrow size={20} className="mt-1 shrink-0 text-forest-800" aria-hidden />
             <span>
               Everything a certification body produces belongs to a cycle. There is no proposals
               system to reconcile against an audits system, because there is only the cycle and the
@@ -365,7 +365,7 @@ function Spine() {
                     className="site-badge site-badge-sm site-badge-live absolute -left-14 top-3.5 rounded-full"
                     aria-hidden
                   >
-                    <s.Icon size={14} strokeWidth={2.2} />
+                    <s.Icon size={14} />
                   </span>
                   <div className="site-stage-card relative overflow-hidden rounded-xl border bg-surface py-4 pl-6 pr-5">
                     {/* The reading head: it fills as the row enters the band and drains as it leaves. */}
@@ -392,7 +392,7 @@ function Spine() {
 
           <div className="site-rise mt-8 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
             <span className="site-badge shrink-0 bg-surface-container">
-              <CalendarClock size={18} strokeWidth={2.2} aria-hidden />
+              <ClockCountdown size={18} aria-hidden />
             </span>
             <p className="text-sm leading-relaxed text-forest-900">
               Then it loops: surveillance at twelve and twenty-four months, recertification before the
@@ -429,7 +429,7 @@ function Engine() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-forest-300">
-            <Gauge size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-mint-300" aria-hidden />
+            <Gauge size={20} className="mt-1.5 shrink-0 text-mint-300" aria-hidden />
             <span>
               Audit duration is where a certification body loses money and loses findings. Move the
               dials. Every line below is produced by the same code that prices a real proposal, and
@@ -443,7 +443,7 @@ function Engine() {
         </div>
 
         <p className="site-clause mt-4 flex items-start gap-2 leading-relaxed text-forest-300">
-          <ShieldCheck size={14} strokeWidth={2.2} className="mt-px shrink-0 text-mint-300" aria-hidden />
+          <ShieldCheck size={14} className="mt-px shrink-0 text-mint-300" aria-hidden />
           <span>
             Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019. Unverified
             tables say so, in the derivation and on the proposal, until someone signs them off
@@ -457,12 +457,12 @@ function Engine() {
 
 /* -------------------------------------------------------------------------- */
 
-const HANDS: { role: Role; does: string; Icon: typeof Inbox }[] = [
+const HANDS: { role: Role; does: string; Icon: typeof Tray }[] = [
   { role: "SALES", does: "Takes the enquiry", Icon: PhoneCall },
-  { role: "APP_REVIEWER", does: "Checks scope and competence", Icon: ScanSearch },
-  { role: "SCHEME_MANAGER", does: "Sets the audit programme", Icon: CalendarRange },
-  { role: "AUDITOR", does: "Audits and raises findings", Icon: ClipboardCheck },
-  { role: "TECHNICAL_REVIEWER", does: "Reviews the evidence", Icon: Scale },
+  { role: "APP_REVIEWER", does: "Checks scope and competence", Icon: ListMagnifyingGlass },
+  { role: "SCHEME_MANAGER", does: "Sets the audit programme", Icon: Calendar },
+  { role: "AUDITOR", does: "Audits and raises findings", Icon: ListChecks },
+  { role: "TECHNICAL_REVIEWER", does: "Reviews the evidence", Icon: Scales },
   { role: "DECISION_MAKER", does: "Grants or refuses", Icon: Gavel },
   { role: "ADMIN", does: "Issues the certificate", Icon: Stamp },
 ];
@@ -485,7 +485,7 @@ function Relay() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
-            <Users size={20} strokeWidth={2.2} className="mt-1.5 shrink-0 text-iris-500" aria-hidden />
+            <Users size={20} className="mt-1.5 shrink-0 text-iris-500" aria-hidden />
             <span>
               ISO 17021 will not let the auditor decide, or the salesperson review. The record
               moves; the facts do not change on the way. Every hand-off is stamped with who did it
@@ -513,7 +513,7 @@ function Relay() {
               <div className="relative">
                 <div className="flex items-center gap-2.5">
                   <span className="site-badge site-badge-sm">
-                    <h.Icon size={14} strokeWidth={2.2} aria-hidden />
+                    <h.Icon size={14} aria-hidden />
                   </span>
                   <span className="site-clause ml-auto text-muted">
                     {String(i + 1).padStart(2, "0")}
@@ -528,7 +528,7 @@ function Relay() {
           ))}
 
           <li className="flex items-start gap-3 rounded-xl border border-dashed border-iris-400/50 bg-iris-100/40 px-4 py-4">
-            <ShieldCheck size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-iris-500" aria-hidden />
+            <ShieldCheck size={18} className="mt-0.5 shrink-0 text-iris-500" aria-hidden />
             <p className="text-sm leading-relaxed text-muted">
               The audit log records every transition, so the trail exists before an assessor asks
               for it.
@@ -557,9 +557,8 @@ function Bench() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
-            <LayoutTemplate
+            <Layout
               size={20}
-              strokeWidth={2.2}
               className="mt-1.5 shrink-0 text-brass-700"
               aria-hidden
             />
@@ -583,25 +582,25 @@ function Bench() {
 
 const REST = [
   {
-    Icon: CalendarClock,
+    Icon: ClockCountdown,
     ink: "var(--color-forest-800)",
     title: "Surveillance that chases itself",
     body: "Due dates derive from the Stage 2 end date. The register shows what is overdue before the client does.",
   },
   {
-    Icon: FileWarning,
+    Icon: Warning,
     ink: "var(--color-error)",
     title: "Findings with a clock on them",
     body: "Major, minor and OFI, each with its response, evidence and closure — and the ones still open on the front page.",
   },
   {
-    Icon: MapPinned,
+    Icon: MapPinArea,
     ink: "var(--color-iris-500)",
     title: "Multi-site, without a mode switch",
     body: "Add a second site and the sample size, the duration and the certificate annex all change on their own.",
   },
   {
-    Icon: Award,
+    Icon: Certificate,
     ink: "var(--color-brass-700)",
     title: "Certificates printed, not pasted",
     body: "The certificate and its site annex render from the cycle. Nothing is transcribed into a Word template.",
@@ -613,7 +612,7 @@ function Rest() {
     <section className="border-t border-outline-variant px-6 py-20">
       <div className="mx-auto max-w-6xl">
         <p className="site-eyebrow flex items-center gap-2 text-muted">
-          <Boxes size={14} strokeWidth={2.2} aria-hidden />
+          <Package size={14} aria-hidden />
           Also in the box
         </p>
 
@@ -625,7 +624,7 @@ function Rest() {
               style={{ "--i": i, "--accent": f.ink } as React.CSSProperties}
             >
               <span className="site-badge">
-                <f.Icon size={19} strokeWidth={2.2} aria-hidden />
+                <f.Icon size={19} aria-hidden />
               </span>
               <h3 className="mt-3.5 font-display text-base font-semibold text-ink">{f.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
@@ -650,7 +649,7 @@ function Closing() {
       <div className="site-machine site-grid relative mx-auto max-w-6xl overflow-hidden rounded-2xl px-8 py-16 text-center">
         <div className="relative mx-auto flex max-w-2xl flex-col items-center">
           <span className="site-seal h-20 w-20">
-            <Stamp size={26} strokeWidth={1.8} className="text-brass-300" aria-hidden />
+            <Stamp size={26} className="text-brass-300" aria-hidden />
           </span>
 
           <p className="site-eyebrow site-foil mt-6">Seeded, unlocked, nothing behind a form</p>
@@ -663,7 +662,7 @@ function Closing() {
           </p>
           <Link href="/register" className="btn btn-lg btn-invert mt-8">
             Open the register
-            <MoveRight size={18} strokeWidth={2.4} aria-hidden />
+            <ArrowRight size={18} aria-hidden />
           </Link>
         </div>
       </div>
@@ -680,7 +679,7 @@ function SiteFooter() {
           Certification lifecycle management · ISO/IEC 17021-1
         </span>
         <span className="site-clause ml-auto flex items-center gap-1.5 rounded-xs bg-warning-container px-2 py-1 font-semibold text-on-warning-container">
-          <FileWarning size={12} strokeWidth={2.4} aria-hidden />
+          <Warning size={12} aria-hidden />
           Prototype — no authentication
         </span>
       </div>

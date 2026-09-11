@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell } from "@/components/icons";
 
 import { describe, isUnread, type Entry } from "@/lib/activity";
 import { fmtTime } from "@/components/ui";
@@ -37,7 +37,7 @@ export function NotificationBell({
         className="bell"
         aria-label={unread === 0 ? "Activity" : `Activity, ${unread} new`}
       >
-        <Bell size={15} strokeWidth={2} aria-hidden />
+        <Bell size={15} aria-hidden />
         {unread > 0 && <span className="bell-count">{unread > 99 ? "99+" : unread}</span>}
       </button>
 

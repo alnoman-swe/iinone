@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, CreditCard, Receipt, Ruler, Users } from "lucide-react";
+import { Buildings, CreditCard, Receipt, Ruler, Users } from "@/components/icons";
 
 const LINKS = [
-  { href: "/settings/body", label: "Certification body", icon: Building2, hint: "Identity and accreditation" },
+  { href: "/settings/body", label: "Certification body", icon: Buildings, hint: "Identity and accreditation" },
   { href: "/settings/billing", label: "Billing", icon: CreditCard, hint: "Currency, terms, reminders" },
   { href: "/settings/fees", label: "Fee book", icon: Receipt, hint: "Rates that seed every APR" },
   { href: "/settings/schemes", label: "Duration tables", icon: Ruler, hint: "IAF tables and sign-off" },
@@ -31,7 +31,7 @@ export function SettingsNav() {
                     : "text-on-surface-variant hover:bg-surface-container-low hover:text-ink"
                 }`}
               >
-                <Icon size={16} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0" />
+                <Icon size={16} aria-hidden className="mt-0.5 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium leading-tight">{label}</span>
                   <span className="mt-0.5 hidden text-xs text-muted lg:block">{hint}</span>

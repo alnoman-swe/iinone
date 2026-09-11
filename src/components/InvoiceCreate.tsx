@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FilePlus2, Sparkles } from "lucide-react";
+import { FilePlus, Sparkle } from "@/components/icons";
 import { createInvoice, generateInvoices } from "@/app/invoice-actions";
 
 /** The two ways an invoice comes into being, side by side on the cycle tab. */
@@ -24,7 +24,7 @@ export function InvoiceCreate({ cycleId, canGenerate }: { cycleId: string; canGe
             })
           }
         >
-          <Sparkles size={14} aria-hidden /> Generate from fee schedule
+          <Sparkle size={14} aria-hidden /> Generate from fee schedule
         </button>
       )}
 
@@ -39,7 +39,7 @@ export function InvoiceCreate({ cycleId, canGenerate }: { cycleId: string; canGe
           })
         }
       >
-        <FilePlus2 size={14} aria-hidden /> New invoice
+        <FilePlus size={14} aria-hidden /> New invoice
       </button>
 
       {error && <span role="alert" className="text-xs text-pen-red">{error}</span>}

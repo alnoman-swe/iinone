@@ -1,15 +1,15 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
-  CircleSlash,
-  ClipboardList,
+  CalendarDots,
+  ClipboardText,
   Flag,
   Handshake,
-  ReceiptText,
+  Prohibit,
+  Receipt,
   ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+  Sparkle,
+} from "@/components/icons";
 
 import { currentActor } from "@/lib/session";
 import { ROLES, STATES, type State } from "@/lib/domain";
@@ -36,13 +36,13 @@ export const metadata = { title: "My work" };
  */
 
 const TASK_ICON: Record<TaskKind, typeof Flag> = {
-  REVIEW: ClipboardList,
+  REVIEW: ClipboardText,
   APR: ShieldCheck,
   FINDING: Flag,
-  INVOICE: ReceiptText,
-  APPOINTMENT: CalendarDays,
+  INVOICE: Receipt,
+  APPOINTMENT: CalendarDots,
   PROPOSAL: Handshake,
-  LEAD: Sparkles,
+  LEAD: Sparkle,
 };
 
 /**
@@ -195,7 +195,6 @@ export default async function WorkPage() {
                       <Link href={t.href} className="work-row" data-due={edge(t.dueIn)}>
                         <Icon
                           size={16}
-                          strokeWidth={2}
                           className="shrink-0 text-charcoal-500"
                           aria-hidden
                         />
@@ -272,7 +271,7 @@ export default async function WorkPage() {
                     <ul className="mt-2 space-y-1.5">
                       {b.reasons.map((r) => (
                         <li key={r} className="work-refusal">
-                          <CircleSlash size={13} className="mt-0.5 shrink-0 text-error" aria-hidden />
+                          <Prohibit size={13} className="mt-0.5 shrink-0 text-error" aria-hidden />
                           <span>{r}</span>
                         </li>
                       ))}

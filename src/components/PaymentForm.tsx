@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { deletePayment, recordPayment } from "@/app/invoice-actions";
 import { PAYMENT_METHODS } from "@/lib/domain";
 import { useToast } from "@/components/Toast";

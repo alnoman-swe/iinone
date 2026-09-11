@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ChevronDown, ChevronUp, Plus, Settings2, Trash2, X } from "lucide-react";
+import { CaretDown, CaretUp, Plus, SlidersHorizontal, Trash, X } from "@/components/icons";
 import { archiveStage, createStage, reorderStage, updateStage } from "@/app/actions";
 import { STAGE_KINDS } from "@/lib/pipeline";
 import { STATES, type State } from "@/lib/domain";
@@ -68,7 +68,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
   return (
     <>
       <button className="btn btn-quiet" type="button" onClick={() => setOpen(true)}>
-        <Settings2 size={16} aria-hidden />
+        <SlidersHorizontal size={16} aria-hidden />
         Edit columns
       </button>
 
@@ -143,7 +143,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                           onClick={() => start(() => reorderStage(s.id, "up"))}
                           className="rounded-xs px-1 text-muted hover:bg-charcoal-200 hover:text-ink disabled:opacity-25"
                         >
-                          <ChevronUp size={13} aria-hidden />
+                          <CaretUp size={13} aria-hidden />
                           <span className="sr-only">Move {s.name} earlier</span>
                         </button>
                         <button
@@ -152,7 +152,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                           onClick={() => start(() => reorderStage(s.id, "down"))}
                           className="rounded-xs px-1 text-muted hover:bg-charcoal-200 hover:text-ink disabled:opacity-25"
                         >
-                          <ChevronDown size={13} aria-hidden />
+                          <CaretDown size={13} aria-hidden />
                           <span className="sr-only">Move {s.name} later</span>
                         </button>
                       </div>
@@ -172,7 +172,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                       : "text-muted hover:bg-charcoal-100 hover:text-ink"
                   }`}
                 >
-                  <Plus size={15} strokeWidth={2.5} aria-hidden />
+                  <Plus size={15} aria-hidden />
                   New column
                 </button>
               </div>
@@ -389,7 +389,7 @@ function StageForm({
                 : "Remove this column"
             }
           >
-            <Trash2 size={15} aria-hidden />
+            <Trash size={15} aria-hidden />
             Remove
           </button>
         )}

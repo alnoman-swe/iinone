@@ -3,7 +3,7 @@
  * the wording is testable without a database or a network.
  *
  * The formatters are local rather than imported from `components/ui.tsx`: that
- * module pulls in React and lucide, and this one has to run under `node --test`.
+ * module pulls in React and Phosphor, and this one has to run under `node --test`.
  */
 
 import type { Tone } from "../dunning.ts";

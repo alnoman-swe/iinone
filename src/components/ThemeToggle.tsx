@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "@/components/icons";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
 const KEY = "iinone-theme";
@@ -52,7 +52,7 @@ export function ThemeToggle() {
         } catch {}
       }}
     >
-      {dark ? <Sun size={16} strokeWidth={2} aria-hidden /> : <Moon size={16} strokeWidth={2} aria-hidden />}
+      {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
       <span className="sr-only">Dark mode</span>
     </button>
   );

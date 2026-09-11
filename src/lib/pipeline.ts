@@ -196,24 +196,6 @@ export function sortLeads<T extends BoardLead>(leads: T[], key: SortKey): T[] {
   );
 }
 
-/** How far through its column's patience a lead is, 0–1. Null where the column has no limit. */
-export const dwell = (lead: BoardLead, stage: BoardStage, now = new Date()) =>
-  stage.kind === "OPEN" && stage.staleAfter > 0
-    ? Math.min(1, ageInDays(lead.stageEnteredAt, now) / stage.staleAfter)
-    : null;
-
 /** Whole days until the next action. Negative is overdue; null when nothing is promised. */
 export const dueIn = (lead: BoardLead, now = new Date()) =>
   lead.nextActionAt ? -ageInDays(lead.nextActionAt, now) : null;
-
-/**
- * The funnel ribbon: each open column drawn as a share of open value, floored
- * so a thin column still has room for its name. Shares sum to 1.
- */
-export function ribbon<T extends BoardLead>(columns: ColumnSummary<T>[], floor = 0.12) {
-  const open = columns.filter((c) => c.stage.kind === "OPEN");
-  const total = open.reduce((n, c) => n + c.value, 0);
-  const raw = open.map((c) => Math.max(floor, total ? c.value / total : 1 / open.length));
-  const sum = raw.reduce((a, b) => a + b, 0);
-  return open.map((c, i) => ({ ...c, share: raw[i]! / sum }));
-}

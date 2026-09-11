@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState, useSyncExternalStore } from "react";
-import { CalendarDays, Clock, Globe2, MapPin, User } from "lucide-react";
+import { CalendarDots, Clock, Globe, MapPin, User } from "@/components/icons";
 
 import { bookSlot } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@/lib/domain";
@@ -129,7 +129,7 @@ export function BookingFlow({
             </div>
           )}
           <div className="flex items-start gap-2.5">
-            <CalendarDays size={15} className="mt-0.5 shrink-0 text-faint" aria-hidden />
+            <CalendarDots size={15} className="mt-0.5 shrink-0 text-faint" aria-hidden />
             <span className="text-muted">
               {days.length} day{days.length === 1 ? "" : "s"} with space
             </span>
@@ -140,7 +140,7 @@ export function BookingFlow({
             editable: we guess from the browser, and the visitor can correct it. */}
         <div className="mt-5 border-t border-outline-variant pt-4">
           <label className="label flex items-center gap-1.5" htmlFor="zone">
-            <Globe2 size={13} aria-hidden />
+            <Globe size={13} aria-hidden />
             Times shown in
           </label>
           <select

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Building2, Plus, Trash2, X } from "lucide-react";
+import { Buildings, Plus, Trash, X } from "@/components/icons";
 
 import {
   addClientSite,
@@ -139,7 +139,7 @@ export function ClientSheet() {
   return (
     <>
       <button className="btn" type="button" onClick={() => setOpen(true)}>
-        <Plus size={16} strokeWidth={3} aria-hidden />
+        <Plus size={16} aria-hidden />
         Add a client
       </button>
 
@@ -358,7 +358,7 @@ export function ClientSites({
                       });
                     }}
                   >
-                    <Trash2 size={13} aria-hidden />
+                    <Trash size={13} aria-hidden />
                     <span className="sr-only">Remove {s.name}</span>
                   </button>
                 )}
@@ -419,7 +419,7 @@ export function ClientSites({
           </div>
           <div className="flex items-end">
             <button className="btn btn-quiet" type="submit" disabled={pending}>
-              <Plus size={14} strokeWidth={3} aria-hidden />
+              <Plus size={14} aria-hidden />
               Add
             </button>
           </div>
@@ -448,7 +448,7 @@ export function OpenCycle({ organizationId }: { organizationId: string }) {
   return (
     <>
       <button className="btn" type="button" onClick={() => setOpen(true)}>
-        <Building2 size={16} aria-hidden />
+        <Buildings size={16} aria-hidden />
         Open a certification
       </button>
 

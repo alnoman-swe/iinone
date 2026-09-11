@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@/components/icons";
 import { saveInvoice } from "@/app/invoice-actions";
 import { totals, type LineInput } from "@/lib/invoice";
 import { fmtMoneyExact } from "@/components/ui";

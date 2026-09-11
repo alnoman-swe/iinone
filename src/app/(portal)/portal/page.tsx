@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { CaretRight } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
@@ -71,7 +71,7 @@ export default async function PortalHome() {
                     <Tag pen={cycle.certificate?.status === "ACTIVE" ? "green" : "blue"}>
                       {STATES[cycle.state as keyof typeof STATES] ?? cycle.state}
                     </Tag>
-                    <ChevronRight size={16} className="shrink-0 text-faint" aria-hidden />
+                    <CaretRight size={16} className="shrink-0 text-faint" aria-hidden />
                   </div>
 
                   {todos.length > 0 && (

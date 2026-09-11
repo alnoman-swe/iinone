@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck2, Clock, MapPin, User } from "lucide-react";
+import { CalendarCheck, Clock, MapPin, User } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { cancelBooking } from "@/app/booking-actions";
@@ -59,7 +59,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
               cancelled ? "bg-surface-container-low text-faint" : "bg-secondary-container text-on-secondary-container"
             }`}
           >
-            <CalendarCheck2 size={20} strokeWidth={2} aria-hidden />
+            <CalendarCheck size={20} aria-hidden />
           </span>
           <div className="min-w-0">
             <p className="eyebrow">{kind}</p>

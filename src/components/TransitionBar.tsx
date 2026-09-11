@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "@/components/icons";
 import { moveCycle } from "@/app/actions";
 import { useToast } from "@/components/Toast";
 import type { State } from "@/lib/domain";
@@ -64,7 +64,7 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
       {blocked.map((o) => (
         <span key={o.to} className="inline-flex items-center gap-2 text-xs leading-tight">
           <span className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-semibold text-faint">
-            <Lock size={11} strokeWidth={2.2} aria-hidden />
+            <Lock size={11} aria-hidden />
             {o.action}
           </span>
           {o.where !== undefined ? (

@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Award,
-  Building2,
-  CornerDownLeft,
+  ArrowSquareOut,
+  Buildings,
+  Certificate,
   Flag,
-  Layers,
-  ReceiptText,
-  Search,
-  SquareArrowOutUpRight,
+  KeyReturn,
+  MagnifyingGlass,
+  Receipt,
+  StackSimple,
   User,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { lookup } from "@/app/search-actions";
 import { DESTINATIONS, type Hit, type HitKind } from "@/lib/search";
@@ -26,15 +26,15 @@ import { DESTINATIONS, type Hit, type HitKind } from "@/lib/search";
  * focus trap and Escape-to-close with no library and no focus-management code.
  */
 
-const ICON: Record<HitKind, typeof Search> = {
-  CYCLE: Layers,
-  CLIENT: Building2,
-  INVOICE: ReceiptText,
+const ICON: Record<HitKind, typeof MagnifyingGlass> = {
+  CYCLE: StackSimple,
+  CLIENT: Buildings,
+  INVOICE: Receipt,
   FINDING: Flag,
-  CERTIFICATE: Award,
+  CERTIFICATE: Certificate,
   PERSON: User,
-  PAGE: SquareArrowOutUpRight,
-  ACTION: CornerDownLeft,
+  PAGE: ArrowSquareOut,
+  ACTION: KeyReturn,
 };
 
 const LABEL: Record<HitKind, string> = {
@@ -184,7 +184,7 @@ export function CommandPalette() {
     >
       <div className="palette-panel" onClick={(e) => e.stopPropagation()}>
         <div className="palette-field">
-          <Search size={17} strokeWidth={2} className="shrink-0 text-muted" aria-hidden />
+          <MagnifyingGlass size={17} className="shrink-0 text-muted" aria-hidden />
           <input
             ref={input}
             value={query}
@@ -226,7 +226,7 @@ export function CommandPalette() {
                   onMouseEnter={() => setCursor(i)}
                   className="palette-row"
                 >
-                  <Icon size={16} strokeWidth={2} className="shrink-0" aria-hidden />
+                  <Icon size={16} className="shrink-0" aria-hidden />
                   <span className="min-w-0 flex-1 text-left">
                     <span className="block truncate font-medium">{hit.title}</span>
                     {hit.detail && (
@@ -276,7 +276,7 @@ export function CommandTrigger({ className = "" }: { className?: string }) {
       }
       className={`command-trigger ${className}`}
     >
-      <Search size={15} strokeWidth={2} aria-hidden />
+      <MagnifyingGlass size={15} aria-hidden />
       <span>Search…</span>
       <kbd className="ml-auto">{mac ? "⌘" : "Ctrl "}K</kbd>
     </button>

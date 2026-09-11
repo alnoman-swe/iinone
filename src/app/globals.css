@@ -889,7 +889,7 @@ html {
     border-radius: var(--radius-2xl);
     border: 1px solid var(--color-outline-variant);
     /* The column is the tray: tinted in its own pen, and NOT lifted. */
-    background: color-mix(in oklab, var(--pen) 4%, var(--color-surface-container-low));
+    background: color-mix(in oklab, var(--pen) 6%, var(--color-surface-container-low));
     transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
   }
   .lane[data-kind="LOST"] {
@@ -972,11 +972,11 @@ html {
   .lane-value {
     flex: none;
     margin-left: auto;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 500;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
-    color: var(--color-charcoal-600);
+    color: var(--color-charcoal-500);
   }
   .lane-fold,
   .lane-add {
@@ -1068,17 +1068,11 @@ html {
   .board-compact {
     --lane-w: 15.5rem;
   }
-  .board-compact .lead-note,
-  .board-compact .lead-chip-sector {
+  .board-compact .lead-note {
     display: none;
   }
   .board-compact .lead-body {
     padding: 0.5rem 0.625rem 0.375rem;
-  }
-
-  /* The page header sits above the board and keeps its full height. */
-  .board-page > header {
-    flex: none;
   }
 
   /*
@@ -1141,6 +1135,9 @@ html {
     transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard),
       border-color 160ms var(--ease-standard), opacity 160ms var(--ease-standard);
   }
+  .lead-card {
+    cursor: pointer;
+  }
   .lead-card:hover {
     transform: translateY(-1px);
     border-color: color-mix(in oklab, var(--pen) 45%, var(--color-outline-variant));
@@ -1178,7 +1175,6 @@ html {
     align-items: center;
     gap: 0.375rem;
     margin-bottom: 0.375rem;
-    padding-right: 1.5rem;
   }
   /* It carries urgency and nothing else now, so most cards have none — and an
      empty 20px reserve on every card is 20px of nothing, times sixty. */
@@ -1194,11 +1190,6 @@ html {
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.3;
-  }
-  /* The sector: the only chip that takes the column's colour. */
-  .lead-chip-sector {
-    background: color-mix(in oklab, var(--pen) 13%, var(--color-surface-container));
-    color: var(--pen-ink);
   }
   .lead-chip-due {
     flex: none;
@@ -1229,6 +1220,13 @@ html {
   }
   .lead-name:hover {
     color: var(--color-primary);
+  }
+  /* The move buttons land top-right; the name must not run under them. */
+  .lead-card:has(.lead-actions) .lead-name {
+    padding-right: 2.5rem;
+  }
+  .lead-card:has(.lead-actions) .lead-chips {
+    padding-right: 2.5rem;
   }
   .lead-note {
     overflow: hidden;
@@ -1364,7 +1362,7 @@ html {
       box-shadow: 0 0 0 3px var(--tint), 0 0 0 1px var(--pen);
     }
     100% {
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 0 0 0 transparent;
     }
   }
 
@@ -1385,7 +1383,7 @@ html {
     --chrome: calc(4rem + 7.25rem);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.625rem;
     height: calc(100dvh - var(--chrome));
     min-height: 34rem;
   }
@@ -1396,38 +1394,90 @@ html {
   }
 
   /*
-    One bar. This was two stacked rows — a four-tile readout panel over a
-    filter toolbar — plus a ribbon of six labelled buttons, which together put
-    roughly 380px of chrome above the first card. The numbers now sit inline
-    with the controls that narrow them, which is also where they belong:
-    reading the forecast and filtering the board are the same gesture.
+    The head. One instrument above the lanes, not a page title over a stat
+    panel over a toolbar over a stray ribbon. Two ruled rows and a strip:
+      1. what the board is — the title — and what it is worth, with the two
+         commands that change its shape on the right;
+      2. the controls that narrow and order what is shown;
+      3. the funnel, as the panel's own bottom edge.
+    On this one screen the shared page header is the wrong furniture: the
+    board owns the viewport, so its title lives in the toolbar, as it does in
+    every tool that fills the window.
   */
-  .board-bar {
+  .board-head {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-container);
+  }
+  .board-title-row,
+  .board-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-outline-variant);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface-container);
+    padding: 0.5rem 0.875rem;
+  }
+  .board-title-row {
+    min-height: 3.25rem;
+    border-bottom: 1px solid var(--color-outline-variant);
+  }
+  .board-tools {
+    min-height: 2.875rem;
+    padding-block: 0.375rem;
+    background: var(--color-charcoal-25);
+  }
+  .board-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+  .board-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-on-surface);
+  }
+  .board-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  /* The numbers, ruled apart, sitting right after the title. */
+  .board-stats {
+    display: flex;
+    align-items: center;
+    margin-left: 0.5rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-outline-variant);
   }
   .board-stat {
     display: flex;
     flex: none;
     align-items: baseline;
-    gap: 0.4375rem;
-    padding-right: 0.75rem;
+    gap: 0.375rem;
+    padding: 0.125rem 0.875rem 0.125rem 0;
     text-align: left;
     white-space: nowrap;
   }
   .board-stat + .board-stat {
-    padding-left: 0.75rem;
+    padding-left: 0.875rem;
     border-left: 1px solid var(--color-outline-variant);
   }
   .board-stat-value {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
+    font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
@@ -1435,7 +1485,7 @@ html {
   }
   /* The forecast is the number the board exists to produce. It stays biggest. */
   .board-stat-lead .board-stat-value {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
   }
   .board-stat-label {
     font-size: 0.75rem;
@@ -1455,6 +1505,45 @@ html {
     font-weight: 600;
     color: var(--color-ink);
   }
+  @media (max-width: 56rem) {
+    .board-stats {
+      flex-basis: 100%;
+      margin-left: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .board-stat:first-child {
+      padding-left: 0;
+    }
+  }
+
+  /* Icon-only controls in the tools row; the label is the tooltip. */
+  .board-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    padding-inline: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-charcoal-600);
+    transition: background-color 120ms var(--ease-standard), color 120ms var(--ease-standard),
+      border-color 120ms var(--ease-standard);
+  }
+  .board-tool:hover {
+    background: var(--color-surface-container);
+    border-color: var(--color-outline-variant);
+    color: var(--color-ink);
+  }
+  .board-tool[aria-pressed="true"] {
+    background: var(--color-primary-container);
+    border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+    color: var(--color-on-primary-container);
+  }
 
   .instrument-label {
     display: block;
@@ -1464,28 +1553,30 @@ html {
   }
 
   /*
-    The ribbon, reduced to a rule. It used to draw six tinted buttons each
-    carrying a name and a value — all of which the lane heads immediately
-    below already print. What only the ribbon knows is the PROPORTION: how
-    open value is distributed across the funnel, and where a column is on a
-    board too wide to see at once. So it keeps the widths and the jump, and
-    loses the text. It reads as a scrollbar that means something.
+    The funnel, as the head's own bottom edge. It used to draw six tinted
+    buttons each carrying a name and a value — all of which the lane heads
+    immediately below already print. What only it knows is PROPORTION: how
+    open value is spread across the funnel, and where a column is on a board
+    too wide to see at once. So it keeps the widths and the jump, loses the
+    text, and sits flush where a panel's border would be — an instrument's
+    edge, not a stray progress bar.
   */
   .ribbon {
     display: flex;
     flex: none;
     gap: 2px;
-    height: 6px;
+    height: 5px;
+    background: var(--color-outline-variant);
   }
   .ribbon-seg {
     min-width: 0.75rem;
-    border-radius: 999px;
     background: color-mix(in oklab, var(--pen) calc(var(--conf) * 55% + 35%), var(--color-surface-variant));
-    transition: transform 120ms var(--ease-standard), background-color 120ms var(--ease-standard);
+    transition: background-color 120ms var(--ease-standard), filter 120ms var(--ease-standard);
   }
-  .ribbon-seg:hover {
-    transform: scaleY(1.9);
+  .ribbon-seg:hover,
+  .ribbon-seg:focus-visible {
     background: var(--pen);
+    filter: brightness(1.1);
   }
   .ribbon-seg[data-kind="WON"] {
     flex: none;
@@ -1500,6 +1591,7 @@ html {
   .ribbon-gap {
     flex: none;
     width: 0.375rem;
+    background: var(--color-surface-container);
   }
 
   /*

@@ -65,17 +65,6 @@ export default async function PipelinePage() {
     /* The board owns the viewport: the header is flex-none, the board flex-1,
        and only the columns scroll. */
     <div className="board-page">
-      <PageHeader
-        eyebrow="Business development"
-        title="Sales pipeline"
-        actions={
-          <>
-            <StageManager stages={stageRowsWithCounts} />
-            {canEdit && <NewCycleForm returnTo="/pipeline" />}
-          </>
-        }
-      />
-
       {!canEdit && (
         <Callout tone="warn" title="Read-only board">
           You are signed in without a Business Development or administrator role. Switch role in the
@@ -84,18 +73,31 @@ export default async function PipelinePage() {
       )}
 
       {stages.length === 0 ? (
-        <section className="panel">
-          <Empty>
+        <>
+          <PageHeader
+            eyebrow="Business development"
+            title="Sales pipeline"
+            actions={<StageManager stages={stageRowsWithCounts} />}
+          />
+          <section className="panel">
+            <Empty>
             No columns yet. Use <strong>Edit columns</strong> above to add the first one and start
-            tracking leads.
-          </Empty>
-        </section>
+              tracking leads.
+            </Empty>
+          </section>
+        </>
       ) : (
         <PipelineBoard
           stages={stages}
           leads={leads}
           users={users.map((u) => ({ id: u.id, name: u.name }))}
           canEdit={canEdit}
+          actions={
+            <>
+              <StageManager stages={stageRowsWithCounts} />
+              {canEdit && <NewCycleForm returnTo="/pipeline" />}
+            </>
+          }
         />
       )}
     </div>

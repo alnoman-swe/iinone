@@ -22,7 +22,6 @@ import {
   FoldHorizontal,
   Rows3,
   Search,
-  SlidersHorizontal,
   X,
 } from "lucide-react";
 import {
@@ -184,11 +183,14 @@ export function PipelineBoard({
   leads,
   users,
   canEdit,
+  actions,
 }: {
   stages: BoardStage[];
   leads: LeadView[];
   users: { id: string; name: string }[];
   canEdit: boolean;
+  /** The commands that change the board's shape: edit columns, add a lead. */
+  actions?: React.ReactNode;
 }) {
   // The card lands in its new column the moment it is dropped; the server
   // catches up, or the move is rolled back with the reason on screen.
@@ -333,166 +335,170 @@ export function PipelineBoard({
       className={`relative flex min-h-0 flex-1 flex-col gap-2.5 ${prefs.compact ? "board-compact" : ""}`}
     >
       {/*
-        One bar: what the board is worth, and the controls that narrow it.
-        Reading the forecast and filtering the board are the same gesture, so
-        they are the same object.
+        The head: the title and what the board is worth on one rule, the
+        controls that narrow it on the next, and the funnel as the bottom edge.
       */}
-      <div className="board-bar">
-        <div className="board-stat board-stat-lead">
-          <span className="board-stat-value">{fmtMoney(totals.forecast)}</span>
-          <span className="board-stat-label">forecast</span>
-        </div>
-        <div className="board-stat">
-          <span className="board-stat-value">{fmtMoney(totals.openValue)}</span>
-          <span className="board-stat-label">
-            open across {totals.openCount} lead
-            {totals.openCount === 1 ? "" : "s"}
-          </span>
-        </div>
-        <button
-          type="button"
-          aria-pressed={onlyStale}
-          onClick={() => setOnlyStale((v) => !v)}
-          className={`board-stat ${totals.stale > 0 ? "board-stat-alert" : ""}`}
-          title={
-            onlyStale
-              ? "Show every lead"
-              : "Show only the leads that need chasing"
-          }
-        >
-          <span className="board-stat-value">{totals.stale}</span>
-          <span className="board-stat-label">need chasing</span>
-        </button>
+      <div className="board-head">
+        <div className="board-title-row">
+          <div>
+            <p className="board-eyebrow">Business development</p>
+            <h1 className="board-title">Sales pipeline</h1>
+          </div>
 
-        <div className="relative ml-auto min-w-44 flex-1 sm:max-w-64">
-          <Search
-            size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-500"
-            aria-hidden
-          />
-          <label className="sr-only" htmlFor="board-search">
-            Search leads
+          <div className="board-stats" aria-label="Pipeline readout">
+            <div className="board-stat board-stat-lead" title="Open value, discounted by each column's win probability">
+              <span className="board-stat-value">{fmtMoney(totals.forecast)}</span>
+              <span className="board-stat-label">forecast</span>
+            </div>
+            <div
+              className="board-stat"
+              title={`${totals.openCount} open lead${totals.openCount === 1 ? "" : "s"}, before any discount`}
+            >
+              <span className="board-stat-value">{fmtMoney(totals.openValue)}</span>
+              <span className="board-stat-label">open</span>
+            </div>
+            <button
+              type="button"
+              aria-pressed={onlyStale}
+              onClick={() => setOnlyStale((v) => !v)}
+              className={`board-stat ${totals.stale > 0 ? "board-stat-alert" : ""}`}
+              title={
+                onlyStale
+                  ? "Show every lead"
+                  : "Show only the leads that are overdue or stalled"
+              }
+            >
+              <span className="board-stat-value">{totals.stale}</span>
+              <span className="board-stat-label">to chase</span>
+            </button>
+          </div>
+
+          {actions && <div className="board-actions">{actions}</div>}
+        </div>
+
+        <div className="board-tools">
+          <div className="relative min-w-44 flex-1 sm:max-w-72">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-500"
+              aria-hidden
+            />
+            <label className="sr-only" htmlFor="board-search">
+              Search leads
+            </label>
+            <input
+              id="board-search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search leads"
+              className="input input-dense pl-8"
+            />
+          </div>
+
+          <label className="sr-only" htmlFor="board-owner">
+            Filter by owner
           </label>
-          <input
-            id="board-search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search leads"
-            className="input input-dense pl-8"
-          />
-        </div>
-
-        <label className="sr-only" htmlFor="board-owner">
-          Filter by owner
-        </label>
-        <select
-          id="board-owner"
-          value={owner}
-          onChange={(e) => setOwner(e.target.value)}
-          className="input input-dense w-auto"
-        >
-          <option value="">Everyone</option>
-          <option value="none">Unassigned</option>
-          {users.map((u) => (
-            <option key={u.id} value={u.id}>
-              {u.name}
-            </option>
-          ))}
-        </select>
-
-        <label className="sr-only" htmlFor="board-sort">
-          Order cards by
-        </label>
-        <span className="relative">
-          <ArrowDownUp
-            size={13}
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-charcoal-500"
-            aria-hidden
-          />
           <select
-            id="board-sort"
-            value={prefs.sort}
-            onChange={(e) => savePrefs({ sort: e.target.value as SortKey })}
-            className="input input-dense w-auto pl-7 text-xs font-semibold"
+            id="board-owner"
+            value={owner}
+            onChange={(e) => setOwner(e.target.value)}
+            className="input input-dense w-auto"
           >
-            {Object.entries(SORTS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
+            <option value="">Everyone</option>
+            <option value="none">Unassigned</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
               </option>
             ))}
           </select>
-        </span>
 
-        <button
-          type="button"
-          aria-pressed={prefs.compact}
-          onClick={() => savePrefs({ compact: !prefs.compact })}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-sm border px-2.5 text-xs font-semibold transition-colors ${
-            prefs.compact
-              ? "border-primary/40 bg-primary-container text-on-primary-container"
-              : "border-charcoal-300 text-muted hover:bg-charcoal-50 hover:text-ink"
-          }`}
-          title={prefs.compact ? "Show more per card" : "Fit more leads on screen"}
-        >
-          <Rows3 size={14} aria-hidden />
-          Compact
-        </button>
+          <label className="sr-only" htmlFor="board-sort">
+            Order cards by
+          </label>
+          <span className="relative">
+            <ArrowDownUp
+              size={13}
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-charcoal-500"
+              aria-hidden
+            />
+            <select
+              id="board-sort"
+              value={prefs.sort}
+              onChange={(e) => savePrefs({ sort: e.target.value as SortKey })}
+              className="input input-dense w-auto pl-7 text-xs font-semibold"
+            >
+              {Object.entries(SORTS).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </span>
 
-        {narrowed && (
+          {narrowed && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setOwner("");
+                setOnlyStale(false);
+              }}
+              className="board-tool"
+            >
+              <X size={13} aria-hidden />
+              Clear ({filtered.length} of {shownLeads.length})
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => {
-              setQuery("");
-              setOwner("");
-              setOnlyStale(false);
-            }}
-            className="stamp inline-flex min-h-9 items-center gap-1 px-1.5 hover:text-ink"
+            aria-pressed={prefs.compact}
+            onClick={() => savePrefs({ compact: !prefs.compact })}
+            className="board-tool ml-auto"
+            title={prefs.compact ? "Comfortable cards" : "Compact cards"}
           >
-            <X size={13} aria-hidden />
-            {filtered.length} of {shownLeads.length}. Clear
+            <Rows3 size={15} aria-hidden />
+            <span className="sr-only">Compact cards</span>
           </button>
-        )}
-      </div>
+        </div>
 
-      {/*
-        The funnel as a rule. Width is the column's share of open value; the
-        names are in the lane heads immediately below, so the strip carries
-        only what it alone knows — proportion, and where to jump to.
-      */}
-      {totals.columns.length > 0 && (
-        <div className="ribbon" role="group" aria-label="Open value by column">
-          {ribbon(totals.columns).map((seg) => (
-            <button
-              key={seg.stage.id}
-              type="button"
-              onClick={() => jumpTo(seg.stage.id)}
-              style={{ ...penStyle(seg.stage), flex: `${seg.share} 1 0` }}
-              className="ribbon-seg"
-              title={`${seg.stage.name} — ${seg.count} lead${seg.count === 1 ? "" : "s"} at ${seg.stage.probability}%, ${compact(seg.value)}`}
-            >
-              <span className="sr-only">Go to {seg.stage.name}</span>
-            </button>
-          ))}
-          {totals.columns.some((c) => c.stage.kind !== "OPEN") && (
-            <span className="ribbon-gap" aria-hidden />
-          )}
-          {totals.columns
-            .filter((c) => c.stage.kind !== "OPEN")
-            .map((c) => (
+        {/* The funnel as the panel's bottom edge. Width is the column's share of open value. */}
+        {totals.columns.length > 0 && (
+          <div className="ribbon" role="group" aria-label="Open value by column">
+            {ribbon(totals.columns).map((seg) => (
               <button
-                key={c.stage.id}
+                key={seg.stage.id}
                 type="button"
-                data-kind={c.stage.kind}
-                onClick={() => jumpTo(c.stage.id)}
-                style={penStyle(c.stage)}
+                onClick={() => jumpTo(seg.stage.id)}
+                style={{ ...penStyle(seg.stage), flex: `${seg.share} 1 0` }}
                 className="ribbon-seg"
-                title={`${c.stage.name} — ${c.count} lead${c.count === 1 ? "" : "s"}, ${compact(c.value)}`}
+                title={`${seg.stage.name}: ${seg.count} lead${seg.count === 1 ? "" : "s"} at ${seg.stage.probability}%, ${compact(seg.value)}`}
               >
-                <span className="sr-only">Go to {c.stage.name}</span>
+                <span className="sr-only">Go to {seg.stage.name}</span>
               </button>
             ))}
-        </div>
-      )}
+            {totals.columns.some((c) => c.stage.kind !== "OPEN") && (
+              <span className="ribbon-gap" aria-hidden />
+            )}
+            {totals.columns
+              .filter((c) => c.stage.kind !== "OPEN")
+              .map((c) => (
+                <button
+                  key={c.stage.id}
+                  type="button"
+                  data-kind={c.stage.kind}
+                  onClick={() => jumpTo(c.stage.id)}
+                  style={penStyle(c.stage)}
+                  className="ribbon-seg"
+                  title={`${c.stage.name}: ${c.count} lead${c.count === 1 ? "" : "s"}, ${compact(c.value)}`}
+                >
+                  <span className="sr-only">Go to {c.stage.name}</span>
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
 
       <div ref={railRef} className="board-rail">
         {stages.map((stage, i) => (
@@ -816,6 +822,7 @@ function LeadCard({
   return (
     <article
       ref={ref}
+      onClick={onOpen}
       className={[
         "lead-card group",
         stale ? "lead-card-stale" : "",
@@ -838,7 +845,10 @@ function LeadCard({
 
         <button
           type="button"
-          onClick={onOpen}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen();
+          }}
           className="lead-name"
           title={`${lead.reference}. ${lead.client}`}
         >
@@ -869,8 +879,13 @@ function LeadCard({
         >
           {lead.ownerName ? initials(lead.ownerName) : "–"}
         </span>
-        <span className="lead-value">{fmtMoney(lead.estimatedValue)}</span>
-        <span className="lead-age">{age === 0 ? "Today" : `${age}d`}</span>
+        <span className="lead-value">{compact(lead.estimatedValue)}</span>
+        {/* Age is drawn by the rule below when the column has a limit; written only when it cannot be. */}
+        {pace === null && (
+          <span className="lead-age" title={`${age} day${age === 1 ? "" : "s"} in this column`}>
+            {age === 0 ? "Today" : `${age}d`}
+          </span>
+        )}
       </div>
 
       {/* Time in column, drawn rather than written. */}
@@ -882,7 +897,7 @@ function LeadCard({
 
       {/* Dragging is a pointer gesture, so every move stays reachable from the keyboard. */}
       {canEdit && (
-        <div className="lead-actions">
+        <div className="lead-actions" onClick={(e) => e.stopPropagation()}>
           <button
             type="button"
             disabled={!prev}
@@ -904,10 +919,6 @@ function LeadCard({
             <span className="sr-only">
               Move {lead.client} to the next column
             </span>
-          </button>
-          <button type="button" onClick={onOpen} title="Open lead">
-            <SlidersHorizontal size={14} aria-hidden />
-            <span className="sr-only">Edit {lead.client}</span>
           </button>
         </div>
       )}

@@ -178,7 +178,7 @@
     lit desk inside the dark spine. In dark the same relationship holds, just
     inverted: the ground falls away and the card is the lit thing.
   */
-  --color-surface: light-dark(#f6f7f9, #090d16);
+  --color-surface: light-dark(#f7f8fa, #090d16);
   --color-on-surface: light-dark(#131822, #e7ebf2);
   --color-surface-container: light-dark(#ffffff, #141b29);
   --color-surface-container-low: light-dark(#f2f4f6, #0f141f);
@@ -275,9 +275,9 @@
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 10px; /* the button radius */
-  --radius-xl: 12px; /* the default card */
-  --radius-2xl: 14px;
+  --radius-lg: 12px; /* the button radius */
+  --radius-xl: 14px; /* the default card */
+  --radius-2xl: 16px;
   --radius-3xl: 20px;
   --radius-panel: 12px;
 
@@ -295,8 +295,11 @@
   --shadow-tint-3: light-dark(rgb(19 24 34 / 0.1), rgb(0 0 0 / 0.56));
   --shadow-tint-4: light-dark(rgb(19 24 34 / 0.18), rgb(0 0 0 / 0.7));
 
-  --shadow-sm: 0 1px 2px 0 var(--shadow-tint-1);
-  --shadow-md: 0 2px 4px -2px var(--shadow-tint-2), 0 4px 10px -2px var(--shadow-tint-3);
+  /* A hairline ring in shadow-space: reads on any ground, costs no layout. */
+  --shadow-ring: 0 0 0 1px light-dark(rgb(19 24 34 / 0.06), rgb(255 255 255 / 0.06));
+  --shadow-sm: 0 1px 2px 0 var(--shadow-tint-1), 0 2px 6px -2px var(--shadow-tint-1);
+  --shadow-md: 0 1px 2px var(--shadow-tint-1), 0 4px 10px -2px var(--shadow-tint-2),
+    0 12px 24px -8px var(--shadow-tint-3);
   --shadow-lg: 0 4px 6px -2px var(--shadow-tint-1), 0 12px 20px -6px var(--shadow-tint-3);
   --shadow-xl: 0 8px 12px -4px var(--shadow-tint-1), 0 24px 40px -12px var(--shadow-tint-4);
 
@@ -307,9 +310,14 @@
     highlight goes to a dark grounding edge instead.
   */
   --shadow-gloss: light-dark(
-    inset 0 1px 0 hsl(0 0% 100% / 0.14),
+    inset 0 1px 0 hsl(0 0% 100% / 0.16),
     inset 0 -1px 0 hsl(0 0% 0% / 0.16)
-  ), 0 1px 2px var(--shadow-tint-4);
+  ), 0 1px 2px var(--shadow-tint-4), 0 2px 6px -2px var(--shadow-tint-3);
+  /* A faint top-to-bottom light across the filled button: machined, not glossy. */
+  --gradient-gloss: light-dark(
+    linear-gradient(180deg, hsl(0 0% 100% / 0.12), hsl(0 0% 100% / 0)),
+    linear-gradient(180deg, hsl(0 0% 100% / 0.1), hsl(0 0% 0% / 0.05))
+  );
 
   /* The white bordered button's top-light. Near-opaque on a white face; a
      whisper on a dark one, or it draws a bright rule across the button. */
@@ -457,6 +465,8 @@ html {
 
 /* The same rail inverted wherever it runs down the dark spine. */
 .bg-spine {
+  background-image: linear-gradient(180deg, #0c111d 0%, #0f1626 100%);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.05);
   scrollbar-color: color-mix(in oklab, var(--color-spine-ink) 26%, transparent)
     transparent;
 }
@@ -567,7 +577,7 @@ html {
     padding: 0.5rem 1rem;
     border: 1px solid var(--color-primary-edge);
     border-radius: var(--radius-lg);
-    background: var(--color-primary);
+    background: var(--gradient-gloss), var(--color-primary);
     color: var(--color-on-primary);
     font-size: 0.875rem;
     font-weight: 600;
@@ -580,7 +590,7 @@ html {
       transform 120ms var(--ease-standard);
   }
   .btn:hover:not(:disabled) {
-    background: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
   }
   .btn:active:not(:disabled) {
@@ -599,7 +609,7 @@ html {
     background: var(--color-surface-container);
     border-color: var(--color-charcoal-300);
     color: var(--color-charcoal-700);
-    box-shadow: var(--shadow-inset-top), 0 1px 2px var(--shadow-tint-1);
+    box-shadow: var(--shadow-inset-top), var(--shadow-sm);
   }
   .btn-quiet:hover:not(:disabled) {
     background: var(--color-charcoal-25);
@@ -612,7 +622,7 @@ html {
     background: var(--color-surface-container);
     border-color: var(--color-charcoal-300);
     color: var(--color-error);
-    box-shadow: var(--shadow-inset-top), 0 1px 2px var(--shadow-tint-1);
+    box-shadow: var(--shadow-inset-top), var(--shadow-sm);
   }
   .btn-danger:hover:not(:disabled) {
     background: var(--color-error-container);
@@ -678,7 +688,7 @@ html {
     padding-inline: 1.25rem;
     border: 1px solid var(--color-primary-edge);
     border-radius: var(--radius-lg);
-    background: var(--color-primary);
+    background: var(--gradient-gloss), var(--color-primary);
     color: var(--color-on-primary);
     font-size: 0.875rem;
     font-weight: 600;
@@ -688,7 +698,7 @@ html {
       box-shadow 200ms var(--ease-standard), transform 120ms var(--ease-standard);
   }
   .fab:hover {
-    background: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
     box-shadow: var(--shadow-lg);
   }
@@ -900,39 +910,28 @@ html {
   }
 
   /*
-    The rail is the board, and the board is a thing on the page rather than
-    part of it: a recessed ground, inset-ruled, holding the columns. Without
-    it six pale columns float on a pale page and the whole instrument reads
-    as background.
+    The rail is just the scroll box: the lanes sit directly on the page, one
+    tone up from the ground, and the cards float one step above the lanes.
+    Three flat tones and a shadow do the separating; no tray.
   */
   .board-rail {
     display: flex;
     flex: 1;
     min-height: 0;
     align-items: stretch;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-charcoal-200);
-    border-radius: var(--radius-2xl);
-    /*
-      The floor of the recess, and the bottom of the board's tone stack:
-      floor, then column, then card, each a step up from the last, in both
-      themes. A token would break that order on one side or the other.
-    */
-    background: light-dark(#e9ecf1, #0b101a);
-    box-shadow: inset 0 1px 4px var(--shadow-tint-2);
+    gap: 1rem;
+    padding-bottom: 0.25rem;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 0.75rem;
     scrollbar-width: thin;
     scrollbar-color: var(--color-charcoal-300) transparent;
   }
 
   /*
-    A column wears its own pen: the body washed in it, the head washed
-    harder, the rule under the head solid. Six columns, six colours, so
-    which column a card is in is answerable without reading a heading.
+    A column is a quiet ghost lane. Its pen appears only as the lit dot
+    before its name, the drop-target ring, and the ghost of a card in hand —
+    six columns stay six without six pastel washes competing with the cards.
   */
   .lane {
     --tint: color-mix(in oklab, var(--pen) 10%, transparent);
@@ -943,9 +942,9 @@ html {
     min-height: 0;
     overflow: hidden;
     scroll-snap-align: start;
-    border: 1px solid color-mix(in oklab, var(--pen) 32%, var(--color-hairline));
+    border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-xl);
-    background: color-mix(in oklab, var(--pen) 9%, var(--color-surface-container-low));
+    background: var(--color-surface-container-low);
     transition: border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
   }
   .lane[data-kind="LOST"] {
@@ -971,18 +970,28 @@ html {
   /* Aiming a card at a column outlines it in that column's own pen. */
   .lane-hot {
     border-color: var(--pen);
-    box-shadow: 0 0 0 2px var(--pen);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 28%, transparent);
   }
   .lane-head {
     position: sticky;
     top: 0;
     z-index: 1;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 0.875rem 0.625rem;
-    border-bottom: 2px solid var(--pen);
-    background: color-mix(in oklab, var(--pen) 20%, var(--color-surface-container-low));
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container-low);
+  }
+  /* The column's pen, as a single lit dot before its name. */
+  .lane-head::before {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--pen);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--pen) 16%, transparent);
   }
   .lane-name {
     flex: 1;
@@ -999,12 +1008,22 @@ html {
   .lane-count,
   .lane-value {
     flex: none;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-charcoal-500);
   }
+  .lane-count {
+    padding: 0.0625rem 0.4375rem;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 999px;
+    background: var(--color-surface-container);
+    font-size: 0.6875rem;
+    color: var(--color-charcoal-600);
+  }
   .lane-count.is-over {
+    border-color: color-mix(in oklab, var(--color-pen-red) 40%, transparent);
+    background: var(--color-wash-red);
     color: var(--color-pen-red);
   }
 
@@ -1045,13 +1064,14 @@ html {
     color: var(--color-ink);
   }
 
-  /* Cards: a sheet with a hairline. Shadow only on the one under the cursor or in hand. */
+  /* Cards: a white sheet lifted by a hairline ring and a soft ambient; the one under the cursor lifts further. */
   .lead-card {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--color-outline-variant);
+    border: 1px solid transparent;
     border-radius: var(--radius-lg);
     background: var(--color-surface-container);
+    box-shadow: var(--shadow-ring), var(--shadow-sm);
     cursor: pointer;
     transition: transform 200ms var(--ease-lift), box-shadow 200ms var(--ease-lift),
       border-color 160ms var(--ease-standard), opacity 160ms var(--ease-standard);
@@ -1059,8 +1079,22 @@ html {
   /* The card answers the pointer by lifting off the column, and nothing else. */
   .lead-card:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--pen) 45%, var(--color-outline-variant));
+    border-color: color-mix(in oklab, var(--pen) 40%, transparent);
     box-shadow: var(--shadow-md);
+  }
+  /* A late card carries its pen down the left edge, so lateness is visible from across the board. */
+  .lead-card:has(.lead-when[data-tone])::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-pen-amber);
+  }
+  .lead-card:has(.lead-when[data-tone="overdue"])::before {
+    background: var(--color-pen-red);
   }
   /*
     A card that has just been moved says so: a ring in the column's pen that
@@ -1103,30 +1137,38 @@ html {
   }
 
   .lead-body {
-    padding: 0.625rem 0.75rem 0.5rem;
+    padding: 0.75rem 0.75rem 0.5rem;
   }
   /* When: what is late, what is due, or how long it has sat. */
   .lead-when {
+    display: inline-block;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.6875rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-charcoal-50);
+    font-size: 0.625rem;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
     font-variant-numeric: tabular-nums;
-    color: var(--color-charcoal-500);
+    color: var(--color-charcoal-600);
   }
   .lead-when[data-tone="overdue"] {
+    background: var(--color-wash-red);
     color: var(--color-pen-red);
   }
   .lead-when[data-tone="today"] {
+    background: var(--color-wash-amber);
     color: var(--color-pen-amber);
   }
   .lead-name {
     display: block;
     width: 100%;
     min-width: 0;
-    margin-top: 0.125rem;
+    margin-top: 0.375rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1142,7 +1184,9 @@ html {
     color: var(--color-primary);
   }
   /* The move buttons land top-right; the first two lines must not run under them. */
-  .lead-card:has(.lead-actions) .lead-when,
+  .lead-card:has(.lead-actions) .lead-when {
+    max-width: calc(100% - 2.75rem);
+  }
   .lead-card:has(.lead-actions) .lead-name {
     padding-right: 2.75rem;
   }
@@ -1166,7 +1210,7 @@ html {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.125rem 0.75rem 0.625rem;
+    padding: 0.125rem 0.75rem 0.75rem;
     font-size: 0.6875rem;
     color: var(--color-charcoal-500);
   }

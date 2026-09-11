@@ -64,11 +64,7 @@ export function PortalNav({
             aria-current={isActive(slug) ? "page" : undefined}
             className={`spine-link ${horizontal ? "shrink-0" : ""}`}
           >
-            <Icon
-              size={horizontal ? 15 : 16}
-              weight={isActive(slug) ? "fill" : "duotone"}
-              aria-hidden
-            />
+            <Icon size={horizontal ? 20 : 22} aria-hidden />
             {label}
             {count ? (
               <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.6875rem] font-bold text-spine">

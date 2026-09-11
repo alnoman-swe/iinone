@@ -31,7 +31,7 @@ export function SettingsNav() {
                     : "text-on-surface-variant hover:bg-surface-container-low hover:text-ink"
                 }`}
               >
-                <Icon size={16} aria-hidden className="mt-0.5 shrink-0" />
+                <Icon size={20} aria-hidden className="mt-0.5 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium leading-tight">{label}</span>
                   <span className="mt-0.5 hidden text-xs text-muted lg:block">{hint}</span>

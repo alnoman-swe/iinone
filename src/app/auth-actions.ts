@@ -117,3 +117,14 @@ export async function setPassword(token: string, _prev: unknown, fd: FormData): 
   await startSession(row.userId);
   redirect(homeFor(row.user.roles));
 }
+
+/**
+ * Development only: sign in as any person without a password. Refused flat
+ * outside `next dev`, so the buttons cannot exist in a build.
+ */
+export async function devLogin(userId: string) {
+  if (process.env.NODE_ENV !== "development") throw new Error("Not available.");
+  const user = await rawPrisma.user.findUniqueOrThrow({ where: { id: userId } });
+  await startSession(user.id);
+  redirect(homeFor(user.roles));
+}

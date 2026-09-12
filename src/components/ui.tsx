@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CaretRight, CheckCircle, Info, Tray, Warning, WarningCircle } from "@/components/icons";
+import { CaretLeft, CaretRight, CheckCircle, Info, Tray, Warning, WarningCircle } from "@/components/icons";
 
 /** Plotter-pen semantics, used identically everywhere in the product. */
 export const PEN = {
@@ -96,6 +96,19 @@ export function PageHeader({
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
+  );
+}
+
+/** The one way back up out of a record. A machined pill: the arrow sits in its
+    own well so it reads as a control, not a typographic tic. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="back-link no-print">
+      <span className="back-link-well" aria-hidden>
+        <CaretLeft size={14} />
+      </span>
+      {children}
+    </Link>
   );
 }
 

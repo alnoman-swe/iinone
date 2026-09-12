@@ -21,7 +21,7 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-/** Light ⇄ dark. Lives on the spine, which is dark in both themes. */
+/** Light ⇄ dark. Lives on the spine. */
 export function ThemeToggle() {
   // Strict Mode's dev remount resets <html> to the attributes React manages
   // from JSX, wiping the one the pre-paint script set. No-op in production.

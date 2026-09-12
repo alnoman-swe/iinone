@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { bounceIfSignedIn } from "@/app/auth-actions";
 import { LoginForm } from "@/components/AuthForms";
+import { DevLogin } from "@/components/DevLogin";
 
 export const metadata = { title: "Sign in" };
 
@@ -22,6 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           Create a register
         </Link>
       </p>
+      <DevLogin />
     </div>
   );
 }

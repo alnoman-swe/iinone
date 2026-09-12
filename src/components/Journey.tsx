@@ -92,9 +92,9 @@ export function Journey({ state, reached: dates = {} }: { state: string; reached
                 aria-hidden
                 className={`relative z-10 mt-0.5 flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-full border text-[0.625rem] font-semibold ${
                   current
-                    ? "border-transparent bg-spine text-white shadow-[0_0_0_3px_var(--color-mint-300)]"
+                    ? "border-transparent bg-navy text-white shadow-[0_0_0_3px_var(--color-mint-300)]"
                     : done
-                      ? "border-transparent bg-mint-300 text-spine"
+                      ? "border-transparent bg-mint-300 text-navy"
                       : "border-outline-variant bg-surface text-faint"
                 }`}
               >

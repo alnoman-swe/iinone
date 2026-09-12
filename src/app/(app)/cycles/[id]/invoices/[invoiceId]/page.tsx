@@ -9,6 +9,7 @@ import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { PaymentForm } from "@/components/PaymentForm";
 import { Letterhead, RemitBlock } from "@/components/Letterhead";
 import {
+  BackLink,
   Callout,
   fmtDate,
   fmtMoneyExact,
@@ -55,9 +56,7 @@ export default async function InvoicePage({
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/cycles/${id}/invoices`} className="btn btn-quiet btn-sm">
-            ← All invoices
-          </Link>
+          <BackLink href={`/cycles/${id}/invoices`}>All invoices</BackLink>
           <Tag pen={STATUS_PEN[status] ?? "muted"}>{INVOICE_STATUSES[status]}</Tag>
           {invoice.number && <span className="num text-xs">{invoice.number}</span>}
           {invoice.credits && (

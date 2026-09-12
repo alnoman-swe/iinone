@@ -18,7 +18,10 @@ if (process.env.NODE_ENV !== "production") g.prisma = rawPrisma;
  * else — a missing tenant throws rather than widening the query.
  */
 const scope = new AsyncLocalStorage<string>();
-export const withBody = <T>(bodyId: string, fn: () => Promise<T>) => scope.run(bodyId, fn);
+// Awaited inside the scope on purpose: a PrismaPromise runs its query (and the
+// extension hook) only when awaited, so returning it would run it outside.
+export const withBody = <T>(bodyId: string, fn: () => Promise<T>) =>
+  scope.run(bodyId, async () => await fn());
 
 /**
  * Imported lazily so this file never pulls in next/headers at load: the seed

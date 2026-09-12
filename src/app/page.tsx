@@ -149,8 +149,11 @@ function SiteHeader() {
           ))}
         </nav>
 
-        <Link href="/register" className="btn btn-sm ml-auto md:ml-3">
-          Open the register
+        <Link href="/login" className="btn btn-sm btn-quiet ml-auto md:ml-3">
+          Sign in
+        </Link>
+        <Link href="/signup" className="btn btn-sm">
+          Get started
         </Link>
       </div>
     </header>
@@ -212,8 +215,8 @@ function Hero() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="btn btn-lg">
-                Open the register
+              <Link href="/signup" className="btn btn-lg">
+                Start your register
                 <ArrowRight size={18} aria-hidden />
               </Link>
               <a href="#engine" className="btn btn-lg btn-quiet">
@@ -652,16 +655,16 @@ function Closing() {
             <Stamp size={26} className="text-brass-300" aria-hidden />
           </span>
 
-          <p className="site-eyebrow site-foil mt-6">Seeded, unlocked, nothing behind a form</p>
+          <p className="site-eyebrow site-foil mt-6">Your own register, in a minute</p>
 
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
-            Open it with the seed data and click through a full cycle.
+            Create a register and run a full cycle, lead to certificate.
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-forest-300">
-            Switch roles in the header to see the impartiality rules bite.
+            Invite your colleagues, hand out the roles, and watch the impartiality rules bite.
           </p>
-          <Link href="/register" className="btn btn-lg btn-invert mt-8">
-            Open the register
+          <Link href="/signup" className="btn btn-lg btn-invert mt-8">
+            Start your register
             <ArrowRight size={18} aria-hidden />
           </Link>
         </div>

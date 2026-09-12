@@ -21,7 +21,7 @@ export type SendArgs = {
   to: string;
   cc?: string;
   invoiceId?: string;
-  kind: "INVOICE" | "REMINDER" | "RECEIPT" | "CREDIT_NOTE" | "APPOINTMENT";
+  kind: "INVOICE" | "REMINDER" | "RECEIPT" | "CREDIT_NOTE" | "APPOINTMENT" | "AUTH";
   message: Rendered;
   attachment?: { filename: string; content: Buffer };
 };

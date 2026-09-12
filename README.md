@@ -14,12 +14,40 @@ Full requirements live in [docs/SRS.html](docs/SRS.html).
 npm install
 npm run db     # push the Prisma schema, generate the client, seed demo data
 npm run dev    # http://localhost:3000
-npm test       # pure-logic tests: manday engine, fees, workflow, schedule, pipeline
+npm test       # pure-logic tests plus a cross-tenant isolation test on a temp database
 ```
 
 Stack: Next.js (App Router, server actions), Prisma on SQLite, TypeScript,
-Tailwind. No auth — the actor switcher in the top bar impersonates seeded
-roles.
+Tailwind. No dependencies beyond those: passwords are `crypto.scrypt`,
+sessions are a table and an httpOnly cookie.
+
+## Signing in
+
+Multi-tenant: every certification body is its own register, and nothing
+crosses the line. Create one at `/signup`, or use the seeded demo body
+(slug `grs`) — every seeded person has the password `password`.
+
+| Who | Email |
+|---|---|
+| Certification administrator | `imran@grs.example` |
+| Business development | `sara@grs.example` |
+| Scheme manager | `farhana@grs.example` |
+| Auditor | `kamal@grs.example` |
+| Technical reviewer | `tanvir@grs.example` |
+| Certification decision maker | `rashed@grs.example` |
+| Client — Meghna Textiles (lead) | `anwar@meghnatex.example` |
+| Client — Bengal Agro (mid-cycle) | `shirin@bengalagro.example` |
+| Client — Delta Systems (certified) | `rifat@deltasystems.example` |
+
+Staff are added from Settings › People and clients from their record
+("Invite to the portal"); both get a single-use set-password link. With no
+`RESEND_API_KEY` the link is recorded in the outbox and shown on the person's
+page until it is claimed, so the whole flow works on an empty `.env`.
+
+Public pages live under the body's slug: `/grs/enquire`, `/grs/book/<link>`.
+
+Environment: `DATABASE_URL`, `APP_URL` (what public links are built from),
+`RESEND_API_KEY` and `INVOICE_FROM_EMAIL` (email transport, optional).
 
 ## Where things live
 

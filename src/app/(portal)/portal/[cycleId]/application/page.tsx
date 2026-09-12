@@ -22,7 +22,7 @@ export default async function PortalApplicationPage({
   const { cycle } = loaded;
 
   const [template, issuer] = await Promise.all([
-    prisma.formTemplate.findUnique({ where: { key: APPLICATION_KEY } }),
+    prisma.formTemplate.findFirst({ where: { key: APPLICATION_KEY } }),
     getIssuer(),
   ]);
   if (!template) notFound();

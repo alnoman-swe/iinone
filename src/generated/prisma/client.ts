@@ -212,3 +212,13 @@ export type BookingLink = Prisma.BookingLinkModel
  * once one exists, and at nothing at all when a stranger books a first call.
  */
 export type Appointment = Prisma.AppointmentModel
+/**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model AuthToken
+ * Single-use link: an invite to set a first password, or a reset.
+ */
+export type AuthToken = Prisma.AuthTokenModel

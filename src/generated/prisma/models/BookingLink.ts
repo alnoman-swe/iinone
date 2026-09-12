@@ -43,6 +43,7 @@ export type BookingLinkSumAggregateOutputType = {
 }
 
 export type BookingLinkMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   slug: string | null
   name: string | null
@@ -61,6 +62,7 @@ export type BookingLinkMinAggregateOutputType = {
 }
 
 export type BookingLinkMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   slug: string | null
   name: string | null
@@ -79,6 +81,7 @@ export type BookingLinkMaxAggregateOutputType = {
 }
 
 export type BookingLinkCountAggregateOutputType = {
+  bodyId: number
   id: number
   slug: number
   name: number
@@ -111,6 +114,7 @@ export type BookingLinkSumAggregateInputType = {
 }
 
 export type BookingLinkMinAggregateInputType = {
+  bodyId?: true
   id?: true
   slug?: true
   name?: true
@@ -129,6 +133,7 @@ export type BookingLinkMinAggregateInputType = {
 }
 
 export type BookingLinkMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   slug?: true
   name?: true
@@ -147,6 +152,7 @@ export type BookingLinkMaxAggregateInputType = {
 }
 
 export type BookingLinkCountAggregateInputType = {
+  bodyId?: true
   id?: true
   slug?: true
   name?: true
@@ -252,6 +258,7 @@ export type BookingLinkGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type BookingLinkGroupByOutputType = {
+  bodyId: string
   id: string
   slug: string
   name: string
@@ -293,6 +300,7 @@ export type BookingLinkWhereInput = {
   AND?: Prisma.BookingLinkWhereInput | Prisma.BookingLinkWhereInput[]
   OR?: Prisma.BookingLinkWhereInput[]
   NOT?: Prisma.BookingLinkWhereInput | Prisma.BookingLinkWhereInput[]
+  bodyId?: Prisma.StringFilter<"BookingLink"> | string
   id?: Prisma.StringFilter<"BookingLink"> | string
   slug?: Prisma.StringFilter<"BookingLink"> | string
   name?: Prisma.StringFilter<"BookingLink"> | string
@@ -308,11 +316,13 @@ export type BookingLinkWhereInput = {
   createsLead?: Prisma.BoolFilter<"BookingLink"> | boolean
   active?: Prisma.BoolFilter<"BookingLink"> | boolean
   createdAt?: Prisma.DateTimeFilter<"BookingLink"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   appointments?: Prisma.AppointmentListRelationFilter
 }
 
 export type BookingLinkOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -328,6 +338,7 @@ export type BookingLinkOrderByWithRelationInput = {
   createsLead?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   owner?: Prisma.UserOrderByWithRelationInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
 }
@@ -338,6 +349,7 @@ export type BookingLinkWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.BookingLinkWhereInput | Prisma.BookingLinkWhereInput[]
   OR?: Prisma.BookingLinkWhereInput[]
   NOT?: Prisma.BookingLinkWhereInput | Prisma.BookingLinkWhereInput[]
+  bodyId?: Prisma.StringFilter<"BookingLink"> | string
   name?: Prisma.StringFilter<"BookingLink"> | string
   purpose?: Prisma.StringFilter<"BookingLink"> | string
   kind?: Prisma.StringFilter<"BookingLink"> | string
@@ -351,11 +363,13 @@ export type BookingLinkWhereUniqueInput = Prisma.AtLeast<{
   createsLead?: Prisma.BoolFilter<"BookingLink"> | boolean
   active?: Prisma.BoolFilter<"BookingLink"> | boolean
   createdAt?: Prisma.DateTimeFilter<"BookingLink"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   appointments?: Prisma.AppointmentListRelationFilter
 }, "id" | "slug">
 
 export type BookingLinkOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -382,6 +396,7 @@ export type BookingLinkScalarWhereWithAggregatesInput = {
   AND?: Prisma.BookingLinkScalarWhereWithAggregatesInput | Prisma.BookingLinkScalarWhereWithAggregatesInput[]
   OR?: Prisma.BookingLinkScalarWhereWithAggregatesInput[]
   NOT?: Prisma.BookingLinkScalarWhereWithAggregatesInput | Prisma.BookingLinkScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"BookingLink"> | string
   id?: Prisma.StringWithAggregatesFilter<"BookingLink"> | string
   slug?: Prisma.StringWithAggregatesFilter<"BookingLink"> | string
   name?: Prisma.StringWithAggregatesFilter<"BookingLink"> | string
@@ -414,11 +429,13 @@ export type BookingLinkCreateInput = {
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutBookingLinksInput
   owner?: Prisma.UserCreateNestedOneWithoutBookingLinksInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutLinkInput
 }
 
 export type BookingLinkUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   slug: string
   name: string
@@ -452,11 +469,13 @@ export type BookingLinkUpdateInput = {
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutBookingLinksNestedInput
   owner?: Prisma.UserUpdateOneWithoutBookingLinksNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutLinkNestedInput
 }
 
 export type BookingLinkUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -476,6 +495,7 @@ export type BookingLinkUncheckedUpdateInput = {
 }
 
 export type BookingLinkCreateManyInput = {
+  bodyId?: string
   id?: string
   slug: string
   name: string
@@ -511,6 +531,7 @@ export type BookingLinkUpdateManyMutationInput = {
 }
 
 export type BookingLinkUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -539,6 +560,7 @@ export type BookingLinkOrderByRelationAggregateInput = {
 }
 
 export type BookingLinkCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -563,6 +585,7 @@ export type BookingLinkAvgOrderByAggregateInput = {
 }
 
 export type BookingLinkMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -581,6 +604,7 @@ export type BookingLinkMaxOrderByAggregateInput = {
 }
 
 export type BookingLinkMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -651,6 +675,48 @@ export type BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.BookingLinkScalarWhereInput | Prisma.BookingLinkScalarWhereInput[]
 }
 
+export type BookingLinkCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.BookingLinkCreateWithoutBodyInput, Prisma.BookingLinkUncheckedCreateWithoutBodyInput> | Prisma.BookingLinkCreateWithoutBodyInput[] | Prisma.BookingLinkUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.BookingLinkCreateOrConnectWithoutBodyInput | Prisma.BookingLinkCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.BookingLinkCreateManyBodyInputEnvelope
+  connect?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+}
+
+export type BookingLinkUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.BookingLinkCreateWithoutBodyInput, Prisma.BookingLinkUncheckedCreateWithoutBodyInput> | Prisma.BookingLinkCreateWithoutBodyInput[] | Prisma.BookingLinkUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.BookingLinkCreateOrConnectWithoutBodyInput | Prisma.BookingLinkCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.BookingLinkCreateManyBodyInputEnvelope
+  connect?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+}
+
+export type BookingLinkUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingLinkCreateWithoutBodyInput, Prisma.BookingLinkUncheckedCreateWithoutBodyInput> | Prisma.BookingLinkCreateWithoutBodyInput[] | Prisma.BookingLinkUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.BookingLinkCreateOrConnectWithoutBodyInput | Prisma.BookingLinkCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.BookingLinkUpsertWithWhereUniqueWithoutBodyInput | Prisma.BookingLinkUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.BookingLinkCreateManyBodyInputEnvelope
+  set?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  disconnect?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  delete?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  connect?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  update?: Prisma.BookingLinkUpdateWithWhereUniqueWithoutBodyInput | Prisma.BookingLinkUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.BookingLinkUpdateManyWithWhereWithoutBodyInput | Prisma.BookingLinkUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.BookingLinkScalarWhereInput | Prisma.BookingLinkScalarWhereInput[]
+}
+
+export type BookingLinkUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingLinkCreateWithoutBodyInput, Prisma.BookingLinkUncheckedCreateWithoutBodyInput> | Prisma.BookingLinkCreateWithoutBodyInput[] | Prisma.BookingLinkUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.BookingLinkCreateOrConnectWithoutBodyInput | Prisma.BookingLinkCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.BookingLinkUpsertWithWhereUniqueWithoutBodyInput | Prisma.BookingLinkUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.BookingLinkCreateManyBodyInputEnvelope
+  set?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  disconnect?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  delete?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  connect?: Prisma.BookingLinkWhereUniqueInput | Prisma.BookingLinkWhereUniqueInput[]
+  update?: Prisma.BookingLinkUpdateWithWhereUniqueWithoutBodyInput | Prisma.BookingLinkUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.BookingLinkUpdateManyWithWhereWithoutBodyInput | Prisma.BookingLinkUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.BookingLinkScalarWhereInput | Prisma.BookingLinkScalarWhereInput[]
+}
+
 export type BookingLinkCreateNestedOneWithoutAppointmentsInput = {
   create?: Prisma.XOR<Prisma.BookingLinkCreateWithoutAppointmentsInput, Prisma.BookingLinkUncheckedCreateWithoutAppointmentsInput>
   connectOrCreate?: Prisma.BookingLinkCreateOrConnectWithoutAppointmentsInput
@@ -682,10 +748,12 @@ export type BookingLinkCreateWithoutOwnerInput = {
   createsLead?: boolean
   active?: boolean
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutBookingLinksInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutLinkInput
 }
 
 export type BookingLinkUncheckedCreateWithoutOwnerInput = {
+  bodyId?: string
   id?: string
   slug: string
   name: string
@@ -732,6 +800,7 @@ export type BookingLinkScalarWhereInput = {
   AND?: Prisma.BookingLinkScalarWhereInput | Prisma.BookingLinkScalarWhereInput[]
   OR?: Prisma.BookingLinkScalarWhereInput[]
   NOT?: Prisma.BookingLinkScalarWhereInput | Prisma.BookingLinkScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"BookingLink"> | string
   id?: Prisma.StringFilter<"BookingLink"> | string
   slug?: Prisma.StringFilter<"BookingLink"> | string
   name?: Prisma.StringFilter<"BookingLink"> | string
@@ -749,7 +818,7 @@ export type BookingLinkScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"BookingLink"> | Date | string
 }
 
-export type BookingLinkCreateWithoutAppointmentsInput = {
+export type BookingLinkCreateWithoutBodyInput = {
   id?: string
   slug: string
   name: string
@@ -765,9 +834,74 @@ export type BookingLinkCreateWithoutAppointmentsInput = {
   active?: boolean
   createdAt?: Date | string
   owner?: Prisma.UserCreateNestedOneWithoutBookingLinksInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutLinkInput
+}
+
+export type BookingLinkUncheckedCreateWithoutBodyInput = {
+  id?: string
+  slug: string
+  name: string
+  purpose?: string
+  kind?: string
+  durationMins?: number
+  ownerId?: string | null
+  availability?: string
+  noticeHours?: number
+  horizonDays?: number
+  location?: string
+  timeZone?: string
+  createsLead?: boolean
+  active?: boolean
+  createdAt?: Date | string
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutLinkInput
+}
+
+export type BookingLinkCreateOrConnectWithoutBodyInput = {
+  where: Prisma.BookingLinkWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingLinkCreateWithoutBodyInput, Prisma.BookingLinkUncheckedCreateWithoutBodyInput>
+}
+
+export type BookingLinkCreateManyBodyInputEnvelope = {
+  data: Prisma.BookingLinkCreateManyBodyInput | Prisma.BookingLinkCreateManyBodyInput[]
+}
+
+export type BookingLinkUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.BookingLinkWhereUniqueInput
+  update: Prisma.XOR<Prisma.BookingLinkUpdateWithoutBodyInput, Prisma.BookingLinkUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.BookingLinkCreateWithoutBodyInput, Prisma.BookingLinkUncheckedCreateWithoutBodyInput>
+}
+
+export type BookingLinkUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.BookingLinkWhereUniqueInput
+  data: Prisma.XOR<Prisma.BookingLinkUpdateWithoutBodyInput, Prisma.BookingLinkUncheckedUpdateWithoutBodyInput>
+}
+
+export type BookingLinkUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.BookingLinkScalarWhereInput
+  data: Prisma.XOR<Prisma.BookingLinkUpdateManyMutationInput, Prisma.BookingLinkUncheckedUpdateManyWithoutBodyInput>
+}
+
+export type BookingLinkCreateWithoutAppointmentsInput = {
+  id?: string
+  slug: string
+  name: string
+  purpose?: string
+  kind?: string
+  durationMins?: number
+  availability?: string
+  noticeHours?: number
+  horizonDays?: number
+  location?: string
+  timeZone?: string
+  createsLead?: boolean
+  active?: boolean
+  createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutBookingLinksInput
+  owner?: Prisma.UserCreateNestedOneWithoutBookingLinksInput
 }
 
 export type BookingLinkUncheckedCreateWithoutAppointmentsInput = {
+  bodyId?: string
   id?: string
   slug: string
   name: string
@@ -816,10 +950,12 @@ export type BookingLinkUpdateWithoutAppointmentsInput = {
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutBookingLinksNestedInput
   owner?: Prisma.UserUpdateOneWithoutBookingLinksNestedInput
 }
 
 export type BookingLinkUncheckedUpdateWithoutAppointmentsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -838,6 +974,7 @@ export type BookingLinkUncheckedUpdateWithoutAppointmentsInput = {
 }
 
 export type BookingLinkCreateManyOwnerInput = {
+  bodyId?: string
   id?: string
   slug: string
   name: string
@@ -869,10 +1006,12 @@ export type BookingLinkUpdateWithoutOwnerInput = {
   createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutBookingLinksNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutLinkNestedInput
 }
 
 export type BookingLinkUncheckedUpdateWithoutOwnerInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -891,12 +1030,87 @@ export type BookingLinkUncheckedUpdateWithoutOwnerInput = {
 }
 
 export type BookingLinkUncheckedUpdateManyWithoutOwnerInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  availability?: Prisma.StringFieldUpdateOperationsInput | string
+  noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
+  horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookingLinkCreateManyBodyInput = {
+  id?: string
+  slug: string
+  name: string
+  purpose?: string
+  kind?: string
+  durationMins?: number
+  ownerId?: string | null
+  availability?: string
+  noticeHours?: number
+  horizonDays?: number
+  location?: string
+  timeZone?: string
+  createsLead?: boolean
+  active?: boolean
+  createdAt?: Date | string
+}
+
+export type BookingLinkUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  availability?: Prisma.StringFieldUpdateOperationsInput | string
+  noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
+  horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutBookingLinksNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutLinkNestedInput
+}
+
+export type BookingLinkUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availability?: Prisma.StringFieldUpdateOperationsInput | string
+  noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
+  horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  createsLead?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutLinkNestedInput
+}
+
+export type BookingLinkUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availability?: Prisma.StringFieldUpdateOperationsInput | string
   noticeHours?: Prisma.IntFieldUpdateOperationsInput | number
   horizonDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -939,6 +1153,7 @@ export type BookingLinkCountOutputTypeCountAppointmentsArgs<ExtArgs extends runt
 
 
 export type BookingLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   slug?: boolean
   name?: boolean
@@ -954,12 +1169,14 @@ export type BookingLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
   appointments?: boolean | Prisma.BookingLink$appointmentsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingLinkCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bookingLink"]>
 
 export type BookingLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   slug?: boolean
   name?: boolean
@@ -975,10 +1192,12 @@ export type BookingLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["bookingLink"]>
 
 export type BookingLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   slug?: boolean
   name?: boolean
@@ -994,10 +1213,12 @@ export type BookingLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   createsLead?: boolean
   active?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["bookingLink"]>
 
 export type BookingLinkSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   slug?: boolean
   name?: boolean
@@ -1015,26 +1236,34 @@ export type BookingLinkSelectScalar = {
   createdAt?: boolean
 }
 
-export type BookingLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "purpose" | "kind" | "durationMins" | "ownerId" | "availability" | "noticeHours" | "horizonDays" | "location" | "timeZone" | "createsLead" | "active" | "createdAt", ExtArgs["result"]["bookingLink"]>
+export type BookingLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "slug" | "name" | "purpose" | "kind" | "durationMins" | "ownerId" | "availability" | "noticeHours" | "horizonDays" | "location" | "timeZone" | "createsLead" | "active" | "createdAt", ExtArgs["result"]["bookingLink"]>
 export type BookingLinkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
   appointments?: boolean | Prisma.BookingLink$appointmentsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingLinkCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookingLinkIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
 }
 export type BookingLinkIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.BookingLink$ownerArgs<ExtArgs>
 }
 
 export type $BookingLinkPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BookingLink"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     owner: Prisma.$UserPayload<ExtArgs> | null
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     slug: string
     name: string
@@ -1159,8 +1388,8 @@ export interface BookingLinkDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 BookingLinks
    * const bookingLinks = await prisma.bookingLink.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const bookingLinkWithIdOnly = await prisma.bookingLink.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const bookingLinkWithBodyIdOnly = await prisma.bookingLink.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends BookingLinkFindManyArgs>(args?: Prisma.SelectSubset<T, BookingLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1204,9 +1433,9 @@ export interface BookingLinkDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Create many BookingLinks and only return the `id`
-   * const bookingLinkWithIdOnly = await prisma.bookingLink.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many BookingLinks and only return the `bodyId`
+   * const bookingLinkWithBodyIdOnly = await prisma.bookingLink.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1295,9 +1524,9 @@ export interface BookingLinkDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Update zero or more BookingLinks and only return the `id`
-   * const bookingLinkWithIdOnly = await prisma.bookingLink.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more BookingLinks and only return the `bodyId`
+   * const bookingLinkWithBodyIdOnly = await prisma.bookingLink.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1470,6 +1699,7 @@ readonly fields: BookingLinkFieldRefs;
  */
 export interface Prisma__BookingLinkClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   owner<T extends Prisma.BookingLink$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookingLink$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   appointments<T extends Prisma.BookingLink$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookingLink$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1501,6 +1731,7 @@ export interface Prisma__BookingLinkClient<T, Null = never, ExtArgs extends runt
  * Fields of the BookingLink model
  */
 export interface BookingLinkFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"BookingLink", 'String'>
   readonly id: Prisma.FieldRef<"BookingLink", 'String'>
   readonly slug: Prisma.FieldRef<"BookingLink", 'String'>
   readonly name: Prisma.FieldRef<"BookingLink", 'String'>

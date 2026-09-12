@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import type { FormSchema } from "@/lib/forms";
@@ -9,7 +9,7 @@ export const metadata = { title: "Template builder" };
 export default async function BuilderPage({ params }: PageProps<"/forms/[key]">) {
   const { key } = await params;
   const [template, inUse] = await Promise.all([
-    prisma.formTemplate.findUnique({ where: { key } }),
+    prisma.formTemplate.findFirst({ where: { key } }),
     prisma.formRecord.count({ where: { templateKey: key } }),
   ]);
   if (!template) notFound();
@@ -18,9 +18,7 @@ export default async function BuilderPage({ params }: PageProps<"/forms/[key]">)
 
   return (
     <div className="space-y-3">
-      <Link href="/forms" className="stamp no-print hover:text-ink">
-        ← All templates
-      </Link>
+      <BackLink href="/forms">All templates</BackLink>
       <TemplateBuilder
         templateKey={template.key}
         name={template.name}

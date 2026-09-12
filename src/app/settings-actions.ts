@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { currentBodyId, prisma } from "@/lib/db";
 import { log } from "@/lib/audit-log";
 import { ROLES, type Role } from "@/lib/domain";
 import { deleteBlockedBy } from "@/lib/settings-access";
@@ -32,8 +32,11 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-const saveBody = (data: Record<string, unknown>) =>
-  prisma.certificationBody.upsert({ where: { id: "cb" }, create: data, update: data });
+const saveBody = async (data: Record<string, unknown>) =>
+  prisma.certificationBody.update({ where: { id: await currentBodyId() }, data });
+
+/** The composite key a per-body duration table row is addressed by. */
+const tableKey = async (scheme: string) => ({ bodyId_scheme: { bodyId: await currentBodyId(), scheme } });
 
 export async function saveIdentity(formData: FormData) {
   await requireSettingsAdmin();
@@ -132,7 +135,7 @@ export async function saveSchemeBands(formData: FormData) {
    * Changing the numbers invalidates the sign-off: what was checked against the
    * controlled copy is no longer what the calculation uses.
    */
-  const existing = await prisma.schemeTableConfig.findUnique({ where: { scheme } });
+  const existing = await prisma.schemeTableConfig.findFirst({ where: { scheme } });
   const changed = (existing?.bandOverrides ?? "") !== raw;
 
   const data = {
@@ -140,7 +143,7 @@ export async function saveSchemeBands(formData: FormData) {
     notes: str(formData, "notes"),
     ...(changed ? { verifiedAt: null, verifiedById: null, controlledCopy: "" } : {}),
   };
-  await prisma.schemeTableConfig.upsert({ where: { scheme }, create: { scheme, ...data }, update: data });
+  await prisma.schemeTableConfig.upsert({ where: await tableKey(scheme), create: { scheme, ...data }, update: data });
 
   await log(
     null,
@@ -165,7 +168,7 @@ export async function signOffTable(formData: FormData) {
 
   const data = { verifiedById: actor.id, verifiedAt: new Date(), controlledCopy };
   await prisma.schemeTableConfig.upsert({
-    where: { scheme },
+    where: await tableKey(scheme),
     create: { scheme, ...data },
     update: data,
   });
@@ -181,7 +184,7 @@ export async function revokeSignOff(formData: FormData) {
   assertScheme(scheme);
 
   await prisma.schemeTableConfig.update({
-    where: { scheme },
+    where: await tableKey(scheme),
     data: { verifiedById: null, verifiedAt: null, controlledCopy: "" },
   });
 

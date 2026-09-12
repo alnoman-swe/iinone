@@ -27,6 +27,7 @@ export type AggregateEmailMessage = {
 }
 
 export type EmailMessageMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   invoiceId: string | null
   to: string | null
@@ -43,6 +44,7 @@ export type EmailMessageMinAggregateOutputType = {
 }
 
 export type EmailMessageMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   invoiceId: string | null
   to: string | null
@@ -59,6 +61,7 @@ export type EmailMessageMaxAggregateOutputType = {
 }
 
 export type EmailMessageCountAggregateOutputType = {
+  bodyId: number
   id: number
   invoiceId: number
   to: number
@@ -77,6 +80,7 @@ export type EmailMessageCountAggregateOutputType = {
 
 
 export type EmailMessageMinAggregateInputType = {
+  bodyId?: true
   id?: true
   invoiceId?: true
   to?: true
@@ -93,6 +97,7 @@ export type EmailMessageMinAggregateInputType = {
 }
 
 export type EmailMessageMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   invoiceId?: true
   to?: true
@@ -109,6 +114,7 @@ export type EmailMessageMaxAggregateInputType = {
 }
 
 export type EmailMessageCountAggregateInputType = {
+  bodyId?: true
   id?: true
   invoiceId?: true
   to?: true
@@ -198,6 +204,7 @@ export type EmailMessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type EmailMessageGroupByOutputType = {
+  bodyId: string
   id: string
   invoiceId: string | null
   to: string
@@ -235,6 +242,7 @@ export type EmailMessageWhereInput = {
   AND?: Prisma.EmailMessageWhereInput | Prisma.EmailMessageWhereInput[]
   OR?: Prisma.EmailMessageWhereInput[]
   NOT?: Prisma.EmailMessageWhereInput | Prisma.EmailMessageWhereInput[]
+  bodyId?: Prisma.StringFilter<"EmailMessage"> | string
   id?: Prisma.StringFilter<"EmailMessage"> | string
   invoiceId?: Prisma.StringNullableFilter<"EmailMessage"> | string | null
   to?: Prisma.StringFilter<"EmailMessage"> | string
@@ -248,10 +256,12 @@ export type EmailMessageWhereInput = {
   error?: Prisma.StringFilter<"EmailMessage"> | string
   sentAt?: Prisma.DateTimeNullableFilter<"EmailMessage"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmailMessage"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
 }
 
 export type EmailMessageOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
   to?: Prisma.SortOrder
@@ -265,6 +275,7 @@ export type EmailMessageOrderByWithRelationInput = {
   error?: Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   invoice?: Prisma.InvoiceOrderByWithRelationInput
 }
 
@@ -273,6 +284,7 @@ export type EmailMessageWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.EmailMessageWhereInput | Prisma.EmailMessageWhereInput[]
   OR?: Prisma.EmailMessageWhereInput[]
   NOT?: Prisma.EmailMessageWhereInput | Prisma.EmailMessageWhereInput[]
+  bodyId?: Prisma.StringFilter<"EmailMessage"> | string
   invoiceId?: Prisma.StringNullableFilter<"EmailMessage"> | string | null
   to?: Prisma.StringFilter<"EmailMessage"> | string
   cc?: Prisma.StringFilter<"EmailMessage"> | string
@@ -285,10 +297,12 @@ export type EmailMessageWhereUniqueInput = Prisma.AtLeast<{
   error?: Prisma.StringFilter<"EmailMessage"> | string
   sentAt?: Prisma.DateTimeNullableFilter<"EmailMessage"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmailMessage"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
 }, "id">
 
 export type EmailMessageOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
   to?: Prisma.SortOrder
@@ -311,6 +325,7 @@ export type EmailMessageScalarWhereWithAggregatesInput = {
   AND?: Prisma.EmailMessageScalarWhereWithAggregatesInput | Prisma.EmailMessageScalarWhereWithAggregatesInput[]
   OR?: Prisma.EmailMessageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.EmailMessageScalarWhereWithAggregatesInput | Prisma.EmailMessageScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"EmailMessage"> | string
   id?: Prisma.StringWithAggregatesFilter<"EmailMessage"> | string
   invoiceId?: Prisma.StringNullableWithAggregatesFilter<"EmailMessage"> | string | null
   to?: Prisma.StringWithAggregatesFilter<"EmailMessage"> | string
@@ -339,10 +354,12 @@ export type EmailMessageCreateInput = {
   error?: string
   sentAt?: Date | string | null
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutEmailsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutEmailsInput
 }
 
 export type EmailMessageUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   invoiceId?: string | null
   to: string
@@ -371,10 +388,12 @@ export type EmailMessageUpdateInput = {
   error?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutEmailsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutEmailsNestedInput
 }
 
 export type EmailMessageUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   to?: Prisma.StringFieldUpdateOperationsInput | string
@@ -391,6 +410,7 @@ export type EmailMessageUncheckedUpdateInput = {
 }
 
 export type EmailMessageCreateManyInput = {
+  bodyId?: string
   id?: string
   invoiceId?: string | null
   to: string
@@ -422,6 +442,7 @@ export type EmailMessageUpdateManyMutationInput = {
 }
 
 export type EmailMessageUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   to?: Prisma.StringFieldUpdateOperationsInput | string
@@ -448,6 +469,7 @@ export type EmailMessageOrderByRelationAggregateInput = {
 }
 
 export type EmailMessageCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrder
   to?: Prisma.SortOrder
@@ -464,6 +486,7 @@ export type EmailMessageCountOrderByAggregateInput = {
 }
 
 export type EmailMessageMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrder
   to?: Prisma.SortOrder
@@ -480,6 +503,7 @@ export type EmailMessageMaxOrderByAggregateInput = {
 }
 
 export type EmailMessageMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrder
   to?: Prisma.SortOrder
@@ -537,6 +561,48 @@ export type EmailMessageUncheckedUpdateManyWithoutInvoiceNestedInput = {
   deleteMany?: Prisma.EmailMessageScalarWhereInput | Prisma.EmailMessageScalarWhereInput[]
 }
 
+export type EmailMessageCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.EmailMessageCreateWithoutBodyInput, Prisma.EmailMessageUncheckedCreateWithoutBodyInput> | Prisma.EmailMessageCreateWithoutBodyInput[] | Prisma.EmailMessageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.EmailMessageCreateOrConnectWithoutBodyInput | Prisma.EmailMessageCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.EmailMessageCreateManyBodyInputEnvelope
+  connect?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+}
+
+export type EmailMessageUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.EmailMessageCreateWithoutBodyInput, Prisma.EmailMessageUncheckedCreateWithoutBodyInput> | Prisma.EmailMessageCreateWithoutBodyInput[] | Prisma.EmailMessageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.EmailMessageCreateOrConnectWithoutBodyInput | Prisma.EmailMessageCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.EmailMessageCreateManyBodyInputEnvelope
+  connect?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+}
+
+export type EmailMessageUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.EmailMessageCreateWithoutBodyInput, Prisma.EmailMessageUncheckedCreateWithoutBodyInput> | Prisma.EmailMessageCreateWithoutBodyInput[] | Prisma.EmailMessageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.EmailMessageCreateOrConnectWithoutBodyInput | Prisma.EmailMessageCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.EmailMessageUpsertWithWhereUniqueWithoutBodyInput | Prisma.EmailMessageUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.EmailMessageCreateManyBodyInputEnvelope
+  set?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  disconnect?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  delete?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  connect?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  update?: Prisma.EmailMessageUpdateWithWhereUniqueWithoutBodyInput | Prisma.EmailMessageUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.EmailMessageUpdateManyWithWhereWithoutBodyInput | Prisma.EmailMessageUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.EmailMessageScalarWhereInput | Prisma.EmailMessageScalarWhereInput[]
+}
+
+export type EmailMessageUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.EmailMessageCreateWithoutBodyInput, Prisma.EmailMessageUncheckedCreateWithoutBodyInput> | Prisma.EmailMessageCreateWithoutBodyInput[] | Prisma.EmailMessageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.EmailMessageCreateOrConnectWithoutBodyInput | Prisma.EmailMessageCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.EmailMessageUpsertWithWhereUniqueWithoutBodyInput | Prisma.EmailMessageUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.EmailMessageCreateManyBodyInputEnvelope
+  set?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  disconnect?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  delete?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  connect?: Prisma.EmailMessageWhereUniqueInput | Prisma.EmailMessageWhereUniqueInput[]
+  update?: Prisma.EmailMessageUpdateWithWhereUniqueWithoutBodyInput | Prisma.EmailMessageUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.EmailMessageUpdateManyWithWhereWithoutBodyInput | Prisma.EmailMessageUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.EmailMessageScalarWhereInput | Prisma.EmailMessageScalarWhereInput[]
+}
+
 export type EmailMessageCreateWithoutInvoiceInput = {
   id?: string
   to: string
@@ -550,9 +616,11 @@ export type EmailMessageCreateWithoutInvoiceInput = {
   error?: string
   sentAt?: Date | string | null
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutEmailsInput
 }
 
 export type EmailMessageUncheckedCreateWithoutInvoiceInput = {
+  bodyId?: string
   id?: string
   to: string
   cc?: string
@@ -596,6 +664,7 @@ export type EmailMessageScalarWhereInput = {
   AND?: Prisma.EmailMessageScalarWhereInput | Prisma.EmailMessageScalarWhereInput[]
   OR?: Prisma.EmailMessageScalarWhereInput[]
   NOT?: Prisma.EmailMessageScalarWhereInput | Prisma.EmailMessageScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"EmailMessage"> | string
   id?: Prisma.StringFilter<"EmailMessage"> | string
   invoiceId?: Prisma.StringNullableFilter<"EmailMessage"> | string | null
   to?: Prisma.StringFilter<"EmailMessage"> | string
@@ -611,7 +680,65 @@ export type EmailMessageScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"EmailMessage"> | Date | string
 }
 
+export type EmailMessageCreateWithoutBodyInput = {
+  id?: string
+  to: string
+  cc?: string
+  subject: string
+  bodyHtml: string
+  status?: string
+  kind?: string
+  provider?: string
+  externalId?: string
+  error?: string
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutEmailsInput
+}
+
+export type EmailMessageUncheckedCreateWithoutBodyInput = {
+  id?: string
+  invoiceId?: string | null
+  to: string
+  cc?: string
+  subject: string
+  bodyHtml: string
+  status?: string
+  kind?: string
+  provider?: string
+  externalId?: string
+  error?: string
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type EmailMessageCreateOrConnectWithoutBodyInput = {
+  where: Prisma.EmailMessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmailMessageCreateWithoutBodyInput, Prisma.EmailMessageUncheckedCreateWithoutBodyInput>
+}
+
+export type EmailMessageCreateManyBodyInputEnvelope = {
+  data: Prisma.EmailMessageCreateManyBodyInput | Prisma.EmailMessageCreateManyBodyInput[]
+}
+
+export type EmailMessageUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.EmailMessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmailMessageUpdateWithoutBodyInput, Prisma.EmailMessageUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.EmailMessageCreateWithoutBodyInput, Prisma.EmailMessageUncheckedCreateWithoutBodyInput>
+}
+
+export type EmailMessageUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.EmailMessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmailMessageUpdateWithoutBodyInput, Prisma.EmailMessageUncheckedUpdateWithoutBodyInput>
+}
+
+export type EmailMessageUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.EmailMessageScalarWhereInput
+  data: Prisma.XOR<Prisma.EmailMessageUpdateManyMutationInput, Prisma.EmailMessageUncheckedUpdateManyWithoutBodyInput>
+}
+
 export type EmailMessageCreateManyInvoiceInput = {
+  bodyId?: string
   id?: string
   to: string
   cc?: string
@@ -639,9 +766,11 @@ export type EmailMessageUpdateWithoutInvoiceInput = {
   error?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutEmailsNestedInput
 }
 
 export type EmailMessageUncheckedUpdateWithoutInvoiceInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   to?: Prisma.StringFieldUpdateOperationsInput | string
   cc?: Prisma.StringFieldUpdateOperationsInput | string
@@ -657,7 +786,72 @@ export type EmailMessageUncheckedUpdateWithoutInvoiceInput = {
 }
 
 export type EmailMessageUncheckedUpdateManyWithoutInvoiceInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  to?: Prisma.StringFieldUpdateOperationsInput | string
+  cc?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  bodyHtml?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmailMessageCreateManyBodyInput = {
+  id?: string
+  invoiceId?: string | null
+  to: string
+  cc?: string
+  subject: string
+  bodyHtml: string
+  status?: string
+  kind?: string
+  provider?: string
+  externalId?: string
+  error?: string
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type EmailMessageUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  to?: Prisma.StringFieldUpdateOperationsInput | string
+  cc?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  bodyHtml?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.InvoiceUpdateOneWithoutEmailsNestedInput
+}
+
+export type EmailMessageUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  to?: Prisma.StringFieldUpdateOperationsInput | string
+  cc?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  bodyHtml?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  externalId?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmailMessageUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   to?: Prisma.StringFieldUpdateOperationsInput | string
   cc?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
@@ -674,6 +868,7 @@ export type EmailMessageUncheckedUpdateManyWithoutInvoiceInput = {
 
 
 export type EmailMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   invoiceId?: boolean
   to?: boolean
@@ -687,10 +882,12 @@ export type EmailMessageSelect<ExtArgs extends runtime.Types.Extensions.Internal
   error?: boolean
   sentAt?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   invoice?: boolean | Prisma.EmailMessage$invoiceArgs<ExtArgs>
 }, ExtArgs["result"]["emailMessage"]>
 
 export type EmailMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   invoiceId?: boolean
   to?: boolean
@@ -704,10 +901,12 @@ export type EmailMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   error?: boolean
   sentAt?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   invoice?: boolean | Prisma.EmailMessage$invoiceArgs<ExtArgs>
 }, ExtArgs["result"]["emailMessage"]>
 
 export type EmailMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   invoiceId?: boolean
   to?: boolean
@@ -721,10 +920,12 @@ export type EmailMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   error?: boolean
   sentAt?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   invoice?: boolean | Prisma.EmailMessage$invoiceArgs<ExtArgs>
 }, ExtArgs["result"]["emailMessage"]>
 
 export type EmailMessageSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   invoiceId?: boolean
   to?: boolean
@@ -740,23 +941,31 @@ export type EmailMessageSelectScalar = {
   createdAt?: boolean
 }
 
-export type EmailMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "invoiceId" | "to" | "cc" | "subject" | "bodyHtml" | "status" | "kind" | "provider" | "externalId" | "error" | "sentAt" | "createdAt", ExtArgs["result"]["emailMessage"]>
+export type EmailMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "invoiceId" | "to" | "cc" | "subject" | "bodyHtml" | "status" | "kind" | "provider" | "externalId" | "error" | "sentAt" | "createdAt", ExtArgs["result"]["emailMessage"]>
 export type EmailMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   invoice?: boolean | Prisma.EmailMessage$invoiceArgs<ExtArgs>
 }
 export type EmailMessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   invoice?: boolean | Prisma.EmailMessage$invoiceArgs<ExtArgs>
 }
 export type EmailMessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   invoice?: boolean | Prisma.EmailMessage$invoiceArgs<ExtArgs>
 }
 
 export type $EmailMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EmailMessage"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     invoice: Prisma.$InvoicePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     invoiceId: string | null
     to: string
@@ -859,8 +1068,8 @@ export interface EmailMessageDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 EmailMessages
    * const emailMessages = await prisma.emailMessage.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const emailMessageWithIdOnly = await prisma.emailMessage.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const emailMessageWithBodyIdOnly = await prisma.emailMessage.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends EmailMessageFindManyArgs>(args?: Prisma.SelectSubset<T, EmailMessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -904,9 +1113,9 @@ export interface EmailMessageDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many EmailMessages and only return the `id`
-   * const emailMessageWithIdOnly = await prisma.emailMessage.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many EmailMessages and only return the `bodyId`
+   * const emailMessageWithBodyIdOnly = await prisma.emailMessage.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -995,9 +1204,9 @@ export interface EmailMessageDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more EmailMessages and only return the `id`
-   * const emailMessageWithIdOnly = await prisma.emailMessage.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more EmailMessages and only return the `bodyId`
+   * const emailMessageWithBodyIdOnly = await prisma.emailMessage.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1170,6 +1379,7 @@ readonly fields: EmailMessageFieldRefs;
  */
 export interface Prisma__EmailMessageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   invoice<T extends Prisma.EmailMessage$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmailMessage$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1200,6 +1410,7 @@ export interface Prisma__EmailMessageClient<T, Null = never, ExtArgs extends run
  * Fields of the EmailMessage model
  */
 export interface EmailMessageFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"EmailMessage", 'String'>
   readonly id: Prisma.FieldRef<"EmailMessage", 'String'>
   readonly invoiceId: Prisma.FieldRef<"EmailMessage", 'String'>
   readonly to: Prisma.FieldRef<"EmailMessage", 'String'>

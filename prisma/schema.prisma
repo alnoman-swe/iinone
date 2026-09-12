@@ -12,16 +12,21 @@ datasource db {
 }
 
 model User {
-  id    String @id @default(cuid())
-  name  String
-  email String @unique
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId         String            @default("")
+  body           CertificationBody @relation(fields: [bodyId], references: [id])
+  id             String            @id @default(cuid())
+  name           String
+  email          String            @unique
+  /// scrypt `salt:hash`. Null until an invited person sets one.
+  passwordHash   String?
   /// Comma-separated Role codes.
-  roles String
+  roles          String
   /// Set for CLIENT users. Scopes every portal query to this organization.
   organizationId String?
   /// IANA zone this person reads times in. Blank inherits the body's, which is
   /// right for everyone in the office and wrong for an auditor who has moved.
-  timeZone       String  @default("")
+  timeZone       String            @default("")
   /// When this person last opened the activity feed. Unread is derived from it
   /// rather than stored: a Notification row per user per event would buy
   /// per-item read state that nothing in this product needs.
@@ -31,31 +36,36 @@ model User {
   teamRoles    AuditTeamMember[]
   reviews      Review[]
   approvedAprs Apr[]
-  organization Organization? @relation(fields: [organizationId], references: [id])
+  organization Organization?        @relation(fields: [organizationId], references: [id])
   auditLogs    AuditLog[]
 
   verifiedTables SchemeTableConfig[]
   declarations   ImpartialityDeclaration[]
   bookingLinks   BookingLink[]
   appointments   Appointment[]
+  sessions       Session[]
+  authTokens     AuthToken[]
 }
 
 model Organization {
-  id           String   @id @default(cuid())
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId       String            @default("")
+  body         CertificationBody @relation(fields: [bodyId], references: [id])
+  id           String            @id @default(cuid())
   name         String
   country      String
-  address      String   @default("")
-  website      String   @default("")
-  sector       String   @default("")
-  naceCode     String   @default("")
-  contactName  String   @default("")
-  contactEmail String   @default("")
-  contactPhone String   @default("")
+  address      String            @default("")
+  website      String            @default("")
+  sector       String            @default("")
+  naceCode     String            @default("")
+  contactName  String            @default("")
+  contactEmail String            @default("")
+  contactPhone String            @default("")
   /// Currency the organisation is reported in. Invoices may be raised in
   /// another currency and carry the rate they were converted at.
-  baseCurrency String   @default("USD")
-  billingEmail String   @default("")
-  createdAt    DateTime @default(now())
+  baseCurrency String            @default("USD")
+  billingEmail String            @default("")
+  createdAt    DateTime          @default(now())
 
   sites  Site[]
   cycles CertificationCycle[]
@@ -81,20 +91,23 @@ model Site {
 
 /// The spine. Everything else hangs off one certification cycle.
 model CertificationCycle {
-  id             String   @id @default(cuid())
-  reference      String   @unique
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId         String            @default("")
+  body           CertificationBody @relation(fields: [bodyId], references: [id])
+  id             String            @id @default(cuid())
+  reference      String
   organizationId String
-  state          String   @default("LEAD")
+  state          String            @default("LEAD")
   /// JSON array of SchemeInput.
-  schemes        String   @default("[]")
-  scopeStatement String   @default("")
+  schemes        String            @default("[]")
+  scopeStatement String            @default("")
   ownerId        String?
-  source         String   @default("")
-  estimatedValue Float    @default(0)
+  source         String            @default("")
+  estimatedValue Float             @default(0)
   decisionDate   DateTime?
   expiryDate     DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   // --- Sales pipeline. Commercial position, separate from `state` above.
   stageId        String?
@@ -103,8 +116,8 @@ model CertificationCycle {
   nextActionAt   DateTime?
   lostReason     String    @default("")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  owner        User?         @relation("CycleOwner", fields: [ownerId], references: [id])
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User?          @relation("CycleOwner", fields: [ownerId], references: [id])
   stage        PipelineStage? @relation(fields: [stageId], references: [id])
   forms        FormRecord[]
   certificate  Certificate?
@@ -117,31 +130,36 @@ model CertificationCycle {
   invoices     Invoice[]
   auditLogs    AuditLog[]
   appointments Appointment[]
+
+  @@unique([bodyId, reference])
 }
 
 /// A column on the sales board. Fully user-defined: sales teams name their own
 /// funnel. Deliberately NOT the same thing as CertificationCycle.state, which is
 /// the accredited lifecycle and must never be editable by staff.
 model PipelineStage {
-  id          String  @id @default(cuid())
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId      String            @default("")
+  body        CertificationBody @relation(fields: [bodyId], references: [id])
+  id          String            @id @default(cuid())
   name        String
   order       Int
   /// Chance of winning once a lead reaches this column, for the weighted forecast.
-  probability Int     @default(0)
+  probability Int               @default(0)
   /// Pen colour key: blue, green, amber, red, muted.
-  pen         String  @default("blue")
+  pen         String            @default("blue")
   /// OPEN keeps the lead on the board; WON and LOST close it.
-  kind        String  @default("OPEN")
+  kind        String            @default("OPEN")
   /// Blank means commercial only. Otherwise the lifecycle state that landing
   /// here drives, through the normal guarded transition.
-  mapsToState String  @default("")
+  mapsToState String            @default("")
   /// Warn above this many cards. 0 means no limit.
-  wipLimit    Int     @default(0)
+  wipLimit    Int               @default(0)
   /// Flag a lead that has sat here this many days. 0 means never.
-  staleAfter  Int     @default(0)
-  guidance    String  @default("")
-  archived    Boolean @default(false)
-  createdAt   DateTime @default(now())
+  staleAfter  Int               @default(0)
+  guidance    String            @default("")
+  archived    Boolean           @default(false)
+  createdAt   DateTime          @default(now())
 
   cycles CertificationCycle[]
 }
@@ -149,19 +167,22 @@ model PipelineStage {
 /// A form/document definition, editable in the app. Nothing about the shape of
 /// the application, the audit report or any other long document is compiled in.
 model FormTemplate {
-  id        String   @id @default(cuid())
-  key       String   @unique
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId    String            @default("")
+  body      CertificationBody @relation(fields: [bodyId], references: [id])
+  id        String            @id @default(cuid())
+  key       String
   name      String
-  category  String   @default("GENERAL")
-  version   String   @default("1")
-  intro     String   @default("")
+  category  String            @default("GENERAL")
+  version   String            @default("1")
+  intro     String            @default("")
   /// JSON FormSchema: sections -> fields.
   schema    String
-  archived  Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  archived  Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
 
-  records FormRecord[]
+  @@unique([bodyId, key])
 }
 
 /// One filled instance of a template against one cycle. The application, the
@@ -189,8 +210,7 @@ model FormRecord {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
-  template FormTemplate       @relation(fields: [templateKey], references: [key])
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
 
   @@unique([cycleId, templateKey, scope])
 }
@@ -311,18 +331,23 @@ model Review {
 }
 
 model Certificate {
-  id         String   @id @default(cuid())
-  cycleId    String   @unique
-  number     String   @unique
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId     String            @default("")
+  body       CertificationBody @relation(fields: [bodyId], references: [id])
+  id         String            @id @default(cuid())
+  cycleId    String            @unique
+  number     String
   schemes    String
   scope      String
   issueDate  DateTime
   expiryDate DateTime
-  status     String   @default("ACTIVE")
-  version    Int      @default(1)
-  createdAt  DateTime @default(now())
+  status     String            @default("ACTIVE")
+  version    Int               @default(1)
+  createdAt  DateTime          @default(now())
 
   cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@unique([bodyId, number])
 }
 
 /// ISO 17021 requires a documented impartiality risk assessment per client.
@@ -363,20 +388,23 @@ model Document {
 /// statusOf() in src/lib/invoice.ts, never stored, so a badge can never
 /// disagree with the money underneath it.
 model Invoice {
-  id               String  @id @default(cuid())
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId           String            @default("")
+  body             CertificationBody @relation(fields: [bodyId], references: [id])
+  id               String            @id @default(cuid())
   cycleId          String
   proposalId       String?
   /// INVOICE or CREDIT_NOTE.
-  kind             String  @default("INVOICE")
+  kind             String            @default("INVOICE")
   creditsInvoiceId String?
   /// Assigned when issued, never on a draft, so abandoned drafts never burn a
   /// number. Nullable and unique: SQLite treats NULLs as distinct, so any
   /// number of drafts coexist.
-  number           String? @unique
-  status           String  @default("DRAFT")
-  title            String  @default("")
-  notes            String  @default("")
-  voidReason       String  @default("")
+  number           String?
+  status           String            @default("DRAFT")
+  title            String            @default("")
+  notes            String            @default("")
+  voidReason       String            @default("")
 
   // --- money
   currency        String @default("USD")
@@ -405,6 +433,8 @@ model Invoice {
   intents     PaymentIntent[]
   emails      EmailMessage[]
   reminders   Reminder[]
+
+  @@unique([bodyId, number])
 }
 
 /// Line amount is qty * unit and is deliberately NOT stored: one place in the
@@ -464,21 +494,24 @@ model PaymentIntent {
 /// it sent and when, so this is an audit trail rather than a queue: the row is
 /// written before the transport is called, so a crash mid-send leaves evidence.
 model EmailMessage {
-  id         String    @id @default(cuid())
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId     String            @default("")
+  body       CertificationBody @relation(fields: [bodyId], references: [id])
+  id         String            @id @default(cuid())
   invoiceId  String?
   to         String
-  cc         String    @default("")
+  cc         String            @default("")
   subject    String
   bodyHtml   String
   /// PENDING | SENT | FAILED
-  status     String    @default("PENDING")
+  status     String            @default("PENDING")
   /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE
-  kind       String    @default("INVOICE")
-  provider   String    @default("")
-  externalId String    @default("")
-  error      String    @default("")
+  kind       String            @default("INVOICE")
+  provider   String            @default("")
+  externalId String            @default("")
+  error      String            @default("")
   sentAt     DateTime?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime          @default(now())
 
   invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 }
@@ -501,18 +534,21 @@ model Reminder {
 
 /// Append-only. Nothing in this table is ever updated or deleted.
 model AuditLog {
-  id      String  @id @default(cuid())
-  cycleId String?
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId         String            @default("")
+  body           CertificationBody @relation(fields: [bodyId], references: [id])
+  id             String            @id @default(cuid())
+  cycleId        String?
   /// Set for anything that happened to the client rather than to one of their
   /// files — a change of contact, a site added, a client created before any
   /// certification exists. Without it those rows would be unfindable.
   organizationId String?
-  actorId String?
-  action    String
-  fromState String   @default("")
-  toState   String   @default("")
-  detail    String   @default("")
-  at        DateTime @default(now())
+  actorId        String?
+  action         String
+  fromState      String            @default("")
+  toState        String            @default("")
+  detail         String            @default("")
+  at             DateTime          @default(now())
 
   cycle        CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   organization Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -524,7 +560,8 @@ model AuditLog {
 /// design time, so typed columns beat a key/value store that would need parsing
 /// on every invoice, certificate and proposal.
 model CertificationBody {
-  id String @id @default("cb")
+  id   String @id @default(cuid())
+  slug String @unique
 
   legalName         String @default("")
   tradingName       String @default("")
@@ -542,7 +579,7 @@ model CertificationBody {
   /// The body's own clock: an IANA zone. Office hours, the diary and every
   /// appointment are read in it unless something more specific applies, so it
   /// is the one place an international deployment has to be told where it is.
-  timeZone          String @default("UTC")
+  timeZone String @default("UTC")
 
   /// Billing. The source of truth for the invoice issuer block, and for the
   /// payment terms and reminder offsets that invoice.ts and dunning.ts export
@@ -565,23 +602,42 @@ model CertificationBody {
   annualIncreasePercent Float @default(0)
 
   updatedAt DateTime @updatedAt
+
+  users         User[]
+  organizations Organization[]
+  cycles        CertificationCycle[]
+  stages        PipelineStage[]
+  templates     FormTemplate[]
+  tables        SchemeTableConfig[]
+  bookingLinks  BookingLink[]
+  appointments  Appointment[]
+  auditLogs     AuditLog[]
+  emails        EmailMessage[]
+  invoices      Invoice[]
+  certificates  Certificate[]
 }
 
 /// Sign-off and deliberate deviation for one IAF duration table. A missing row
 /// means "shipped baseline, nobody has verified it" — exactly what the app does
 /// today, so an empty table changes no behaviour.
 model SchemeTableConfig {
-  scheme         String    @id
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId         String            @default("")
+  body           CertificationBody @relation(fields: [bodyId], references: [id])
+  id             String            @id @default(cuid())
+  scheme         String
   verifiedById   String?
   verifiedAt     DateTime?
   /// Which controlled copy was checked, e.g. "IAF MD 5:2019 iss.4 rev.2".
-  controlledCopy String    @default("")
+  controlledCopy String            @default("")
   /// JSON Band[] replacing the baseline bands wholesale. Blank means baseline.
-  bandOverrides  String    @default("")
-  notes          String    @default("")
-  updatedAt      DateTime  @updatedAt
+  bandOverrides  String            @default("")
+  notes          String            @default("")
+  updatedAt      DateTime          @updatedAt
 
   verifiedBy User? @relation(fields: [verifiedById], references: [id])
+
+  @@unique([bodyId, scheme])
 }
 
 /// ISO 17021-1 §5.2.2. Declared at the person, not the cycle, so one entry binds
@@ -609,31 +665,34 @@ model ImpartialityDeclaration {
 /// stored slots: nothing is written until somebody actually books, so changing
 /// the working week never has to migrate a calendar.
 model BookingLink {
-  id      String @id @default(cuid())
-  slug    String @unique
-  name    String
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId       String            @default("")
+  body         CertificationBody @relation(fields: [bodyId], references: [id])
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  name         String
   /// Shown on the public page, under the name.
-  purpose String @default("")
+  purpose      String            @default("")
   /// Appointment kind every booking through this link is created as.
-  kind    String @default("CALL")
-  durationMins Int @default(30)
+  kind         String            @default("CALL")
+  durationMins Int               @default(30)
   /// Who the meeting is with. Blank means whoever picks it up.
-  ownerId String?
+  ownerId      String?
   /// JSON Window[]: { day: 0-6, from: "09:00", to: "17:00" }.
-  availability String @default("[]")
+  availability String            @default("[]")
   /// Minimum notice before the first offered slot, and how far ahead to offer.
-  noticeHours  Int @default(24)
-  horizonDays  Int @default(21)
+  noticeHours  Int               @default(24)
+  horizonDays  Int               @default(21)
   /// Where it happens: a room, an address, or a meeting URL.
-  location String @default("")
+  location     String            @default("")
   /// Zone these office hours are kept in. Blank means the body's own — right
   /// until a body runs a second office somewhere else.
-  timeZone String @default("")
+  timeZone     String            @default("")
   /// A stranger booking a discovery call is a lead. Off for links only ever
   /// shared with existing clients.
-  createsLead Boolean @default(true)
-  active      Boolean @default(true)
-  createdAt   DateTime @default(now())
+  createsLead  Boolean           @default(true)
+  active       Boolean           @default(true)
+  createdAt    DateTime          @default(now())
 
   owner        User?         @relation(fields: [ownerId], references: [id])
   appointments Appointment[]
@@ -644,7 +703,10 @@ model BookingLink {
 /// creatable by a prospect clicking a link. An appointment may point at a cycle
 /// once one exists, and at nothing at all when a stranger books a first call.
 model Appointment {
-  id             String  @id @default(cuid())
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId         String            @default("")
+  body           CertificationBody @relation(fields: [bodyId], references: [id])
+  id             String            @id @default(cuid())
   organizationId String?
   cycleId        String?
   ownerId        String?
@@ -684,4 +746,26 @@ model Appointment {
   link         BookingLink?        @relation(fields: [bookingLinkId], references: [id])
 
   @@index([start])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  /// sha256 of the cookie value. A DB read cannot mint a cookie.
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Single-use link: an invite to set a first password, or a reset.
+model AuthToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  kind      String // INVITE | RESET
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

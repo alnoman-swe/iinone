@@ -43,6 +43,7 @@ export type PipelineStageSumAggregateOutputType = {
 }
 
 export type PipelineStageMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   name: string | null
   order: number | null
@@ -58,6 +59,7 @@ export type PipelineStageMinAggregateOutputType = {
 }
 
 export type PipelineStageMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   name: string | null
   order: number | null
@@ -73,6 +75,7 @@ export type PipelineStageMaxAggregateOutputType = {
 }
 
 export type PipelineStageCountAggregateOutputType = {
+  bodyId: number
   id: number
   name: number
   order: number
@@ -104,6 +107,7 @@ export type PipelineStageSumAggregateInputType = {
 }
 
 export type PipelineStageMinAggregateInputType = {
+  bodyId?: true
   id?: true
   name?: true
   order?: true
@@ -119,6 +123,7 @@ export type PipelineStageMinAggregateInputType = {
 }
 
 export type PipelineStageMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   name?: true
   order?: true
@@ -134,6 +139,7 @@ export type PipelineStageMaxAggregateInputType = {
 }
 
 export type PipelineStageCountAggregateInputType = {
+  bodyId?: true
   id?: true
   name?: true
   order?: true
@@ -236,6 +242,7 @@ export type PipelineStageGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 export type PipelineStageGroupByOutputType = {
+  bodyId: string
   id: string
   name: string
   order: number
@@ -274,6 +281,7 @@ export type PipelineStageWhereInput = {
   AND?: Prisma.PipelineStageWhereInput | Prisma.PipelineStageWhereInput[]
   OR?: Prisma.PipelineStageWhereInput[]
   NOT?: Prisma.PipelineStageWhereInput | Prisma.PipelineStageWhereInput[]
+  bodyId?: Prisma.StringFilter<"PipelineStage"> | string
   id?: Prisma.StringFilter<"PipelineStage"> | string
   name?: Prisma.StringFilter<"PipelineStage"> | string
   order?: Prisma.IntFilter<"PipelineStage"> | number
@@ -286,10 +294,12 @@ export type PipelineStageWhereInput = {
   guidance?: Prisma.StringFilter<"PipelineStage"> | string
   archived?: Prisma.BoolFilter<"PipelineStage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PipelineStage"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   cycles?: Prisma.CertificationCycleListRelationFilter
 }
 
 export type PipelineStageOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -302,6 +312,7 @@ export type PipelineStageOrderByWithRelationInput = {
   guidance?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   cycles?: Prisma.CertificationCycleOrderByRelationAggregateInput
 }
 
@@ -310,6 +321,7 @@ export type PipelineStageWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PipelineStageWhereInput | Prisma.PipelineStageWhereInput[]
   OR?: Prisma.PipelineStageWhereInput[]
   NOT?: Prisma.PipelineStageWhereInput | Prisma.PipelineStageWhereInput[]
+  bodyId?: Prisma.StringFilter<"PipelineStage"> | string
   name?: Prisma.StringFilter<"PipelineStage"> | string
   order?: Prisma.IntFilter<"PipelineStage"> | number
   probability?: Prisma.IntFilter<"PipelineStage"> | number
@@ -321,10 +333,12 @@ export type PipelineStageWhereUniqueInput = Prisma.AtLeast<{
   guidance?: Prisma.StringFilter<"PipelineStage"> | string
   archived?: Prisma.BoolFilter<"PipelineStage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PipelineStage"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   cycles?: Prisma.CertificationCycleListRelationFilter
 }, "id">
 
 export type PipelineStageOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -348,6 +362,7 @@ export type PipelineStageScalarWhereWithAggregatesInput = {
   AND?: Prisma.PipelineStageScalarWhereWithAggregatesInput | Prisma.PipelineStageScalarWhereWithAggregatesInput[]
   OR?: Prisma.PipelineStageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PipelineStageScalarWhereWithAggregatesInput | Prisma.PipelineStageScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"PipelineStage"> | string
   id?: Prisma.StringWithAggregatesFilter<"PipelineStage"> | string
   name?: Prisma.StringWithAggregatesFilter<"PipelineStage"> | string
   order?: Prisma.IntWithAggregatesFilter<"PipelineStage"> | number
@@ -375,10 +390,12 @@ export type PipelineStageCreateInput = {
   guidance?: string
   archived?: boolean
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutStagesInput
   cycles?: Prisma.CertificationCycleCreateNestedManyWithoutStageInput
 }
 
 export type PipelineStageUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   name: string
   order: number
@@ -407,10 +424,12 @@ export type PipelineStageUpdateInput = {
   guidance?: Prisma.StringFieldUpdateOperationsInput | string
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutStagesNestedInput
   cycles?: Prisma.CertificationCycleUpdateManyWithoutStageNestedInput
 }
 
 export type PipelineStageUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -427,6 +446,7 @@ export type PipelineStageUncheckedUpdateInput = {
 }
 
 export type PipelineStageCreateManyInput = {
+  bodyId?: string
   id?: string
   name: string
   order: number
@@ -457,6 +477,7 @@ export type PipelineStageUpdateManyMutationInput = {
 }
 
 export type PipelineStageUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -477,6 +498,7 @@ export type PipelineStageNullableScalarRelationFilter = {
 }
 
 export type PipelineStageCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -499,6 +521,7 @@ export type PipelineStageAvgOrderByAggregateInput = {
 }
 
 export type PipelineStageMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -514,6 +537,7 @@ export type PipelineStageMaxOrderByAggregateInput = {
 }
 
 export type PipelineStageMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -535,6 +559,16 @@ export type PipelineStageSumOrderByAggregateInput = {
   staleAfter?: Prisma.SortOrder
 }
 
+export type PipelineStageListRelationFilter = {
+  every?: Prisma.PipelineStageWhereInput
+  some?: Prisma.PipelineStageWhereInput
+  none?: Prisma.PipelineStageWhereInput
+}
+
+export type PipelineStageOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type PipelineStageCreateNestedOneWithoutCyclesInput = {
   create?: Prisma.XOR<Prisma.PipelineStageCreateWithoutCyclesInput, Prisma.PipelineStageUncheckedCreateWithoutCyclesInput>
   connectOrCreate?: Prisma.PipelineStageCreateOrConnectWithoutCyclesInput
@@ -551,6 +585,48 @@ export type PipelineStageUpdateOneWithoutCyclesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PipelineStageUpdateToOneWithWhereWithoutCyclesInput, Prisma.PipelineStageUpdateWithoutCyclesInput>, Prisma.PipelineStageUncheckedUpdateWithoutCyclesInput>
 }
 
+export type PipelineStageCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.PipelineStageCreateWithoutBodyInput, Prisma.PipelineStageUncheckedCreateWithoutBodyInput> | Prisma.PipelineStageCreateWithoutBodyInput[] | Prisma.PipelineStageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.PipelineStageCreateOrConnectWithoutBodyInput | Prisma.PipelineStageCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.PipelineStageCreateManyBodyInputEnvelope
+  connect?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+}
+
+export type PipelineStageUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.PipelineStageCreateWithoutBodyInput, Prisma.PipelineStageUncheckedCreateWithoutBodyInput> | Prisma.PipelineStageCreateWithoutBodyInput[] | Prisma.PipelineStageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.PipelineStageCreateOrConnectWithoutBodyInput | Prisma.PipelineStageCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.PipelineStageCreateManyBodyInputEnvelope
+  connect?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+}
+
+export type PipelineStageUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.PipelineStageCreateWithoutBodyInput, Prisma.PipelineStageUncheckedCreateWithoutBodyInput> | Prisma.PipelineStageCreateWithoutBodyInput[] | Prisma.PipelineStageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.PipelineStageCreateOrConnectWithoutBodyInput | Prisma.PipelineStageCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.PipelineStageUpsertWithWhereUniqueWithoutBodyInput | Prisma.PipelineStageUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.PipelineStageCreateManyBodyInputEnvelope
+  set?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  disconnect?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  delete?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  connect?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  update?: Prisma.PipelineStageUpdateWithWhereUniqueWithoutBodyInput | Prisma.PipelineStageUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.PipelineStageUpdateManyWithWhereWithoutBodyInput | Prisma.PipelineStageUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.PipelineStageScalarWhereInput | Prisma.PipelineStageScalarWhereInput[]
+}
+
+export type PipelineStageUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.PipelineStageCreateWithoutBodyInput, Prisma.PipelineStageUncheckedCreateWithoutBodyInput> | Prisma.PipelineStageCreateWithoutBodyInput[] | Prisma.PipelineStageUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.PipelineStageCreateOrConnectWithoutBodyInput | Prisma.PipelineStageCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.PipelineStageUpsertWithWhereUniqueWithoutBodyInput | Prisma.PipelineStageUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.PipelineStageCreateManyBodyInputEnvelope
+  set?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  disconnect?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  delete?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  connect?: Prisma.PipelineStageWhereUniqueInput | Prisma.PipelineStageWhereUniqueInput[]
+  update?: Prisma.PipelineStageUpdateWithWhereUniqueWithoutBodyInput | Prisma.PipelineStageUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.PipelineStageUpdateManyWithWhereWithoutBodyInput | Prisma.PipelineStageUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.PipelineStageScalarWhereInput | Prisma.PipelineStageScalarWhereInput[]
+}
+
 export type PipelineStageCreateWithoutCyclesInput = {
   id?: string
   name: string
@@ -564,9 +640,11 @@ export type PipelineStageCreateWithoutCyclesInput = {
   guidance?: string
   archived?: boolean
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutStagesInput
 }
 
 export type PipelineStageUncheckedCreateWithoutCyclesInput = {
+  bodyId?: string
   id?: string
   name: string
   order: number
@@ -610,9 +688,149 @@ export type PipelineStageUpdateWithoutCyclesInput = {
   guidance?: Prisma.StringFieldUpdateOperationsInput | string
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutStagesNestedInput
 }
 
 export type PipelineStageUncheckedUpdateWithoutCyclesInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  probability?: Prisma.IntFieldUpdateOperationsInput | number
+  pen?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  mapsToState?: Prisma.StringFieldUpdateOperationsInput | string
+  wipLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  staleAfter?: Prisma.IntFieldUpdateOperationsInput | number
+  guidance?: Prisma.StringFieldUpdateOperationsInput | string
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PipelineStageCreateWithoutBodyInput = {
+  id?: string
+  name: string
+  order: number
+  probability?: number
+  pen?: string
+  kind?: string
+  mapsToState?: string
+  wipLimit?: number
+  staleAfter?: number
+  guidance?: string
+  archived?: boolean
+  createdAt?: Date | string
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutStageInput
+}
+
+export type PipelineStageUncheckedCreateWithoutBodyInput = {
+  id?: string
+  name: string
+  order: number
+  probability?: number
+  pen?: string
+  kind?: string
+  mapsToState?: string
+  wipLimit?: number
+  staleAfter?: number
+  guidance?: string
+  archived?: boolean
+  createdAt?: Date | string
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutStageInput
+}
+
+export type PipelineStageCreateOrConnectWithoutBodyInput = {
+  where: Prisma.PipelineStageWhereUniqueInput
+  create: Prisma.XOR<Prisma.PipelineStageCreateWithoutBodyInput, Prisma.PipelineStageUncheckedCreateWithoutBodyInput>
+}
+
+export type PipelineStageCreateManyBodyInputEnvelope = {
+  data: Prisma.PipelineStageCreateManyBodyInput | Prisma.PipelineStageCreateManyBodyInput[]
+}
+
+export type PipelineStageUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.PipelineStageWhereUniqueInput
+  update: Prisma.XOR<Prisma.PipelineStageUpdateWithoutBodyInput, Prisma.PipelineStageUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.PipelineStageCreateWithoutBodyInput, Prisma.PipelineStageUncheckedCreateWithoutBodyInput>
+}
+
+export type PipelineStageUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.PipelineStageWhereUniqueInput
+  data: Prisma.XOR<Prisma.PipelineStageUpdateWithoutBodyInput, Prisma.PipelineStageUncheckedUpdateWithoutBodyInput>
+}
+
+export type PipelineStageUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.PipelineStageScalarWhereInput
+  data: Prisma.XOR<Prisma.PipelineStageUpdateManyMutationInput, Prisma.PipelineStageUncheckedUpdateManyWithoutBodyInput>
+}
+
+export type PipelineStageScalarWhereInput = {
+  AND?: Prisma.PipelineStageScalarWhereInput | Prisma.PipelineStageScalarWhereInput[]
+  OR?: Prisma.PipelineStageScalarWhereInput[]
+  NOT?: Prisma.PipelineStageScalarWhereInput | Prisma.PipelineStageScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"PipelineStage"> | string
+  id?: Prisma.StringFilter<"PipelineStage"> | string
+  name?: Prisma.StringFilter<"PipelineStage"> | string
+  order?: Prisma.IntFilter<"PipelineStage"> | number
+  probability?: Prisma.IntFilter<"PipelineStage"> | number
+  pen?: Prisma.StringFilter<"PipelineStage"> | string
+  kind?: Prisma.StringFilter<"PipelineStage"> | string
+  mapsToState?: Prisma.StringFilter<"PipelineStage"> | string
+  wipLimit?: Prisma.IntFilter<"PipelineStage"> | number
+  staleAfter?: Prisma.IntFilter<"PipelineStage"> | number
+  guidance?: Prisma.StringFilter<"PipelineStage"> | string
+  archived?: Prisma.BoolFilter<"PipelineStage"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"PipelineStage"> | Date | string
+}
+
+export type PipelineStageCreateManyBodyInput = {
+  id?: string
+  name: string
+  order: number
+  probability?: number
+  pen?: string
+  kind?: string
+  mapsToState?: string
+  wipLimit?: number
+  staleAfter?: number
+  guidance?: string
+  archived?: boolean
+  createdAt?: Date | string
+}
+
+export type PipelineStageUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  probability?: Prisma.IntFieldUpdateOperationsInput | number
+  pen?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  mapsToState?: Prisma.StringFieldUpdateOperationsInput | string
+  wipLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  staleAfter?: Prisma.IntFieldUpdateOperationsInput | number
+  guidance?: Prisma.StringFieldUpdateOperationsInput | string
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutStageNestedInput
+}
+
+export type PipelineStageUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  probability?: Prisma.IntFieldUpdateOperationsInput | number
+  pen?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  mapsToState?: Prisma.StringFieldUpdateOperationsInput | string
+  wipLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  staleAfter?: Prisma.IntFieldUpdateOperationsInput | number
+  guidance?: Prisma.StringFieldUpdateOperationsInput | string
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutStageNestedInput
+}
+
+export type PipelineStageUncheckedUpdateManyWithoutBodyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -659,6 +877,7 @@ export type PipelineStageCountOutputTypeCountCyclesArgs<ExtArgs extends runtime.
 
 
 export type PipelineStageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   order?: boolean
@@ -671,11 +890,13 @@ export type PipelineStageSelect<ExtArgs extends runtime.Types.Extensions.Interna
   guidance?: boolean
   archived?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycles?: boolean | Prisma.PipelineStage$cyclesArgs<ExtArgs>
   _count?: boolean | Prisma.PipelineStageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pipelineStage"]>
 
 export type PipelineStageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   order?: boolean
@@ -688,9 +909,11 @@ export type PipelineStageSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   guidance?: boolean
   archived?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pipelineStage"]>
 
 export type PipelineStageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   order?: boolean
@@ -703,9 +926,11 @@ export type PipelineStageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   guidance?: boolean
   archived?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pipelineStage"]>
 
 export type PipelineStageSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   order?: boolean
@@ -720,20 +945,30 @@ export type PipelineStageSelectScalar = {
   createdAt?: boolean
 }
 
-export type PipelineStageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "order" | "probability" | "pen" | "kind" | "mapsToState" | "wipLimit" | "staleAfter" | "guidance" | "archived" | "createdAt", ExtArgs["result"]["pipelineStage"]>
+export type PipelineStageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "name" | "order" | "probability" | "pen" | "kind" | "mapsToState" | "wipLimit" | "staleAfter" | "guidance" | "archived" | "createdAt", ExtArgs["result"]["pipelineStage"]>
 export type PipelineStageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycles?: boolean | Prisma.PipelineStage$cyclesArgs<ExtArgs>
   _count?: boolean | Prisma.PipelineStageCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type PipelineStageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type PipelineStageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type PipelineStageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
+}
+export type PipelineStageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
+}
 
 export type $PipelineStagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PipelineStage"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     cycles: Prisma.$CertificationCyclePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     name: string
     order: number
@@ -848,8 +1083,8 @@ export interface PipelineStageDelegate<ExtArgs extends runtime.Types.Extensions.
    * // Get first 10 PipelineStages
    * const pipelineStages = await prisma.pipelineStage.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const pipelineStageWithIdOnly = await prisma.pipelineStage.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const pipelineStageWithBodyIdOnly = await prisma.pipelineStage.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends PipelineStageFindManyArgs>(args?: Prisma.SelectSubset<T, PipelineStageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PipelineStagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -893,9 +1128,9 @@ export interface PipelineStageDelegate<ExtArgs extends runtime.Types.Extensions.
    *   ]
    * })
    * 
-   * // Create many PipelineStages and only return the `id`
-   * const pipelineStageWithIdOnly = await prisma.pipelineStage.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many PipelineStages and only return the `bodyId`
+   * const pipelineStageWithBodyIdOnly = await prisma.pipelineStage.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -984,9 +1219,9 @@ export interface PipelineStageDelegate<ExtArgs extends runtime.Types.Extensions.
    *   ]
    * })
    * 
-   * // Update zero or more PipelineStages and only return the `id`
-   * const pipelineStageWithIdOnly = await prisma.pipelineStage.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more PipelineStages and only return the `bodyId`
+   * const pipelineStageWithBodyIdOnly = await prisma.pipelineStage.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1159,6 +1394,7 @@ readonly fields: PipelineStageFieldRefs;
  */
 export interface Prisma__PipelineStageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   cycles<T extends Prisma.PipelineStage$cyclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PipelineStage$cyclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1189,6 +1425,7 @@ export interface Prisma__PipelineStageClient<T, Null = never, ExtArgs extends ru
  * Fields of the PipelineStage model
  */
 export interface PipelineStageFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"PipelineStage", 'String'>
   readonly id: Prisma.FieldRef<"PipelineStage", 'String'>
   readonly name: Prisma.FieldRef<"PipelineStage", 'String'>
   readonly order: Prisma.FieldRef<"PipelineStage", 'Int'>
@@ -1453,6 +1690,10 @@ export type PipelineStageCreateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    * The data used to create many PipelineStages.
    */
   data: Prisma.PipelineStageCreateManyInput | Prisma.PipelineStageCreateManyInput[]
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PipelineStageIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1523,6 +1764,10 @@ export type PipelineStageUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    * Limit how many PipelineStages to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PipelineStageIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -1,10 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { currentBodyId, prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { log } from "@/lib/audit-log";
 import { requireFormAccess, requireStaff } from "@/lib/portal-server";
@@ -22,6 +21,9 @@ import { assertNoConflict, billingSettings, currentTables } from "@/lib/settings
 import { numberHead } from "@/lib/invoice";
 import { createLead } from "@/lib/lead-server";
 import { addSiteFor, removeSiteById } from "@/lib/site-server";
+
+/** The composite key a per-body template is addressed by. */
+const templateKey = async (key: string) => ({ bodyId_key: { bodyId: await currentBodyId(), key } });
 
 const WORKFLOW_INCLUDE = {
   forms: true,
@@ -46,12 +48,6 @@ async function loadCtx(cycleId: string): Promise<{ ctx: Ctx; cycle: WorkflowCycl
 
 /** Both surfaces. See `refreshCycle` — the client portal reads these records too. */
 const refresh = refreshCycle;
-
-export async function switchActor(formData: FormData) {
-  const id = String(formData.get("actorId") ?? "");
-  (await cookies()).set("actor", id, { httpOnly: true, sameSite: "lax", path: "/" });
-  revalidatePath("/", "layout");
-}
 
 const SCHEME_ABBREV: Record<string, string> = {
   ISO9001: "QM",
@@ -276,7 +272,7 @@ export async function saveForm(
   scope = "",
 ) {
   await requireFormAccess(cycleId, templateKey, scope);
-  const template = await prisma.formTemplate.findUniqueOrThrow({ where: { key: templateKey } });
+  const template = await prisma.formTemplate.findFirstOrThrow({ where: { key: templateKey } });
   await prisma.formRecord.upsert({
     where: { cycleId_templateKey_scope: { cycleId, templateKey, scope } },
     create: {
@@ -300,7 +296,7 @@ export async function saveForm(
 export async function submitForm(cycleId: string, templateKey: string, scope = "") {
   const actor = await requireFormAccess(cycleId, templateKey, scope);
   const [template, record] = await Promise.all([
-    prisma.formTemplate.findUniqueOrThrow({ where: { key: templateKey } }),
+    prisma.formTemplate.findFirstOrThrow({ where: { key: templateKey } }),
     prisma.formRecord.findUniqueOrThrow({
       where: { cycleId_templateKey_scope: { cycleId, templateKey, scope } },
     }),
@@ -359,7 +355,7 @@ export async function saveTemplate(key: string, schema: FormSchema, name: string
     return { error: issues.filter((i) => i.level === "error").map((i) => i.message).join(" ") };
   }
   await prisma.formTemplate.update({
-    where: { key },
+    where: await templateKey(key),
     data: { schema: JSON.stringify(schema), name, version: schema.version },
   });
   await log(null, `Template “${name}” published as v${schema.version}`);
@@ -375,7 +371,7 @@ export async function createTemplate(formData: FormData) {
 
   const base = slug(name);
   let key = base;
-  for (let n = 2; await prisma.formTemplate.findUnique({ where: { key } }); n += 1) {
+  for (let n = 2; await prisma.formTemplate.findFirst({ where: { key } }); n += 1) {
     key = `${base}-${n}`;
   }
 
@@ -392,9 +388,9 @@ export async function createTemplate(formData: FormData) {
 
 export async function duplicateTemplate(key: string) {
   await requireStaff();
-  const source = await prisma.formTemplate.findUniqueOrThrow({ where: { key } });
+  const source = await prisma.formTemplate.findFirstOrThrow({ where: { key } });
   const copyKey = `${source.key}-copy`;
-  const existing = await prisma.formTemplate.findUnique({ where: { key: copyKey } });
+  const existing = await prisma.formTemplate.findFirst({ where: { key: copyKey } });
   if (existing) return { error: "A copy already exists. Rename it before making another." };
 
   await prisma.formTemplate.create({
@@ -417,7 +413,7 @@ export async function archiveTemplate(key: string) {
       error: `${inUse} record(s) already use this template, so it cannot be removed. Archive it instead.`,
     };
   }
-  await prisma.formTemplate.update({ where: { key }, data: { archived: true } });
+  await prisma.formTemplate.update({ where: await templateKey(key), data: { archived: true } });
   revalidatePath("/forms", "layout");
   return { ok: true };
 }

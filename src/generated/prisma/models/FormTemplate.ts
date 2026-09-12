@@ -26,6 +26,7 @@ export type AggregateFormTemplate = {
 }
 
 export type FormTemplateMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   key: string | null
   name: string | null
@@ -39,6 +40,7 @@ export type FormTemplateMinAggregateOutputType = {
 }
 
 export type FormTemplateMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   key: string | null
   name: string | null
@@ -52,6 +54,7 @@ export type FormTemplateMaxAggregateOutputType = {
 }
 
 export type FormTemplateCountAggregateOutputType = {
+  bodyId: number
   id: number
   key: number
   name: number
@@ -67,6 +70,7 @@ export type FormTemplateCountAggregateOutputType = {
 
 
 export type FormTemplateMinAggregateInputType = {
+  bodyId?: true
   id?: true
   key?: true
   name?: true
@@ -80,6 +84,7 @@ export type FormTemplateMinAggregateInputType = {
 }
 
 export type FormTemplateMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   key?: true
   name?: true
@@ -93,6 +98,7 @@ export type FormTemplateMaxAggregateInputType = {
 }
 
 export type FormTemplateCountAggregateInputType = {
+  bodyId?: true
   id?: true
   key?: true
   name?: true
@@ -179,6 +185,7 @@ export type FormTemplateGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type FormTemplateGroupByOutputType = {
+  bodyId: string
   id: string
   key: string
   name: string
@@ -213,6 +220,7 @@ export type FormTemplateWhereInput = {
   AND?: Prisma.FormTemplateWhereInput | Prisma.FormTemplateWhereInput[]
   OR?: Prisma.FormTemplateWhereInput[]
   NOT?: Prisma.FormTemplateWhereInput | Prisma.FormTemplateWhereInput[]
+  bodyId?: Prisma.StringFilter<"FormTemplate"> | string
   id?: Prisma.StringFilter<"FormTemplate"> | string
   key?: Prisma.StringFilter<"FormTemplate"> | string
   name?: Prisma.StringFilter<"FormTemplate"> | string
@@ -223,10 +231,11 @@ export type FormTemplateWhereInput = {
   archived?: Prisma.BoolFilter<"FormTemplate"> | boolean
   createdAt?: Prisma.DateTimeFilter<"FormTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormTemplate"> | Date | string
-  records?: Prisma.FormRecordListRelationFilter
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
 }
 
 export type FormTemplateOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -237,15 +246,17 @@ export type FormTemplateOrderByWithRelationInput = {
   archived?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  records?: Prisma.FormRecordOrderByRelationAggregateInput
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
 }
 
 export type FormTemplateWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  key?: string
+  bodyId_key?: Prisma.FormTemplateBodyIdKeyCompoundUniqueInput
   AND?: Prisma.FormTemplateWhereInput | Prisma.FormTemplateWhereInput[]
   OR?: Prisma.FormTemplateWhereInput[]
   NOT?: Prisma.FormTemplateWhereInput | Prisma.FormTemplateWhereInput[]
+  bodyId?: Prisma.StringFilter<"FormTemplate"> | string
+  key?: Prisma.StringFilter<"FormTemplate"> | string
   name?: Prisma.StringFilter<"FormTemplate"> | string
   category?: Prisma.StringFilter<"FormTemplate"> | string
   version?: Prisma.StringFilter<"FormTemplate"> | string
@@ -254,10 +265,11 @@ export type FormTemplateWhereUniqueInput = Prisma.AtLeast<{
   archived?: Prisma.BoolFilter<"FormTemplate"> | boolean
   createdAt?: Prisma.DateTimeFilter<"FormTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormTemplate"> | Date | string
-  records?: Prisma.FormRecordListRelationFilter
-}, "id" | "key">
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
+}, "id" | "bodyId_key">
 
 export type FormTemplateOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -277,6 +289,7 @@ export type FormTemplateScalarWhereWithAggregatesInput = {
   AND?: Prisma.FormTemplateScalarWhereWithAggregatesInput | Prisma.FormTemplateScalarWhereWithAggregatesInput[]
   OR?: Prisma.FormTemplateScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FormTemplateScalarWhereWithAggregatesInput | Prisma.FormTemplateScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"FormTemplate"> | string
   id?: Prisma.StringWithAggregatesFilter<"FormTemplate"> | string
   key?: Prisma.StringWithAggregatesFilter<"FormTemplate"> | string
   name?: Prisma.StringWithAggregatesFilter<"FormTemplate"> | string
@@ -300,10 +313,11 @@ export type FormTemplateCreateInput = {
   archived?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  records?: Prisma.FormRecordCreateNestedManyWithoutTemplateInput
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutTemplatesInput
 }
 
 export type FormTemplateUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   key: string
   name: string
@@ -314,7 +328,6 @@ export type FormTemplateUncheckedCreateInput = {
   archived?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  records?: Prisma.FormRecordUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type FormTemplateUpdateInput = {
@@ -328,10 +341,11 @@ export type FormTemplateUpdateInput = {
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  records?: Prisma.FormRecordUpdateManyWithoutTemplateNestedInput
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutTemplatesNestedInput
 }
 
 export type FormTemplateUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -342,10 +356,10 @@ export type FormTemplateUncheckedUpdateInput = {
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  records?: Prisma.FormRecordUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type FormTemplateCreateManyInput = {
+  bodyId?: string
   id?: string
   key: string
   name: string
@@ -372,6 +386,7 @@ export type FormTemplateUpdateManyMutationInput = {
 }
 
 export type FormTemplateUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -384,7 +399,13 @@ export type FormTemplateUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type FormTemplateBodyIdKeyCompoundUniqueInput = {
+  bodyId: string
+  key: string
+}
+
 export type FormTemplateCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -398,6 +419,7 @@ export type FormTemplateCountOrderByAggregateInput = {
 }
 
 export type FormTemplateMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -411,6 +433,7 @@ export type FormTemplateMaxOrderByAggregateInput = {
 }
 
 export type FormTemplateMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -423,26 +446,59 @@ export type FormTemplateMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
-export type FormTemplateScalarRelationFilter = {
-  is?: Prisma.FormTemplateWhereInput
-  isNot?: Prisma.FormTemplateWhereInput
+export type FormTemplateListRelationFilter = {
+  every?: Prisma.FormTemplateWhereInput
+  some?: Prisma.FormTemplateWhereInput
+  none?: Prisma.FormTemplateWhereInput
 }
 
-export type FormTemplateCreateNestedOneWithoutRecordsInput = {
-  create?: Prisma.XOR<Prisma.FormTemplateCreateWithoutRecordsInput, Prisma.FormTemplateUncheckedCreateWithoutRecordsInput>
-  connectOrCreate?: Prisma.FormTemplateCreateOrConnectWithoutRecordsInput
-  connect?: Prisma.FormTemplateWhereUniqueInput
+export type FormTemplateOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
-export type FormTemplateUpdateOneRequiredWithoutRecordsNestedInput = {
-  create?: Prisma.XOR<Prisma.FormTemplateCreateWithoutRecordsInput, Prisma.FormTemplateUncheckedCreateWithoutRecordsInput>
-  connectOrCreate?: Prisma.FormTemplateCreateOrConnectWithoutRecordsInput
-  upsert?: Prisma.FormTemplateUpsertWithoutRecordsInput
-  connect?: Prisma.FormTemplateWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.FormTemplateUpdateToOneWithWhereWithoutRecordsInput, Prisma.FormTemplateUpdateWithoutRecordsInput>, Prisma.FormTemplateUncheckedUpdateWithoutRecordsInput>
+export type FormTemplateCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.FormTemplateCreateWithoutBodyInput, Prisma.FormTemplateUncheckedCreateWithoutBodyInput> | Prisma.FormTemplateCreateWithoutBodyInput[] | Prisma.FormTemplateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.FormTemplateCreateOrConnectWithoutBodyInput | Prisma.FormTemplateCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.FormTemplateCreateManyBodyInputEnvelope
+  connect?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
 }
 
-export type FormTemplateCreateWithoutRecordsInput = {
+export type FormTemplateUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.FormTemplateCreateWithoutBodyInput, Prisma.FormTemplateUncheckedCreateWithoutBodyInput> | Prisma.FormTemplateCreateWithoutBodyInput[] | Prisma.FormTemplateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.FormTemplateCreateOrConnectWithoutBodyInput | Prisma.FormTemplateCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.FormTemplateCreateManyBodyInputEnvelope
+  connect?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+}
+
+export type FormTemplateUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.FormTemplateCreateWithoutBodyInput, Prisma.FormTemplateUncheckedCreateWithoutBodyInput> | Prisma.FormTemplateCreateWithoutBodyInput[] | Prisma.FormTemplateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.FormTemplateCreateOrConnectWithoutBodyInput | Prisma.FormTemplateCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.FormTemplateUpsertWithWhereUniqueWithoutBodyInput | Prisma.FormTemplateUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.FormTemplateCreateManyBodyInputEnvelope
+  set?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  disconnect?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  delete?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  connect?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  update?: Prisma.FormTemplateUpdateWithWhereUniqueWithoutBodyInput | Prisma.FormTemplateUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.FormTemplateUpdateManyWithWhereWithoutBodyInput | Prisma.FormTemplateUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.FormTemplateScalarWhereInput | Prisma.FormTemplateScalarWhereInput[]
+}
+
+export type FormTemplateUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.FormTemplateCreateWithoutBodyInput, Prisma.FormTemplateUncheckedCreateWithoutBodyInput> | Prisma.FormTemplateCreateWithoutBodyInput[] | Prisma.FormTemplateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.FormTemplateCreateOrConnectWithoutBodyInput | Prisma.FormTemplateCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.FormTemplateUpsertWithWhereUniqueWithoutBodyInput | Prisma.FormTemplateUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.FormTemplateCreateManyBodyInputEnvelope
+  set?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  disconnect?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  delete?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  connect?: Prisma.FormTemplateWhereUniqueInput | Prisma.FormTemplateWhereUniqueInput[]
+  update?: Prisma.FormTemplateUpdateWithWhereUniqueWithoutBodyInput | Prisma.FormTemplateUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.FormTemplateUpdateManyWithWhereWithoutBodyInput | Prisma.FormTemplateUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.FormTemplateScalarWhereInput | Prisma.FormTemplateScalarWhereInput[]
+}
+
+export type FormTemplateCreateWithoutBodyInput = {
   id?: string
   key: string
   name: string
@@ -455,7 +511,7 @@ export type FormTemplateCreateWithoutRecordsInput = {
   updatedAt?: Date | string
 }
 
-export type FormTemplateUncheckedCreateWithoutRecordsInput = {
+export type FormTemplateUncheckedCreateWithoutBodyInput = {
   id?: string
   key: string
   name: string
@@ -468,23 +524,62 @@ export type FormTemplateUncheckedCreateWithoutRecordsInput = {
   updatedAt?: Date | string
 }
 
-export type FormTemplateCreateOrConnectWithoutRecordsInput = {
+export type FormTemplateCreateOrConnectWithoutBodyInput = {
   where: Prisma.FormTemplateWhereUniqueInput
-  create: Prisma.XOR<Prisma.FormTemplateCreateWithoutRecordsInput, Prisma.FormTemplateUncheckedCreateWithoutRecordsInput>
+  create: Prisma.XOR<Prisma.FormTemplateCreateWithoutBodyInput, Prisma.FormTemplateUncheckedCreateWithoutBodyInput>
 }
 
-export type FormTemplateUpsertWithoutRecordsInput = {
-  update: Prisma.XOR<Prisma.FormTemplateUpdateWithoutRecordsInput, Prisma.FormTemplateUncheckedUpdateWithoutRecordsInput>
-  create: Prisma.XOR<Prisma.FormTemplateCreateWithoutRecordsInput, Prisma.FormTemplateUncheckedCreateWithoutRecordsInput>
-  where?: Prisma.FormTemplateWhereInput
+export type FormTemplateCreateManyBodyInputEnvelope = {
+  data: Prisma.FormTemplateCreateManyBodyInput | Prisma.FormTemplateCreateManyBodyInput[]
 }
 
-export type FormTemplateUpdateToOneWithWhereWithoutRecordsInput = {
-  where?: Prisma.FormTemplateWhereInput
-  data: Prisma.XOR<Prisma.FormTemplateUpdateWithoutRecordsInput, Prisma.FormTemplateUncheckedUpdateWithoutRecordsInput>
+export type FormTemplateUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.FormTemplateWhereUniqueInput
+  update: Prisma.XOR<Prisma.FormTemplateUpdateWithoutBodyInput, Prisma.FormTemplateUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.FormTemplateCreateWithoutBodyInput, Prisma.FormTemplateUncheckedCreateWithoutBodyInput>
 }
 
-export type FormTemplateUpdateWithoutRecordsInput = {
+export type FormTemplateUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.FormTemplateWhereUniqueInput
+  data: Prisma.XOR<Prisma.FormTemplateUpdateWithoutBodyInput, Prisma.FormTemplateUncheckedUpdateWithoutBodyInput>
+}
+
+export type FormTemplateUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.FormTemplateScalarWhereInput
+  data: Prisma.XOR<Prisma.FormTemplateUpdateManyMutationInput, Prisma.FormTemplateUncheckedUpdateManyWithoutBodyInput>
+}
+
+export type FormTemplateScalarWhereInput = {
+  AND?: Prisma.FormTemplateScalarWhereInput | Prisma.FormTemplateScalarWhereInput[]
+  OR?: Prisma.FormTemplateScalarWhereInput[]
+  NOT?: Prisma.FormTemplateScalarWhereInput | Prisma.FormTemplateScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"FormTemplate"> | string
+  id?: Prisma.StringFilter<"FormTemplate"> | string
+  key?: Prisma.StringFilter<"FormTemplate"> | string
+  name?: Prisma.StringFilter<"FormTemplate"> | string
+  category?: Prisma.StringFilter<"FormTemplate"> | string
+  version?: Prisma.StringFilter<"FormTemplate"> | string
+  intro?: Prisma.StringFilter<"FormTemplate"> | string
+  schema?: Prisma.StringFilter<"FormTemplate"> | string
+  archived?: Prisma.BoolFilter<"FormTemplate"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"FormTemplate"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"FormTemplate"> | Date | string
+}
+
+export type FormTemplateCreateManyBodyInput = {
+  id?: string
+  key: string
+  name: string
+  category?: string
+  version?: string
+  intro?: string
+  schema: string
+  archived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type FormTemplateUpdateWithoutBodyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -497,7 +592,7 @@ export type FormTemplateUpdateWithoutRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type FormTemplateUncheckedUpdateWithoutRecordsInput = {
+export type FormTemplateUncheckedUpdateWithoutBodyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -510,38 +605,23 @@ export type FormTemplateUncheckedUpdateWithoutRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-
-/**
- * Count Type FormTemplateCountOutputType
- */
-
-export type FormTemplateCountOutputType = {
-  records: number
+export type FormTemplateUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.StringFieldUpdateOperationsInput | string
+  intro?: Prisma.StringFieldUpdateOperationsInput | string
+  schema?: Prisma.StringFieldUpdateOperationsInput | string
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type FormTemplateCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  records?: boolean | FormTemplateCountOutputTypeCountRecordsArgs
-}
-
-/**
- * FormTemplateCountOutputType without action
- */
-export type FormTemplateCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the FormTemplateCountOutputType
-   */
-  select?: Prisma.FormTemplateCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * FormTemplateCountOutputType without action
- */
-export type FormTemplateCountOutputTypeCountRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.FormRecordWhereInput
-}
 
 
 export type FormTemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   key?: boolean
   name?: boolean
@@ -552,11 +632,11 @@ export type FormTemplateSelect<ExtArgs extends runtime.Types.Extensions.Internal
   archived?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  records?: boolean | Prisma.FormTemplate$recordsArgs<ExtArgs>
-  _count?: boolean | Prisma.FormTemplateCountOutputTypeDefaultArgs<ExtArgs>
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["formTemplate"]>
 
 export type FormTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   key?: boolean
   name?: boolean
@@ -567,9 +647,11 @@ export type FormTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   archived?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["formTemplate"]>
 
 export type FormTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   key?: boolean
   name?: boolean
@@ -580,9 +662,11 @@ export type FormTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   archived?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["formTemplate"]>
 
 export type FormTemplateSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   key?: boolean
   name?: boolean
@@ -595,20 +679,27 @@ export type FormTemplateSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FormTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "name" | "category" | "version" | "intro" | "schema" | "archived" | "createdAt" | "updatedAt", ExtArgs["result"]["formTemplate"]>
+export type FormTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "key" | "name" | "category" | "version" | "intro" | "schema" | "archived" | "createdAt" | "updatedAt", ExtArgs["result"]["formTemplate"]>
 export type FormTemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  records?: boolean | Prisma.FormTemplate$recordsArgs<ExtArgs>
-  _count?: boolean | Prisma.FormTemplateCountOutputTypeDefaultArgs<ExtArgs>
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
 }
-export type FormTemplateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type FormTemplateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type FormTemplateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
+}
+export type FormTemplateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
+}
 
 export type $FormTemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FormTemplate"
   objects: {
-    records: Prisma.$FormRecordPayload<ExtArgs>[]
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     key: string
     name: string
@@ -705,8 +796,8 @@ export interface FormTemplateDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 FormTemplates
    * const formTemplates = await prisma.formTemplate.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const formTemplateWithIdOnly = await prisma.formTemplate.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const formTemplateWithBodyIdOnly = await prisma.formTemplate.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends FormTemplateFindManyArgs>(args?: Prisma.SelectSubset<T, FormTemplateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -750,9 +841,9 @@ export interface FormTemplateDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many FormTemplates and only return the `id`
-   * const formTemplateWithIdOnly = await prisma.formTemplate.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many FormTemplates and only return the `bodyId`
+   * const formTemplateWithBodyIdOnly = await prisma.formTemplate.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -841,9 +932,9 @@ export interface FormTemplateDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more FormTemplates and only return the `id`
-   * const formTemplateWithIdOnly = await prisma.formTemplate.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more FormTemplates and only return the `bodyId`
+   * const formTemplateWithBodyIdOnly = await prisma.formTemplate.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1016,7 +1107,7 @@ readonly fields: FormTemplateFieldRefs;
  */
 export interface Prisma__FormTemplateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  records<T extends Prisma.FormTemplate$recordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FormTemplate$recordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1046,6 +1137,7 @@ export interface Prisma__FormTemplateClient<T, Null = never, ExtArgs extends run
  * Fields of the FormTemplate model
  */
 export interface FormTemplateFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"FormTemplate", 'String'>
   readonly id: Prisma.FieldRef<"FormTemplate", 'String'>
   readonly key: Prisma.FieldRef<"FormTemplate", 'String'>
   readonly name: Prisma.FieldRef<"FormTemplate", 'String'>
@@ -1308,6 +1400,10 @@ export type FormTemplateCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many FormTemplates.
    */
   data: Prisma.FormTemplateCreateManyInput | Prisma.FormTemplateCreateManyInput[]
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormTemplateIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1378,6 +1474,10 @@ export type FormTemplateUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many FormTemplates to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormTemplateIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1444,30 +1544,6 @@ export type FormTemplateDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many FormTemplates to delete.
    */
   limit?: number
-}
-
-/**
- * FormTemplate.records
- */
-export type FormTemplate$recordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the FormRecord
-   */
-  select?: Prisma.FormRecordSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the FormRecord
-   */
-  omit?: Prisma.FormRecordOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.FormRecordInclude<ExtArgs> | null
-  where?: Prisma.FormRecordWhereInput
-  orderBy?: Prisma.FormRecordOrderByWithRelationInput | Prisma.FormRecordOrderByWithRelationInput[]
-  cursor?: Prisma.FormRecordWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.FormRecordScalarFieldEnum | Prisma.FormRecordScalarFieldEnum[]
 }
 
 /**

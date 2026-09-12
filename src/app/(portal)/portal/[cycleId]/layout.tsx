@@ -3,12 +3,11 @@ import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { listActors } from "@/lib/session";
 import { getIssuer } from "@/lib/settings-server";
 import { SCHEME_NAMES, STATES } from "@/lib/domain";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import { totals, statusOf } from "@/lib/invoice";
-import { ActorSwitcher } from "@/components/ActorSwitcher";
+import { logout } from "@/app/auth-actions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CycleSwitcher, PortalNav, type NavBadges } from "@/components/PortalNav";
 
@@ -31,13 +30,12 @@ export default async function PortalCycleLayout({
   if (!loaded) notFound();
   const { actor, cycle } = loaded;
 
-  const [siblings, actors, invoices, issuer] = await Promise.all([
+  const [siblings, invoices, issuer] = await Promise.all([
     prisma.certificationCycle.findMany({
       where: { organizationId: cycle.organizationId },
       orderBy: { createdAt: "desc" },
       select: { id: true, reference: true, schemes: true },
     }),
-    listActors(),
     prisma.invoice.findMany({
       where: { cycleId, kind: "INVOICE" },
       include: { lines: true, payments: true },
@@ -70,9 +68,9 @@ export default async function PortalCycleLayout({
 
   return (
     <>
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-spine lg:flex">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-spine-line bg-spine lg:flex">
         <Link href="/portal" className="mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-navy">
             IIN
           </span>
           <span className="leading-tight">
@@ -103,35 +101,30 @@ export default async function PortalCycleLayout({
 
         <div className="mx-3 mb-4 mt-8 space-y-2.5 border-t border-spine-line pt-4">
           <div className="px-1">{identity}</div>
-          <ActorSwitcher
-            actors={actors.map((a) => ({ id: a.id, name: a.name, roles: a.roles }))}
-            current={actor.id}
-            className={SPINE_SELECT}
-          />
+          <form action={logout}>
+            <button className="btn btn-sm btn-quiet w-full" type="submit">
+              Sign out
+            </button>
+          </form>
           <ThemeToggle />
-          <p className="px-1 text-[0.6875rem] leading-relaxed text-spine-muted/80">
-            IINONE is accredited to ISO/IEC 17021-1. Prototype — no authentication.
-          </p>
         </div>
       </aside>
 
       <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
           <Link href="/portal" className="flex shrink-0 items-center gap-2 outline-offset-4">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-navy">
               IIN
             </span>
             <span className="font-display text-[0.9375rem] font-semibold tracking-tight text-white">
               IINONE
             </span>
           </Link>
-          <div className="ml-auto w-40">
-            <ActorSwitcher
-              actors={actors.map((a) => ({ id: a.id, name: a.name, roles: a.roles }))}
-              current={actor.id}
-              className={SPINE_SELECT}
-            />
-          </div>
+          <form action={logout} className="ml-auto">
+            <button className="btn btn-sm btn-quiet" type="submit">
+              Sign out
+            </button>
+          </form>
           <ThemeToggle />
         </div>
         <div className="border-t border-spine-line px-3 py-2">

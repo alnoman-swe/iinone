@@ -55,6 +55,7 @@ export type CertificationBodySumAggregateOutputType = {
 
 export type CertificationBodyMinAggregateOutputType = {
   id: string | null
+  slug: string | null
   legalName: string | null
   tradingName: string | null
   address: string | null
@@ -86,6 +87,7 @@ export type CertificationBodyMinAggregateOutputType = {
 
 export type CertificationBodyMaxAggregateOutputType = {
   id: string | null
+  slug: string | null
   legalName: string | null
   tradingName: string | null
   address: string | null
@@ -117,6 +119,7 @@ export type CertificationBodyMaxAggregateOutputType = {
 
 export type CertificationBodyCountAggregateOutputType = {
   id: number
+  slug: number
   legalName: number
   tradingName: number
   address: number
@@ -174,6 +177,7 @@ export type CertificationBodySumAggregateInputType = {
 
 export type CertificationBodyMinAggregateInputType = {
   id?: true
+  slug?: true
   legalName?: true
   tradingName?: true
   address?: true
@@ -205,6 +209,7 @@ export type CertificationBodyMinAggregateInputType = {
 
 export type CertificationBodyMaxAggregateInputType = {
   id?: true
+  slug?: true
   legalName?: true
   tradingName?: true
   address?: true
@@ -236,6 +241,7 @@ export type CertificationBodyMaxAggregateInputType = {
 
 export type CertificationBodyCountAggregateInputType = {
   id?: true
+  slug?: true
   legalName?: true
   tradingName?: true
   address?: true
@@ -354,6 +360,7 @@ export type CertificationBodyGroupByArgs<ExtArgs extends runtime.Types.Extension
 
 export type CertificationBodyGroupByOutputType = {
   id: string
+  slug: string
   legalName: string
   tradingName: string
   address: string
@@ -408,6 +415,7 @@ export type CertificationBodyWhereInput = {
   OR?: Prisma.CertificationBodyWhereInput[]
   NOT?: Prisma.CertificationBodyWhereInput | Prisma.CertificationBodyWhereInput[]
   id?: Prisma.StringFilter<"CertificationBody"> | string
+  slug?: Prisma.StringFilter<"CertificationBody"> | string
   legalName?: Prisma.StringFilter<"CertificationBody"> | string
   tradingName?: Prisma.StringFilter<"CertificationBody"> | string
   address?: Prisma.StringFilter<"CertificationBody"> | string
@@ -435,10 +443,23 @@ export type CertificationBodyWhereInput = {
   certificateFee?: Prisma.FloatFilter<"CertificationBody"> | number
   annualIncreasePercent?: Prisma.FloatFilter<"CertificationBody"> | number
   updatedAt?: Prisma.DateTimeFilter<"CertificationBody"> | Date | string
+  users?: Prisma.UserListRelationFilter
+  organizations?: Prisma.OrganizationListRelationFilter
+  cycles?: Prisma.CertificationCycleListRelationFilter
+  stages?: Prisma.PipelineStageListRelationFilter
+  templates?: Prisma.FormTemplateListRelationFilter
+  tables?: Prisma.SchemeTableConfigListRelationFilter
+  bookingLinks?: Prisma.BookingLinkListRelationFilter
+  appointments?: Prisma.AppointmentListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
+  emails?: Prisma.EmailMessageListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
 }
 
 export type CertificationBodyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
   tradingName?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -466,10 +487,23 @@ export type CertificationBodyOrderByWithRelationInput = {
   certificateFee?: Prisma.SortOrder
   annualIncreasePercent?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  users?: Prisma.UserOrderByRelationAggregateInput
+  organizations?: Prisma.OrganizationOrderByRelationAggregateInput
+  cycles?: Prisma.CertificationCycleOrderByRelationAggregateInput
+  stages?: Prisma.PipelineStageOrderByRelationAggregateInput
+  templates?: Prisma.FormTemplateOrderByRelationAggregateInput
+  tables?: Prisma.SchemeTableConfigOrderByRelationAggregateInput
+  bookingLinks?: Prisma.BookingLinkOrderByRelationAggregateInput
+  appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  emails?: Prisma.EmailMessageOrderByRelationAggregateInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
+  certificates?: Prisma.CertificateOrderByRelationAggregateInput
 }
 
 export type CertificationBodyWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  slug?: string
   AND?: Prisma.CertificationBodyWhereInput | Prisma.CertificationBodyWhereInput[]
   OR?: Prisma.CertificationBodyWhereInput[]
   NOT?: Prisma.CertificationBodyWhereInput | Prisma.CertificationBodyWhereInput[]
@@ -500,10 +534,23 @@ export type CertificationBodyWhereUniqueInput = Prisma.AtLeast<{
   certificateFee?: Prisma.FloatFilter<"CertificationBody"> | number
   annualIncreasePercent?: Prisma.FloatFilter<"CertificationBody"> | number
   updatedAt?: Prisma.DateTimeFilter<"CertificationBody"> | Date | string
-}, "id">
+  users?: Prisma.UserListRelationFilter
+  organizations?: Prisma.OrganizationListRelationFilter
+  cycles?: Prisma.CertificationCycleListRelationFilter
+  stages?: Prisma.PipelineStageListRelationFilter
+  templates?: Prisma.FormTemplateListRelationFilter
+  tables?: Prisma.SchemeTableConfigListRelationFilter
+  bookingLinks?: Prisma.BookingLinkListRelationFilter
+  appointments?: Prisma.AppointmentListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
+  emails?: Prisma.EmailMessageListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
+}, "id" | "slug">
 
 export type CertificationBodyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
   tradingName?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -543,6 +590,7 @@ export type CertificationBodyScalarWhereWithAggregatesInput = {
   OR?: Prisma.CertificationBodyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CertificationBodyScalarWhereWithAggregatesInput | Prisma.CertificationBodyScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
+  slug?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   legalName?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   tradingName?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
   address?: Prisma.StringWithAggregatesFilter<"CertificationBody"> | string
@@ -574,6 +622,7 @@ export type CertificationBodyScalarWhereWithAggregatesInput = {
 
 export type CertificationBodyCreateInput = {
   id?: string
+  slug: string
   legalName?: string
   tradingName?: string
   address?: string
@@ -601,10 +650,23 @@ export type CertificationBodyCreateInput = {
   certificateFee?: number
   annualIncreasePercent?: number
   updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
 }
 
 export type CertificationBodyUncheckedCreateInput = {
   id?: string
+  slug: string
   legalName?: string
   tradingName?: string
   address?: string
@@ -632,10 +694,23 @@ export type CertificationBodyUncheckedCreateInput = {
   certificateFee?: number
   annualIncreasePercent?: number
   updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
 }
 
 export type CertificationBodyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.StringFieldUpdateOperationsInput | string
   tradingName?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
@@ -663,10 +738,23 @@ export type CertificationBodyUpdateInput = {
   certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
   annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
 }
 
 export type CertificationBodyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.StringFieldUpdateOperationsInput | string
   tradingName?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
@@ -694,10 +782,23 @@ export type CertificationBodyUncheckedUpdateInput = {
   certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
   annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
 }
 
 export type CertificationBodyCreateManyInput = {
   id?: string
+  slug: string
   legalName?: string
   tradingName?: string
   address?: string
@@ -729,6 +830,7 @@ export type CertificationBodyCreateManyInput = {
 
 export type CertificationBodyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.StringFieldUpdateOperationsInput | string
   tradingName?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
@@ -760,6 +862,7 @@ export type CertificationBodyUpdateManyMutationInput = {
 
 export type CertificationBodyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   legalName?: Prisma.StringFieldUpdateOperationsInput | string
   tradingName?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
@@ -789,8 +892,14 @@ export type CertificationBodyUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type CertificationBodyScalarRelationFilter = {
+  is?: Prisma.CertificationBodyWhereInput
+  isNot?: Prisma.CertificationBodyWhereInput
+}
+
 export type CertificationBodyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
   tradingName?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -834,6 +943,7 @@ export type CertificationBodyAvgOrderByAggregateInput = {
 
 export type CertificationBodyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
   tradingName?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -865,6 +975,7 @@ export type CertificationBodyMaxOrderByAggregateInput = {
 
 export type CertificationBodyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   legalName?: Prisma.SortOrder
   tradingName?: Prisma.SortOrder
   address?: Prisma.SortOrder
@@ -906,10 +1017,2563 @@ export type CertificationBodySumOrderByAggregateInput = {
   annualIncreasePercent?: Prisma.SortOrder
 }
 
+export type CertificationBodyCreateNestedOneWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutUsersInput, Prisma.CertificationBodyUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutUsersInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutUsersInput, Prisma.CertificationBodyUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutUsersInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutUsersInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutUsersInput, Prisma.CertificationBodyUpdateWithoutUsersInput>, Prisma.CertificationBodyUncheckedUpdateWithoutUsersInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutOrganizationsInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutOrganizationsInput, Prisma.CertificationBodyUncheckedCreateWithoutOrganizationsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutOrganizationsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutOrganizationsNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutOrganizationsInput, Prisma.CertificationBodyUncheckedCreateWithoutOrganizationsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutOrganizationsInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutOrganizationsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutOrganizationsInput, Prisma.CertificationBodyUpdateWithoutOrganizationsInput>, Prisma.CertificationBodyUncheckedUpdateWithoutOrganizationsInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutCyclesInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCyclesInput, Prisma.CertificationBodyUncheckedCreateWithoutCyclesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutCyclesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutCyclesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCyclesInput, Prisma.CertificationBodyUncheckedCreateWithoutCyclesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutCyclesInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutCyclesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutCyclesInput, Prisma.CertificationBodyUpdateWithoutCyclesInput>, Prisma.CertificationBodyUncheckedUpdateWithoutCyclesInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutStagesInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutStagesInput, Prisma.CertificationBodyUncheckedCreateWithoutStagesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutStagesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutStagesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutStagesInput, Prisma.CertificationBodyUncheckedCreateWithoutStagesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutStagesInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutStagesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutStagesInput, Prisma.CertificationBodyUpdateWithoutStagesInput>, Prisma.CertificationBodyUncheckedUpdateWithoutStagesInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutTemplatesInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTemplatesInput, Prisma.CertificationBodyUncheckedCreateWithoutTemplatesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutTemplatesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutTemplatesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTemplatesInput, Prisma.CertificationBodyUncheckedCreateWithoutTemplatesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutTemplatesInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutTemplatesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutTemplatesInput, Prisma.CertificationBodyUpdateWithoutTemplatesInput>, Prisma.CertificationBodyUncheckedUpdateWithoutTemplatesInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutCertificatesInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCertificatesInput, Prisma.CertificationBodyUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutCertificatesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCertificatesInput, Prisma.CertificationBodyUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutCertificatesInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutCertificatesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutCertificatesInput, Prisma.CertificationBodyUpdateWithoutCertificatesInput>, Prisma.CertificationBodyUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutInvoicesInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutInvoicesInput, Prisma.CertificationBodyUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutInvoicesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutInvoicesInput, Prisma.CertificationBodyUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutInvoicesInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutInvoicesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutInvoicesInput, Prisma.CertificationBodyUpdateWithoutInvoicesInput>, Prisma.CertificationBodyUncheckedUpdateWithoutInvoicesInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutEmailsInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutEmailsInput, Prisma.CertificationBodyUncheckedCreateWithoutEmailsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutEmailsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutEmailsNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutEmailsInput, Prisma.CertificationBodyUncheckedCreateWithoutEmailsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutEmailsInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutEmailsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutEmailsInput, Prisma.CertificationBodyUpdateWithoutEmailsInput>, Prisma.CertificationBodyUncheckedUpdateWithoutEmailsInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAuditLogsInput, Prisma.CertificationBodyUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutAuditLogsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAuditLogsInput, Prisma.CertificationBodyUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutAuditLogsInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutAuditLogsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.CertificationBodyUpdateWithoutAuditLogsInput>, Prisma.CertificationBodyUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutTablesInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTablesInput, Prisma.CertificationBodyUncheckedCreateWithoutTablesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutTablesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutTablesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTablesInput, Prisma.CertificationBodyUncheckedCreateWithoutTablesInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutTablesInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutTablesInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutTablesInput, Prisma.CertificationBodyUpdateWithoutTablesInput>, Prisma.CertificationBodyUncheckedUpdateWithoutTablesInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutBookingLinksInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutBookingLinksInput, Prisma.CertificationBodyUncheckedCreateWithoutBookingLinksInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutBookingLinksInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutBookingLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutBookingLinksInput, Prisma.CertificationBodyUncheckedCreateWithoutBookingLinksInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutBookingLinksInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutBookingLinksInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutBookingLinksInput, Prisma.CertificationBodyUpdateWithoutBookingLinksInput>, Prisma.CertificationBodyUncheckedUpdateWithoutBookingLinksInput>
+}
+
+export type CertificationBodyCreateNestedOneWithoutAppointmentsInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAppointmentsInput, Prisma.CertificationBodyUncheckedCreateWithoutAppointmentsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutAppointmentsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+}
+
+export type CertificationBodyUpdateOneRequiredWithoutAppointmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAppointmentsInput, Prisma.CertificationBodyUncheckedCreateWithoutAppointmentsInput>
+  connectOrCreate?: Prisma.CertificationBodyCreateOrConnectWithoutAppointmentsInput
+  upsert?: Prisma.CertificationBodyUpsertWithoutAppointmentsInput
+  connect?: Prisma.CertificationBodyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationBodyUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.CertificationBodyUpdateWithoutAppointmentsInput>, Prisma.CertificationBodyUncheckedUpdateWithoutAppointmentsInput>
+}
+
+export type CertificationBodyCreateWithoutUsersInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutUsersInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutUsersInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutUsersInput, Prisma.CertificationBodyUncheckedCreateWithoutUsersInput>
+}
+
+export type CertificationBodyUpsertWithoutUsersInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutUsersInput, Prisma.CertificationBodyUncheckedUpdateWithoutUsersInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutUsersInput, Prisma.CertificationBodyUncheckedCreateWithoutUsersInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutUsersInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutUsersInput, Prisma.CertificationBodyUncheckedUpdateWithoutUsersInput>
+}
+
+export type CertificationBodyUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutOrganizationsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutOrganizationsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutOrganizationsInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutOrganizationsInput, Prisma.CertificationBodyUncheckedCreateWithoutOrganizationsInput>
+}
+
+export type CertificationBodyUpsertWithoutOrganizationsInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutOrganizationsInput, Prisma.CertificationBodyUncheckedUpdateWithoutOrganizationsInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutOrganizationsInput, Prisma.CertificationBodyUncheckedCreateWithoutOrganizationsInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutOrganizationsInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutOrganizationsInput, Prisma.CertificationBodyUncheckedUpdateWithoutOrganizationsInput>
+}
+
+export type CertificationBodyUpdateWithoutOrganizationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutOrganizationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutCyclesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutCyclesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutCyclesInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCyclesInput, Prisma.CertificationBodyUncheckedCreateWithoutCyclesInput>
+}
+
+export type CertificationBodyUpsertWithoutCyclesInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutCyclesInput, Prisma.CertificationBodyUncheckedUpdateWithoutCyclesInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCyclesInput, Prisma.CertificationBodyUncheckedCreateWithoutCyclesInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutCyclesInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutCyclesInput, Prisma.CertificationBodyUncheckedUpdateWithoutCyclesInput>
+}
+
+export type CertificationBodyUpdateWithoutCyclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutCyclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutStagesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutStagesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutStagesInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutStagesInput, Prisma.CertificationBodyUncheckedCreateWithoutStagesInput>
+}
+
+export type CertificationBodyUpsertWithoutStagesInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutStagesInput, Prisma.CertificationBodyUncheckedUpdateWithoutStagesInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutStagesInput, Prisma.CertificationBodyUncheckedCreateWithoutStagesInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutStagesInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutStagesInput, Prisma.CertificationBodyUncheckedUpdateWithoutStagesInput>
+}
+
+export type CertificationBodyUpdateWithoutStagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutStagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutTemplatesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutTemplatesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutTemplatesInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTemplatesInput, Prisma.CertificationBodyUncheckedCreateWithoutTemplatesInput>
+}
+
+export type CertificationBodyUpsertWithoutTemplatesInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutTemplatesInput, Prisma.CertificationBodyUncheckedUpdateWithoutTemplatesInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTemplatesInput, Prisma.CertificationBodyUncheckedCreateWithoutTemplatesInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutTemplatesInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutTemplatesInput, Prisma.CertificationBodyUncheckedUpdateWithoutTemplatesInput>
+}
+
+export type CertificationBodyUpdateWithoutTemplatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutTemplatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutCertificatesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutCertificatesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutCertificatesInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCertificatesInput, Prisma.CertificationBodyUncheckedCreateWithoutCertificatesInput>
+}
+
+export type CertificationBodyUpsertWithoutCertificatesInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutCertificatesInput, Prisma.CertificationBodyUncheckedUpdateWithoutCertificatesInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutCertificatesInput, Prisma.CertificationBodyUncheckedCreateWithoutCertificatesInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutCertificatesInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutCertificatesInput, Prisma.CertificationBodyUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type CertificationBodyUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutInvoicesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutInvoicesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutInvoicesInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutInvoicesInput, Prisma.CertificationBodyUncheckedCreateWithoutInvoicesInput>
+}
+
+export type CertificationBodyUpsertWithoutInvoicesInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutInvoicesInput, Prisma.CertificationBodyUncheckedUpdateWithoutInvoicesInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutInvoicesInput, Prisma.CertificationBodyUncheckedCreateWithoutInvoicesInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutInvoicesInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutInvoicesInput, Prisma.CertificationBodyUncheckedUpdateWithoutInvoicesInput>
+}
+
+export type CertificationBodyUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutEmailsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutEmailsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutEmailsInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutEmailsInput, Prisma.CertificationBodyUncheckedCreateWithoutEmailsInput>
+}
+
+export type CertificationBodyUpsertWithoutEmailsInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutEmailsInput, Prisma.CertificationBodyUncheckedUpdateWithoutEmailsInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutEmailsInput, Prisma.CertificationBodyUncheckedCreateWithoutEmailsInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutEmailsInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutEmailsInput, Prisma.CertificationBodyUncheckedUpdateWithoutEmailsInput>
+}
+
+export type CertificationBodyUpdateWithoutEmailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutEmailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutAuditLogsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutAuditLogsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutAuditLogsInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAuditLogsInput, Prisma.CertificationBodyUncheckedCreateWithoutAuditLogsInput>
+}
+
+export type CertificationBodyUpsertWithoutAuditLogsInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutAuditLogsInput, Prisma.CertificationBodyUncheckedUpdateWithoutAuditLogsInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAuditLogsInput, Prisma.CertificationBodyUncheckedCreateWithoutAuditLogsInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutAuditLogsInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutAuditLogsInput, Prisma.CertificationBodyUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type CertificationBodyUpdateWithoutAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutTablesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutTablesInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutTablesInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTablesInput, Prisma.CertificationBodyUncheckedCreateWithoutTablesInput>
+}
+
+export type CertificationBodyUpsertWithoutTablesInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutTablesInput, Prisma.CertificationBodyUncheckedUpdateWithoutTablesInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutTablesInput, Prisma.CertificationBodyUncheckedCreateWithoutTablesInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutTablesInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutTablesInput, Prisma.CertificationBodyUncheckedUpdateWithoutTablesInput>
+}
+
+export type CertificationBodyUpdateWithoutTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutBookingLinksInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutBookingLinksInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutBookingLinksInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutBookingLinksInput, Prisma.CertificationBodyUncheckedCreateWithoutBookingLinksInput>
+}
+
+export type CertificationBodyUpsertWithoutBookingLinksInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutBookingLinksInput, Prisma.CertificationBodyUncheckedUpdateWithoutBookingLinksInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutBookingLinksInput, Prisma.CertificationBodyUncheckedCreateWithoutBookingLinksInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutBookingLinksInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutBookingLinksInput, Prisma.CertificationBodyUncheckedUpdateWithoutBookingLinksInput>
+}
+
+export type CertificationBodyUpdateWithoutBookingLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutBookingLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyCreateWithoutAppointmentsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyUncheckedCreateWithoutAppointmentsInput = {
+  id?: string
+  slug: string
+  legalName?: string
+  tradingName?: string
+  address?: string
+  country?: string
+  website?: string
+  email?: string
+  phone?: string
+  taxRegNo?: string
+  companyRegNo?: string
+  accreditationBody?: string
+  accreditationNo?: string
+  logoUrl?: string
+  timeZone?: string
+  baseCurrency?: string
+  invoicePrefix?: string
+  paymentTermsDays?: number
+  remitTo?: string
+  dunningOffsets?: string
+  dayRate?: number
+  travelDayRate?: number
+  travelDaysPerVisit?: number
+  expensesPerVisit?: number
+  annualFee?: number
+  applicationFee?: number
+  certificateFee?: number
+  annualIncreasePercent?: number
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBodyInput
+  organizations?: Prisma.OrganizationUncheckedCreateNestedManyWithoutBodyInput
+  cycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutBodyInput
+  stages?: Prisma.PipelineStageUncheckedCreateNestedManyWithoutBodyInput
+  templates?: Prisma.FormTemplateUncheckedCreateNestedManyWithoutBodyInput
+  tables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutBodyInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBodyInput
+  emails?: Prisma.EmailMessageUncheckedCreateNestedManyWithoutBodyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBodyInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBodyInput
+}
+
+export type CertificationBodyCreateOrConnectWithoutAppointmentsInput = {
+  where: Prisma.CertificationBodyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAppointmentsInput, Prisma.CertificationBodyUncheckedCreateWithoutAppointmentsInput>
+}
+
+export type CertificationBodyUpsertWithoutAppointmentsInput = {
+  update: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutAppointmentsInput, Prisma.CertificationBodyUncheckedUpdateWithoutAppointmentsInput>
+  create: Prisma.XOR<Prisma.CertificationBodyCreateWithoutAppointmentsInput, Prisma.CertificationBodyUncheckedCreateWithoutAppointmentsInput>
+  where?: Prisma.CertificationBodyWhereInput
+}
+
+export type CertificationBodyUpdateToOneWithWhereWithoutAppointmentsInput = {
+  where?: Prisma.CertificationBodyWhereInput
+  data: Prisma.XOR<Prisma.CertificationBodyUpdateWithoutAppointmentsInput, Prisma.CertificationBodyUncheckedUpdateWithoutAppointmentsInput>
+}
+
+export type CertificationBodyUpdateWithoutAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBodyNestedInput
+}
+
+export type CertificationBodyUncheckedUpdateWithoutAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.StringFieldUpdateOperationsInput | string
+  tradingName?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  website?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  taxRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  companyRegNo?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationBody?: Prisma.StringFieldUpdateOperationsInput | string
+  accreditationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  invoicePrefix?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTermsDays?: Prisma.IntFieldUpdateOperationsInput | number
+  remitTo?: Prisma.StringFieldUpdateOperationsInput | string
+  dunningOffsets?: Prisma.StringFieldUpdateOperationsInput | string
+  dayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDayRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  travelDaysPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  expensesPerVisit?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  applicationFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  certificateFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  annualIncreasePercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBodyNestedInput
+  organizations?: Prisma.OrganizationUncheckedUpdateManyWithoutBodyNestedInput
+  cycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutBodyNestedInput
+  stages?: Prisma.PipelineStageUncheckedUpdateManyWithoutBodyNestedInput
+  templates?: Prisma.FormTemplateUncheckedUpdateManyWithoutBodyNestedInput
+  tables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutBodyNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBodyNestedInput
+  emails?: Prisma.EmailMessageUncheckedUpdateManyWithoutBodyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBodyNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBodyNestedInput
+}
+
+
+/**
+ * Count Type CertificationBodyCountOutputType
+ */
+
+export type CertificationBodyCountOutputType = {
+  users: number
+  organizations: number
+  cycles: number
+  stages: number
+  templates: number
+  tables: number
+  bookingLinks: number
+  appointments: number
+  auditLogs: number
+  emails: number
+  invoices: number
+  certificates: number
+}
+
+export type CertificationBodyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  users?: boolean | CertificationBodyCountOutputTypeCountUsersArgs
+  organizations?: boolean | CertificationBodyCountOutputTypeCountOrganizationsArgs
+  cycles?: boolean | CertificationBodyCountOutputTypeCountCyclesArgs
+  stages?: boolean | CertificationBodyCountOutputTypeCountStagesArgs
+  templates?: boolean | CertificationBodyCountOutputTypeCountTemplatesArgs
+  tables?: boolean | CertificationBodyCountOutputTypeCountTablesArgs
+  bookingLinks?: boolean | CertificationBodyCountOutputTypeCountBookingLinksArgs
+  appointments?: boolean | CertificationBodyCountOutputTypeCountAppointmentsArgs
+  auditLogs?: boolean | CertificationBodyCountOutputTypeCountAuditLogsArgs
+  emails?: boolean | CertificationBodyCountOutputTypeCountEmailsArgs
+  invoices?: boolean | CertificationBodyCountOutputTypeCountInvoicesArgs
+  certificates?: boolean | CertificationBodyCountOutputTypeCountCertificatesArgs
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificationBodyCountOutputType
+   */
+  select?: Prisma.CertificationBodyCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountOrganizationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountCyclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificationCycleWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountStagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PipelineStageWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FormTemplateWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SchemeTableConfigWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountBookingLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingLinkWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppointmentWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuditLogWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountEmailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailMessageWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
+}
+
+/**
+ * CertificationBodyCountOutputType without action
+ */
+export type CertificationBodyCountOutputTypeCountCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
 
 
 export type CertificationBodySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  slug?: boolean
   legalName?: boolean
   tradingName?: boolean
   address?: boolean
@@ -937,10 +3601,24 @@ export type CertificationBodySelect<ExtArgs extends runtime.Types.Extensions.Int
   certificateFee?: boolean
   annualIncreasePercent?: boolean
   updatedAt?: boolean
+  users?: boolean | Prisma.CertificationBody$usersArgs<ExtArgs>
+  organizations?: boolean | Prisma.CertificationBody$organizationsArgs<ExtArgs>
+  cycles?: boolean | Prisma.CertificationBody$cyclesArgs<ExtArgs>
+  stages?: boolean | Prisma.CertificationBody$stagesArgs<ExtArgs>
+  templates?: boolean | Prisma.CertificationBody$templatesArgs<ExtArgs>
+  tables?: boolean | Prisma.CertificationBody$tablesArgs<ExtArgs>
+  bookingLinks?: boolean | Prisma.CertificationBody$bookingLinksArgs<ExtArgs>
+  appointments?: boolean | Prisma.CertificationBody$appointmentsArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.CertificationBody$auditLogsArgs<ExtArgs>
+  emails?: boolean | Prisma.CertificationBody$emailsArgs<ExtArgs>
+  invoices?: boolean | Prisma.CertificationBody$invoicesArgs<ExtArgs>
+  certificates?: boolean | Prisma.CertificationBody$certificatesArgs<ExtArgs>
+  _count?: boolean | Prisma.CertificationBodyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["certificationBody"]>
 
 export type CertificationBodySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  slug?: boolean
   legalName?: boolean
   tradingName?: boolean
   address?: boolean
@@ -972,6 +3650,7 @@ export type CertificationBodySelectCreateManyAndReturn<ExtArgs extends runtime.T
 
 export type CertificationBodySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  slug?: boolean
   legalName?: boolean
   tradingName?: boolean
   address?: boolean
@@ -1003,6 +3682,7 @@ export type CertificationBodySelectUpdateManyAndReturn<ExtArgs extends runtime.T
 
 export type CertificationBodySelectScalar = {
   id?: boolean
+  slug?: boolean
   legalName?: boolean
   tradingName?: boolean
   address?: boolean
@@ -1032,13 +3712,44 @@ export type CertificationBodySelectScalar = {
   updatedAt?: boolean
 }
 
-export type CertificationBodyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "legalName" | "tradingName" | "address" | "country" | "website" | "email" | "phone" | "taxRegNo" | "companyRegNo" | "accreditationBody" | "accreditationNo" | "logoUrl" | "timeZone" | "baseCurrency" | "invoicePrefix" | "paymentTermsDays" | "remitTo" | "dunningOffsets" | "dayRate" | "travelDayRate" | "travelDaysPerVisit" | "expensesPerVisit" | "annualFee" | "applicationFee" | "certificateFee" | "annualIncreasePercent" | "updatedAt", ExtArgs["result"]["certificationBody"]>
+export type CertificationBodyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "legalName" | "tradingName" | "address" | "country" | "website" | "email" | "phone" | "taxRegNo" | "companyRegNo" | "accreditationBody" | "accreditationNo" | "logoUrl" | "timeZone" | "baseCurrency" | "invoicePrefix" | "paymentTermsDays" | "remitTo" | "dunningOffsets" | "dayRate" | "travelDayRate" | "travelDaysPerVisit" | "expensesPerVisit" | "annualFee" | "applicationFee" | "certificateFee" | "annualIncreasePercent" | "updatedAt", ExtArgs["result"]["certificationBody"]>
+export type CertificationBodyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  users?: boolean | Prisma.CertificationBody$usersArgs<ExtArgs>
+  organizations?: boolean | Prisma.CertificationBody$organizationsArgs<ExtArgs>
+  cycles?: boolean | Prisma.CertificationBody$cyclesArgs<ExtArgs>
+  stages?: boolean | Prisma.CertificationBody$stagesArgs<ExtArgs>
+  templates?: boolean | Prisma.CertificationBody$templatesArgs<ExtArgs>
+  tables?: boolean | Prisma.CertificationBody$tablesArgs<ExtArgs>
+  bookingLinks?: boolean | Prisma.CertificationBody$bookingLinksArgs<ExtArgs>
+  appointments?: boolean | Prisma.CertificationBody$appointmentsArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.CertificationBody$auditLogsArgs<ExtArgs>
+  emails?: boolean | Prisma.CertificationBody$emailsArgs<ExtArgs>
+  invoices?: boolean | Prisma.CertificationBody$invoicesArgs<ExtArgs>
+  certificates?: boolean | Prisma.CertificationBody$certificatesArgs<ExtArgs>
+  _count?: boolean | Prisma.CertificationBodyCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type CertificationBodyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type CertificationBodyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $CertificationBodyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CertificationBody"
-  objects: {}
+  objects: {
+    users: Prisma.$UserPayload<ExtArgs>[]
+    organizations: Prisma.$OrganizationPayload<ExtArgs>[]
+    cycles: Prisma.$CertificationCyclePayload<ExtArgs>[]
+    stages: Prisma.$PipelineStagePayload<ExtArgs>[]
+    templates: Prisma.$FormTemplatePayload<ExtArgs>[]
+    tables: Prisma.$SchemeTableConfigPayload<ExtArgs>[]
+    bookingLinks: Prisma.$BookingLinkPayload<ExtArgs>[]
+    appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    emails: Prisma.$EmailMessagePayload<ExtArgs>[]
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
+    certificates: Prisma.$CertificatePayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    slug: string
     legalName: string
     tradingName: string
     address: string
@@ -1476,6 +4187,18 @@ readonly fields: CertificationBodyFieldRefs;
  */
 export interface Prisma__CertificationBodyClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  users<T extends Prisma.CertificationBody$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  organizations<T extends Prisma.CertificationBody$organizationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$organizationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cycles<T extends Prisma.CertificationBody$cyclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$cyclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stages<T extends Prisma.CertificationBody$stagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$stagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PipelineStagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  templates<T extends Prisma.CertificationBody$templatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$templatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FormTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tables<T extends Prisma.CertificationBody$tablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$tablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchemeTableConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookingLinks<T extends Prisma.CertificationBody$bookingLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$bookingLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  appointments<T extends Prisma.CertificationBody$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auditLogs<T extends Prisma.CertificationBody$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emails<T extends Prisma.CertificationBody$emailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$emailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoices<T extends Prisma.CertificationBody$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificates<T extends Prisma.CertificationBody$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBody$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1506,6 +4229,7 @@ export interface Prisma__CertificationBodyClient<T, Null = never, ExtArgs extend
  */
 export interface CertificationBodyFieldRefs {
   readonly id: Prisma.FieldRef<"CertificationBody", 'String'>
+  readonly slug: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly legalName: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly tradingName: Prisma.FieldRef<"CertificationBody", 'String'>
   readonly address: Prisma.FieldRef<"CertificationBody", 'String'>
@@ -1550,6 +4274,10 @@ export type CertificationBodyFindUniqueArgs<ExtArgs extends runtime.Types.Extens
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
+  /**
    * Filter, which CertificationBody to fetch.
    */
   where: Prisma.CertificationBodyWhereUniqueInput
@@ -1568,6 +4296,10 @@ export type CertificationBodyFindUniqueOrThrowArgs<ExtArgs extends runtime.Types
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
+  /**
    * Filter, which CertificationBody to fetch.
    */
   where: Prisma.CertificationBodyWhereUniqueInput
@@ -1585,6 +4317,10 @@ export type CertificationBodyFindFirstArgs<ExtArgs extends runtime.Types.Extensi
    * Omit specific fields from the CertificationBody
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
   /**
    * Filter, which CertificationBody to fetch.
    */
@@ -1634,6 +4370,10 @@ export type CertificationBodyFindFirstOrThrowArgs<ExtArgs extends runtime.Types.
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
+  /**
    * Filter, which CertificationBody to fetch.
    */
   where?: Prisma.CertificationBodyWhereInput
@@ -1681,6 +4421,10 @@ export type CertificationBodyFindManyArgs<ExtArgs extends runtime.Types.Extensio
    * Omit specific fields from the CertificationBody
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
   /**
    * Filter, which CertificationBodies to fetch.
    */
@@ -1730,6 +4474,10 @@ export type CertificationBodyCreateArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
+  /**
    * The data needed to create a CertificationBody.
    */
   data: Prisma.XOR<Prisma.CertificationBodyCreateInput, Prisma.CertificationBodyUncheckedCreateInput>
@@ -1775,6 +4523,10 @@ export type CertificationBodyUpdateArgs<ExtArgs extends runtime.Types.Extensions
    * Omit specific fields from the CertificationBody
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
   /**
    * The data needed to update a CertificationBody.
    */
@@ -1842,6 +4594,10 @@ export type CertificationBodyUpsertArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
+  /**
    * The filter to search for the CertificationBody to update in case it exists.
    */
   where: Prisma.CertificationBodyWhereUniqueInput
@@ -1868,6 +4624,10 @@ export type CertificationBodyDeleteArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
+  /**
    * Filter which CertificationBody to delete.
    */
   where: Prisma.CertificationBodyWhereUniqueInput
@@ -1888,6 +4648,294 @@ export type CertificationBodyDeleteManyArgs<ExtArgs extends runtime.Types.Extens
 }
 
 /**
+ * CertificationBody.users
+ */
+export type CertificationBody$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.organizations
+ */
+export type CertificationBody$organizationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
+  orderBy?: Prisma.OrganizationOrderByWithRelationInput | Prisma.OrganizationOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationScalarFieldEnum | Prisma.OrganizationScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.cycles
+ */
+export type CertificationBody$cyclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificationCycle
+   */
+  select?: Prisma.CertificationCycleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CertificationCycle
+   */
+  omit?: Prisma.CertificationCycleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationCycleInclude<ExtArgs> | null
+  where?: Prisma.CertificationCycleWhereInput
+  orderBy?: Prisma.CertificationCycleOrderByWithRelationInput | Prisma.CertificationCycleOrderByWithRelationInput[]
+  cursor?: Prisma.CertificationCycleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificationCycleScalarFieldEnum | Prisma.CertificationCycleScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.stages
+ */
+export type CertificationBody$stagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PipelineStage
+   */
+  select?: Prisma.PipelineStageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PipelineStage
+   */
+  omit?: Prisma.PipelineStageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PipelineStageInclude<ExtArgs> | null
+  where?: Prisma.PipelineStageWhereInput
+  orderBy?: Prisma.PipelineStageOrderByWithRelationInput | Prisma.PipelineStageOrderByWithRelationInput[]
+  cursor?: Prisma.PipelineStageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PipelineStageScalarFieldEnum | Prisma.PipelineStageScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.templates
+ */
+export type CertificationBody$templatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FormTemplate
+   */
+  select?: Prisma.FormTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FormTemplate
+   */
+  omit?: Prisma.FormTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FormTemplateInclude<ExtArgs> | null
+  where?: Prisma.FormTemplateWhereInput
+  orderBy?: Prisma.FormTemplateOrderByWithRelationInput | Prisma.FormTemplateOrderByWithRelationInput[]
+  cursor?: Prisma.FormTemplateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FormTemplateScalarFieldEnum | Prisma.FormTemplateScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.tables
+ */
+export type CertificationBody$tablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SchemeTableConfig
+   */
+  select?: Prisma.SchemeTableConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SchemeTableConfig
+   */
+  omit?: Prisma.SchemeTableConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SchemeTableConfigInclude<ExtArgs> | null
+  where?: Prisma.SchemeTableConfigWhereInput
+  orderBy?: Prisma.SchemeTableConfigOrderByWithRelationInput | Prisma.SchemeTableConfigOrderByWithRelationInput[]
+  cursor?: Prisma.SchemeTableConfigWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SchemeTableConfigScalarFieldEnum | Prisma.SchemeTableConfigScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.bookingLinks
+ */
+export type CertificationBody$bookingLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingLink
+   */
+  select?: Prisma.BookingLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingLink
+   */
+  omit?: Prisma.BookingLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingLinkInclude<ExtArgs> | null
+  where?: Prisma.BookingLinkWhereInput
+  orderBy?: Prisma.BookingLinkOrderByWithRelationInput | Prisma.BookingLinkOrderByWithRelationInput[]
+  cursor?: Prisma.BookingLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingLinkScalarFieldEnum | Prisma.BookingLinkScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.appointments
+ */
+export type CertificationBody$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Appointment
+   */
+  select?: Prisma.AppointmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Appointment
+   */
+  omit?: Prisma.AppointmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentInclude<ExtArgs> | null
+  where?: Prisma.AppointmentWhereInput
+  orderBy?: Prisma.AppointmentOrderByWithRelationInput | Prisma.AppointmentOrderByWithRelationInput[]
+  cursor?: Prisma.AppointmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.auditLogs
+ */
+export type CertificationBody$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuditLog
+   */
+  select?: Prisma.AuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuditLog
+   */
+  omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  where?: Prisma.AuditLogWhereInput
+  orderBy?: Prisma.AuditLogOrderByWithRelationInput | Prisma.AuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.AuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.emails
+ */
+export type CertificationBody$emailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailMessage
+   */
+  select?: Prisma.EmailMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailMessage
+   */
+  omit?: Prisma.EmailMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailMessageInclude<ExtArgs> | null
+  where?: Prisma.EmailMessageWhereInput
+  orderBy?: Prisma.EmailMessageOrderByWithRelationInput | Prisma.EmailMessageOrderByWithRelationInput[]
+  cursor?: Prisma.EmailMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailMessageScalarFieldEnum | Prisma.EmailMessageScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.invoices
+ */
+export type CertificationBody$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
+}
+
+/**
+ * CertificationBody.certificates
+ */
+export type CertificationBody$certificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
+}
+
+/**
  * CertificationBody without action
  */
 export type CertificationBodyDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1899,4 +4947,8 @@ export type CertificationBodyDefaultArgs<ExtArgs extends runtime.Types.Extension
    * Omit specific fields from the CertificationBody
    */
   omit?: Prisma.CertificationBodyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificationBodyInclude<ExtArgs> | null
 }

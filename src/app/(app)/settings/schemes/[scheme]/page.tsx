@@ -23,7 +23,7 @@ export default async function SchemeTablePage({
 
   const base = TABLES[scheme as SchemeId];
   const [cfg, actor] = await Promise.all([
-    prisma.schemeTableConfig.findUnique({
+    prisma.schemeTableConfig.findFirst({
       where: { scheme },
       include: { verifiedBy: true },
     }),

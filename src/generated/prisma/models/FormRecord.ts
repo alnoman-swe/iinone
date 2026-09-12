@@ -240,7 +240,6 @@ export type FormRecordWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
-  template?: Prisma.XOR<Prisma.FormTemplateScalarRelationFilter, Prisma.FormTemplateWhereInput>
 }
 
 export type FormRecordOrderByWithRelationInput = {
@@ -257,7 +256,6 @@ export type FormRecordOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   cycle?: Prisma.CertificationCycleOrderByWithRelationInput
-  template?: Prisma.FormTemplateOrderByWithRelationInput
 }
 
 export type FormRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -278,7 +276,6 @@ export type FormRecordWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
-  template?: Prisma.XOR<Prisma.FormTemplateScalarRelationFilter, Prisma.FormTemplateWhereInput>
 }, "id" | "cycleId_templateKey_scope">
 
 export type FormRecordOrderByWithAggregationInput = {
@@ -319,6 +316,7 @@ export type FormRecordScalarWhereWithAggregatesInput = {
 
 export type FormRecordCreateInput = {
   id?: string
+  templateKey: string
   scope?: string
   templateVersion: string
   title?: string
@@ -329,7 +327,6 @@ export type FormRecordCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   cycle: Prisma.CertificationCycleCreateNestedOneWithoutFormsInput
-  template: Prisma.FormTemplateCreateNestedOneWithoutRecordsInput
 }
 
 export type FormRecordUncheckedCreateInput = {
@@ -349,6 +346,7 @@ export type FormRecordUncheckedCreateInput = {
 
 export type FormRecordUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -359,7 +357,6 @@ export type FormRecordUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutFormsNestedInput
-  template?: Prisma.FormTemplateUpdateOneRequiredWithoutRecordsNestedInput
 }
 
 export type FormRecordUncheckedUpdateInput = {
@@ -394,6 +391,7 @@ export type FormRecordCreateManyInput = {
 
 export type FormRecordUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -523,50 +521,9 @@ export type FormRecordUncheckedUpdateManyWithoutCycleNestedInput = {
   deleteMany?: Prisma.FormRecordScalarWhereInput | Prisma.FormRecordScalarWhereInput[]
 }
 
-export type FormRecordCreateNestedManyWithoutTemplateInput = {
-  create?: Prisma.XOR<Prisma.FormRecordCreateWithoutTemplateInput, Prisma.FormRecordUncheckedCreateWithoutTemplateInput> | Prisma.FormRecordCreateWithoutTemplateInput[] | Prisma.FormRecordUncheckedCreateWithoutTemplateInput[]
-  connectOrCreate?: Prisma.FormRecordCreateOrConnectWithoutTemplateInput | Prisma.FormRecordCreateOrConnectWithoutTemplateInput[]
-  createMany?: Prisma.FormRecordCreateManyTemplateInputEnvelope
-  connect?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-}
-
-export type FormRecordUncheckedCreateNestedManyWithoutTemplateInput = {
-  create?: Prisma.XOR<Prisma.FormRecordCreateWithoutTemplateInput, Prisma.FormRecordUncheckedCreateWithoutTemplateInput> | Prisma.FormRecordCreateWithoutTemplateInput[] | Prisma.FormRecordUncheckedCreateWithoutTemplateInput[]
-  connectOrCreate?: Prisma.FormRecordCreateOrConnectWithoutTemplateInput | Prisma.FormRecordCreateOrConnectWithoutTemplateInput[]
-  createMany?: Prisma.FormRecordCreateManyTemplateInputEnvelope
-  connect?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-}
-
-export type FormRecordUpdateManyWithoutTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.FormRecordCreateWithoutTemplateInput, Prisma.FormRecordUncheckedCreateWithoutTemplateInput> | Prisma.FormRecordCreateWithoutTemplateInput[] | Prisma.FormRecordUncheckedCreateWithoutTemplateInput[]
-  connectOrCreate?: Prisma.FormRecordCreateOrConnectWithoutTemplateInput | Prisma.FormRecordCreateOrConnectWithoutTemplateInput[]
-  upsert?: Prisma.FormRecordUpsertWithWhereUniqueWithoutTemplateInput | Prisma.FormRecordUpsertWithWhereUniqueWithoutTemplateInput[]
-  createMany?: Prisma.FormRecordCreateManyTemplateInputEnvelope
-  set?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  disconnect?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  delete?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  connect?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  update?: Prisma.FormRecordUpdateWithWhereUniqueWithoutTemplateInput | Prisma.FormRecordUpdateWithWhereUniqueWithoutTemplateInput[]
-  updateMany?: Prisma.FormRecordUpdateManyWithWhereWithoutTemplateInput | Prisma.FormRecordUpdateManyWithWhereWithoutTemplateInput[]
-  deleteMany?: Prisma.FormRecordScalarWhereInput | Prisma.FormRecordScalarWhereInput[]
-}
-
-export type FormRecordUncheckedUpdateManyWithoutTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.FormRecordCreateWithoutTemplateInput, Prisma.FormRecordUncheckedCreateWithoutTemplateInput> | Prisma.FormRecordCreateWithoutTemplateInput[] | Prisma.FormRecordUncheckedCreateWithoutTemplateInput[]
-  connectOrCreate?: Prisma.FormRecordCreateOrConnectWithoutTemplateInput | Prisma.FormRecordCreateOrConnectWithoutTemplateInput[]
-  upsert?: Prisma.FormRecordUpsertWithWhereUniqueWithoutTemplateInput | Prisma.FormRecordUpsertWithWhereUniqueWithoutTemplateInput[]
-  createMany?: Prisma.FormRecordCreateManyTemplateInputEnvelope
-  set?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  disconnect?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  delete?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  connect?: Prisma.FormRecordWhereUniqueInput | Prisma.FormRecordWhereUniqueInput[]
-  update?: Prisma.FormRecordUpdateWithWhereUniqueWithoutTemplateInput | Prisma.FormRecordUpdateWithWhereUniqueWithoutTemplateInput[]
-  updateMany?: Prisma.FormRecordUpdateManyWithWhereWithoutTemplateInput | Prisma.FormRecordUpdateManyWithWhereWithoutTemplateInput[]
-  deleteMany?: Prisma.FormRecordScalarWhereInput | Prisma.FormRecordScalarWhereInput[]
-}
-
 export type FormRecordCreateWithoutCycleInput = {
   id?: string
+  templateKey: string
   scope?: string
   templateVersion: string
   title?: string
@@ -576,7 +533,6 @@ export type FormRecordCreateWithoutCycleInput = {
   submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  template: Prisma.FormTemplateCreateNestedOneWithoutRecordsInput
 }
 
 export type FormRecordUncheckedCreateWithoutCycleInput = {
@@ -636,59 +592,6 @@ export type FormRecordScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"FormRecord"> | Date | string
 }
 
-export type FormRecordCreateWithoutTemplateInput = {
-  id?: string
-  scope?: string
-  templateVersion: string
-  title?: string
-  data?: string
-  schemaSnapshot?: string
-  submittedBy?: string
-  submittedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  cycle: Prisma.CertificationCycleCreateNestedOneWithoutFormsInput
-}
-
-export type FormRecordUncheckedCreateWithoutTemplateInput = {
-  id?: string
-  cycleId: string
-  scope?: string
-  templateVersion: string
-  title?: string
-  data?: string
-  schemaSnapshot?: string
-  submittedBy?: string
-  submittedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type FormRecordCreateOrConnectWithoutTemplateInput = {
-  where: Prisma.FormRecordWhereUniqueInput
-  create: Prisma.XOR<Prisma.FormRecordCreateWithoutTemplateInput, Prisma.FormRecordUncheckedCreateWithoutTemplateInput>
-}
-
-export type FormRecordCreateManyTemplateInputEnvelope = {
-  data: Prisma.FormRecordCreateManyTemplateInput | Prisma.FormRecordCreateManyTemplateInput[]
-}
-
-export type FormRecordUpsertWithWhereUniqueWithoutTemplateInput = {
-  where: Prisma.FormRecordWhereUniqueInput
-  update: Prisma.XOR<Prisma.FormRecordUpdateWithoutTemplateInput, Prisma.FormRecordUncheckedUpdateWithoutTemplateInput>
-  create: Prisma.XOR<Prisma.FormRecordCreateWithoutTemplateInput, Prisma.FormRecordUncheckedCreateWithoutTemplateInput>
-}
-
-export type FormRecordUpdateWithWhereUniqueWithoutTemplateInput = {
-  where: Prisma.FormRecordWhereUniqueInput
-  data: Prisma.XOR<Prisma.FormRecordUpdateWithoutTemplateInput, Prisma.FormRecordUncheckedUpdateWithoutTemplateInput>
-}
-
-export type FormRecordUpdateManyWithWhereWithoutTemplateInput = {
-  where: Prisma.FormRecordScalarWhereInput
-  data: Prisma.XOR<Prisma.FormRecordUpdateManyMutationInput, Prisma.FormRecordUncheckedUpdateManyWithoutTemplateInput>
-}
-
 export type FormRecordCreateManyCycleInput = {
   id?: string
   templateKey: string
@@ -705,6 +608,7 @@ export type FormRecordCreateManyCycleInput = {
 
 export type FormRecordUpdateWithoutCycleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  templateKey?: Prisma.StringFieldUpdateOperationsInput | string
   scope?: Prisma.StringFieldUpdateOperationsInput | string
   templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -714,7 +618,6 @@ export type FormRecordUpdateWithoutCycleInput = {
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  template?: Prisma.FormTemplateUpdateOneRequiredWithoutRecordsNestedInput
 }
 
 export type FormRecordUncheckedUpdateWithoutCycleInput = {
@@ -745,62 +648,6 @@ export type FormRecordUncheckedUpdateManyWithoutCycleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type FormRecordCreateManyTemplateInput = {
-  id?: string
-  cycleId: string
-  scope?: string
-  templateVersion: string
-  title?: string
-  data?: string
-  schemaSnapshot?: string
-  submittedBy?: string
-  submittedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type FormRecordUpdateWithoutTemplateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  scope?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.StringFieldUpdateOperationsInput | string
-  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutFormsNestedInput
-}
-
-export type FormRecordUncheckedUpdateWithoutTemplateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  cycleId?: Prisma.StringFieldUpdateOperationsInput | string
-  scope?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.StringFieldUpdateOperationsInput | string
-  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type FormRecordUncheckedUpdateManyWithoutTemplateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  cycleId?: Prisma.StringFieldUpdateOperationsInput | string
-  scope?: Prisma.StringFieldUpdateOperationsInput | string
-  templateVersion?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  data?: Prisma.StringFieldUpdateOperationsInput | string
-  schemaSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedBy?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
 
 
 export type FormRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -817,7 +664,6 @@ export type FormRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   updatedAt?: boolean
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
-  template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["formRecord"]>
 
 export type FormRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -834,7 +680,6 @@ export type FormRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   createdAt?: boolean
   updatedAt?: boolean
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
-  template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["formRecord"]>
 
 export type FormRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -851,7 +696,6 @@ export type FormRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   createdAt?: boolean
   updatedAt?: boolean
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
-  template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["formRecord"]>
 
 export type FormRecordSelectScalar = {
@@ -872,22 +716,18 @@ export type FormRecordSelectScalar = {
 export type FormRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cycleId" | "templateKey" | "scope" | "templateVersion" | "title" | "data" | "schemaSnapshot" | "submittedBy" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["formRecord"]>
 export type FormRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
-  template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
 }
 export type FormRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
-  template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
 }
 export type FormRecordIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
-  template?: boolean | Prisma.FormTemplateDefaultArgs<ExtArgs>
 }
 
 export type $FormRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FormRecord"
   objects: {
     cycle: Prisma.$CertificationCyclePayload<ExtArgs>
-    template: Prisma.$FormTemplatePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1312,7 +1152,6 @@ readonly fields: FormRecordFieldRefs;
 export interface Prisma__FormRecordClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   cycle<T extends Prisma.CertificationCycleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycleDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationCycleClient<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  template<T extends Prisma.FormTemplateDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FormTemplateDefaultArgs<ExtArgs>>): Prisma.Prisma__FormTemplateClient<runtime.Types.Result.GetResult<Prisma.$FormTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

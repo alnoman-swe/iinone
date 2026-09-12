@@ -38,6 +38,7 @@ export type AppointmentSumAggregateOutputType = {
 }
 
 export type AppointmentMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   organizationId: string | null
   cycleId: string | null
@@ -61,6 +62,7 @@ export type AppointmentMinAggregateOutputType = {
 }
 
 export type AppointmentMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   organizationId: string | null
   cycleId: string | null
@@ -84,6 +86,7 @@ export type AppointmentMaxAggregateOutputType = {
 }
 
 export type AppointmentCountAggregateOutputType = {
+  bodyId: number
   id: number
   organizationId: number
   cycleId: number
@@ -117,6 +120,7 @@ export type AppointmentSumAggregateInputType = {
 }
 
 export type AppointmentMinAggregateInputType = {
+  bodyId?: true
   id?: true
   organizationId?: true
   cycleId?: true
@@ -140,6 +144,7 @@ export type AppointmentMinAggregateInputType = {
 }
 
 export type AppointmentMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   organizationId?: true
   cycleId?: true
@@ -163,6 +168,7 @@ export type AppointmentMaxAggregateInputType = {
 }
 
 export type AppointmentCountAggregateInputType = {
+  bodyId?: true
   id?: true
   organizationId?: true
   cycleId?: true
@@ -273,6 +279,7 @@ export type AppointmentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type AppointmentGroupByOutputType = {
+  bodyId: string
   id: string
   organizationId: string | null
   cycleId: string | null
@@ -319,6 +326,7 @@ export type AppointmentWhereInput = {
   AND?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
   OR?: Prisma.AppointmentWhereInput[]
   NOT?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
+  bodyId?: Prisma.StringFilter<"Appointment"> | string
   id?: Prisma.StringFilter<"Appointment"> | string
   organizationId?: Prisma.StringNullableFilter<"Appointment"> | string | null
   cycleId?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -339,6 +347,7 @@ export type AppointmentWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   cancelReason?: Prisma.StringFilter<"Appointment"> | string
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   cycle?: Prisma.XOR<Prisma.CertificationCycleNullableScalarRelationFilter, Prisma.CertificationCycleWhereInput> | null
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -346,6 +355,7 @@ export type AppointmentWhereInput = {
 }
 
 export type AppointmentOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   cycleId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -366,6 +376,7 @@ export type AppointmentOrderByWithRelationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   cycle?: Prisma.CertificationCycleOrderByWithRelationInput
   owner?: Prisma.UserOrderByWithRelationInput
@@ -378,6 +389,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
   OR?: Prisma.AppointmentWhereInput[]
   NOT?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
+  bodyId?: Prisma.StringFilter<"Appointment"> | string
   organizationId?: Prisma.StringNullableFilter<"Appointment"> | string | null
   cycleId?: Prisma.StringNullableFilter<"Appointment"> | string | null
   ownerId?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -396,6 +408,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   cancelledAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   cancelReason?: Prisma.StringFilter<"Appointment"> | string
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   cycle?: Prisma.XOR<Prisma.CertificationCycleNullableScalarRelationFilter, Prisma.CertificationCycleWhereInput> | null
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -403,6 +416,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "token">
 
 export type AppointmentOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   cycleId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -434,6 +448,7 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   AND?: Prisma.AppointmentScalarWhereWithAggregatesInput | Prisma.AppointmentScalarWhereWithAggregatesInput[]
   OR?: Prisma.AppointmentScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AppointmentScalarWhereWithAggregatesInput | Prisma.AppointmentScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   id?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   organizationId?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   cycleId?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
@@ -473,6 +488,7 @@ export type AppointmentCreateInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutAppointmentsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAppointmentsInput
   cycle?: Prisma.CertificationCycleCreateNestedOneWithoutAppointmentsInput
   owner?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
@@ -480,6 +496,7 @@ export type AppointmentCreateInput = {
 }
 
 export type AppointmentUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   cycleId?: string | null
@@ -519,6 +536,7 @@ export type AppointmentUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutAppointmentsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAppointmentsNestedInput
   cycle?: Prisma.CertificationCycleUpdateOneWithoutAppointmentsNestedInput
   owner?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
@@ -526,6 +544,7 @@ export type AppointmentUpdateInput = {
 }
 
 export type AppointmentUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -549,6 +568,7 @@ export type AppointmentUncheckedUpdateInput = {
 }
 
 export type AppointmentCreateManyInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   cycleId?: string | null
@@ -591,6 +611,7 @@ export type AppointmentUpdateManyMutationInput = {
 }
 
 export type AppointmentUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -624,6 +645,7 @@ export type AppointmentOrderByRelationAggregateInput = {
 }
 
 export type AppointmentCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
@@ -651,6 +673,7 @@ export type AppointmentAvgOrderByAggregateInput = {
 }
 
 export type AppointmentMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
@@ -674,6 +697,7 @@ export type AppointmentMaxOrderByAggregateInput = {
 }
 
 export type AppointmentMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
@@ -826,6 +850,48 @@ export type AppointmentUncheckedUpdateManyWithoutCycleNestedInput = {
   deleteMany?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
 }
 
+export type AppointmentCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutBodyInput, Prisma.AppointmentUncheckedCreateWithoutBodyInput> | Prisma.AppointmentCreateWithoutBodyInput[] | Prisma.AppointmentUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutBodyInput | Prisma.AppointmentCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.AppointmentCreateManyBodyInputEnvelope
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+}
+
+export type AppointmentUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutBodyInput, Prisma.AppointmentUncheckedCreateWithoutBodyInput> | Prisma.AppointmentCreateWithoutBodyInput[] | Prisma.AppointmentUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutBodyInput | Prisma.AppointmentCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.AppointmentCreateManyBodyInputEnvelope
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+}
+
+export type AppointmentUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutBodyInput, Prisma.AppointmentUncheckedCreateWithoutBodyInput> | Prisma.AppointmentCreateWithoutBodyInput[] | Prisma.AppointmentUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutBodyInput | Prisma.AppointmentCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.AppointmentUpsertWithWhereUniqueWithoutBodyInput | Prisma.AppointmentUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.AppointmentCreateManyBodyInputEnvelope
+  set?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  disconnect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  delete?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  update?: Prisma.AppointmentUpdateWithWhereUniqueWithoutBodyInput | Prisma.AppointmentUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.AppointmentUpdateManyWithWhereWithoutBodyInput | Prisma.AppointmentUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
+}
+
+export type AppointmentUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.AppointmentCreateWithoutBodyInput, Prisma.AppointmentUncheckedCreateWithoutBodyInput> | Prisma.AppointmentCreateWithoutBodyInput[] | Prisma.AppointmentUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutBodyInput | Prisma.AppointmentCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.AppointmentUpsertWithWhereUniqueWithoutBodyInput | Prisma.AppointmentUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.AppointmentCreateManyBodyInputEnvelope
+  set?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  disconnect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  delete?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  connect?: Prisma.AppointmentWhereUniqueInput | Prisma.AppointmentWhereUniqueInput[]
+  update?: Prisma.AppointmentUpdateWithWhereUniqueWithoutBodyInput | Prisma.AppointmentUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.AppointmentUpdateManyWithWhereWithoutBodyInput | Prisma.AppointmentUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
+}
+
 export type AppointmentCreateNestedManyWithoutLinkInput = {
   create?: Prisma.XOR<Prisma.AppointmentCreateWithoutLinkInput, Prisma.AppointmentUncheckedCreateWithoutLinkInput> | Prisma.AppointmentCreateWithoutLinkInput[] | Prisma.AppointmentUncheckedCreateWithoutLinkInput[]
   connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutLinkInput | Prisma.AppointmentCreateOrConnectWithoutLinkInput[]
@@ -885,12 +951,14 @@ export type AppointmentCreateWithoutOwnerInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutAppointmentsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAppointmentsInput
   cycle?: Prisma.CertificationCycleCreateNestedOneWithoutAppointmentsInput
   link?: Prisma.BookingLinkCreateNestedOneWithoutAppointmentsInput
 }
 
 export type AppointmentUncheckedCreateWithoutOwnerInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   cycleId?: string | null
@@ -941,6 +1009,7 @@ export type AppointmentScalarWhereInput = {
   AND?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
   OR?: Prisma.AppointmentScalarWhereInput[]
   NOT?: Prisma.AppointmentScalarWhereInput | Prisma.AppointmentScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"Appointment"> | string
   id?: Prisma.StringFilter<"Appointment"> | string
   organizationId?: Prisma.StringNullableFilter<"Appointment"> | string | null
   cycleId?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -980,12 +1049,14 @@ export type AppointmentCreateWithoutOrganizationInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutAppointmentsInput
   cycle?: Prisma.CertificationCycleCreateNestedOneWithoutAppointmentsInput
   owner?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
   link?: Prisma.BookingLinkCreateNestedOneWithoutAppointmentsInput
 }
 
 export type AppointmentUncheckedCreateWithoutOrganizationInput = {
+  bodyId?: string
   id?: string
   cycleId?: string | null
   ownerId?: string | null
@@ -1049,12 +1120,14 @@ export type AppointmentCreateWithoutCycleInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutAppointmentsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAppointmentsInput
   owner?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
   link?: Prisma.BookingLinkCreateNestedOneWithoutAppointmentsInput
 }
 
 export type AppointmentUncheckedCreateWithoutCycleInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   ownerId?: string | null
@@ -1101,7 +1174,7 @@ export type AppointmentUpdateManyWithWhereWithoutCycleInput = {
   data: Prisma.XOR<Prisma.AppointmentUpdateManyMutationInput, Prisma.AppointmentUncheckedUpdateManyWithoutCycleInput>
 }
 
-export type AppointmentCreateWithoutLinkInput = {
+export type AppointmentCreateWithoutBodyInput = {
   id?: string
   kind?: string
   title?: string
@@ -1121,9 +1194,82 @@ export type AppointmentCreateWithoutLinkInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutAppointmentsInput
   cycle?: Prisma.CertificationCycleCreateNestedOneWithoutAppointmentsInput
   owner?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
+  link?: Prisma.BookingLinkCreateNestedOneWithoutAppointmentsInput
+}
+
+export type AppointmentUncheckedCreateWithoutBodyInput = {
+  id?: string
+  organizationId?: string | null
+  cycleId?: string | null
+  ownerId?: string | null
+  bookingLinkId?: string | null
+  kind?: string
+  title?: string
+  start: Date | string
+  durationMins?: number
+  status?: string
+  location?: string
+  notes?: string
+  timeZone?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  token: string
+  cancelledAt?: Date | string | null
+  cancelReason?: string
+  createdAt?: Date | string
+}
+
+export type AppointmentCreateOrConnectWithoutBodyInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutBodyInput, Prisma.AppointmentUncheckedCreateWithoutBodyInput>
+}
+
+export type AppointmentCreateManyBodyInputEnvelope = {
+  data: Prisma.AppointmentCreateManyBodyInput | Prisma.AppointmentCreateManyBodyInput[]
+}
+
+export type AppointmentUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.AppointmentUpdateWithoutBodyInput, Prisma.AppointmentUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.AppointmentCreateWithoutBodyInput, Prisma.AppointmentUncheckedCreateWithoutBodyInput>
+}
+
+export type AppointmentUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.AppointmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.AppointmentUpdateWithoutBodyInput, Prisma.AppointmentUncheckedUpdateWithoutBodyInput>
+}
+
+export type AppointmentUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.AppointmentScalarWhereInput
+  data: Prisma.XOR<Prisma.AppointmentUpdateManyMutationInput, Prisma.AppointmentUncheckedUpdateManyWithoutBodyInput>
+}
+
+export type AppointmentCreateWithoutLinkInput = {
+  id?: string
+  kind?: string
+  title?: string
+  start: Date | string
+  durationMins?: number
+  status?: string
+  location?: string
+  notes?: string
+  timeZone?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  token: string
+  cancelledAt?: Date | string | null
+  cancelReason?: string
+  createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutAppointmentsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutAppointmentsInput
+  cycle?: Prisma.CertificationCycleCreateNestedOneWithoutAppointmentsInput
+  owner?: Prisma.UserCreateNestedOneWithoutAppointmentsInput
 }
 
 export type AppointmentUncheckedCreateWithoutLinkInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   cycleId?: string | null
@@ -1171,6 +1317,7 @@ export type AppointmentUpdateManyWithWhereWithoutLinkInput = {
 }
 
 export type AppointmentCreateManyOwnerInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   cycleId?: string | null
@@ -1209,12 +1356,14 @@ export type AppointmentUpdateWithoutOwnerInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutAppointmentsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAppointmentsNestedInput
   cycle?: Prisma.CertificationCycleUpdateOneWithoutAppointmentsNestedInput
   link?: Prisma.BookingLinkUpdateOneWithoutAppointmentsNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutOwnerInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1237,6 +1386,7 @@ export type AppointmentUncheckedUpdateWithoutOwnerInput = {
 }
 
 export type AppointmentUncheckedUpdateManyWithoutOwnerInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1259,6 +1409,7 @@ export type AppointmentUncheckedUpdateManyWithoutOwnerInput = {
 }
 
 export type AppointmentCreateManyOrganizationInput = {
+  bodyId?: string
   id?: string
   cycleId?: string | null
   ownerId?: string | null
@@ -1297,12 +1448,14 @@ export type AppointmentUpdateWithoutOrganizationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutAppointmentsNestedInput
   cycle?: Prisma.CertificationCycleUpdateOneWithoutAppointmentsNestedInput
   owner?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
   link?: Prisma.BookingLinkUpdateOneWithoutAppointmentsNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutOrganizationInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1325,6 +1478,7 @@ export type AppointmentUncheckedUpdateWithoutOrganizationInput = {
 }
 
 export type AppointmentUncheckedUpdateManyWithoutOrganizationInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1347,6 +1501,7 @@ export type AppointmentUncheckedUpdateManyWithoutOrganizationInput = {
 }
 
 export type AppointmentCreateManyCycleInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   ownerId?: string | null
@@ -1385,12 +1540,14 @@ export type AppointmentUpdateWithoutCycleInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutAppointmentsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAppointmentsNestedInput
   owner?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
   link?: Prisma.BookingLinkUpdateOneWithoutAppointmentsNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutCycleInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1413,6 +1570,7 @@ export type AppointmentUncheckedUpdateWithoutCycleInput = {
 }
 
 export type AppointmentUncheckedUpdateManyWithoutCycleInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1434,7 +1592,100 @@ export type AppointmentUncheckedUpdateManyWithoutCycleInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type AppointmentCreateManyBodyInput = {
+  id?: string
+  organizationId?: string | null
+  cycleId?: string | null
+  ownerId?: string | null
+  bookingLinkId?: string | null
+  kind?: string
+  title?: string
+  start: Date | string
+  durationMins?: number
+  status?: string
+  location?: string
+  notes?: string
+  timeZone?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  token: string
+  cancelledAt?: Date | string | null
+  cancelReason?: string
+  createdAt?: Date | string
+}
+
+export type AppointmentUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutAppointmentsNestedInput
+  cycle?: Prisma.CertificationCycleUpdateOneWithoutAppointmentsNestedInput
+  owner?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
+  link?: Prisma.BookingLinkUpdateOneWithoutAppointmentsNestedInput
+}
+
+export type AppointmentUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingLinkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AppointmentUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingLinkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMins?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type AppointmentCreateManyLinkInput = {
+  bodyId?: string
   id?: string
   organizationId?: string | null
   cycleId?: string | null
@@ -1473,12 +1724,14 @@ export type AppointmentUpdateWithoutLinkInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutAppointmentsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAppointmentsNestedInput
   cycle?: Prisma.CertificationCycleUpdateOneWithoutAppointmentsNestedInput
   owner?: Prisma.UserUpdateOneWithoutAppointmentsNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutLinkInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1501,6 +1754,7 @@ export type AppointmentUncheckedUpdateWithoutLinkInput = {
 }
 
 export type AppointmentUncheckedUpdateManyWithoutLinkInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cycleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1525,6 +1779,7 @@ export type AppointmentUncheckedUpdateManyWithoutLinkInput = {
 
 
 export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   organizationId?: boolean
   cycleId?: boolean
@@ -1545,6 +1800,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   cancelledAt?: boolean
   cancelReason?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
   owner?: boolean | Prisma.Appointment$ownerArgs<ExtArgs>
@@ -1552,6 +1808,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   organizationId?: boolean
   cycleId?: boolean
@@ -1572,6 +1829,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   cancelledAt?: boolean
   cancelReason?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
   owner?: boolean | Prisma.Appointment$ownerArgs<ExtArgs>
@@ -1579,6 +1837,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   organizationId?: boolean
   cycleId?: boolean
@@ -1599,6 +1858,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   cancelledAt?: boolean
   cancelReason?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
   owner?: boolean | Prisma.Appointment$ownerArgs<ExtArgs>
@@ -1606,6 +1866,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   organizationId?: boolean
   cycleId?: boolean
@@ -1628,20 +1889,23 @@ export type AppointmentSelectScalar = {
   createdAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "cycleId" | "ownerId" | "bookingLinkId" | "kind" | "title" | "start" | "durationMins" | "status" | "location" | "notes" | "timeZone" | "contactName" | "contactEmail" | "contactPhone" | "token" | "cancelledAt" | "cancelReason" | "createdAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "organizationId" | "cycleId" | "ownerId" | "bookingLinkId" | "kind" | "title" | "start" | "durationMins" | "status" | "location" | "notes" | "timeZone" | "contactName" | "contactEmail" | "contactPhone" | "token" | "cancelledAt" | "cancelReason" | "createdAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
   owner?: boolean | Prisma.Appointment$ownerArgs<ExtArgs>
   link?: boolean | Prisma.Appointment$linkArgs<ExtArgs>
 }
 export type AppointmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
   owner?: boolean | Prisma.Appointment$ownerArgs<ExtArgs>
   link?: boolean | Prisma.Appointment$linkArgs<ExtArgs>
 }
 export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.Appointment$organizationArgs<ExtArgs>
   cycle?: boolean | Prisma.Appointment$cycleArgs<ExtArgs>
   owner?: boolean | Prisma.Appointment$ownerArgs<ExtArgs>
@@ -1651,12 +1915,17 @@ export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Appointment"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     cycle: Prisma.$CertificationCyclePayload<ExtArgs> | null
     owner: Prisma.$UserPayload<ExtArgs> | null
     link: Prisma.$BookingLinkPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     organizationId: string | null
     cycleId: string | null
@@ -1780,8 +2049,8 @@ export interface AppointmentDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 Appointments
    * const appointments = await prisma.appointment.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const appointmentWithIdOnly = await prisma.appointment.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const appointmentWithBodyIdOnly = await prisma.appointment.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends AppointmentFindManyArgs>(args?: Prisma.SelectSubset<T, AppointmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1825,9 +2094,9 @@ export interface AppointmentDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Create many Appointments and only return the `id`
-   * const appointmentWithIdOnly = await prisma.appointment.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Appointments and only return the `bodyId`
+   * const appointmentWithBodyIdOnly = await prisma.appointment.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1916,9 +2185,9 @@ export interface AppointmentDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Update zero or more Appointments and only return the `id`
-   * const appointmentWithIdOnly = await prisma.appointment.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Appointments and only return the `bodyId`
+   * const appointmentWithBodyIdOnly = await prisma.appointment.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2091,6 +2360,7 @@ readonly fields: AppointmentFieldRefs;
  */
 export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   organization<T extends Prisma.Appointment$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   cycle<T extends Prisma.Appointment$cycleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$cycleArgs<ExtArgs>>): Prisma.Prisma__CertificationCycleClient<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   owner<T extends Prisma.Appointment$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2124,6 +2394,7 @@ export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends runt
  * Fields of the Appointment model
  */
 export interface AppointmentFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"Appointment", 'String'>
   readonly id: Prisma.FieldRef<"Appointment", 'String'>
   readonly organizationId: Prisma.FieldRef<"Appointment", 'String'>
   readonly cycleId: Prisma.FieldRef<"Appointment", 'String'>

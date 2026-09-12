@@ -25,9 +25,11 @@ export type AggregateUser = {
 }
 
 export type UserMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   name: string | null
   email: string | null
+  passwordHash: string | null
   roles: string | null
   organizationId: string | null
   timeZone: string | null
@@ -35,9 +37,11 @@ export type UserMinAggregateOutputType = {
 }
 
 export type UserMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   name: string | null
   email: string | null
+  passwordHash: string | null
   roles: string | null
   organizationId: string | null
   timeZone: string | null
@@ -45,9 +49,11 @@ export type UserMaxAggregateOutputType = {
 }
 
 export type UserCountAggregateOutputType = {
+  bodyId: number
   id: number
   name: number
   email: number
+  passwordHash: number
   roles: number
   organizationId: number
   timeZone: number
@@ -57,9 +63,11 @@ export type UserCountAggregateOutputType = {
 
 
 export type UserMinAggregateInputType = {
+  bodyId?: true
   id?: true
   name?: true
   email?: true
+  passwordHash?: true
   roles?: true
   organizationId?: true
   timeZone?: true
@@ -67,9 +75,11 @@ export type UserMinAggregateInputType = {
 }
 
 export type UserMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   name?: true
   email?: true
+  passwordHash?: true
   roles?: true
   organizationId?: true
   timeZone?: true
@@ -77,9 +87,11 @@ export type UserMaxAggregateInputType = {
 }
 
 export type UserCountAggregateInputType = {
+  bodyId?: true
   id?: true
   name?: true
   email?: true
+  passwordHash?: true
   roles?: true
   organizationId?: true
   timeZone?: true
@@ -160,9 +172,11 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 
 export type UserGroupByOutputType = {
+  bodyId: string
   id: string
   name: string
   email: string
+  passwordHash: string | null
   roles: string
   organizationId: string | null
   timeZone: string
@@ -191,13 +205,16 @@ export type UserWhereInput = {
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
+  bodyId?: Prisma.StringFilter<"User"> | string
   id?: Prisma.StringFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   roles?: Prisma.StringFilter<"User"> | string
   organizationId?: Prisma.StringNullableFilter<"User"> | string | null
   timeZone?: Prisma.StringFilter<"User"> | string
   activitySeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   ownedCycles?: Prisma.CertificationCycleListRelationFilter
   teamRoles?: Prisma.AuditTeamMemberListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
@@ -208,16 +225,21 @@ export type UserWhereInput = {
   declarations?: Prisma.ImpartialityDeclarationListRelationFilter
   bookingLinks?: Prisma.BookingLinkListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  sessions?: Prisma.SessionListRelationFilter
+  authTokens?: Prisma.AuthTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   roles?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   timeZone?: Prisma.SortOrder
   activitySeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   ownedCycles?: Prisma.CertificationCycleOrderByRelationAggregateInput
   teamRoles?: Prisma.AuditTeamMemberOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
@@ -228,6 +250,8 @@ export type UserOrderByWithRelationInput = {
   declarations?: Prisma.ImpartialityDeclarationOrderByRelationAggregateInput
   bookingLinks?: Prisma.BookingLinkOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  sessions?: Prisma.SessionOrderByRelationAggregateInput
+  authTokens?: Prisma.AuthTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -236,11 +260,14 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
+  bodyId?: Prisma.StringFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   roles?: Prisma.StringFilter<"User"> | string
   organizationId?: Prisma.StringNullableFilter<"User"> | string | null
   timeZone?: Prisma.StringFilter<"User"> | string
   activitySeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   ownedCycles?: Prisma.CertificationCycleListRelationFilter
   teamRoles?: Prisma.AuditTeamMemberListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
@@ -251,12 +278,16 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   declarations?: Prisma.ImpartialityDeclarationListRelationFilter
   bookingLinks?: Prisma.BookingLinkListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  sessions?: Prisma.SessionListRelationFilter
+  authTokens?: Prisma.AuthTokenListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   roles?: Prisma.SortOrder
   organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   timeZone?: Prisma.SortOrder
@@ -270,9 +301,11 @@ export type UserScalarWhereWithAggregatesInput = {
   AND?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   OR?: Prisma.UserScalarWhereWithAggregatesInput[]
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"User"> | string
   id?: Prisma.StringWithAggregatesFilter<"User"> | string
   name?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   roles?: Prisma.StringWithAggregatesFilter<"User"> | string
   organizationId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   timeZone?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -283,9 +316,11 @@ export type UserCreateInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -296,12 +331,16 @@ export type UserCreateInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -315,15 +354,19 @@ export type UserUncheckedCreateInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -334,12 +377,16 @@ export type UserUpdateInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -353,12 +400,16 @@ export type UserUncheckedUpdateInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -369,15 +420,18 @@ export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -385,9 +439,11 @@ export type UserUncheckedUpdateManyInput = {
 }
 
 export type UserCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   roles?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
@@ -395,9 +451,11 @@ export type UserCountOrderByAggregateInput = {
 }
 
 export type UserMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   roles?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
@@ -405,9 +463,11 @@ export type UserMaxOrderByAggregateInput = {
 }
 
 export type UserMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   roles?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
@@ -438,12 +498,12 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type UserCreateNestedManyWithoutOrganizationInput = {
@@ -564,6 +624,48 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBodyInput, Prisma.UserUncheckedCreateWithoutBodyInput> | Prisma.UserCreateWithoutBodyInput[] | Prisma.UserUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBodyInput | Prisma.UserCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.UserCreateManyBodyInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBodyInput, Prisma.UserUncheckedCreateWithoutBodyInput> | Prisma.UserCreateWithoutBodyInput[] | Prisma.UserUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBodyInput | Prisma.UserCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.UserCreateManyBodyInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBodyInput, Prisma.UserUncheckedCreateWithoutBodyInput> | Prisma.UserCreateWithoutBodyInput[] | Prisma.UserUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBodyInput | Prisma.UserCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutBodyInput | Prisma.UserUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.UserCreateManyBodyInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutBodyInput | Prisma.UserUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutBodyInput | Prisma.UserUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBodyInput, Prisma.UserUncheckedCreateWithoutBodyInput> | Prisma.UserCreateWithoutBodyInput[] | Prisma.UserUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBodyInput | Prisma.UserCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutBodyInput | Prisma.UserUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.UserCreateManyBodyInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutBodyInput | Prisma.UserUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutBodyInput | Prisma.UserUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
 export type UserCreateNestedOneWithoutVerifiedTablesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutVerifiedTablesInput, Prisma.UserUncheckedCreateWithoutVerifiedTablesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutVerifiedTablesInput
@@ -626,13 +728,43 @@ export type UserUpdateOneWithoutAppointmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.UserUpdateWithoutAppointmentsInput>, Prisma.UserUncheckedUpdateWithoutAppointmentsInput>
 }
 
+export type UserCreateNestedOneWithoutSessionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
+  upsert?: Prisma.UserUpsertWithoutSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserCreateNestedOneWithoutAuthTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuthTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthTokensInput
+  upsert?: Prisma.UserUpsertWithoutAuthTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuthTokensInput, Prisma.UserUpdateWithoutAuthTokensInput>, Prisma.UserUncheckedUpdateWithoutAuthTokensInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -642,12 +774,16 @@ export type UserCreateWithoutOrganizationInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
@@ -660,6 +796,8 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -691,9 +829,11 @@ export type UserScalarWhereInput = {
   AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
   OR?: Prisma.UserScalarWhereInput[]
   NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"User"> | string
   id?: Prisma.StringFilter<"User"> | string
   name?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   roles?: Prisma.StringFilter<"User"> | string
   organizationId?: Prisma.StringNullableFilter<"User"> | string | null
   timeZone?: Prisma.StringFilter<"User"> | string
@@ -704,9 +844,11 @@ export type UserCreateWithoutOwnedCyclesInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
@@ -716,12 +858,16 @@ export type UserCreateWithoutOwnedCyclesInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedCyclesInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -734,6 +880,8 @@ export type UserUncheckedCreateWithoutOwnedCyclesInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedCyclesInput = {
@@ -756,9 +904,11 @@ export type UserUpdateWithoutOwnedCyclesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
@@ -768,12 +918,16 @@ export type UserUpdateWithoutOwnedCyclesInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedCyclesInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -786,15 +940,19 @@ export type UserUncheckedUpdateWithoutOwnedCyclesInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedAprsInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -804,12 +962,16 @@ export type UserCreateWithoutApprovedAprsInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedAprsInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -822,6 +984,8 @@ export type UserUncheckedCreateWithoutApprovedAprsInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedAprsInput = {
@@ -844,9 +1008,11 @@ export type UserUpdateWithoutApprovedAprsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -856,12 +1022,16 @@ export type UserUpdateWithoutApprovedAprsInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedAprsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -874,15 +1044,19 @@ export type UserUncheckedUpdateWithoutApprovedAprsInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTeamRolesInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
@@ -892,12 +1066,16 @@ export type UserCreateWithoutTeamRolesInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTeamRolesInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -910,6 +1088,8 @@ export type UserUncheckedCreateWithoutTeamRolesInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTeamRolesInput = {
@@ -932,9 +1112,11 @@ export type UserUpdateWithoutTeamRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
@@ -944,12 +1126,16 @@ export type UserUpdateWithoutTeamRolesInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamRolesInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -962,15 +1148,19 @@ export type UserUncheckedUpdateWithoutTeamRolesInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
@@ -980,12 +1170,16 @@ export type UserCreateWithoutReviewsInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -998,6 +1192,8 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -1020,9 +1216,11 @@ export type UserUpdateWithoutReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
@@ -1032,12 +1230,16 @@ export type UserUpdateWithoutReviewsInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1050,15 +1252,19 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -1068,12 +1274,16 @@ export type UserCreateWithoutAuditLogsInput = {
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -1086,6 +1296,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -1108,9 +1320,11 @@ export type UserUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -1120,12 +1334,16 @@ export type UserUpdateWithoutAuditLogsInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1138,12 +1356,15 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutVerifiedTablesInput = {
+export type UserCreateWithoutBodyInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
@@ -1153,15 +1374,89 @@ export type UserCreateWithoutVerifiedTablesInput = {
   approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutVerifiedTablesInput = {
+export type UserUncheckedCreateWithoutBodyInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
+  roles: string
+  organizationId?: string | null
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBodyInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBodyInput, Prisma.UserUncheckedCreateWithoutBodyInput>
+}
+
+export type UserCreateManyBodyInputEnvelope = {
+  data: Prisma.UserCreateManyBodyInput | Prisma.UserCreateManyBodyInput[]
+}
+
+export type UserUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBodyInput, Prisma.UserUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBodyInput, Prisma.UserUncheckedCreateWithoutBodyInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBodyInput, Prisma.UserUncheckedUpdateWithoutBodyInput>
+}
+
+export type UserUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutBodyInput>
+}
+
+export type UserCreateWithoutVerifiedTablesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  roles: string
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
+  ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutVerifiedTablesInput = {
+  bodyId?: string
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -1174,6 +1469,8 @@ export type UserUncheckedCreateWithoutVerifiedTablesInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedTablesInput = {
@@ -1196,9 +1493,11 @@ export type UserUpdateWithoutVerifiedTablesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -1208,12 +1507,16 @@ export type UserUpdateWithoutVerifiedTablesInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedTablesInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1226,15 +1529,19 @@ export type UserUncheckedUpdateWithoutVerifiedTablesInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDeclarationsInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -1244,12 +1551,16 @@ export type UserCreateWithoutDeclarationsInput = {
   verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDeclarationsInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -1262,6 +1573,8 @@ export type UserUncheckedCreateWithoutDeclarationsInput = {
   verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDeclarationsInput = {
@@ -1284,9 +1597,11 @@ export type UserUpdateWithoutDeclarationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -1296,12 +1611,16 @@ export type UserUpdateWithoutDeclarationsInput = {
   verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeclarationsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1314,15 +1633,19 @@ export type UserUncheckedUpdateWithoutDeclarationsInput = {
   verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingLinksInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -1332,12 +1655,16 @@ export type UserCreateWithoutBookingLinksInput = {
   verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingLinksInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -1350,6 +1677,8 @@ export type UserUncheckedCreateWithoutBookingLinksInput = {
   verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingLinksInput = {
@@ -1372,9 +1701,11 @@ export type UserUpdateWithoutBookingLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -1384,12 +1715,16 @@ export type UserUpdateWithoutBookingLinksInput = {
   verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingLinksInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1402,15 +1737,19 @@ export type UserUncheckedUpdateWithoutBookingLinksInput = {
   verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAppointmentsInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
   ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
   teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
@@ -1420,12 +1759,16 @@ export type UserCreateWithoutAppointmentsInput = {
   verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
   declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAppointmentsInput = {
+  bodyId?: string
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
   roles: string
   organizationId?: string | null
   timeZone?: string
@@ -1438,6 +1781,8 @@ export type UserUncheckedCreateWithoutAppointmentsInput = {
   verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
   declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
   bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAppointmentsInput = {
@@ -1460,9 +1805,11 @@ export type UserUpdateWithoutAppointmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -1472,12 +1819,16 @@ export type UserUpdateWithoutAppointmentsInput = {
   verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAppointmentsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1490,12 +1841,224 @@ export type UserUncheckedUpdateWithoutAppointmentsInput = {
   verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateManyOrganizationInput = {
+export type UserCreateWithoutSessionsInput = {
   id?: string
   name: string
   email: string
+  passwordHash?: string | null
+  roles: string
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
+  ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  authTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSessionsInput = {
+  bodyId?: string
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  roles: string
+  organizationId?: string | null
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  authTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSessionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
+}
+
+export type UserUpsertWithoutSessionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSessionsInput, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSessionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSessionsInput, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserUpdateWithoutSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
+  ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSessionsInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAuthTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  roles: string
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutUsersInput
+  ownedCycles?: Prisma.CertificationCycleCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprCreateNestedManyWithoutApprovedByInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationCreateNestedManyWithoutUserInput
+  bookingLinks?: Prisma.BookingLinkCreateNestedManyWithoutOwnerInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAuthTokensInput = {
+  bodyId?: string
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  roles: string
+  organizationId?: string | null
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedCreateNestedManyWithoutOwnerInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
+  approvedAprs?: Prisma.AprUncheckedCreateNestedManyWithoutApprovedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedCreateNestedManyWithoutVerifiedByInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedCreateNestedManyWithoutUserInput
+  bookingLinks?: Prisma.BookingLinkUncheckedCreateNestedManyWithoutOwnerInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAuthTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+}
+
+export type UserUpsertWithoutAuthTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuthTokensInput, Prisma.UserUncheckedUpdateWithoutAuthTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthTokensInput, Prisma.UserUncheckedCreateWithoutAuthTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuthTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuthTokensInput, Prisma.UserUncheckedUpdateWithoutAuthTokensInput>
+}
+
+export type UserUpdateWithoutAuthTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
+  ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuthTokensInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateManyOrganizationInput = {
+  bodyId?: string
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
   roles: string
   timeZone?: string
   activitySeenAt?: Date | string | null
@@ -1505,9 +2068,11 @@ export type UserUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutUsersNestedInput
   ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
   teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
@@ -1517,12 +2082,16 @@ export type UserUpdateWithoutOrganizationInput = {
   declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1535,13 +2104,83 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
   bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roles?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type UserCreateManyBodyInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  roles: string
+  organizationId?: string | null
+  timeZone?: string
+  activitySeenAt?: Date | string | null
+}
+
+export type UserUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUpdateManyWithoutApprovedByNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutUsersNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUpdateManyWithoutUserNestedInput
+  bookingLinks?: Prisma.BookingLinkUpdateManyWithoutOwnerNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownedCycles?: Prisma.CertificationCycleUncheckedUpdateManyWithoutOwnerNestedInput
+  teamRoles?: Prisma.AuditTeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  approvedAprs?: Prisma.AprUncheckedUpdateManyWithoutApprovedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  verifiedTables?: Prisma.SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput
+  declarations?: Prisma.ImpartialityDeclarationUncheckedUpdateManyWithoutUserNestedInput
+  bookingLinks?: Prisma.BookingLinkUncheckedUpdateManyWithoutOwnerNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   activitySeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -1561,6 +2200,8 @@ export type UserCountOutputType = {
   declarations: number
   bookingLinks: number
   appointments: number
+  sessions: number
+  authTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1573,6 +2214,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   declarations?: boolean | UserCountOutputTypeCountDeclarationsArgs
   bookingLinks?: boolean | UserCountOutputTypeCountBookingLinksArgs
   appointments?: boolean | UserCountOutputTypeCountAppointmentsArgs
+  sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+  authTokens?: boolean | UserCountOutputTypeCountAuthTokensArgs
 }
 
 /**
@@ -1648,15 +2291,32 @@ export type UserCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.AppointmentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuthTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   email?: boolean
+  passwordHash?: boolean
   roles?: boolean
   organizationId?: boolean
   timeZone?: boolean
   activitySeenAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   ownedCycles?: boolean | Prisma.User$ownedCyclesArgs<ExtArgs>
   teamRoles?: boolean | Prisma.User$teamRolesArgs<ExtArgs>
   reviews?: boolean | Prisma.User$reviewsArgs<ExtArgs>
@@ -1667,43 +2327,54 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   declarations?: boolean | Prisma.User$declarationsArgs<ExtArgs>
   bookingLinks?: boolean | Prisma.User$bookingLinksArgs<ExtArgs>
   appointments?: boolean | Prisma.User$appointmentsArgs<ExtArgs>
+  sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
+  authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   email?: boolean
+  passwordHash?: boolean
   roles?: boolean
   organizationId?: boolean
   timeZone?: boolean
   activitySeenAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   email?: boolean
+  passwordHash?: boolean
   roles?: boolean
   organizationId?: boolean
   timeZone?: boolean
   activitySeenAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   name?: boolean
   email?: boolean
+  passwordHash?: boolean
   roles?: boolean
   organizationId?: boolean
   timeZone?: boolean
   activitySeenAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "roles" | "organizationId" | "timeZone" | "activitySeenAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "name" | "email" | "passwordHash" | "roles" | "organizationId" | "timeZone" | "activitySeenAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   ownedCycles?: boolean | Prisma.User$ownedCyclesArgs<ExtArgs>
   teamRoles?: boolean | Prisma.User$teamRolesArgs<ExtArgs>
   reviews?: boolean | Prisma.User$reviewsArgs<ExtArgs>
@@ -1714,18 +2385,23 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   declarations?: boolean | Prisma.User$declarationsArgs<ExtArgs>
   bookingLinks?: boolean | Prisma.User$bookingLinksArgs<ExtArgs>
   appointments?: boolean | Prisma.User$appointmentsArgs<ExtArgs>
+  sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
+  authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
 }
 export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.User$organizationArgs<ExtArgs>
 }
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     ownedCycles: Prisma.$CertificationCyclePayload<ExtArgs>[]
     teamRoles: Prisma.$AuditTeamMemberPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
@@ -1736,11 +2412,21 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     declarations: Prisma.$ImpartialityDeclarationPayload<ExtArgs>[]
     bookingLinks: Prisma.$BookingLinkPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    sessions: Prisma.$SessionPayload<ExtArgs>[]
+    authTokens: Prisma.$AuthTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     name: string
     email: string
+    /**
+     * scrypt `salt:hash`. Null until an invited person sets one.
+     */
+    passwordHash: string | null
     /**
      * Comma-separated Role codes.
      */
@@ -1843,8 +2529,8 @@ export interface UserDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
    * // Get first 10 Users
    * const users = await prisma.user.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const userWithIdOnly = await prisma.user.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const userWithBodyIdOnly = await prisma.user.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends UserFindManyArgs>(args?: Prisma.SelectSubset<T, UserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1888,9 +2574,9 @@ export interface UserDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
    *   ]
    * })
    * 
-   * // Create many Users and only return the `id`
-   * const userWithIdOnly = await prisma.user.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Users and only return the `bodyId`
+   * const userWithBodyIdOnly = await prisma.user.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1979,9 +2665,9 @@ export interface UserDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
    *   ]
    * })
    * 
-   * // Update zero or more Users and only return the `id`
-   * const userWithIdOnly = await prisma.user.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Users and only return the `bodyId`
+   * const userWithBodyIdOnly = await prisma.user.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2154,6 +2840,7 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ownedCycles<T extends Prisma.User$ownedCyclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedCyclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teamRoles<T extends Prisma.User$teamRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teamRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditTeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.User$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2164,6 +2851,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   declarations<T extends Prisma.User$declarationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$declarationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImpartialityDeclarationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookingLinks<T extends Prisma.User$bookingLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookingLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.User$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authTokens<T extends Prisma.User$authTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2193,9 +2882,11 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
  * Fields of the User model
  */
 export interface UserFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"User", 'String'>
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly name: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
+  readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly roles: Prisma.FieldRef<"User", 'String'>
   readonly organizationId: Prisma.FieldRef<"User", 'String'>
   readonly timeZone: Prisma.FieldRef<"User", 'String'>
@@ -2831,6 +3522,54 @@ export type User$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * User.sessions
+ */
+export type User$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Session
+   */
+  select?: Prisma.SessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Session
+   */
+  omit?: Prisma.SessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SessionInclude<ExtArgs> | null
+  where?: Prisma.SessionWhereInput
+  orderBy?: Prisma.SessionOrderByWithRelationInput | Prisma.SessionOrderByWithRelationInput[]
+  cursor?: Prisma.SessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SessionScalarFieldEnum | Prisma.SessionScalarFieldEnum[]
+}
+
+/**
+ * User.authTokens
+ */
+export type User$authTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthToken
+   */
+  select?: Prisma.AuthTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthToken
+   */
+  omit?: Prisma.AuthTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthTokenInclude<ExtArgs> | null
+  where?: Prisma.AuthTokenWhereInput
+  orderBy?: Prisma.AuthTokenOrderByWithRelationInput | Prisma.AuthTokenOrderByWithRelationInput[]
+  cursor?: Prisma.AuthTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthTokenScalarFieldEnum | Prisma.AuthTokenScalarFieldEnum[]
 }
 
 /**

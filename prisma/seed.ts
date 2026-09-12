@@ -1,9 +1,10 @@
-import { prisma } from "../src/lib/db.ts";
+import { prisma, rawPrisma, withBody } from "../src/lib/db.ts";
+import { bootstrapBody } from "../src/lib/bootstrap-server.ts";
+import { hashPassword } from "../src/lib/auth.ts";
+import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
 import { computeAudit } from "../src/lib/manday/index.ts";
 import { computeFees, type FeeInput, type FeeSchedule } from "../src/lib/manday/fees.ts";
 import type { AuditInput } from "../src/lib/manday/types.ts";
-import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
-import { DEFAULT_STAGES } from "../src/lib/pipeline.ts";
 import { DEFAULT_WINDOWS } from "../src/lib/booking.ts";
 import { civilIn, instantOf } from "../src/lib/timezone.ts";
 import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "../src/lib/invoice.ts";
@@ -25,35 +26,11 @@ const FEES: FeeInput = {
   annualIncreasePercent: 4,
 };
 
-async function seedTemplates() {
-  const templates = [
-    {
-      key: "application",
-      name: "Application for Certification",
-      category: "SALES",
-      intro:
-        "Completed by the client. Drives the audit duration calculation, so the size figures are verified at review.",
-      schema: APPLICATION_FORM,
-    },
-    {
-      key: "audit-report",
-      name: "Audit Report",
-      category: "AUDIT",
-      intro:
-        "Written by the team leader after each audit and read by the certification decision maker.",
-      schema: AUDIT_REPORT_FORM,
-    },
-  ];
-
-  for (const t of templates) {
-    await prisma.formTemplate.create({
-      data: { ...t, version: t.schema.version, schema: JSON.stringify(t.schema) },
-    });
-  }
-}
-
 async function reset() {
-  // Order matters: children first.
+  // Order matters: children first. Unscoped: there is no tenant yet.
+  const prisma = rawPrisma;
+  await prisma.session.deleteMany();
+  await prisma.authToken.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.document.deleteMany();
   await prisma.risk.deleteMany();
@@ -199,20 +176,13 @@ async function seedInvoices(
 
 async function main() {
   await reset();
-  await seedTemplates();
-
-  const stages = await Promise.all(
-    DEFAULT_STAGES.map((data) => prisma.pipelineStage.create({ data })),
-  );
-  const stageByName = new Map(stages.map((s) => [s.name, s]));
-  const stageId = (name: string) => stageByName.get(name)!.id;
 
   // The certification body itself. Deliberately seeded with three of the six
   // duration tables still unverified, so the warning the calculation raises is
   // visible in the demo rather than something you have to break to see.
-  await prisma.certificationBody.create({
+  const body = await rawPrisma.certificationBody.create({
     data: {
-      id: "cb",
+      slug: "grs",
       legalName: "Global Registrar Services Ltd",
       tradingName: "GRS Certification",
       address: "Level 8, Bay Tower\n72 Gulshan Avenue\nDhaka 1212",
@@ -240,6 +210,17 @@ async function main() {
     },
   });
 
+  await bootstrapBody(body.id);
+  await withBody(body.id, () => seedDemo(body.id));
+}
+
+/** Every demo row, inside the body's own scope. Every person's password is "password". */
+async function seedDemo(bodyId: string) {
+  const PW = await hashPassword("password");
+  const stages = await prisma.pipelineStage.findMany();
+  const stageByName = new Map(stages.map((s) => [s.name, s]));
+  const stageId = (name: string) => stageByName.get(name)!.id;
+
   const users = await Promise.all(
     [
       { name: "Sara Ahmed", email: "sara@grs.example", roles: "SALES" },
@@ -250,7 +231,7 @@ async function main() {
       { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London" },
       { name: "Tanvir Chowdhury", email: "tanvir@grs.example", roles: "TECHNICAL_REVIEWER" },
       { name: "Rashed Karim", email: "rashed@grs.example", roles: "DECISION_MAKER" },
-    ].map((data) => prisma.user.create({ data })),
+    ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),
   );
   const [sara, imran, farhana, kamal, nadia, tanvir, rashed] = users;
 
@@ -310,7 +291,7 @@ async function main() {
       schemes: JSON.stringify([{ scheme: "ISO9001" }, { scheme: "ISO14001" }]),
       scopeStatement: "Manufacture of knitted fabric and garments.",
       auditLogs: {
-        create: { actorId: sara.id, action: "Lead created", toState: "LEAD" },
+        create: { bodyId, actorId: sara.id, action: "Lead created", toState: "LEAD" },
       },
     },
   });
@@ -468,13 +449,13 @@ async function main() {
       },
       auditLogs: {
         create: [
-          { actorId: sara.id, action: "Lead created", toState: "LEAD", at: d("2026-02-20") },
-          { actorId: sara.id, action: "Converted to application", fromState: "LEAD", toState: "APPLICATION", at: d("2026-02-24") },
-          { actorId: imran.id, action: "Application accepted", fromState: "APPLICATION_REVIEW", toState: "APR", at: d("2026-03-10") },
-          { actorId: farhana.id, action: "APR v1 approved", at: d("2026-03-18") },
-          { actorId: sara.id, action: "Proposal issued", fromState: "APR", toState: "PROPOSAL", at: d("2026-03-20") },
-          { actorId: sara.id, action: "Contract signed", fromState: "PROPOSAL", toState: "CONTRACTED", at: d("2026-04-02") },
-          { actorId: kamal.id, action: "Stage 1 completed", fromState: "STAGE1", toState: "STAGE2", at: d("2026-06-12") },
+          { bodyId, actorId: sara.id, action: "Lead created", toState: "LEAD", at: d("2026-02-20") },
+          { bodyId, actorId: sara.id, action: "Converted to application", fromState: "LEAD", toState: "APPLICATION", at: d("2026-02-24") },
+          { bodyId, actorId: imran.id, action: "Application accepted", fromState: "APPLICATION_REVIEW", toState: "APR", at: d("2026-03-10") },
+          { bodyId, actorId: farhana.id, action: "APR v1 approved", at: d("2026-03-18") },
+          { bodyId, actorId: sara.id, action: "Proposal issued", fromState: "APR", toState: "PROPOSAL", at: d("2026-03-20") },
+          { bodyId, actorId: sara.id, action: "Contract signed", fromState: "PROPOSAL", toState: "CONTRACTED", at: d("2026-04-02") },
+          { bodyId, actorId: kamal.id, action: "Stage 1 completed", fromState: "STAGE1", toState: "STAGE2", at: d("2026-06-12") },
         ],
       },
     },
@@ -750,6 +731,7 @@ async function main() {
       },
       certificate: {
         create: {
+          bodyId,
           number: "IINONE/IS/2025/0042",
           schemes: "ISO27001",
           scope:
@@ -761,8 +743,8 @@ async function main() {
       },
       auditLogs: {
         create: [
-          { actorId: tanvir.id, action: "Technical review approved", fromState: "TECHNICAL_REVIEW", toState: "DECISION", at: d("2025-06-10") },
-          { actorId: rashed.id, action: "Certification granted", fromState: "DECISION", toState: "CERTIFIED", at: d("2025-06-16") },
+          { bodyId, actorId: tanvir.id, action: "Technical review approved", fromState: "TECHNICAL_REVIEW", toState: "DECISION", at: d("2025-06-10") },
+          { bodyId, actorId: rashed.id, action: "Certification granted", fromState: "DECISION", toState: "CERTIFIED", at: d("2025-06-16") },
         ],
       },
     },
@@ -981,7 +963,8 @@ async function main() {
             ? null
             : new Date(Date.now() + l.nextActionInDays * 86_400_000),
         lostReason: l.lostReason ?? "",
-        auditLogs: { create: { actorId: l.owner, action: "Lead created", toState: "LEAD" } },
+        // Nested creates are not tenant-injected; this one names its body by hand.
+        auditLogs: { create: { bodyId, actorId: l.owner, action: "Lead created", toState: "LEAD" } },
       },
     });
   }
@@ -995,7 +978,7 @@ async function main() {
       { name: "Anwar Kabir", email: "anwar@meghnatex.example", roles: "CLIENT", organizationId: meghna.id },
       { name: "Rifat Zaman", email: "rifat@deltasystems.example", roles: "CLIENT", organizationId: delta.id },
       { name: "Shirin Akter", email: "shirin@bengalagro.example", roles: "CLIENT", organizationId: bengal.id },
-    ].map((data) => prisma.user.create({ data })),
+    ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),
   );
 
   // Bengal: year 1 settled, year 2 part paid, year 3 badly overdue with a
@@ -1168,4 +1151,4 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => rawPrisma.$disconnect());

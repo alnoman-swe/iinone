@@ -78,7 +78,9 @@ export const ModelName = {
   SchemeTableConfig: 'SchemeTableConfig',
   ImpartialityDeclaration: 'ImpartialityDeclaration',
   BookingLink: 'BookingLink',
-  Appointment: 'Appointment'
+  Appointment: 'Appointment',
+  Session: 'Session',
+  AuthToken: 'AuthToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -95,9 +97,11 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 
 export const UserScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   name: 'name',
   email: 'email',
+  passwordHash: 'passwordHash',
   roles: 'roles',
   organizationId: 'organizationId',
   timeZone: 'timeZone',
@@ -108,6 +112,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 
 export const OrganizationScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   name: 'name',
   country: 'country',
@@ -141,6 +146,7 @@ export type SiteScalarFieldEnum = (typeof SiteScalarFieldEnum)[keyof typeof Site
 
 
 export const CertificationCycleScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   reference: 'reference',
   organizationId: 'organizationId',
@@ -165,6 +171,7 @@ export type CertificationCycleScalarFieldEnum = (typeof CertificationCycleScalar
 
 
 export const PipelineStageScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   name: 'name',
   order: 'order',
@@ -183,6 +190,7 @@ export type PipelineStageScalarFieldEnum = (typeof PipelineStageScalarFieldEnum)
 
 
 export const FormTemplateScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   key: 'key',
   name: 'name',
@@ -315,6 +323,7 @@ export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof 
 
 
 export const CertificateScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   cycleId: 'cycleId',
   number: 'number',
@@ -360,6 +369,7 @@ export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typ
 
 
 export const InvoiceScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   cycleId: 'cycleId',
   proposalId: 'proposalId',
@@ -432,6 +442,7 @@ export type PaymentIntentScalarFieldEnum = (typeof PaymentIntentScalarFieldEnum)
 
 
 export const EmailMessageScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   invoiceId: 'invoiceId',
   to: 'to',
@@ -462,6 +473,7 @@ export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typ
 
 
 export const AuditLogScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   cycleId: 'cycleId',
   organizationId: 'organizationId',
@@ -478,6 +490,7 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 
 export const CertificationBodyScalarFieldEnum = {
   id: 'id',
+  slug: 'slug',
   legalName: 'legalName',
   tradingName: 'tradingName',
   address: 'address',
@@ -511,6 +524,8 @@ export type CertificationBodyScalarFieldEnum = (typeof CertificationBodyScalarFi
 
 
 export const SchemeTableConfigScalarFieldEnum = {
+  bodyId: 'bodyId',
+  id: 'id',
   scheme: 'scheme',
   verifiedById: 'verifiedById',
   verifiedAt: 'verifiedAt',
@@ -537,6 +552,7 @@ export type ImpartialityDeclarationScalarFieldEnum = (typeof ImpartialityDeclara
 
 
 export const BookingLinkScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   slug: 'slug',
   name: 'name',
@@ -558,6 +574,7 @@ export type BookingLinkScalarFieldEnum = (typeof BookingLinkScalarFieldEnum)[key
 
 
 export const AppointmentScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   organizationId: 'organizationId',
   cycleId: 'cycleId',
@@ -581,6 +598,30 @@ export const AppointmentScalarFieldEnum = {
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const AuthTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  kind: 'kind',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthTokenScalarFieldEnum = (typeof AuthTokenScalarFieldEnum)[keyof typeof AuthTokenScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -424,7 +424,9 @@ export const ModelName = {
   SchemeTableConfig: 'SchemeTableConfig',
   ImpartialityDeclaration: 'ImpartialityDeclaration',
   BookingLink: 'BookingLink',
-  Appointment: 'Appointment'
+  Appointment: 'Appointment',
+  Session: 'Session',
+  AuthToken: 'AuthToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -440,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration" | "bookingLink" | "appointment"
+    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration" | "bookingLink" | "appointment" | "session" | "authToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2516,6 +2518,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Session: {
+      payload: Prisma.$SessionPayload<ExtArgs>
+      fields: Prisma.SessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>
+        }
+        findFirst: {
+          args: Prisma.SessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>
+        }
+        findMany: {
+          args: Prisma.SessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>[]
+        }
+        create: {
+          args: Prisma.SessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>
+        }
+        createMany: {
+          args: Prisma.SessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>[]
+        }
+        delete: {
+          args: Prisma.SessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>
+        }
+        update: {
+          args: Prisma.SessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.SessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.SessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SessionPayload>
+        }
+        aggregate: {
+          args: Prisma.SessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSession>
+        }
+        groupBy: {
+          args: Prisma.SessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthToken: {
+      payload: Prisma.$AuthTokenPayload<ExtArgs>
+      fields: Prisma.AuthTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>
+        }
+        findMany: {
+          args: Prisma.AuthTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>[]
+        }
+        create: {
+          args: Prisma.AuthTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>
+        }
+        createMany: {
+          args: Prisma.AuthTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>
+        }
+        update: {
+          args: Prisma.AuthTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthToken>
+        }
+        groupBy: {
+          args: Prisma.AuthTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthTokenCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2553,9 +2703,11 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 
 export const UserScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   name: 'name',
   email: 'email',
+  passwordHash: 'passwordHash',
   roles: 'roles',
   organizationId: 'organizationId',
   timeZone: 'timeZone',
@@ -2566,6 +2718,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 
 export const OrganizationScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   name: 'name',
   country: 'country',
@@ -2599,6 +2752,7 @@ export type SiteScalarFieldEnum = (typeof SiteScalarFieldEnum)[keyof typeof Site
 
 
 export const CertificationCycleScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   reference: 'reference',
   organizationId: 'organizationId',
@@ -2623,6 +2777,7 @@ export type CertificationCycleScalarFieldEnum = (typeof CertificationCycleScalar
 
 
 export const PipelineStageScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   name: 'name',
   order: 'order',
@@ -2641,6 +2796,7 @@ export type PipelineStageScalarFieldEnum = (typeof PipelineStageScalarFieldEnum)
 
 
 export const FormTemplateScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   key: 'key',
   name: 'name',
@@ -2773,6 +2929,7 @@ export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof 
 
 
 export const CertificateScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   cycleId: 'cycleId',
   number: 'number',
@@ -2818,6 +2975,7 @@ export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typ
 
 
 export const InvoiceScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   cycleId: 'cycleId',
   proposalId: 'proposalId',
@@ -2890,6 +3048,7 @@ export type PaymentIntentScalarFieldEnum = (typeof PaymentIntentScalarFieldEnum)
 
 
 export const EmailMessageScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   invoiceId: 'invoiceId',
   to: 'to',
@@ -2920,6 +3079,7 @@ export type ReminderScalarFieldEnum = (typeof ReminderScalarFieldEnum)[keyof typ
 
 
 export const AuditLogScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   cycleId: 'cycleId',
   organizationId: 'organizationId',
@@ -2936,6 +3096,7 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 
 export const CertificationBodyScalarFieldEnum = {
   id: 'id',
+  slug: 'slug',
   legalName: 'legalName',
   tradingName: 'tradingName',
   address: 'address',
@@ -2969,6 +3130,8 @@ export type CertificationBodyScalarFieldEnum = (typeof CertificationBodyScalarFi
 
 
 export const SchemeTableConfigScalarFieldEnum = {
+  bodyId: 'bodyId',
+  id: 'id',
   scheme: 'scheme',
   verifiedById: 'verifiedById',
   verifiedAt: 'verifiedAt',
@@ -2995,6 +3158,7 @@ export type ImpartialityDeclarationScalarFieldEnum = (typeof ImpartialityDeclara
 
 
 export const BookingLinkScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   slug: 'slug',
   name: 'name',
@@ -3016,6 +3180,7 @@ export type BookingLinkScalarFieldEnum = (typeof BookingLinkScalarFieldEnum)[key
 
 
 export const AppointmentScalarFieldEnum = {
+  bodyId: 'bodyId',
   id: 'id',
   organizationId: 'organizationId',
   cycleId: 'cycleId',
@@ -3039,6 +3204,30 @@ export const AppointmentScalarFieldEnum = {
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const AuthTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  kind: 'kind',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthTokenScalarFieldEnum = (typeof AuthTokenScalarFieldEnum)[keyof typeof AuthTokenScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3276,6 +3465,8 @@ export type GlobalOmitConfig = {
   impartialityDeclaration?: Prisma.ImpartialityDeclarationOmit
   bookingLink?: Prisma.BookingLinkOmit
   appointment?: Prisma.AppointmentOmit
+  session?: Prisma.SessionOmit
+  authToken?: Prisma.AuthTokenOmit
 }
 
 /* Types for Logging */

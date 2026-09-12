@@ -27,6 +27,8 @@ export type AggregateSchemeTableConfig = {
 }
 
 export type SchemeTableConfigMinAggregateOutputType = {
+  bodyId: string | null
+  id: string | null
   scheme: string | null
   verifiedById: string | null
   verifiedAt: Date | null
@@ -37,6 +39,8 @@ export type SchemeTableConfigMinAggregateOutputType = {
 }
 
 export type SchemeTableConfigMaxAggregateOutputType = {
+  bodyId: string | null
+  id: string | null
   scheme: string | null
   verifiedById: string | null
   verifiedAt: Date | null
@@ -47,6 +51,8 @@ export type SchemeTableConfigMaxAggregateOutputType = {
 }
 
 export type SchemeTableConfigCountAggregateOutputType = {
+  bodyId: number
+  id: number
   scheme: number
   verifiedById: number
   verifiedAt: number
@@ -59,6 +65,8 @@ export type SchemeTableConfigCountAggregateOutputType = {
 
 
 export type SchemeTableConfigMinAggregateInputType = {
+  bodyId?: true
+  id?: true
   scheme?: true
   verifiedById?: true
   verifiedAt?: true
@@ -69,6 +77,8 @@ export type SchemeTableConfigMinAggregateInputType = {
 }
 
 export type SchemeTableConfigMaxAggregateInputType = {
+  bodyId?: true
+  id?: true
   scheme?: true
   verifiedById?: true
   verifiedAt?: true
@@ -79,6 +89,8 @@ export type SchemeTableConfigMaxAggregateInputType = {
 }
 
 export type SchemeTableConfigCountAggregateInputType = {
+  bodyId?: true
+  id?: true
   scheme?: true
   verifiedById?: true
   verifiedAt?: true
@@ -162,6 +174,8 @@ export type SchemeTableConfigGroupByArgs<ExtArgs extends runtime.Types.Extension
 }
 
 export type SchemeTableConfigGroupByOutputType = {
+  bodyId: string
+  id: string
   scheme: string
   verifiedById: string | null
   verifiedAt: Date | null
@@ -193,6 +207,8 @@ export type SchemeTableConfigWhereInput = {
   AND?: Prisma.SchemeTableConfigWhereInput | Prisma.SchemeTableConfigWhereInput[]
   OR?: Prisma.SchemeTableConfigWhereInput[]
   NOT?: Prisma.SchemeTableConfigWhereInput | Prisma.SchemeTableConfigWhereInput[]
+  bodyId?: Prisma.StringFilter<"SchemeTableConfig"> | string
+  id?: Prisma.StringFilter<"SchemeTableConfig"> | string
   scheme?: Prisma.StringFilter<"SchemeTableConfig"> | string
   verifiedById?: Prisma.StringNullableFilter<"SchemeTableConfig"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"SchemeTableConfig"> | Date | string | null
@@ -200,10 +216,13 @@ export type SchemeTableConfigWhereInput = {
   bandOverrides?: Prisma.StringFilter<"SchemeTableConfig"> | string
   notes?: Prisma.StringFilter<"SchemeTableConfig"> | string
   updatedAt?: Prisma.DateTimeFilter<"SchemeTableConfig"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type SchemeTableConfigOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
   scheme?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -211,24 +230,31 @@ export type SchemeTableConfigOrderByWithRelationInput = {
   bandOverrides?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   verifiedBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type SchemeTableConfigWhereUniqueInput = Prisma.AtLeast<{
-  scheme?: string
+  id?: string
+  bodyId_scheme?: Prisma.SchemeTableConfigBodyIdSchemeCompoundUniqueInput
   AND?: Prisma.SchemeTableConfigWhereInput | Prisma.SchemeTableConfigWhereInput[]
   OR?: Prisma.SchemeTableConfigWhereInput[]
   NOT?: Prisma.SchemeTableConfigWhereInput | Prisma.SchemeTableConfigWhereInput[]
+  bodyId?: Prisma.StringFilter<"SchemeTableConfig"> | string
+  scheme?: Prisma.StringFilter<"SchemeTableConfig"> | string
   verifiedById?: Prisma.StringNullableFilter<"SchemeTableConfig"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"SchemeTableConfig"> | Date | string | null
   controlledCopy?: Prisma.StringFilter<"SchemeTableConfig"> | string
   bandOverrides?: Prisma.StringFilter<"SchemeTableConfig"> | string
   notes?: Prisma.StringFilter<"SchemeTableConfig"> | string
   updatedAt?: Prisma.DateTimeFilter<"SchemeTableConfig"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "scheme">
+}, "id" | "bodyId_scheme">
 
 export type SchemeTableConfigOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
   scheme?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -245,6 +271,8 @@ export type SchemeTableConfigScalarWhereWithAggregatesInput = {
   AND?: Prisma.SchemeTableConfigScalarWhereWithAggregatesInput | Prisma.SchemeTableConfigScalarWhereWithAggregatesInput[]
   OR?: Prisma.SchemeTableConfigScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SchemeTableConfigScalarWhereWithAggregatesInput | Prisma.SchemeTableConfigScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"SchemeTableConfig"> | string
+  id?: Prisma.StringWithAggregatesFilter<"SchemeTableConfig"> | string
   scheme?: Prisma.StringWithAggregatesFilter<"SchemeTableConfig"> | string
   verifiedById?: Prisma.StringNullableWithAggregatesFilter<"SchemeTableConfig"> | string | null
   verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SchemeTableConfig"> | Date | string | null
@@ -255,16 +283,20 @@ export type SchemeTableConfigScalarWhereWithAggregatesInput = {
 }
 
 export type SchemeTableConfigCreateInput = {
+  id?: string
   scheme: string
   verifiedAt?: Date | string | null
   controlledCopy?: string
   bandOverrides?: string
   notes?: string
   updatedAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutTablesInput
   verifiedBy?: Prisma.UserCreateNestedOneWithoutVerifiedTablesInput
 }
 
 export type SchemeTableConfigUncheckedCreateInput = {
+  bodyId?: string
+  id?: string
   scheme: string
   verifiedById?: string | null
   verifiedAt?: Date | string | null
@@ -275,16 +307,20 @@ export type SchemeTableConfigUncheckedCreateInput = {
 }
 
 export type SchemeTableConfigUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
   bandOverrides?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutTablesNestedInput
   verifiedBy?: Prisma.UserUpdateOneWithoutVerifiedTablesNestedInput
 }
 
 export type SchemeTableConfigUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -295,6 +331,8 @@ export type SchemeTableConfigUncheckedUpdateInput = {
 }
 
 export type SchemeTableConfigCreateManyInput = {
+  bodyId?: string
+  id?: string
   scheme: string
   verifiedById?: string | null
   verifiedAt?: Date | string | null
@@ -305,6 +343,7 @@ export type SchemeTableConfigCreateManyInput = {
 }
 
 export type SchemeTableConfigUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -314,6 +353,8 @@ export type SchemeTableConfigUpdateManyMutationInput = {
 }
 
 export type SchemeTableConfigUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
   verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -333,7 +374,14 @@ export type SchemeTableConfigOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type SchemeTableConfigBodyIdSchemeCompoundUniqueInput = {
+  bodyId: string
+  scheme: string
+}
+
 export type SchemeTableConfigCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
   scheme?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
@@ -344,6 +392,8 @@ export type SchemeTableConfigCountOrderByAggregateInput = {
 }
 
 export type SchemeTableConfigMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
   scheme?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
@@ -354,6 +404,8 @@ export type SchemeTableConfigMaxOrderByAggregateInput = {
 }
 
 export type SchemeTableConfigMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
+  id?: Prisma.SortOrder
   scheme?: Prisma.SortOrder
   verifiedById?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
@@ -405,16 +457,62 @@ export type SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByNestedInput = {
   deleteMany?: Prisma.SchemeTableConfigScalarWhereInput | Prisma.SchemeTableConfigScalarWhereInput[]
 }
 
+export type SchemeTableConfigCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.SchemeTableConfigCreateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput> | Prisma.SchemeTableConfigCreateWithoutBodyInput[] | Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput | Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.SchemeTableConfigCreateManyBodyInputEnvelope
+  connect?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+}
+
+export type SchemeTableConfigUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.SchemeTableConfigCreateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput> | Prisma.SchemeTableConfigCreateWithoutBodyInput[] | Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput | Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.SchemeTableConfigCreateManyBodyInputEnvelope
+  connect?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+}
+
+export type SchemeTableConfigUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.SchemeTableConfigCreateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput> | Prisma.SchemeTableConfigCreateWithoutBodyInput[] | Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput | Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.SchemeTableConfigUpsertWithWhereUniqueWithoutBodyInput | Prisma.SchemeTableConfigUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.SchemeTableConfigCreateManyBodyInputEnvelope
+  set?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  disconnect?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  delete?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  connect?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  update?: Prisma.SchemeTableConfigUpdateWithWhereUniqueWithoutBodyInput | Prisma.SchemeTableConfigUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.SchemeTableConfigUpdateManyWithWhereWithoutBodyInput | Prisma.SchemeTableConfigUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.SchemeTableConfigScalarWhereInput | Prisma.SchemeTableConfigScalarWhereInput[]
+}
+
+export type SchemeTableConfigUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.SchemeTableConfigCreateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput> | Prisma.SchemeTableConfigCreateWithoutBodyInput[] | Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput | Prisma.SchemeTableConfigCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.SchemeTableConfigUpsertWithWhereUniqueWithoutBodyInput | Prisma.SchemeTableConfigUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.SchemeTableConfigCreateManyBodyInputEnvelope
+  set?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  disconnect?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  delete?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  connect?: Prisma.SchemeTableConfigWhereUniqueInput | Prisma.SchemeTableConfigWhereUniqueInput[]
+  update?: Prisma.SchemeTableConfigUpdateWithWhereUniqueWithoutBodyInput | Prisma.SchemeTableConfigUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.SchemeTableConfigUpdateManyWithWhereWithoutBodyInput | Prisma.SchemeTableConfigUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.SchemeTableConfigScalarWhereInput | Prisma.SchemeTableConfigScalarWhereInput[]
+}
+
 export type SchemeTableConfigCreateWithoutVerifiedByInput = {
+  id?: string
   scheme: string
   verifiedAt?: Date | string | null
   controlledCopy?: string
   bandOverrides?: string
   notes?: string
   updatedAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutTablesInput
 }
 
 export type SchemeTableConfigUncheckedCreateWithoutVerifiedByInput = {
+  bodyId?: string
+  id?: string
   scheme: string
   verifiedAt?: Date | string | null
   controlledCopy?: string
@@ -452,6 +550,8 @@ export type SchemeTableConfigScalarWhereInput = {
   AND?: Prisma.SchemeTableConfigScalarWhereInput | Prisma.SchemeTableConfigScalarWhereInput[]
   OR?: Prisma.SchemeTableConfigScalarWhereInput[]
   NOT?: Prisma.SchemeTableConfigScalarWhereInput | Prisma.SchemeTableConfigScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"SchemeTableConfig"> | string
+  id?: Prisma.StringFilter<"SchemeTableConfig"> | string
   scheme?: Prisma.StringFilter<"SchemeTableConfig"> | string
   verifiedById?: Prisma.StringNullableFilter<"SchemeTableConfig"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"SchemeTableConfig"> | Date | string | null
@@ -461,7 +561,56 @@ export type SchemeTableConfigScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SchemeTableConfig"> | Date | string
 }
 
+export type SchemeTableConfigCreateWithoutBodyInput = {
+  id?: string
+  scheme: string
+  verifiedAt?: Date | string | null
+  controlledCopy?: string
+  bandOverrides?: string
+  notes?: string
+  updatedAt?: Date | string
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutVerifiedTablesInput
+}
+
+export type SchemeTableConfigUncheckedCreateWithoutBodyInput = {
+  id?: string
+  scheme: string
+  verifiedById?: string | null
+  verifiedAt?: Date | string | null
+  controlledCopy?: string
+  bandOverrides?: string
+  notes?: string
+  updatedAt?: Date | string
+}
+
+export type SchemeTableConfigCreateOrConnectWithoutBodyInput = {
+  where: Prisma.SchemeTableConfigWhereUniqueInput
+  create: Prisma.XOR<Prisma.SchemeTableConfigCreateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput>
+}
+
+export type SchemeTableConfigCreateManyBodyInputEnvelope = {
+  data: Prisma.SchemeTableConfigCreateManyBodyInput | Prisma.SchemeTableConfigCreateManyBodyInput[]
+}
+
+export type SchemeTableConfigUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.SchemeTableConfigWhereUniqueInput
+  update: Prisma.XOR<Prisma.SchemeTableConfigUpdateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.SchemeTableConfigCreateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedCreateWithoutBodyInput>
+}
+
+export type SchemeTableConfigUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.SchemeTableConfigWhereUniqueInput
+  data: Prisma.XOR<Prisma.SchemeTableConfigUpdateWithoutBodyInput, Prisma.SchemeTableConfigUncheckedUpdateWithoutBodyInput>
+}
+
+export type SchemeTableConfigUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.SchemeTableConfigScalarWhereInput
+  data: Prisma.XOR<Prisma.SchemeTableConfigUpdateManyMutationInput, Prisma.SchemeTableConfigUncheckedUpdateManyWithoutBodyInput>
+}
+
 export type SchemeTableConfigCreateManyVerifiedByInput = {
+  bodyId?: string
+  id?: string
   scheme: string
   verifiedAt?: Date | string | null
   controlledCopy?: string
@@ -471,15 +620,19 @@ export type SchemeTableConfigCreateManyVerifiedByInput = {
 }
 
 export type SchemeTableConfigUpdateWithoutVerifiedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
   bandOverrides?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutTablesNestedInput
 }
 
 export type SchemeTableConfigUncheckedUpdateWithoutVerifiedByInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -489,7 +642,53 @@ export type SchemeTableConfigUncheckedUpdateWithoutVerifiedByInput = {
 }
 
 export type SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheme?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
+  bandOverrides?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SchemeTableConfigCreateManyBodyInput = {
+  id?: string
+  scheme: string
+  verifiedById?: string | null
+  verifiedAt?: Date | string | null
+  controlledCopy?: string
+  bandOverrides?: string
+  notes?: string
+  updatedAt?: Date | string
+}
+
+export type SchemeTableConfigUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scheme?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
+  bandOverrides?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verifiedBy?: Prisma.UserUpdateOneWithoutVerifiedTablesNestedInput
+}
+
+export type SchemeTableConfigUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scheme?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
+  bandOverrides?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SchemeTableConfigUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  scheme?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   controlledCopy?: Prisma.StringFieldUpdateOperationsInput | string
   bandOverrides?: Prisma.StringFieldUpdateOperationsInput | string
@@ -500,6 +699,8 @@ export type SchemeTableConfigUncheckedUpdateManyWithoutVerifiedByInput = {
 
 
 export type SchemeTableConfigSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
+  id?: boolean
   scheme?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
@@ -507,10 +708,13 @@ export type SchemeTableConfigSelect<ExtArgs extends runtime.Types.Extensions.Int
   bandOverrides?: boolean
   notes?: boolean
   updatedAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>
 }, ExtArgs["result"]["schemeTableConfig"]>
 
 export type SchemeTableConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
+  id?: boolean
   scheme?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
@@ -518,10 +722,13 @@ export type SchemeTableConfigSelectCreateManyAndReturn<ExtArgs extends runtime.T
   bandOverrides?: boolean
   notes?: boolean
   updatedAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>
 }, ExtArgs["result"]["schemeTableConfig"]>
 
 export type SchemeTableConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
+  id?: boolean
   scheme?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
@@ -529,10 +736,13 @@ export type SchemeTableConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   bandOverrides?: boolean
   notes?: boolean
   updatedAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>
 }, ExtArgs["result"]["schemeTableConfig"]>
 
 export type SchemeTableConfigSelectScalar = {
+  bodyId?: boolean
+  id?: boolean
   scheme?: boolean
   verifiedById?: boolean
   verifiedAt?: boolean
@@ -542,23 +752,32 @@ export type SchemeTableConfigSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SchemeTableConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"scheme" | "verifiedById" | "verifiedAt" | "controlledCopy" | "bandOverrides" | "notes" | "updatedAt", ExtArgs["result"]["schemeTableConfig"]>
+export type SchemeTableConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "scheme" | "verifiedById" | "verifiedAt" | "controlledCopy" | "bandOverrides" | "notes" | "updatedAt", ExtArgs["result"]["schemeTableConfig"]>
 export type SchemeTableConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>
 }
 export type SchemeTableConfigIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>
 }
 export type SchemeTableConfigIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>
 }
 
 export type $SchemeTableConfigPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SchemeTableConfig"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     verifiedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
+    id: string
     scheme: string
     verifiedById: string | null
     verifiedAt: Date | null
@@ -655,8 +874,8 @@ export interface SchemeTableConfigDelegate<ExtArgs extends runtime.Types.Extensi
    * // Get first 10 SchemeTableConfigs
    * const schemeTableConfigs = await prisma.schemeTableConfig.findMany({ take: 10 })
    * 
-   * // Only select the `scheme`
-   * const schemeTableConfigWithSchemeOnly = await prisma.schemeTableConfig.findMany({ select: { scheme: true } })
+   * // Only select the `bodyId`
+   * const schemeTableConfigWithBodyIdOnly = await prisma.schemeTableConfig.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends SchemeTableConfigFindManyArgs>(args?: Prisma.SelectSubset<T, SchemeTableConfigFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchemeTableConfigPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -700,9 +919,9 @@ export interface SchemeTableConfigDelegate<ExtArgs extends runtime.Types.Extensi
    *   ]
    * })
    * 
-   * // Create many SchemeTableConfigs and only return the `scheme`
-   * const schemeTableConfigWithSchemeOnly = await prisma.schemeTableConfig.createManyAndReturn({
-   *   select: { scheme: true },
+   * // Create many SchemeTableConfigs and only return the `bodyId`
+   * const schemeTableConfigWithBodyIdOnly = await prisma.schemeTableConfig.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -791,9 +1010,9 @@ export interface SchemeTableConfigDelegate<ExtArgs extends runtime.Types.Extensi
    *   ]
    * })
    * 
-   * // Update zero or more SchemeTableConfigs and only return the `scheme`
-   * const schemeTableConfigWithSchemeOnly = await prisma.schemeTableConfig.updateManyAndReturn({
-   *   select: { scheme: true },
+   * // Update zero or more SchemeTableConfigs and only return the `bodyId`
+   * const schemeTableConfigWithBodyIdOnly = await prisma.schemeTableConfig.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -966,6 +1185,7 @@ readonly fields: SchemeTableConfigFieldRefs;
  */
 export interface Prisma__SchemeTableConfigClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   verifiedBy<T extends Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SchemeTableConfig$verifiedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -996,6 +1216,8 @@ export interface Prisma__SchemeTableConfigClient<T, Null = never, ExtArgs extend
  * Fields of the SchemeTableConfig model
  */
 export interface SchemeTableConfigFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"SchemeTableConfig", 'String'>
+  readonly id: Prisma.FieldRef<"SchemeTableConfig", 'String'>
   readonly scheme: Prisma.FieldRef<"SchemeTableConfig", 'String'>
   readonly verifiedById: Prisma.FieldRef<"SchemeTableConfig", 'String'>
   readonly verifiedAt: Prisma.FieldRef<"SchemeTableConfig", 'DateTime'>

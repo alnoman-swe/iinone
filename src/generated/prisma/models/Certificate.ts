@@ -35,6 +35,7 @@ export type CertificateSumAggregateOutputType = {
 }
 
 export type CertificateMinAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   cycleId: string | null
   number: string | null
@@ -48,6 +49,7 @@ export type CertificateMinAggregateOutputType = {
 }
 
 export type CertificateMaxAggregateOutputType = {
+  bodyId: string | null
   id: string | null
   cycleId: string | null
   number: string | null
@@ -61,6 +63,7 @@ export type CertificateMaxAggregateOutputType = {
 }
 
 export type CertificateCountAggregateOutputType = {
+  bodyId: number
   id: number
   cycleId: number
   number: number
@@ -84,6 +87,7 @@ export type CertificateSumAggregateInputType = {
 }
 
 export type CertificateMinAggregateInputType = {
+  bodyId?: true
   id?: true
   cycleId?: true
   number?: true
@@ -97,6 +101,7 @@ export type CertificateMinAggregateInputType = {
 }
 
 export type CertificateMaxAggregateInputType = {
+  bodyId?: true
   id?: true
   cycleId?: true
   number?: true
@@ -110,6 +115,7 @@ export type CertificateMaxAggregateInputType = {
 }
 
 export type CertificateCountAggregateInputType = {
+  bodyId?: true
   id?: true
   cycleId?: true
   number?: true
@@ -210,6 +216,7 @@ export type CertificateGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type CertificateGroupByOutputType = {
+  bodyId: string
   id: string
   cycleId: string
   number: string
@@ -246,6 +253,7 @@ export type CertificateWhereInput = {
   AND?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
+  bodyId?: Prisma.StringFilter<"Certificate"> | string
   id?: Prisma.StringFilter<"Certificate"> | string
   cycleId?: Prisma.StringFilter<"Certificate"> | string
   number?: Prisma.StringFilter<"Certificate"> | string
@@ -256,10 +264,12 @@ export type CertificateWhereInput = {
   status?: Prisma.StringFilter<"Certificate"> | string
   version?: Prisma.IntFilter<"Certificate"> | number
   createdAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
 }
 
 export type CertificateOrderByWithRelationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   number?: Prisma.SortOrder
@@ -270,16 +280,19 @@ export type CertificateOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  body?: Prisma.CertificationBodyOrderByWithRelationInput
   cycle?: Prisma.CertificationCycleOrderByWithRelationInput
 }
 
 export type CertificateWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   cycleId?: string
-  number?: string
+  bodyId_number?: Prisma.CertificateBodyIdNumberCompoundUniqueInput
   AND?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
+  bodyId?: Prisma.StringFilter<"Certificate"> | string
+  number?: Prisma.StringFilter<"Certificate"> | string
   schemes?: Prisma.StringFilter<"Certificate"> | string
   scope?: Prisma.StringFilter<"Certificate"> | string
   issueDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
@@ -287,10 +300,12 @@ export type CertificateWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Certificate"> | string
   version?: Prisma.IntFilter<"Certificate"> | number
   createdAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  body?: Prisma.XOR<Prisma.CertificationBodyScalarRelationFilter, Prisma.CertificationBodyWhereInput>
   cycle?: Prisma.XOR<Prisma.CertificationCycleScalarRelationFilter, Prisma.CertificationCycleWhereInput>
-}, "id" | "cycleId" | "number">
+}, "id" | "cycleId" | "bodyId_number">
 
 export type CertificateOrderByWithAggregationInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   number?: Prisma.SortOrder
@@ -312,6 +327,7 @@ export type CertificateScalarWhereWithAggregatesInput = {
   AND?: Prisma.CertificateScalarWhereWithAggregatesInput | Prisma.CertificateScalarWhereWithAggregatesInput[]
   OR?: Prisma.CertificateScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CertificateScalarWhereWithAggregatesInput | Prisma.CertificateScalarWhereWithAggregatesInput[]
+  bodyId?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   id?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   cycleId?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   number?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
@@ -334,10 +350,12 @@ export type CertificateCreateInput = {
   status?: string
   version?: number
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutCertificatesInput
   cycle: Prisma.CertificationCycleCreateNestedOneWithoutCertificateInput
 }
 
 export type CertificateUncheckedCreateInput = {
+  bodyId?: string
   id?: string
   cycleId: string
   number: string
@@ -360,10 +378,12 @@ export type CertificateUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutCertificatesNestedInput
   cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutCertificateNestedInput
 }
 
 export type CertificateUncheckedUpdateInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.StringFieldUpdateOperationsInput | string
@@ -377,6 +397,7 @@ export type CertificateUncheckedUpdateInput = {
 }
 
 export type CertificateCreateManyInput = {
+  bodyId?: string
   id?: string
   cycleId: string
   number: string
@@ -402,6 +423,7 @@ export type CertificateUpdateManyMutationInput = {
 }
 
 export type CertificateUncheckedUpdateManyInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cycleId?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.StringFieldUpdateOperationsInput | string
@@ -419,7 +441,13 @@ export type CertificateNullableScalarRelationFilter = {
   isNot?: Prisma.CertificateWhereInput | null
 }
 
+export type CertificateBodyIdNumberCompoundUniqueInput = {
+  bodyId: string
+  number: string
+}
+
 export type CertificateCountOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   number?: Prisma.SortOrder
@@ -437,6 +465,7 @@ export type CertificateAvgOrderByAggregateInput = {
 }
 
 export type CertificateMaxOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   number?: Prisma.SortOrder
@@ -450,6 +479,7 @@ export type CertificateMaxOrderByAggregateInput = {
 }
 
 export type CertificateMinOrderByAggregateInput = {
+  bodyId?: Prisma.SortOrder
   id?: Prisma.SortOrder
   cycleId?: Prisma.SortOrder
   number?: Prisma.SortOrder
@@ -464,6 +494,16 @@ export type CertificateMinOrderByAggregateInput = {
 
 export type CertificateSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+}
+
+export type CertificateListRelationFilter = {
+  every?: Prisma.CertificateWhereInput
+  some?: Prisma.CertificateWhereInput
+  none?: Prisma.CertificateWhereInput
+}
+
+export type CertificateOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type CertificateCreateNestedOneWithoutCycleInput = {
@@ -498,6 +538,48 @@ export type CertificateUncheckedUpdateOneWithoutCycleNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CertificateUpdateToOneWithWhereWithoutCycleInput, Prisma.CertificateUpdateWithoutCycleInput>, Prisma.CertificateUncheckedUpdateWithoutCycleInput>
 }
 
+export type CertificateCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutBodyInput, Prisma.CertificateUncheckedCreateWithoutBodyInput> | Prisma.CertificateCreateWithoutBodyInput[] | Prisma.CertificateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutBodyInput | Prisma.CertificateCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.CertificateCreateManyBodyInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUncheckedCreateNestedManyWithoutBodyInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutBodyInput, Prisma.CertificateUncheckedCreateWithoutBodyInput> | Prisma.CertificateCreateWithoutBodyInput[] | Prisma.CertificateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutBodyInput | Prisma.CertificateCreateOrConnectWithoutBodyInput[]
+  createMany?: Prisma.CertificateCreateManyBodyInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutBodyInput, Prisma.CertificateUncheckedCreateWithoutBodyInput> | Prisma.CertificateCreateWithoutBodyInput[] | Prisma.CertificateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutBodyInput | Prisma.CertificateCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutBodyInput | Prisma.CertificateUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.CertificateCreateManyBodyInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutBodyInput | Prisma.CertificateUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutBodyInput | Prisma.CertificateUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
+export type CertificateUncheckedUpdateManyWithoutBodyNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutBodyInput, Prisma.CertificateUncheckedCreateWithoutBodyInput> | Prisma.CertificateCreateWithoutBodyInput[] | Prisma.CertificateUncheckedCreateWithoutBodyInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutBodyInput | Prisma.CertificateCreateOrConnectWithoutBodyInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutBodyInput | Prisma.CertificateUpsertWithWhereUniqueWithoutBodyInput[]
+  createMany?: Prisma.CertificateCreateManyBodyInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutBodyInput | Prisma.CertificateUpdateWithWhereUniqueWithoutBodyInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutBodyInput | Prisma.CertificateUpdateManyWithWhereWithoutBodyInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
 export type CertificateCreateWithoutCycleInput = {
   id?: string
   number: string
@@ -508,9 +590,11 @@ export type CertificateCreateWithoutCycleInput = {
   status?: string
   version?: number
   createdAt?: Date | string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutCertificatesInput
 }
 
 export type CertificateUncheckedCreateWithoutCycleInput = {
+  bodyId?: string
   id?: string
   number: string
   schemes: string
@@ -548,10 +632,132 @@ export type CertificateUpdateWithoutCycleInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateWithoutCycleInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiryDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CertificateCreateWithoutBodyInput = {
+  id?: string
+  number: string
+  schemes: string
+  scope: string
+  issueDate: Date | string
+  expiryDate: Date | string
+  status?: string
+  version?: number
+  createdAt?: Date | string
+  cycle: Prisma.CertificationCycleCreateNestedOneWithoutCertificateInput
+}
+
+export type CertificateUncheckedCreateWithoutBodyInput = {
+  id?: string
+  cycleId: string
+  number: string
+  schemes: string
+  scope: string
+  issueDate: Date | string
+  expiryDate: Date | string
+  status?: string
+  version?: number
+  createdAt?: Date | string
+}
+
+export type CertificateCreateOrConnectWithoutBodyInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutBodyInput, Prisma.CertificateUncheckedCreateWithoutBodyInput>
+}
+
+export type CertificateCreateManyBodyInputEnvelope = {
+  data: Prisma.CertificateCreateManyBodyInput | Prisma.CertificateCreateManyBodyInput[]
+}
+
+export type CertificateUpsertWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  update: Prisma.XOR<Prisma.CertificateUpdateWithoutBodyInput, Prisma.CertificateUncheckedUpdateWithoutBodyInput>
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutBodyInput, Prisma.CertificateUncheckedCreateWithoutBodyInput>
+}
+
+export type CertificateUpdateWithWhereUniqueWithoutBodyInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  data: Prisma.XOR<Prisma.CertificateUpdateWithoutBodyInput, Prisma.CertificateUncheckedUpdateWithoutBodyInput>
+}
+
+export type CertificateUpdateManyWithWhereWithoutBodyInput = {
+  where: Prisma.CertificateScalarWhereInput
+  data: Prisma.XOR<Prisma.CertificateUpdateManyMutationInput, Prisma.CertificateUncheckedUpdateManyWithoutBodyInput>
+}
+
+export type CertificateScalarWhereInput = {
+  AND?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+  OR?: Prisma.CertificateScalarWhereInput[]
+  NOT?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+  bodyId?: Prisma.StringFilter<"Certificate"> | string
+  id?: Prisma.StringFilter<"Certificate"> | string
+  cycleId?: Prisma.StringFilter<"Certificate"> | string
+  number?: Prisma.StringFilter<"Certificate"> | string
+  schemes?: Prisma.StringFilter<"Certificate"> | string
+  scope?: Prisma.StringFilter<"Certificate"> | string
+  issueDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  expiryDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  status?: Prisma.StringFilter<"Certificate"> | string
+  version?: Prisma.IntFilter<"Certificate"> | number
+  createdAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+}
+
+export type CertificateCreateManyBodyInput = {
+  id?: string
+  cycleId: string
+  number: string
+  schemes: string
+  scope: string
+  issueDate: Date | string
+  expiryDate: Date | string
+  status?: string
+  version?: number
+  createdAt?: Date | string
+}
+
+export type CertificateUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiryDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycle?: Prisma.CertificationCycleUpdateOneRequiredWithoutCertificateNestedInput
+}
+
+export type CertificateUncheckedUpdateWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cycleId?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiryDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CertificateUncheckedUpdateManyWithoutBodyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cycleId?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.StringFieldUpdateOperationsInput | string
   schemes?: Prisma.StringFieldUpdateOperationsInput | string
   scope?: Prisma.StringFieldUpdateOperationsInput | string
@@ -565,6 +771,7 @@ export type CertificateUncheckedUpdateWithoutCycleInput = {
 
 
 export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   cycleId?: boolean
   number?: boolean
@@ -575,10 +782,12 @@ export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   version?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   cycleId?: boolean
   number?: boolean
@@ -589,10 +798,12 @@ export type CertificateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   version?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  bodyId?: boolean
   id?: boolean
   cycleId?: boolean
   number?: boolean
@@ -603,10 +814,12 @@ export type CertificateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   status?: boolean
   version?: boolean
   createdAt?: boolean
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectScalar = {
+  bodyId?: boolean
   id?: boolean
   cycleId?: boolean
   number?: boolean
@@ -619,23 +832,31 @@ export type CertificateSelectScalar = {
   createdAt?: boolean
 }
 
-export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cycleId" | "number" | "schemes" | "scope" | "issueDate" | "expiryDate" | "status" | "version" | "createdAt", ExtArgs["result"]["certificate"]>
+export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bodyId" | "id" | "cycleId" | "number" | "schemes" | "scope" | "issueDate" | "expiryDate" | "status" | "version" | "createdAt", ExtArgs["result"]["certificate"]>
 export type CertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
 }
 export type CertificateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
 }
 export type CertificateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  body?: boolean | Prisma.CertificationBodyDefaultArgs<ExtArgs>
   cycle?: boolean | Prisma.CertificationCycleDefaultArgs<ExtArgs>
 }
 
 export type $CertificatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Certificate"
   objects: {
+    body: Prisma.$CertificationBodyPayload<ExtArgs>
     cycle: Prisma.$CertificationCyclePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+     */
+    bodyId: string
     id: string
     cycleId: string
     number: string
@@ -729,8 +950,8 @@ export interface CertificateDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 Certificates
    * const certificates = await prisma.certificate.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const certificateWithIdOnly = await prisma.certificate.findMany({ select: { id: true } })
+   * // Only select the `bodyId`
+   * const certificateWithBodyIdOnly = await prisma.certificate.findMany({ select: { bodyId: true } })
    * 
    */
   findMany<T extends CertificateFindManyArgs>(args?: Prisma.SelectSubset<T, CertificateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -774,9 +995,9 @@ export interface CertificateDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Create many Certificates and only return the `id`
-   * const certificateWithIdOnly = await prisma.certificate.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Certificates and only return the `bodyId`
+   * const certificateWithBodyIdOnly = await prisma.certificate.createManyAndReturn({
+   *   select: { bodyId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -865,9 +1086,9 @@ export interface CertificateDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Update zero or more Certificates and only return the `id`
-   * const certificateWithIdOnly = await prisma.certificate.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Certificates and only return the `bodyId`
+   * const certificateWithBodyIdOnly = await prisma.certificate.updateManyAndReturn({
+   *   select: { bodyId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1040,6 +1261,7 @@ readonly fields: CertificateFieldRefs;
  */
 export interface Prisma__CertificateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  body<T extends Prisma.CertificationBodyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationBodyDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationBodyClient<runtime.Types.Result.GetResult<Prisma.$CertificationBodyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   cycle<T extends Prisma.CertificationCycleDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycleDefaultArgs<ExtArgs>>): Prisma.Prisma__CertificationCycleClient<runtime.Types.Result.GetResult<Prisma.$CertificationCyclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1070,6 +1292,7 @@ export interface Prisma__CertificateClient<T, Null = never, ExtArgs extends runt
  * Fields of the Certificate model
  */
 export interface CertificateFieldRefs {
+  readonly bodyId: Prisma.FieldRef<"Certificate", 'String'>
   readonly id: Prisma.FieldRef<"Certificate", 'String'>
   readonly cycleId: Prisma.FieldRef<"Certificate", 'String'>
   readonly number: Prisma.FieldRef<"Certificate", 'String'>

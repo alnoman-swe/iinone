@@ -40,13 +40,8 @@ export async function requireSettingsView(): Promise<Actor> {
   return actor;
 }
 
-/**
- * The certification body row, created on first read. Upserting rather than
- * depending on the seed means a fresh database and an un-seeded one behave the
- * same, and there is never a settings screen with nothing behind it.
- */
-export const getBody = () =>
-  prisma.certificationBody.upsert({ where: { id: "cb" }, create: {}, update: {} });
+/** The signed-in tenant's own row; the scoped client supplies the id. */
+export const getBody = () => prisma.certificationBody.findFirstOrThrow();
 
 export type Body = Awaited<ReturnType<typeof getBody>>;
 
@@ -90,7 +85,7 @@ export type Issuer = ReturnType<typeof issuerOf>;
  * when the row does not exist yet.
  */
 export const getIssuer = async () =>
-  issuerOf((await prisma.certificationBody.findUnique({ where: { id: "cb" } })) ?? (await getBody()));
+  issuerOf(await getBody());
 
 /** The fee book, in the shape `computeFees` already takes. */
 export const feeBookOf = (b: Body): FeeInput => ({

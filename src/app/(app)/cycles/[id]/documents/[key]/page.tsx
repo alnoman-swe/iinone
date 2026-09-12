@@ -10,7 +10,7 @@ import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
-import { Callout, fmtDate, Tag } from "@/components/ui";
+import { BackLink, Callout, fmtDate, Tag } from "@/components/ui";
 
 export const metadata = { title: "Document" };
 
@@ -32,7 +32,7 @@ export default async function DocumentPage({
         auditEvents: { where: { id: scope }, include: { team: { include: { user: true } } } },
       },
     }),
-    prisma.formTemplate.findUnique({ where: { key } }),
+    prisma.formTemplate.findFirst({ where: { key } }),
     currentActor(),
     getIssuer(),
   ]);
@@ -75,9 +75,7 @@ export default async function DocumentPage({
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-2.5">
-          <Link href={back} className="stamp hover:text-ink">
-            ← All documents
-          </Link>
+          <BackLink href={back}>All documents</BackLink>
           <span className="text-base font-medium">{template.name}</span>
           {visitLabel && <Tag pen="blue">{visitLabel}</Tag>}
           <span className="stamp">v{record?.submittedAt ? record.templateVersion : template.version}</span>

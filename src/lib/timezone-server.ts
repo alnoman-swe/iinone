@@ -20,10 +20,7 @@ import { DEFAULT_ZONE, safeZone } from "./timezone.ts";
  */
 
 export const bodyZone = cache(async (): Promise<string> => {
-  const body = await prisma.certificationBody.findUnique({
-    where: { id: "cb" },
-    select: { timeZone: true },
-  });
+  const body = await prisma.certificationBody.findFirst({ select: { timeZone: true } });
   return safeZone(body?.timeZone, DEFAULT_ZONE);
 });
 

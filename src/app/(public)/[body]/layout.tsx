@@ -23,7 +23,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
       <header className="border-b border-outline-variant bg-surface-container">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5 outline-offset-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-spine font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
               IIN
             </span>
             <span className="leading-tight">

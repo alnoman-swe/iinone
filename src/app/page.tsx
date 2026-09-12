@@ -217,7 +217,7 @@ function Hero() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="btn btn-lg">
                 Start your register
-                <ArrowRight size={18} aria-hidden />
+                <ArrowRight size={20} aria-hidden />
               </Link>
               <a href="#engine" className="btn btn-lg btn-quiet">
                 Run the manday engine
@@ -236,7 +236,7 @@ function Hero() {
                   className="flex items-center gap-3"
                 >
                   <span className="site-badge site-badge-sm">
-                    <Icon size={14} aria-hidden />
+                    <Icon size={18} aria-hidden />
                   </span>
                   <dt className="text-[0.8125rem] font-semibold text-ink">{SCHEME_NAMES[id]}</dt>
                   <dd className="site-clause ml-auto whitespace-nowrap text-muted">
@@ -304,7 +304,7 @@ function Spine() {
   return (
     <section
       id="spine"
-      className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-20"
+      className="scroll-mt-20 border-t border-outline-variant bg-surface-container px-6 py-14"
       style={{ "--accent": INK.cycle } as React.CSSProperties}
     >
       <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-12 lg:grid-cols-[21rem_minmax(0,1fr)]">
@@ -319,7 +319,7 @@ function Spine() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-base leading-relaxed text-muted">
-            <FlowArrow size={20} className="mt-1 shrink-0 text-forest-800" aria-hidden />
+            <FlowArrow size={28} className="site-live-hover shrink-0 text-forest-800" aria-hidden />
             <span>
               Everything a certification body produces belongs to a cycle. There is no proposals
               system to reconcile against an audits system, because there is only the cycle and the
@@ -339,6 +339,8 @@ function Spine() {
         </div>
 
         <div>
+          {/* Fixed-height window: `view()` reads the nearest scroller, so the reading head still tracks. */}
+          <div className="max-h-[26rem] overflow-y-auto py-1 pl-1 pr-3">
           <ol className="relative grid pl-14">
             {/*
               The rail draws itself down the page as you read, and changes colour
@@ -355,7 +357,7 @@ function Spine() {
               return (
                 <li
                   key={s.state}
-                  className="site-stage relative col-start-1 pb-6 last:pb-0"
+                  className="site-stage relative col-start-1 pb-4 last:pb-0"
                   style={
                     {
                       gridRow: i + 1,
@@ -365,10 +367,10 @@ function Spine() {
                   }
                 >
                   <span
-                    className="site-badge site-badge-sm site-badge-live absolute -left-14 top-3.5 rounded-full"
+                    className="site-badge site-badge-live absolute -left-[3.75rem] top-2.5"
                     aria-hidden
                   >
-                    <s.Icon size={14} />
+                    <s.Icon size={22} strokeWidth={1.75} absoluteStrokeWidth />
                   </span>
                   <div className="site-stage-card relative overflow-hidden rounded-xl border bg-surface py-4 pl-6 pr-5">
                     {/* The reading head: it fills as the row enters the band and drains as it leaves. */}
@@ -392,10 +394,11 @@ function Spine() {
               );
             })}
           </ol>
+          </div>
 
-          <div className="site-rise mt-8 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
+          <div className="site-rise mt-6 flex items-start gap-4 rounded-xl border border-forest-300 bg-forest-100 px-5 py-4">
             <span className="site-badge shrink-0 bg-surface-container">
-              <ClockCountdown size={18} aria-hidden />
+              <ClockCountdown size={26} className="site-live-flip" aria-hidden />
             </span>
             <p className="text-sm leading-relaxed text-forest-900">
               Then it loops: surveillance at twelve and twenty-four months, recertification before the
@@ -432,7 +435,7 @@ function Engine() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-forest-300">
-            <Gauge size={20} className="mt-1.5 shrink-0 text-mint-300" aria-hidden />
+            <Gauge size={28} className="site-live-knock mt-0.5 shrink-0 text-mint-300" aria-hidden />
             <span>
               Audit duration is where a certification body loses money and loses findings. Move the
               dials. Every line below is produced by the same code that prices a real proposal, and
@@ -446,7 +449,7 @@ function Engine() {
         </div>
 
         <p className="site-clause mt-4 flex items-start gap-2 leading-relaxed text-forest-300">
-          <ShieldCheck size={14} className="mt-px shrink-0 text-mint-300" aria-hidden />
+          <ShieldCheck size={18} className="shrink-0 text-mint-300" aria-hidden />
           <span>
             Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019. Unverified
             tables say so, in the derivation and on the proposal, until someone signs them off
@@ -488,7 +491,7 @@ function Relay() {
           </h2>
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
-            <Users size={20} className="mt-1.5 shrink-0 text-iris-500" aria-hidden />
+            <Users size={28} className="site-live-hover mt-0.5 shrink-0 text-iris-500" aria-hidden />
             <span>
               ISO 17021 will not let the auditor decide, or the salesperson review. The record
               moves; the facts do not change on the way. Every hand-off is stamped with who did it
@@ -516,7 +519,7 @@ function Relay() {
               <div className="relative">
                 <div className="flex items-center gap-2.5">
                   <span className="site-badge site-badge-sm">
-                    <h.Icon size={14} aria-hidden />
+                    <h.Icon size={18} aria-hidden />
                   </span>
                   <span className="site-clause ml-auto text-muted">
                     {String(i + 1).padStart(2, "0")}
@@ -531,7 +534,7 @@ function Relay() {
           ))}
 
           <li className="flex items-start gap-3 rounded-xl border border-dashed border-iris-400/50 bg-iris-100/40 px-4 py-4">
-            <ShieldCheck size={18} className="mt-0.5 shrink-0 text-iris-500" aria-hidden />
+            <ShieldCheck size={22} className="site-live-stamp shrink-0 text-iris-500" aria-hidden />
             <p className="text-sm leading-relaxed text-muted">
               The audit log records every transition, so the trail exists before an assessor asks
               for it.
@@ -561,8 +564,8 @@ function Bench() {
           <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
           <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-muted">
             <Layout
-              size={20}
-              className="mt-1.5 shrink-0 text-brass-700"
+              size={28}
+              className="site-live-stamp mt-0.5 shrink-0 text-brass-700"
               aria-hidden
             />
             <span>
@@ -586,24 +589,28 @@ function Bench() {
 const REST = [
   {
     Icon: ClockCountdown,
+    motion: "site-live-flip",
     ink: "var(--color-forest-800)",
     title: "Surveillance that chases itself",
     body: "Due dates derive from the Stage 2 end date. The register shows what is overdue before the client does.",
   },
   {
     Icon: Warning,
+    motion: "site-live-knock",
     ink: "var(--color-error)",
     title: "Findings with a clock on them",
     body: "Major, minor and OFI, each with its response, evidence and closure — and the ones still open on the front page.",
   },
   {
     Icon: MapPinArea,
+    motion: "site-live-hover",
     ink: "var(--color-iris-500)",
     title: "Multi-site, without a mode switch",
     body: "Add a second site and the sample size, the duration and the certificate annex all change on their own.",
   },
   {
     Icon: Certificate,
+    motion: "site-live-stamp",
     ink: "var(--color-brass-700)",
     title: "Certificates printed, not pasted",
     body: "The certificate and its site annex render from the cycle. Nothing is transcribed into a Word template.",
@@ -615,7 +622,7 @@ function Rest() {
     <section className="border-t border-outline-variant px-6 py-20">
       <div className="mx-auto max-w-6xl">
         <p className="site-eyebrow flex items-center gap-2 text-muted">
-          <Package size={14} aria-hidden />
+          <Package size={18} className="site-live-hover" aria-hidden />
           Also in the box
         </p>
 
@@ -627,7 +634,7 @@ function Rest() {
               style={{ "--i": i, "--accent": f.ink } as React.CSSProperties}
             >
               <span className="site-badge">
-                <f.Icon size={19} aria-hidden />
+                <f.Icon size={26} className={f.motion} aria-hidden />
               </span>
               <h3 className="mt-3.5 font-display text-base font-semibold text-ink">{f.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
@@ -652,7 +659,7 @@ function Closing() {
       <div className="site-machine site-grid relative mx-auto max-w-6xl overflow-hidden rounded-2xl px-8 py-16 text-center">
         <div className="relative mx-auto flex max-w-2xl flex-col items-center">
           <span className="site-seal h-20 w-20">
-            <Stamp size={26} className="text-brass-300" aria-hidden />
+            <Stamp size={36} className="site-live-stamp text-brass-300" aria-hidden />
           </span>
 
           <p className="site-eyebrow site-foil mt-6">Your own register, in a minute</p>
@@ -665,7 +672,7 @@ function Closing() {
           </p>
           <Link href="/signup" className="btn btn-lg btn-invert mt-8">
             Start your register
-            <ArrowRight size={18} aria-hidden />
+            <ArrowRight size={20} aria-hidden />
           </Link>
         </div>
       </div>
@@ -682,7 +689,7 @@ function SiteFooter() {
           Certification lifecycle management · ISO/IEC 17021-1
         </span>
         <span className="site-clause ml-auto flex items-center gap-1.5 rounded-xs bg-warning-container px-2 py-1 font-semibold text-on-warning-container">
-          <Warning size={12} aria-hidden />
+          <Warning size={16} aria-hidden />
           Prototype — no authentication
         </span>
       </div>

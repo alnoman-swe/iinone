@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-4 py-10 text-on-surface">
       <Link href="/" className="mb-8 flex items-center gap-2.5 outline-offset-4">
-        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-navy font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
+        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-spine font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
           IIN
         </span>
         <span className="font-display text-[0.9375rem] font-semibold tracking-tight">IINONE</span>

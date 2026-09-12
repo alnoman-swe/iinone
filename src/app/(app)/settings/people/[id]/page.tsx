@@ -8,8 +8,11 @@ import {
   addDeclaration,
   deleteUser,
   removeDeclaration,
+  resendInvite,
   updateUser,
 } from "@/app/settings-actions";
+import { undeliveredAuthLink } from "@/lib/invite-server";
+import { CopyLink } from "@/components/CopyLink";
 import { Area, Text } from "@/components/SettingsUI";
 import { ZoneSelect } from "@/components/ZoneSelect";
 import { Breadcrumb, Callout, Empty, fmtDate, Tag } from "@/components/ui";
@@ -44,12 +47,37 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   if (!user) notFound();
 
   const editable = canEditSettings(actor.roles);
+  const pendingLink = user.passwordHash ? null : await undeliveredAuthLink(user.email);
   const roles = parseRoles(user.roles);
   const blocked = deleteBlockedBy(user._count);
 
   return (
     <div className="space-y-6">
       <Breadcrumb items={[{ href: "/settings/people", label: "People" }, { label: user.name }]} />
+
+      {!user.passwordHash && (
+        <Callout tone="warn" title="Invite not yet accepted">
+          <p>
+            {user.name} has no password yet and cannot sign in until they open their invite link.
+            {pendingLink
+              ? " No email transport is configured, so the link was recorded in the outbox rather than sent — pass it on directly:"
+              : ""}
+          </p>
+          {pendingLink && (
+            <div className="mt-3">
+              <CopyLink url={pendingLink} />
+            </div>
+          )}
+          {editable && (
+            <form action={resendInvite} className="mt-3">
+              <input type="hidden" name="id" value={user.id} />
+              <button className="btn btn-sm btn-quiet" type="submit">
+                Send a fresh invite
+              </button>
+            </form>
+          )}
+        </Callout>
+      )}
 
       <form action={updateUser} className="panel">
         <input type="hidden" name="id" value={user.id} />

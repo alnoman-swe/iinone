@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { prisma, rawPrisma } from "@/lib/db";
+import { sendAuthLink } from "@/lib/auth-server";
+import { log } from "@/lib/audit-log";
 import { currentActor } from "@/lib/session";
 import { requireStaff } from "@/lib/portal-server";
 import { refreshOrganizationCycles } from "@/lib/refresh";
@@ -177,4 +179,26 @@ export async function removeClientSite(organizationId: string, siteId: string): 
   await logForClient(organizationId, `Site removed: ${site.name}`);
   await refreshClient(organizationId);
   return { ok: true };
+}
+
+/**
+ * Opens the portal to the organisation's named contact: a CLIENT user scoped
+ * to them, and an invite so they can choose a password. Their email is the
+ * one globally unique thing about them, so it is checked across every body.
+ */
+export async function inviteClientUser(organizationId: string): Promise<ActionResult> {
+  const actor = await requireStaff();
+  const org = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } });
+  const email = org.contactEmail.trim().toLowerCase();
+  if (!email.includes("@")) return { error: "Add a contact email address to the client first." };
+  if (await rawPrisma.user.findUnique({ where: { email } }))
+    return { error: "That email address already has an account." };
+
+  const user = await prisma.user.create({
+    data: { name: org.contactName || org.name, email, roles: "CLIENT", organizationId },
+  });
+  await sendAuthLink(user.id, "INVITE", actor.bodyId);
+  await log(null, "Client invited to the portal", "", "", `${user.name} <${email}> — ${org.name}`);
+  revalidatePath(`/clients/${organizationId}`);
+  redirect(`/settings/people/${user.id}`);
 }

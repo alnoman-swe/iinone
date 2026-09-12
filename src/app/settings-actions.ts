@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { currentBodyId, prisma } from "@/lib/db";
+import { sendAuthLink } from "@/lib/auth-server";
 import { log } from "@/lib/audit-log";
 import { ROLES, type Role } from "@/lib/domain";
 import { deleteBlockedBy } from "@/lib/settings-access";
@@ -207,7 +208,7 @@ function scopeFor(roles: Role[], organizationId: string) {
 }
 
 export async function createUser(formData: FormData) {
-  await requireSettingsAdmin();
+  const actor = await requireSettingsAdmin();
 
   const name = str(formData, "name");
   const email = str(formData, "email").toLowerCase();
@@ -228,9 +229,20 @@ export async function createUser(formData: FormData) {
     },
   });
 
-  await log(null, "User created", "", "", `${name} <${email}>`);
+  // The invite is how they get a password; the outbox holds the link if no
+  // transport is configured, and the person's page shows it until claimed.
+  await sendAuthLink(user.id, "INVITE", actor.bodyId);
+  await log(null, "User invited", "", "", `${name} <${email}>`);
   refresh();
   redirect(`/settings/people/${user.id}`);
+}
+
+export async function resendInvite(formData: FormData) {
+  const actor = await requireSettingsAdmin();
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: str(formData, "id") } });
+  await sendAuthLink(user.id, user.passwordHash ? "RESET" : "INVITE", actor.bodyId);
+  await log(null, user.passwordHash ? "Password reset sent" : "Invite resent", "", "", user.email);
+  refresh();
 }
 
 export async function updateUser(formData: FormData) {

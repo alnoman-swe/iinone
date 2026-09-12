@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { SCHEME_NAMES, STATES, type State } from "@/lib/domain";
 import { nextDue } from "@/lib/schedule";
 import { ClientDetails } from "@/components/ClientForms";
+import { InvitePortal } from "@/components/InvitePortal";
 import { Callout, Empty, fmtDate, Tag } from "@/components/ui";
 
 export const metadata = { title: "Client" };
@@ -24,6 +25,7 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
           auditEvents: { include: { findings: true } },
         },
       },
+      users: { select: { id: true, name: true, email: true, passwordHash: true } },
       appointments: {
         where: { status: { in: ["REQUESTED", "CONFIRMED"] }, start: { gte: new Date() } },
         orderBy: { start: "asc" },
@@ -82,6 +84,40 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
         </section>
 
         <div className="space-y-6">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Portal access</h2>
+              <Link href="/settings/people" className="stamp underline">
+                People
+              </Link>
+            </div>
+            {client.users.length === 0 ? (
+              <div className="px-6 py-4">
+                <p className="text-sm text-muted">
+                  Nobody at {client.name} can sign in yet. An invite goes to the contact email and
+                  opens this organisation, and nothing else, to them.
+                </p>
+                <InvitePortal organizationId={client.id} />
+              </div>
+            ) : (
+              <ul className="border-t border-outline-variant">
+                {client.users.map((u) => (
+                  <li key={u.id} className="flex items-center gap-3 border-b border-outline-variant px-6 py-3.5 last:border-b-0">
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/settings/people/${u.id}`} className="text-sm font-medium hover:underline">
+                        {u.name}
+                      </Link>
+                      <p className="help mt-0.5 truncate">{u.email}</p>
+                    </div>
+                    <Tag pen={u.passwordHash ? "green" : "amber"}>
+                      {u.passwordHash ? "Active" : "Invited"}
+                    </Tag>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className="panel">
             <div className="panel-head">
               <h2 className="panel-title">Certifications</h2>

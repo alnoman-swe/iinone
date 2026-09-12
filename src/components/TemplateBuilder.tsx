@@ -1,12 +1,43 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { Copy, LinkSimple } from "@/components/icons";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
+import {
+  draggable,
+  dropTargetForElements,
+  monitorForElements,
+} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
+import {
+  attachClosestEdge,
+  extractClosestEdge,
+  type Edge,
+} from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge";
+import { getReorderDestinationIndex } from "@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index";
+import { announce } from "@atlaskit/pragmatic-drag-and-drop-live-region";
+import {
+  ArrowUUpLeft,
+  ArrowUUpRight,
+  CaretDown,
+  Copy,
+  DotsSixVertical,
+  LinkSimple,
+  Trash,
+} from "@/components/icons";
 import {
   FIELD_TYPES,
   bumpVersion,
   hasErrors,
   lintSchema,
+  moveField,
+  moveItem,
   slug,
   uniqueId,
   type Column,
@@ -27,6 +58,133 @@ import { Callout } from "@/components/ui";
 
 const NEEDS_OPTIONS: FieldType[] = ["select", "multiselect"];
 
+/** What each answer type looks like to the person filling the form in. */
+const FIELD_HINTS: Record<FieldType, string> = {
+  text: "one line",
+  textarea: "a paragraph",
+  richtext: "headings, bullets, bold",
+  number: "with an optional unit",
+  date: "date picker",
+  select: "dropdown, one answer",
+  multiselect: "tick several",
+  boolean: "a single tick box",
+  table: "rows the author adds",
+  static: "read, not answered",
+};
+
+type View = "build" | "preview" | "document";
+
+/*
+  Undo history over immutable snapshots. Edits made within half a second of
+  each other collapse into one step, so ⌘Z takes back a word, not a letter.
+  Bookkeeping lives in refs and runs outside React's updater so Strict Mode's
+  double invoke cannot record an edit twice.
+*/
+function useHistory<T>(initial: T) {
+  const [state, setState] = useState(initial);
+  const [depth, setDepth] = useState({ past: 0, future: 0 });
+  const current = useRef(initial);
+  const past = useRef<T[]>([]);
+  const future = useRef<T[]>([]);
+  const lastEdit = useRef(0);
+
+  const set = useCallback((fn: (prev: T) => T) => {
+    const prev = current.current;
+    const next = fn(prev);
+    if (next === prev) return;
+    const now = Date.now();
+    if (now - lastEdit.current > 500) past.current = [...past.current.slice(-49), prev];
+    lastEdit.current = now;
+    future.current = [];
+    current.current = next;
+    setState(next);
+    setDepth({ past: past.current.length, future: 0 });
+  }, []);
+
+  const step = useCallback((from: T[], to: T[]) => {
+    const target = from.pop();
+    if (target === undefined) return;
+    to.push(current.current);
+    current.current = target;
+    lastEdit.current = 0;
+    setState(target);
+    setDepth({ past: past.current.length, future: future.current.length });
+  }, []);
+
+  const undo = useCallback(() => step(past.current, future.current), [step]);
+  const redo = useCallback(() => step(future.current, past.current), [step]);
+
+  return {
+    state,
+    set,
+    undo,
+    redo,
+    canUndo: depth.past > 0,
+    canRedo: depth.future > 0,
+  };
+}
+
+type DragKind = "section" | "field";
+type DragData = { kind: DragKind; id: string; index: number };
+
+/*
+  A row that can be dragged by its handle and dropped on, with the closest
+  edge exposed for the insertion line. A section row also takes a dropped
+  question, filing it at the end of that section.
+*/
+function useSortable(kind: DragKind, id: string, index: number) {
+  const ref = useRef<HTMLLIElement>(null);
+  const handle = useRef<HTMLButtonElement>(null);
+  const [edge, setEdge] = useState<Edge | null>(null);
+  const [into, setInto] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const data: DragData = { kind, id, index };
+    return combine(
+      draggable({
+        element: el,
+        dragHandle: handle.current ?? undefined,
+        getInitialData: () => data,
+        onDragStart: () => setDragging(true),
+        onDrop: () => setDragging(false),
+      }),
+      dropTargetForElements({
+        element: el,
+        canDrop: ({ source }) =>
+          source.data.id !== id &&
+          (source.data.kind === kind || (kind === "section" && source.data.kind === "field")),
+        getData: ({ input, element }) =>
+          attachClosestEdge(data, { input, element, allowedEdges: ["top", "bottom"] }),
+        onDrag: ({ self, source }) => {
+          if (source.data.kind === kind) setEdge(extractClosestEdge(self.data));
+          else setInto(true);
+        },
+        onDragLeave: () => {
+          setEdge(null);
+          setInto(false);
+        },
+        onDrop: () => {
+          setEdge(null);
+          setInto(false);
+        },
+      }),
+    );
+  }, [kind, id, index]);
+
+  return { ref, handle, edge, into, dragging };
+}
+
+const EdgeLine = ({ edge }: { edge: Edge | null }) =>
+  edge ? (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-primary ${edge === "top" ? "top-0" : "bottom-0"}`}
+    />
+  ) : null;
+
 export function TemplateBuilder({
   templateKey,
   name: initialName,
@@ -38,24 +196,34 @@ export function TemplateBuilder({
   schema: FormSchema;
   inUse: number;
 }) {
-  const [schema, setSchema] = useState<FormSchema>(initialSchema);
+  const history = useHistory(initialSchema);
+  const { state: schema, set: edit, undo, redo } = history;
   const [name, setName] = useState(initialName);
   const [activeId, setActiveId] = useState(initialSchema.sections[0]?.id ?? "");
   const [openField, setOpenField] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [whole, setWhole] = useState(false);
+  const [view, setView] = useState<View>("build");
+  const [documentSeen, setDocumentSeen] = useState(false);
   const [previewData, setPreviewData] = useState<FormData>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [draftType, setDraftType] = useState<FieldType>("text");
   const [pending, start] = useTransition();
   const { confirm } = useToast();
 
+  // Typing stays instant; lint and the previews catch up a frame later.
+  const shown = useDeferredValue(schema);
+
   const section = schema.sections.find((s) => s.id === activeId) ?? schema.sections[0];
   const allFields = useMemo(() => schema.sections.flatMap((s) => s.fields), [schema]);
-  const issues = useMemo(() => lintSchema(schema), [schema]);
+  const issues = useMemo(() => lintSchema(shown), [shown]);
   const blocked = hasErrors(issues);
   const issuesFor = (fieldId: string) => issues.filter((i) => i.fieldId === fieldId);
   const sectionIssueCount = (sectionId: string) =>
     issues.filter((i) => i.sectionId === sectionId && i.level === "error").length;
+  const errors = issues.filter((i) => i.level === "error");
+  const warnings = issues.filter((i) => i.level === "warning");
 
   // Leaving with unpublished changes loses them; the browser asks first.
   useEffect(() => {
@@ -67,80 +235,138 @@ export function TemplateBuilder({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const edit = (fn: (draft: FormSchema) => FormSchema) => {
-    setSchema((prev) => fn(structuredClone(prev)));
-    setDirty(true);
-    setNotice(null);
-  };
+  // ⌘Z / ⇧⌘Z over the template. Inside the preview the browser keeps its own
+  // text undo: those answers are scratch, not part of the template.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
+      if ((e.target as HTMLElement | null)?.closest?.("[data-preview]")) return;
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+      setDirty(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
+  const change = useCallback(
+    (fn: (draft: FormSchema) => FormSchema) => {
+      edit(fn);
+      setDirty(true);
+      setNotice(null);
+    },
+    [edit],
+  );
+
+  const patchSection = (id: string, fn: (s: Section) => Section) =>
+    change((d) => ({ ...d, sections: d.sections.map((s) => (s.id === id ? fn(s) : s)) }));
+
+  // Callers reassign `s.fields`/`s.title` on a shallow copy; nothing nested is mutated.
   const editSection = (fn: (s: Section) => void) =>
-    edit((draft) => {
-      const target = draft.sections.find((s) => s.id === section.id);
-      if (target) fn(target);
-      return draft;
+    patchSection(section.id, (s) => {
+      const copy = { ...s };
+      fn(copy);
+      return copy;
     });
 
   const editField = (fieldId: string, fn: (f: Field) => void) =>
-    edit((draft) => {
-      for (const s of draft.sections) {
-        const f = s.fields.find((x) => x.id === fieldId);
-        if (f) fn(f);
-      }
-      return draft;
-    });
+    change((d) => ({
+      ...d,
+      sections: d.sections.map((s) =>
+        s.fields.some((f) => f.id === fieldId)
+          ? {
+              ...s,
+              fields: s.fields.map((f) => {
+                if (f.id !== fieldId) return f;
+                const copy = structuredClone(f);
+                fn(copy);
+                return copy;
+              }),
+            }
+          : s,
+      ),
+    }));
 
-  const move = <T,>(list: T[], from: number, to: number) => {
-    if (to < 0 || to >= list.length) return list;
-    const next = [...list];
-    const [item] = next.splice(from, 1);
-    next.splice(to, 0, item);
-    return next;
+  const addSection = () => {
+    const id = uniqueSectionId(schema, `section-${schema.sections.length + 1}`);
+    change((d) => ({
+      ...d,
+      sections: [...d.sections, { id, title: `Section ${d.sections.length + 1}`, fields: [] }],
+    }));
+    setActiveId(id);
   };
 
-  const addSection = () =>
-    edit((draft) => {
-      const id = uniqueSectionId(draft, `section-${draft.sections.length + 1}`);
-      draft.sections.push({ id, title: `Section ${draft.sections.length + 1}`, fields: [] });
-      setActiveId(id);
-      return draft;
-    });
+  const addField = (type: FieldType, label = type === "static" ? "Guidance" : "New question") => {
+    if (!section) return;
+    const id = uniqueId(schema, slug(label));
+    const field: Field = { id, label, type };
+    if (NEEDS_OPTIONS.includes(type)) field.options = ["Yes", "No"];
+    if (type === "table") field.columns = [{ id: "column-1", label: "Column 1", type: "text" }];
+    if (type === "static") field.body = "Explain what the author needs to know here.";
+    patchSection(section.id, (s) => ({ ...s, fields: [...s.fields, field] }));
+    setFocusId(id);
+    return id;
+  };
 
-  const addField = (type: FieldType) =>
-    edit((draft) => {
-      const target = draft.sections.find((s) => s.id === section.id);
-      if (!target) return draft;
-      const label = type === "static" ? "Guidance" : "New question";
-      const id = uniqueId(draft, slug(label));
-      const field: Field = { id, label, type };
-      if (NEEDS_OPTIONS.includes(type)) field.options = ["Yes", "No"];
-      if (type === "table") field.columns = [{ id: "column-1", label: "Column 1", type: "text" }];
-      if (type === "static") field.body = "Explain what the author needs to know here.";
-      target.fields.push(field);
-      setOpenField(id);
-      return draft;
-    });
-
-  const duplicateField = (f: Field, at: number) =>
-    edit((draft) => {
-      const target = draft.sections.find((s) => s.id === section.id);
-      if (!target) return draft;
-      const copy = structuredClone(f);
-      copy.id = uniqueId(draft, f.id);
-      copy.label = `${f.label} (copy)`;
-      target.fields.splice(at + 1, 0, copy);
-      setOpenField(copy.id);
-      return draft;
-    });
+  const duplicateField = (f: Field, at: number) => {
+    const copy = structuredClone(f);
+    copy.id = uniqueId(schema, f.id);
+    copy.label = `${f.label} (copy)`;
+    patchSection(section.id, (s) => ({ ...s, fields: s.fields.toSpliced(at + 1, 0, copy) }));
+    setOpenField(copy.id);
+  };
 
   const moveFieldTo = (fieldId: string, sectionId: string) =>
-    edit((draft) => {
-      const from = draft.sections.find((s) => s.fields.some((f) => f.id === fieldId));
-      const to = draft.sections.find((s) => s.id === sectionId);
-      if (!from || !to || from === to) return draft;
-      const [f] = from.fields.splice(from.fields.findIndex((x) => x.id === fieldId), 1);
-      to.fields.push(f);
-      return draft;
-    });
+    change((d) => moveField(d, fieldId, sectionId));
+
+  const reorderSection = (from: number, to: number) => {
+    if (to < 0 || to >= schema.sections.length) return;
+    change((d) => ({ ...d, sections: moveItem(d.sections, from, to) }));
+    announce(`Section moved to position ${to + 1} of ${schema.sections.length}.`);
+  };
+
+  const reorderField = (from: number, to: number) => {
+    if (!section || to < 0 || to >= section.fields.length) return;
+    patchSection(section.id, (s) => ({ ...s, fields: moveItem(s.fields, from, to) }));
+    announce(`Question moved to position ${to + 1} of ${section.fields.length}.`);
+  };
+
+  // One monitor turns any drop into a move; the arrow keys share the same helpers.
+  const sectionId = section?.id;
+  useEffect(
+    () =>
+      monitorForElements({
+        onDrop({ source, location }) {
+          const target = location.current.dropTargets[0];
+          if (!target) return;
+          const s = source.data as DragData;
+          const t = target.data as DragData;
+          if (s.kind === "field" && t.kind === "section") {
+            change((d) => moveField(d, s.id, t.id));
+            announce(`Question moved to another section.`);
+            return;
+          }
+          if (s.kind !== t.kind) return;
+          const to = getReorderDestinationIndex({
+            startIndex: s.index,
+            indexOfTarget: t.index,
+            closestEdgeOfTarget: extractClosestEdge(target.data),
+            axis: "vertical",
+          });
+          if (s.kind === "section") change((d) => ({ ...d, sections: moveItem(d.sections, s.index, to) }));
+          else if (sectionId)
+            change((d) => ({
+              ...d,
+              sections: d.sections.map((x) =>
+                x.id === sectionId ? { ...x, fields: moveItem(x.fields, s.index, to) } : x,
+              ),
+            }));
+          announce(`Moved to position ${to + 1}.`);
+        },
+      }),
+    [change, sectionId],
+  );
 
   const save = () =>
     start(async () => {
@@ -155,7 +381,7 @@ export function TemplateBuilder({
         setNotice(result.error ?? "Publishing was refused.");
         return;
       }
-      setSchema(next);
+      if (next !== schema) edit(() => next);
       setDirty(false);
       setNotice(
         next.version !== schema.version
@@ -164,8 +390,22 @@ export function TemplateBuilder({
       );
     });
 
-  const errors = issues.filter((i) => i.level === "error");
-  const warnings = issues.filter((i) => i.level === "warning");
+  const show = (v: View) => {
+    setView(v);
+    if (v === "document") setDocumentSeen(true);
+  };
+
+  const segment = (v: View, label: string, extra = "") => (
+    <button
+      key={v}
+      type="button"
+      className={`btn btn-sm ${view === v ? "" : "btn-quiet"} ${extra}`}
+      aria-pressed={view === v}
+      onClick={() => show(v)}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="space-y-4">
@@ -176,7 +416,7 @@ export function TemplateBuilder({
             {inUse} record{inUse === 1 ? "" : "s"} use this template
           </span>
         </div>
-        <div className="grid gap-3 p-4 sm:grid-cols-[1fr_120px_auto] sm:items-end">
+        <div className="grid gap-3 p-4 sm:grid-cols-[1fr_110px] sm:items-end xl:grid-cols-[1fr_110px_auto]">
           <div>
             <label className="label" htmlFor="template-name">
               Document name
@@ -199,19 +439,46 @@ export function TemplateBuilder({
               id="template-version"
               className="input input-dense"
               value={schema.version}
-              onChange={(e) => edit((d) => ({ ...d, version: e.target.value }))}
+              onChange={(e) => change((d) => ({ ...d, version: e.target.value }))}
             />
           </div>
-          <div className="flex items-center gap-2">
-            <button className={`btn ${whole ? "btn-quiet" : ""}`} aria-pressed={!whole} onClick={() => setWhole(false)}>
-              Build
-            </button>
-            <button className={`btn ${whole ? "" : "btn-quiet"}`} aria-pressed={whole} onClick={() => setWhole(true)}>
-              Whole document
-            </button>
-            {whole && <PrintButton />}
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-1">
+            <span className="flex" role="group" aria-label="History">
+              <button
+                type="button"
+                className="btn btn-quiet btn-sm"
+                onClick={() => {
+                  undo();
+                  setDirty(true);
+                }}
+                disabled={!history.canUndo}
+                aria-label="Undo"
+                title="Undo (⌘Z)"
+              >
+                <ArrowUUpLeft size={14} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="btn btn-quiet btn-sm"
+                onClick={() => {
+                  redo();
+                  setDirty(true);
+                }}
+                disabled={!history.canRedo}
+                aria-label="Redo"
+                title="Redo (⇧⌘Z)"
+              >
+                <ArrowUUpRight size={14} aria-hidden />
+              </button>
+            </span>
+            <span className="flex gap-1" role="group" aria-label="View">
+              {segment("build", "Build")}
+              {segment("preview", "Preview", "xl:hidden")}
+              {segment("document", "Document")}
+            </span>
+            {view === "document" && <PrintButton />}
             <button
-              className="btn"
+              className="btn btn-sm"
               onClick={save}
               disabled={pending || !dirty || blocked}
               title={blocked ? "Fix the errors listed below before publishing." : undefined}
@@ -231,7 +498,7 @@ export function TemplateBuilder({
                       type="button"
                       className="text-left underline-offset-2 hover:underline"
                       onClick={() => {
-                        setWhole(false);
+                        show("build");
                         if (i.sectionId) setActiveId(i.sectionId);
                         if (i.fieldId) setOpenField(i.fieldId);
                       }}
@@ -247,7 +514,7 @@ export function TemplateBuilder({
         )}
 
         {notice && (
-          <p className="border-t border-outline-variant px-4 py-2 text-sm text-pen-green">{notice}</p>
+          <p className="border-t border-outline-variant px-4 py-2 text-sm text-pen-green" role="status">{notice}</p>
         )}
         {inUse > 0 && dirty && (
           <p className="border-t border-outline-variant bg-wash-amber px-4 py-2 text-sm text-pen-amber">
@@ -259,65 +526,46 @@ export function TemplateBuilder({
         )}
       </div>
 
-      {/* The whole document, top to bottom, as it prints. Kept mounted alongside
-          the editor so switching back does not reset the preview. */}
-      <div hidden={!whole}>
-        <DocumentView
-          schema={schema}
-          data={previewData}
-          showHidden
-          header={{
-            title: name,
-            reference: `v${schema.version}`,
-            client: "Template preview — not a client record",
-            meta: `${schema.sections.length} section${schema.sections.length === 1 ? "" : "s"} · ${allFields.length} question${allFields.length === 1 ? "" : "s"}`,
-          }}
-        />
-      </div>
+      {/* The whole document, top to bottom, as it prints. Mounted on first
+          open and kept mounted so switching back does not reset it. */}
+      {documentSeen && (
+        <div hidden={view !== "document"}>
+          <DocumentView
+            schema={shown}
+            data={previewData}
+            showHidden
+            header={{
+              title: name,
+              reference: `v${shown.version}`,
+              client: "Template preview — not a client record",
+              meta: `${shown.sections.length} section${shown.sections.length === 1 ? "" : "s"} · ${allFields.length} question${allFields.length === 1 ? "" : "s"}`,
+            }}
+          />
+        </div>
+      )}
 
       <div
-        hidden={whole}
+        hidden={view === "document"}
         className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
       >
         {/* Sections */}
-        <aside className="panel self-start">
+        <aside className={`panel self-start ${view === "preview" ? "hidden xl:block" : ""}`}>
           <div className="panel-head">
             <span className="eyebrow">Sections</span>
+            <span className="stamp">drag to reorder</span>
           </div>
           <ul>
-            {schema.sections.map((s, i) => {
-              const bad = sectionIssueCount(s.id);
-              return (
-                <li key={s.id} className="flex items-center border-b border-outline-variant last:border-b-0">
-                  <button
-                    onClick={() => setActiveId(s.id)}
-                    className={`min-w-0 flex-1 truncate px-3 py-2 text-left text-sm ${
-                      section?.id === s.id ? "bg-wash-blue font-medium" : "hover:bg-primary/5"
-                    }`}
-                  >
-                    {s.title || <span className="text-faint">Untitled</span>}
-                    <span className="stamp ml-2">{s.fields.length}</span>
-                    {bad > 0 && <span className="stamp ml-1 text-pen-red">{bad} !</span>}
-                  </button>
-                  <span className="flex shrink-0 pr-1">
-                    <button
-                      className="stamp px-1 hover:text-ink"
-                      aria-label={`Move ${s.title} up`}
-                      onClick={() => edit((d) => ({ ...d, sections: move(d.sections, i, i - 1) }))}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      className="stamp px-1 hover:text-ink"
-                      aria-label={`Move ${s.title} down`}
-                      onClick={() => edit((d) => ({ ...d, sections: move(d.sections, i, i + 1) }))}
-                    >
-                      ↓
-                    </button>
-                  </span>
-                </li>
-              );
-            })}
+            {schema.sections.map((s, i) => (
+              <SectionRow
+                key={s.id}
+                section={s}
+                index={i}
+                active={section?.id === s.id}
+                errors={sectionIssueCount(s.id)}
+                onSelect={() => setActiveId(s.id)}
+                onReorder={(to) => reorderSection(i, to)}
+              />
+            ))}
           </ul>
           <div className="bg-ground p-2">
             <button className="btn btn-quiet w-full justify-center" onClick={addSection}>
@@ -326,8 +574,8 @@ export function TemplateBuilder({
           </div>
         </aside>
 
-        {/* Fields in the active section */}
-        <section className="panel self-start">
+        {/* Questions in the active section */}
+        <section className={`panel self-start ${view === "preview" ? "hidden xl:block" : ""}`}>
           {section && (
             <>
               <div className="space-y-2 border-b border-outline-variant p-3">
@@ -350,12 +598,12 @@ export function TemplateBuilder({
                     id="section-intro"
                     className="input input-dense"
                     value={section.intro ?? ""}
-                    onChange={(e) => editSection((s) => void (s.intro = e.target.value))}
+                    onChange={(e) => editSection((s) => void (s.intro = e.target.value || undefined))}
                   />
                 </div>
                 {schema.sections.length > 1 && (
                   <button
-                    className="btn btn-danger"
+                    className="btn btn-danger btn-sm"
                     onClick={async () => {
                       if (
                         !(await confirm(`Delete “${section.title}” and its ${section.fields.length} question(s)?`, {
@@ -364,11 +612,9 @@ export function TemplateBuilder({
                         }))
                       )
                         return;
-                      edit((d) => {
-                        const next = d.sections.filter((s) => s.id !== section.id);
-                        setActiveId(next[0]?.id ?? "");
-                        return { ...d, sections: next };
-                      });
+                      const rest = schema.sections.filter((s) => s.id !== section.id);
+                      change((d) => ({ ...d, sections: d.sections.filter((s) => s.id !== section.id) }));
+                      setActiveId(rest[0]?.id ?? "");
                     }}
                   >
                     Delete section
@@ -377,122 +623,107 @@ export function TemplateBuilder({
               </div>
 
               <ul className="divide-y divide-outline-variant">
-                {section.fields.map((f, i) => {
-                  const bad = issuesFor(f.id);
-                  const linked = KNOWN_FIELDS[f.id];
-                  return (
-                    <li key={f.id}>
-                      <div className="flex items-center gap-1.5 px-3 py-2">
-                        <button
-                          className="min-w-0 flex-1 text-left"
-                          onClick={() => setOpenField(openField === f.id ? null : f.id)}
-                          aria-expanded={openField === f.id}
-                        >
-                          <span className="text-sm font-medium">
-                            {f.label || <span className="text-faint">Unworded question</span>}
-                          </span>
-                          {f.required && <span className="ml-1 text-pen-red">*</span>}
-                          <span className="stamp ml-2">{FIELD_TYPES[f.type]}</span>
-                          {f.visibleWhen && <span className="stamp ml-2 text-pen-blue">conditional</span>}
-                          {linked && (
-                            <span className="stamp ml-2 inline-flex items-center gap-1 text-pen-green" title={linked}>
-                              <LinkSimple size={10} aria-hidden /> linked
-                            </span>
-                          )}
-                          {bad.length > 0 && (
-                            <span className={`stamp ml-2 ${bad.some((b) => b.level === "error") ? "text-pen-red" : "text-pen-amber"}`}>
-                              {bad.length} to fix
-                            </span>
-                          )}
-                        </button>
-                        <button
-                          className="stamp px-1 hover:text-ink"
-                          aria-label={`Duplicate ${f.label}`}
-                          title="Duplicate"
-                          onClick={() => duplicateField(f, i)}
-                        >
-                          <Copy size={12} aria-hidden />
-                        </button>
-                        <button
-                          className="stamp px-1 hover:text-ink"
-                          aria-label={`Move ${f.label} up`}
-                          onClick={() => editSection((s) => void (s.fields = move(s.fields, i, i - 1)))}
-                        >
-                          ↑
-                        </button>
-                        <button
-                          className="stamp px-1 hover:text-ink"
-                          aria-label={`Move ${f.label} down`}
-                          onClick={() => editSection((s) => void (s.fields = move(s.fields, i, i + 1)))}
-                        >
-                          ↓
-                        </button>
-                        <button
-                          className="stamp px-1 hover:text-pen-red"
-                          aria-label={`Delete ${f.label}`}
-                          onClick={async () => {
-                            const dependants = allFields.filter((x) => x.visibleWhen?.field === f.id);
-                            const message = [
-                              linked ? `“${f.label}” is linked to the CRM (${linked}). Deleting it breaks that link.` : "",
-                              dependants.length
-                                ? `${dependants.length} question(s) are revealed by it and will never show again.`
-                                : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ");
-                            if (
-                              !(await confirm(message ? `${message} Delete anyway?` : `Delete “${f.label}”?`, {
-                                tone: "danger",
-                                confirmLabel: "Delete",
-                              }))
-                            )
-                              return;
-                            editSection((s) => void (s.fields = s.fields.filter((x) => x.id !== f.id)));
-                          }}
-                        >
-                          ✕
-                        </button>
-                      </div>
-
-                      {openField === f.id && (
-                        <FieldEditor
-                          field={f}
-                          allFields={allFields.filter((x) => x.id !== f.id)}
-                          sections={schema.sections}
-                          currentSectionId={section.id}
-                          issues={bad}
-                          linked={linked}
-                          onChange={(fn) => editField(f.id, fn)}
-                          onMove={(sectionId) => moveFieldTo(f.id, sectionId)}
-                        />
-                      )}
-                    </li>
-                  );
-                })}
+                {section.fields.map((f, i) => (
+                  <FieldRow
+                    key={f.id}
+                    field={f}
+                    index={i}
+                    open={openField === f.id}
+                    issues={issuesFor(f.id)}
+                    linked={KNOWN_FIELDS[f.id]}
+                    onLabel={(label) => editField(f.id, (x) => void (x.label = label))}
+                    onFocus={() => setFocusId(f.id)}
+                    onToggle={() => setOpenField(openField === f.id ? null : f.id)}
+                    onDuplicate={() => duplicateField(f, i)}
+                    onReorder={(to) => reorderField(i, to)}
+                    onDelete={async () => {
+                      const linked = KNOWN_FIELDS[f.id];
+                      const dependants = allFields.filter((x) => x.visibleWhen?.field === f.id);
+                      const message = [
+                        linked ? `“${f.label}” is linked to the CRM (${linked}). Deleting it breaks that link.` : "",
+                        dependants.length
+                          ? `${dependants.length} question(s) are revealed by it and will never show again.`
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ");
+                      if (
+                        !(await confirm(message ? `${message} Delete anyway?` : `Delete “${f.label}”?`, {
+                          tone: "danger",
+                          confirmLabel: "Delete",
+                        }))
+                      )
+                        return;
+                      editSection((s) => void (s.fields = s.fields.filter((x) => x.id !== f.id)));
+                    }}
+                  >
+                    {openField === f.id && (
+                      <FieldEditor
+                        field={f}
+                        allFields={allFields.filter((x) => x.id !== f.id)}
+                        sections={schema.sections}
+                        currentSectionId={section.id}
+                        issues={issuesFor(f.id)}
+                        linked={KNOWN_FIELDS[f.id]}
+                        onChange={(fn) => editField(f.id, fn)}
+                        onMove={(sectionId) => moveFieldTo(f.id, sectionId)}
+                      />
+                    )}
+                  </FieldRow>
+                ))}
                 {section.fields.length === 0 && (
                   <li className="px-3 py-4 text-sm text-muted">
-                    No questions in this section yet.
+                    No questions in this section yet. Type the first one below.
                   </li>
                 )}
               </ul>
 
-              <div className="flex flex-wrap gap-1.5 bg-ground p-3">
-                {(Object.keys(FIELD_TYPES) as FieldType[]).map((t) => (
-                  <button
-                    key={t}
-                    className="tag bg-secondary-container text-on-secondary-container transition-colors duration-200 hover:bg-primary hover:text-on-primary"
-                    onClick={() => addField(t)}
-                  >
-                    + {FIELD_TYPES[t]}
-                  </button>
-                ))}
-              </div>
+              {/* Type a question, pick how it is answered, Enter. Focus stays put
+                  so a whole section can be rattled off without touching the mouse. */}
+              <form
+                className="flex flex-wrap gap-2 bg-ground p-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const label = draft.trim();
+                  if (!label) return;
+                  addField(draftType, label);
+                  setDraft("");
+                }}
+              >
+                <input
+                  className="input input-dense min-w-[12rem] flex-1"
+                  aria-label="New question"
+                  placeholder="Type a question and press Enter"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+                <select
+                  className="input input-dense w-auto"
+                  aria-label="Answer type for the new question"
+                  value={draftType}
+                  onChange={(e) => setDraftType(e.target.value as FieldType)}
+                >
+                  {(Object.keys(FIELD_TYPES) as FieldType[]).map((t) => (
+                    <option key={t} value={t}>
+                      {FIELD_TYPES[t]} — {FIELD_HINTS[t]}
+                    </option>
+                  ))}
+                </select>
+                <button className="btn btn-sm" type="submit" disabled={!draft.trim()}>
+                  Add
+                </button>
+              </form>
             </>
           )}
         </section>
 
-        {/* Live preview */}
-        <section className="self-start">
+        {/* Live preview: the section being edited, the open question outlined. */}
+        <section
+          data-preview
+          className={`self-start xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto ${
+            view === "preview" ? "" : "hidden xl:block"
+          }`}
+        >
           <div className="panel-head panel mb-3">
             <span className="eyebrow">Live preview</span>
             <span className="stamp">Fully interactive · nothing is saved</span>
@@ -501,11 +732,14 @@ export function TemplateBuilder({
             previewOnly
             cycleId=""
             templateKey={templateKey}
-            schema={schema}
+            schema={shown}
             initialData={{}}
             onDataChange={setPreviewData}
             canEdit
             submittedAt={null}
+            activeSection={section?.id}
+            onSectionChange={setActiveId}
+            focusField={openField ?? focusId}
           />
         </section>
       </div>
@@ -519,6 +753,165 @@ function uniqueSectionId(schema: FormSchema, base: string) {
   let n = 2;
   while (taken.has(`${base}-${n}`)) n += 1;
   return `${base}-${n}`;
+}
+
+/** Arrow keys on a drag handle reorder without a mouse. */
+const arrowReorder = (index: number, onReorder: (to: number) => void) => (e: React.KeyboardEvent) => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  onReorder(e.key === "ArrowUp" ? index - 1 : index + 1);
+};
+
+function SectionRow({
+  section: s,
+  index,
+  active,
+  errors,
+  onSelect,
+  onReorder,
+}: {
+  section: Section;
+  index: number;
+  active: boolean;
+  errors: number;
+  onSelect: () => void;
+  onReorder: (to: number) => void;
+}) {
+  const { ref, handle, edge, into, dragging } = useSortable("section", s.id, index);
+  return (
+    <li
+      ref={ref}
+      className={`relative flex items-center border-b border-outline-variant last:border-b-0 ${
+        dragging ? "opacity-40" : ""
+      } ${into ? "bg-primary/10" : ""}`}
+    >
+      <EdgeLine edge={edge} />
+      <button
+        ref={handle}
+        type="button"
+        className="stamp cursor-grab touch-none px-1.5 py-2 hover:text-ink"
+        aria-label={`Reorder ${s.title || "untitled section"}: drag, or press the arrow keys`}
+        onKeyDown={arrowReorder(index, onReorder)}
+      >
+        <DotsSixVertical size={14} aria-hidden />
+      </button>
+      <button
+        onClick={onSelect}
+        aria-current={active ? "true" : undefined}
+        className={`min-w-0 flex-1 truncate py-2 pr-3 text-left text-sm ${
+          active ? "font-medium text-primary" : "hover:text-ink"
+        }`}
+      >
+        {s.title || <span className="text-faint">Untitled</span>}
+        <span className="stamp ml-2">{s.fields.length}</span>
+        {errors > 0 && <span className="stamp ml-1 text-pen-red">{errors} !</span>}
+      </button>
+      {active && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary" />}
+    </li>
+  );
+}
+
+function FieldRow({
+  field: f,
+  index,
+  open,
+  issues,
+  linked,
+  onLabel,
+  onFocus,
+  onToggle,
+  onDuplicate,
+  onReorder,
+  onDelete,
+  children,
+}: {
+  field: Field;
+  index: number;
+  open: boolean;
+  issues: LintIssue[];
+  linked?: string;
+  onLabel: (label: string) => void;
+  onFocus: () => void;
+  onToggle: () => void;
+  onDuplicate: () => void;
+  onReorder: (to: number) => void;
+  onDelete: () => void;
+  children: React.ReactNode;
+}) {
+  const { ref, handle, edge, dragging } = useSortable("field", f.id, index);
+  const bad = issues.some((i) => i.level === "error");
+  return (
+    <li ref={ref} className={`relative ${dragging ? "opacity-40" : ""}`}>
+      <EdgeLine edge={edge} />
+      <div className="flex items-center gap-1 py-1 pl-1 pr-2">
+        <button
+          ref={handle}
+          type="button"
+          className="stamp cursor-grab touch-none px-1 py-1.5 hover:text-ink"
+          aria-label={`Reorder ${f.label || "question"}: drag, or press the arrow keys`}
+          onKeyDown={arrowReorder(index, onReorder)}
+        >
+          <DotsSixVertical size={14} aria-hidden />
+        </button>
+        <input
+          className="min-w-0 flex-1 rounded-sm bg-transparent px-1.5 py-1 text-sm font-medium placeholder:font-normal placeholder:text-faint hover:bg-primary/5 focus:bg-surface-container focus:outline-none focus:ring-2 focus:ring-primary/40"
+          aria-label={`Wording of question ${index + 1}`}
+          placeholder="Unworded question"
+          value={f.label}
+          onChange={(e) => onLabel(e.target.value)}
+          onFocus={onFocus}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onToggle();
+            }
+          }}
+        />
+        <span className="hidden items-center gap-1 sm:flex">
+          {f.required && <span className="text-pen-red" title="Required">*</span>}
+          <span className="stamp">{FIELD_TYPES[f.type]}</span>
+          {f.visibleWhen && <span className="stamp text-pen-blue">conditional</span>}
+          {linked && (
+            <span className="stamp inline-flex items-center gap-1 text-pen-green" title={linked}>
+              <LinkSimple size={10} aria-hidden /> linked
+            </span>
+          )}
+        </span>
+        {issues.length > 0 && (
+          <span className={`stamp ${bad ? "text-pen-red" : "text-pen-amber"}`}>{issues.length} to fix</span>
+        )}
+        <button
+          type="button"
+          className="stamp px-1 hover:text-ink"
+          aria-label={`Duplicate ${f.label || "question"}`}
+          title="Duplicate"
+          onClick={onDuplicate}
+        >
+          <Copy size={12} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="stamp px-1 hover:text-pen-red"
+          aria-label={`Delete ${f.label || "question"}`}
+          title="Delete"
+          onClick={onDelete}
+        >
+          <Trash size={12} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className={`stamp px-1 transition-transform duration-150 hover:text-ink ${open ? "rotate-180" : ""}`}
+          aria-expanded={open}
+          aria-label={`${open ? "Close" : "Open"} settings for ${f.label || "question"}`}
+          title="Settings"
+          onClick={onToggle}
+        >
+          <CaretDown size={14} aria-hidden />
+        </button>
+      </div>
+      {children}
+    </li>
+  );
 }
 
 function FieldEditor({
@@ -551,7 +944,7 @@ function FieldEditor({
     });
 
   return (
-    <div className="grid gap-3 bg-ground p-3 sm:grid-cols-2">
+    <div className="grid gap-3 border-t border-outline-variant bg-ground p-3 sm:grid-cols-2">
       {issues.length > 0 && (
         <ul className="sm:col-span-2 space-y-0.5 text-xs">
           {issues.map((i, n) => (
@@ -571,18 +964,6 @@ function FieldEditor({
         </p>
       )}
 
-      <div className="sm:col-span-2">
-        <label className="label" htmlFor={`label-${f.id}`}>
-          Question
-        </label>
-        <input
-          id={`label-${f.id}`}
-          className="input input-dense"
-          value={f.label}
-          onChange={(e) => onChange((x) => void (x.label = e.target.value))}
-        />
-      </div>
-
       <div>
         <label className="label" htmlFor={`type-${f.id}`}>
           Answer type
@@ -601,9 +982,9 @@ function FieldEditor({
             })
           }
         >
-          {Object.entries(FIELD_TYPES).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
+          {(Object.keys(FIELD_TYPES) as FieldType[]).map((t) => (
+            <option key={t} value={t}>
+              {FIELD_TYPES[t]} — {FIELD_HINTS[t]}
             </option>
           ))}
         </select>
@@ -658,7 +1039,7 @@ function FieldEditor({
             id={`help-${f.id}`}
             className="input input-dense"
             value={f.help ?? ""}
-            onChange={(e) => onChange((x) => void (x.help = e.target.value))}
+            onChange={(e) => onChange((x) => void (x.help = e.target.value || undefined))}
           />
         </div>
       )}
@@ -690,7 +1071,7 @@ function FieldEditor({
         <div className="flex flex-wrap gap-2">
           <select
             id={`cond-${f.id}`}
-            className="input w-auto flex-1"
+            className="input input-dense w-auto flex-1"
             value={f.visibleWhen?.field ?? ""}
             onChange={(e) =>
               onChange((x) => {
@@ -733,7 +1114,7 @@ function FieldEditor({
           )}
           {f.visibleWhen && !conditionSource?.options && conditionSource?.type !== "boolean" && (
             <input
-              className="input w-auto flex-1"
+              className="input input-dense w-auto flex-1"
               placeholder="equals… (comma separated)"
               aria-label="Values that reveal this question"
               value={chosen.join(", ")}
@@ -770,6 +1151,7 @@ function FieldEditor({
               </option>
             ))}
           </select>
+          <p className="help mt-1">Or drag the question onto a section in the list.</p>
         </div>
       )}
     </div>
@@ -790,7 +1172,7 @@ function ColumnEditor({
         {columns.map((c, i) => (
           <li key={i} className="flex gap-2">
             <input
-              className="input flex-1"
+              className="input input-dense flex-1"
               value={c.label}
               aria-label={`Column ${i + 1} heading`}
               onChange={(e) =>
@@ -802,7 +1184,7 @@ function ColumnEditor({
               }
             />
             <select
-              className="input w-32"
+              className="input input-dense w-28"
               value={c.type}
               aria-label={`Column ${i + 1} type`}
               onChange={(e) =>
@@ -814,17 +1196,19 @@ function ColumnEditor({
               <option value="date">Date</option>
             </select>
             <button
+              type="button"
               className="stamp px-1 hover:text-pen-red"
               aria-label={`Remove column ${c.label}`}
               onClick={() => onChange(columns.filter((_, j) => j !== i))}
             >
-              ✕
+              <Trash size={12} aria-hidden />
             </button>
           </li>
         ))}
       </ul>
       <button
-        className="btn btn-quiet mt-2"
+        type="button"
+        className="btn btn-quiet btn-sm mt-2"
         onClick={() =>
           onChange([
             ...columns,

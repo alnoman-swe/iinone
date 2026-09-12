@@ -29,6 +29,9 @@ export function SchemaForm({
   submitLabel = "Submit",
   previewOnly = false,
   onDataChange,
+  activeSection,
+  onSectionChange,
+  focusField,
 }: {
   cycleId: string;
   templateKey: string;
@@ -43,9 +46,16 @@ export function SchemaForm({
   previewOnly?: boolean;
   /** Lets the builder render the same answers as a whole document. */
   onDataChange?: (data: Data) => void;
+  /** Builder: the section being edited, so the preview shows the same one. */
+  activeSection?: string;
+  onSectionChange?: (id: string) => void;
+  /** Builder: the question being edited, outlined and scrolled into view. */
+  focusField?: string | null;
 }) {
   const [data, setData] = useState<Data>(initialData);
-  const [active, setActive] = useState(schema.sections[0]?.id ?? "");
+  const [ownActive, setOwnActive] = useState(schema.sections[0]?.id ?? "");
+  const active = activeSection ?? ownActive;
+  const setActive = onSectionChange ?? setOwnActive;
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -68,6 +78,12 @@ export function SchemaForm({
     el?.scrollIntoView({ block: "center" });
     (el as HTMLElement | null)?.focus?.();
   }, [active]);
+
+  // The builder opened a question: bring its preview into view.
+  useEffect(() => {
+    if (!focusField) return;
+    document.getElementById(`wrap-${focusField}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [focusField, active]);
 
   const set = (id: string, value: unknown) => {
     const next = { ...data, [id]: value };
@@ -119,10 +135,10 @@ export function SchemaForm({
   const readOnly = !canEdit;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className={previewOnly ? "grid gap-4" : "grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]"}>
       {/* On a phone the questions come first and the section list, with the
           Submit button, follows them — the action sits after the work. */}
-      <aside className="order-last lg:order-0 lg:sticky lg:top-4 lg:self-start">
+      <aside className="order-last lg:order-0 lg:sticky lg:top-4 lg:self-start" hidden={previewOnly}>
         <div className="panel">
           <div className="panel-head">
             <span className="eyebrow">Sections</span>
@@ -225,6 +241,7 @@ export function SchemaForm({
                   ? "Saving"
                   : "Saved"}{" "}
             · v{schema.version}
+            {previewOnly && ` · ${percent}% complete`}
           </span>
         </div>
         {section.intro && (
@@ -234,26 +251,40 @@ export function SchemaForm({
         )}
 
         <div className="grid gap-4 p-4 sm:grid-cols-2">
-          {section.fields
-            .filter((f) => visible(f, data))
-            .map((f) => (
+          {section.fields.map((f) => {
+            const shown = visible(f, data);
+            const focused = f.id === focusField;
+            // A question hidden by its reveal rule leaves no trace for the
+            // reader, but the author editing it needs to see where it would go.
+            if (!shown && !focused) return null;
+            const wide = ["textarea", "multiselect", "richtext", "table", "static"].includes(f.type);
+            return (
               <div
                 key={f.id}
-                className={
-                  ["textarea", "multiselect", "richtext", "table", "static"].includes(f.type)
-                    ? "sm:col-span-2"
-                    : ""
-                }
+                id={`wrap-${f.id}`}
+                className={`${wide ? "sm:col-span-2" : ""} ${
+                  focused ? "-m-2 rounded-lg p-2 ring-2 ring-primary/40 transition-shadow" : ""
+                }`}
               >
-                <FieldInput
-                  field={f}
-                  value={data[f.id]}
-                  disabled={readOnly}
-                  onChange={(v) => set(f.id, v)}
-                  onBlur={persist}
-                />
+                {shown ? (
+                  <FieldInput
+                    field={f}
+                    value={data[f.id]}
+                    disabled={readOnly}
+                    onChange={(v) => set(f.id, v)}
+                    onBlur={persist}
+                  />
+                ) : (
+                  <p className="help border-l-2 border-dashed border-outline-variant pl-3">
+                    <span className="font-medium text-ink">{f.label || "This question"}</span> is hidden until “
+                    {schema.sections.flatMap((s) => s.fields).find((x) => x.id === f.visibleWhen?.field)?.label ??
+                      f.visibleWhen?.field}
+                    ” is {f.visibleWhen?.in.map(String).join(" or ") || "answered"}.
+                  </p>
+                )}
               </div>
-            ))}
+            );
+          })}
           {section.fields.filter((f) => visible(f, data)).length === 0 && (
             <p className="help sm:col-span-2">Nothing to answer in this section for the choices made so far.</p>
           )}

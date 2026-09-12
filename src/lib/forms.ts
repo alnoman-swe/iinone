@@ -85,6 +85,35 @@ export function uniqueId(schema: FormSchema, base: string): string {
   return `${base}-${n}`;
 }
 
+/*
+  Builder edits. Pure on purpose: the builder keeps an undo stack of schema
+  snapshots, so an edit that mutated would rewrite history behind it.
+*/
+
+export function moveItem<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || from >= list.length || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+/** Move a question into `sectionId` at `index` (end when omitted), across sections or within one. */
+export function moveField(schema: FormSchema, fieldId: string, sectionId: string, index?: number): FormSchema {
+  const from = schema.sections.find((s) => s.fields.some((f) => f.id === fieldId));
+  const field = from?.fields.find((f) => f.id === fieldId);
+  if (!from || !field || !schema.sections.some((s) => s.id === sectionId)) return schema;
+  return {
+    ...schema,
+    sections: schema.sections.map((s) => {
+      const fields = s.id === from.id ? s.fields.filter((f) => f.id !== fieldId) : s.fields;
+      if (s.id !== sectionId) return s.id === from.id ? { ...s, fields } : s;
+      const at = Math.min(index ?? fields.length, fields.length);
+      return { ...s, fields: [...fields.slice(0, at), field, ...fields.slice(at)] };
+    }),
+  };
+}
+
 export function completeness(schema: FormSchema, data: FormData): number {
   const required = visibleFields(schema, data).filter((f) => isInput(f) && f.required);
   if (required.length === 0) return 100;

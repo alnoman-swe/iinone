@@ -8,6 +8,8 @@ import {
   ArrowRight01Icon,
   ArrowUp01Icon,
   ArrowUpDownIcon,
+  Redo02Icon,
+  Undo02Icon,
   Building06Icon,
   Calendar01Icon,
   Calendar03Icon,
@@ -206,6 +208,8 @@ export const DotsSixVertical = glyph(DragDropVerticalIcon, "DotsSixVertical");
 export const Rows = glyph(RowsThreeIcon, "Rows");
 export const ArrowRight = glyph(ArrowRight01Icon, "ArrowRight");
 export const ArrowsDownUp = glyph(ArrowUpDownIcon, "ArrowsDownUp");
+export const ArrowUUpLeft = glyph(Undo02Icon, "ArrowUUpLeft");
+export const ArrowUUpRight = glyph(Redo02Icon, "ArrowUUpRight");
 export const KeyReturn = glyph(CornerDownLeftIcon, "KeyReturn");
 export const CaretDown = glyph(ArrowDown01Icon, "CaretDown");
 export const CaretUp = glyph(ArrowUp01Icon, "CaretUp");

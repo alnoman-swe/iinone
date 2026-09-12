@@ -8,7 +8,10 @@ import {
   sectionProgress,
   visible,
   visibleFields,
+  moveField,
+  moveItem,
   type Field,
+  type FormSchema,
 } from "./forms.ts";
 
 const field = (o: Partial<Field> = {}): Field => ({
@@ -87,4 +90,33 @@ test("every conditional field points at a field that exists", () => {
       if (f.visibleWhen) assert.ok(ids.has(f.visibleWhen.field), `${f.id} -> ${f.visibleWhen.field}`);
     }
   }
+});
+
+const moving: FormSchema = {
+  version: "1",
+  title: "t",
+  sections: [
+    { id: "a", title: "A", fields: [{ id: "a1", label: "", type: "text" }, { id: "a2", label: "", type: "text" }] },
+    { id: "b", title: "B", fields: [{ id: "b1", label: "", type: "text" }] },
+  ],
+};
+const ids = (s: FormSchema) => s.sections.map((x) => x.fields.map((f) => f.id).join(","));
+
+test("moveItem reorders without touching the original or stepping off the ends", () => {
+  const list = [1, 2, 3];
+  assert.deepEqual(moveItem(list, 0, 2), [2, 3, 1]);
+  assert.deepEqual(list, [1, 2, 3]);
+  assert.equal(moveItem(list, 0, -1), list);
+  assert.equal(moveItem(list, 2, 3), list);
+});
+
+test("moveField moves within a section, across sections, and to the end by default", () => {
+  assert.deepEqual(ids(moveField(moving, "a2", "a", 0)), ["a2,a1", "b1"]);
+  assert.deepEqual(ids(moveField(moving, "a1", "b", 0)), ["a2", "a1,b1"]);
+  assert.deepEqual(ids(moveField(moving, "a1", "b")), ["a2", "b1,a1"]);
+  // Dropping after itself in the same list: the index is against the list with it removed.
+  assert.deepEqual(ids(moveField(moving, "a1", "a", 1)), ["a2,a1", "b1"]);
+  assert.equal(moveField(moving, "zz", "a"), moving);
+  assert.equal(moveField(moving, "a1", "zz"), moving);
+  assert.deepEqual(ids(moving), ["a1,a2", "b1"]);
 });

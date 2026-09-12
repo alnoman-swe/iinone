@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { CheckCircle } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
+import { prisma, withBody } from "@/lib/db";
+import { bodyBySlug } from "@/lib/public-server";
 
 export const metadata = { title: "Thank you" };
 
 /** Where an enquiry lands. Offers the booking link, because the next step after
  *  "we have your details" is a conversation, not another form. */
-export default async function EnquiryThanks() {
-  const link = await prisma.bookingLink.findFirst({
-    where: { active: true, createsLead: true },
-    orderBy: { createdAt: "asc" },
-    select: { slug: true, name: true, purpose: true },
-  });
+export default async function EnquiryThanks({ params }: PageProps<"/[body]/enquire/thanks">) {
+  const body = await bodyBySlug((await params).body);
+  const link = await withBody(body.id, () =>
+    prisma.bookingLink.findFirst({
+      where: { active: true, createsLead: true },
+      orderBy: { createdAt: "asc" },
+      select: { slug: true, name: true, purpose: true },
+    }),
+  );
 
   return (
     <div className="mx-auto max-w-lg">
@@ -28,7 +32,7 @@ export default async function EnquiryThanks() {
 
         {link && (
           <div className="mt-6 border-t border-outline-variant pt-5">
-            <Link className="btn" href={`/book/${link.slug}`}>
+            <Link className="btn" href={`/${body.slug}/book/${link.slug}`}>
               {link.name}
             </Link>
             {link.purpose && <p className="help mt-2">{link.purpose}</p>}

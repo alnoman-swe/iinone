@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { offeredSlots } from "@/lib/booking-server";
 import { bodyZone } from "@/lib/timezone-server";
+import { bodySlug } from "@/lib/settings-server";
 import { dateTimeIn, safeZone } from "@/lib/timezone";
 import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@/lib/domain";
 import { BookingFlow } from "@/components/BookingFlow";
@@ -24,6 +25,7 @@ export const metadata = { title: "Appointments" };
 export default async function PortalAppointments({
   params,
 }: PageProps<"/portal/[cycleId]/appointments">) {
+  const slug = await bodySlug();
   const { cycleId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
@@ -102,7 +104,7 @@ export default async function PortalAppointments({
                   </div>
                   {a.notes && <p className="mt-2 max-w-prose text-xs leading-relaxed">{a.notes}</p>}
                 </div>
-                <a className="btn btn-quiet btn-sm self-start" href={`/appointment/${a.token}`}>
+                <a className="btn btn-quiet btn-sm self-start" href={`/${slug}/appointment/${a.token}`}>
                   Manage
                 </a>
               </li>
@@ -123,6 +125,7 @@ export default async function PortalAppointments({
 
           <BookingFlow
             link={{
+              body: slug,
               slug: link.slug,
               name: link.name,
               purpose: link.purpose,

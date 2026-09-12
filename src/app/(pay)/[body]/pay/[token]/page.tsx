@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/db";
+import { prisma, withBody } from "@/lib/db";
+import { bodyBySlug } from "@/lib/public-server";
 import { totals } from "@/lib/invoice";
 import { getIssuer } from "@/lib/settings-server";
 import { Letterhead } from "@/components/Letterhead";
@@ -19,9 +20,11 @@ export const metadata = { title: "Pay invoice" };
  * Intents expire after 30 days, and a settled or expired token renders a dead
  * page rather than a payable one.
  */
-export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
-  const { token } = await params;
+export default async function PayPage({ params }: PageProps<"/[body]/pay/[token]">) {
+  const { body: bodySlug, token } = await params;
+  const body = await bodyBySlug(bodySlug);
 
+  return withBody(body.id, async () => {
   const issuer = await getIssuer();
   const intent = await prisma.paymentIntent.findUnique({
     where: { token },
@@ -109,4 +112,5 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
       </div>
     </div>
   );
+  });
 }

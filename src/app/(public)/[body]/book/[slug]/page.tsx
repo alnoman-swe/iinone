@@ -1,12 +1,15 @@
-import { prisma } from "@/lib/db";
+import { prisma, withBody } from "@/lib/db";
+import { bodyBySlug } from "@/lib/public-server";
 import { offeredSlots } from "@/lib/booking-server";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { Callout } from "@/components/ui";
 
-export async function generateMetadata({ params }: PageProps<"/book/[slug]">) {
-  const { slug } = await params;
-  const link = await prisma.bookingLink.findUnique({ where: { slug }, select: { name: true } });
+export async function generateMetadata({ params }: PageProps<"/[body]/book/[slug]">) {
+  const { body, slug } = await params;
+  const link = await withBody((await bodyBySlug(body)).id, () =>
+    prisma.bookingLink.findUnique({ where: { slug }, select: { name: true } }),
+  );
   return { title: link?.name ?? "Book a time" };
 }
 
@@ -18,9 +21,13 @@ export async function generateMetadata({ params }: PageProps<"/book/[slug]">) {
  * client list, no diary, no other booking. A slot only becomes a record when
  * `bookSlot` re-derives the same offer and agrees the time is still free.
  */
-export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
-  const { slug } = await params;
+export default async function BookPage({ params }: PageProps<"/[body]/book/[slug]">) {
+  const { body: bodySlug, slug } = await params;
+  const body = await bodyBySlug(bodySlug);
 
+  // Everything below reads inside the body's scope: the link, the diary it is
+  // checked against, and the office clock the offer is written in.
+  return withBody(body.id, async () => {
   const link = await prisma.bookingLink.findUnique({
     where: { slug },
     include: { owner: { select: { name: true } } },
@@ -51,6 +58,7 @@ export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
 
       <BookingFlow
         link={{
+          body: body.slug,
           slug: link.slug,
           name: link.name,
           purpose: link.purpose,
@@ -64,4 +72,5 @@ export default async function BookPage({ params }: PageProps<"/book/[slug]">) {
       />
     </div>
   );
+  });
 }

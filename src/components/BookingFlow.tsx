@@ -10,6 +10,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { Callout } from "@/components/ui";
 
 export type BookingLinkView = {
+  body: string;
   slug: string;
   name: string;
   purpose: string;
@@ -67,7 +68,7 @@ export function BookingFlow({
   const [picked, setPicked] = useState<string | null>(null);
 
   const [state, action, pending] = useActionState(
-    bookSlot.bind(null, link.slug),
+    bookSlot.bind(null, link.body, link.slug),
     null as ActionResult | null,
   );
 

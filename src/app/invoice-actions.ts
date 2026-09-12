@@ -17,11 +17,12 @@ import {
   totals,
   type LineInput,
 } from "@/lib/invoice";
-import { billingSettings, getIssuer } from "@/lib/settings-server";
+import { billingSettings, bodySlug, getIssuer } from "@/lib/settings-server";
 import { nextStep } from "@/lib/dunning";
 import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send";
 import { mintToken, provider } from "@/lib/payments";
+import { payUrl } from "@/lib/routes";
 
 /**
  * Invoicing lives in its own module rather than in `actions.ts`, which is
@@ -581,7 +582,6 @@ export async function runDunning() {
 
 // ------------------------------------------------------------------ gateway
 
-const appUrl = () => process.env.APP_URL ?? "http://localhost:3000";
 
 /**
  * Returns a live pay link, reusing an unexpired one rather than minting a fresh
@@ -600,7 +600,8 @@ async function ensureIntent(invoiceId: string): Promise<{ url: string } | null> 
     where: { invoiceId, status: "PENDING", expiresAt: { gt: now } },
     orderBy: { createdAt: "desc" },
   });
-  if (live) return { url: `${appUrl()}/pay/${live.token}` };
+  const slug = await bodySlug();
+  if (live) return { url: payUrl(slug, live.token) };
 
   const p = provider();
   const token = await mintToken();
@@ -609,7 +610,7 @@ async function ensureIntent(invoiceId: string): Promise<{ url: string } | null> 
     amount: t.balance,
     currency: invoice.currency,
     reference: invoice.number ?? invoiceId,
-    returnUrl: `${appUrl()}/pay/${token}`,
+    returnUrl: payUrl(slug, token),
   });
 
   await prisma.paymentIntent.create({
@@ -624,7 +625,7 @@ async function ensureIntent(invoiceId: string): Promise<{ url: string } | null> 
     },
   });
 
-  return { url: created.redirectUrl ?? `${appUrl()}/pay/${token}` };
+  return { url: created.redirectUrl ?? payUrl(slug, token) };
 }
 
 export async function createPaymentIntent(invoiceId: string) {
@@ -667,7 +668,7 @@ export async function settleByToken(token: string) {
   const settled = await settleIntent(intent.externalId, intent.amount);
   if ("error" in settled) return settled;
 
-  revalidatePath(`/pay/${token}`);
+  revalidatePath(`/${await bodySlug()}/pay/${token}`);
   refresh(intent.invoice.cycleId);
   return { ok: true };
 }

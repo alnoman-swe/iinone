@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
+import { bodySlug } from "@/lib/settings-server";
 import { daysOverdue, isLive, statusOf, totals } from "@/lib/invoice";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
 
@@ -28,6 +29,7 @@ const STATUS_TONE: Record<string, Pen> = {
  * internal working and must never appear here.
  */
 export default async function PortalInvoices({ params }: PageProps<"/portal/[cycleId]/invoices"> ) {
+  const slug = await bodySlug();
   const { cycleId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
@@ -102,7 +104,7 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
                   </span>
                   <Tag pen={STATUS_TONE[status] ?? "muted"}>{STATUS_LABEL[status] ?? status}</Tag>
                   {payToken && (
-                    <a href={`/pay/${payToken}`} className="btn btn-sm">
+                    <a href={`/${slug}/pay/${payToken}`} className="btn btn-sm">
                       Pay {fmtMoneyExact(t.balance, inv.currency)}
                       <span className="sr-only"> for invoice {inv.number}</span>
                     </a>

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { appointmentUrl, bookingUrl, enquiryUrl, portalPaths, registerPaths } from "./routes.ts";
+import { appointmentUrl, bookingUrl, enquiryUrl, portalPaths, registerPaths, payUrl } from "./routes.ts";
 
 /**
  * The bug these guard against: each surface revalidating only its own routes,
@@ -29,12 +29,13 @@ test("cycle-scoped paths carry the cycle id", () => {
   Getting one wrong is not a 404 the team will see — it is an enquiry that never
   arrives, so the shapes are pinned here.
 */
-test("public links are absolute and carry their token", () => {
-  assert.match(bookingUrl("discovery-call"), /^https?:\/\/.+\/book\/discovery-call$/);
-  assert.match(appointmentUrl("abc123"), /^https?:\/\/.+\/appointment\/abc123$/);
+test("public links are absolute, carry the body's slug and their token", () => {
+  assert.match(bookingUrl("grs", "discovery-call"), /^https?:\/\/.+\/grs\/book\/discovery-call$/);
+  assert.match(appointmentUrl("grs", "abc123"), /^https?:\/\/.+\/grs\/appointment\/abc123$/);
+  assert.match(payUrl("grs", "tok"), /^https?:\/\/.+\/grs\/pay\/tok$/);
 });
 
 test("the enquiry link tags its source and escapes it", () => {
-  assert.ok(enquiryUrl().endsWith("/enquire"));
-  assert.ok(enquiryUrl("email signature").endsWith("/enquire?src=email%20signature"));
+  assert.ok(enquiryUrl("grs").endsWith("/grs/enquire"));
+  assert.ok(enquiryUrl("grs", "email signature").endsWith("/grs/enquire?src=email%20signature"));
 });

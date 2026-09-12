@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
+import { prisma, withBody } from "@/lib/db";
+import { bodyBySlug } from "@/lib/public-server";
 import { submitEnquiry } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@/lib/domain";
 import { Callout, Req } from "@/components/ui";
@@ -19,15 +20,18 @@ export const metadata = { title: "Enquiry" };
  * A submission opens a lead in the first column of the sales board — the board
  * is the triage queue, so there is no second inbox for anyone to forget.
  */
-export default async function EnquirePage({ searchParams }: PageProps<"/enquire">) {
-  const { src, e } = await searchParams;
+export default async function EnquirePage({ params, searchParams }: PageProps<"/[body]/enquire">) {
+  const [{ body: slug }, { src, e }] = await Promise.all([params, searchParams]);
   const source = Array.isArray(src) ? src[0] : src;
+  const body = await bodyBySlug(slug);
 
-  const link = await prisma.bookingLink.findFirst({
-    where: { active: true, createsLead: true },
-    orderBy: { createdAt: "asc" },
-    select: { slug: true, name: true },
-  });
+  const link = await withBody(body.id, () =>
+    prisma.bookingLink.findFirst({
+      where: { active: true, createsLead: true },
+      orderBy: { createdAt: "asc" },
+      select: { slug: true, name: true },
+    }),
+  );
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -41,14 +45,14 @@ export default async function EnquirePage({ searchParams }: PageProps<"/enquire"
         {link && (
           <p className="mt-3 text-sm">
             Would rather talk?{" "}
-            <Link className="font-semibold text-primary underline" href={`/book/${link.slug}`}>
+            <Link className="font-semibold text-primary underline" href={`/${body.slug}/book/${link.slug}`}>
               {link.name}
             </Link>
           </p>
         )}
       </header>
 
-      <form action={submitEnquiry} className="panel">
+      <form action={submitEnquiry.bind(null, body.slug)} className="panel">
         <div className="space-y-5 px-6 py-6">
           {e && (
             <Callout tone="danger">

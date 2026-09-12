@@ -43,6 +43,9 @@ export async function requireSettingsView(): Promise<Actor> {
 /** The signed-in tenant's own row; the scoped client supplies the id. */
 export const getBody = () => prisma.certificationBody.findFirstOrThrow();
 
+/** The segment every public link for this body starts with. */
+export const bodySlug = async () => (await getBody()).slug;
+
 export type Body = Awaited<ReturnType<typeof getBody>>;
 
 /**

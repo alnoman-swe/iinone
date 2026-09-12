@@ -25,16 +25,26 @@ export const portalPaths = (cycleId: string) => ["/portal", `/portal/${cycleId}`
  */
 export const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
+/**
+ * Public paths live under the certification body's own slug, because whoever
+ * follows them has no session to say which body they are dealing with.
+ */
+export const publicPath = (body: string, rest: string) => `/${body}${rest}`;
+
 /** The shareable booking page for one link. */
-export const bookingUrl = (slug: string) => `${appUrl()}/book/${slug}`;
+export const bookingUrl = (body: string, slug: string) => `${appUrl()}${publicPath(body, `/book/${slug}`)}`;
 
 /** A booker's own handle on one meeting: confirm, reschedule or cancel. */
-export const appointmentUrl = (token: string) => `${appUrl()}/appointment/${token}`;
+export const appointmentUrl = (body: string, token: string) =>
+  `${appUrl()}${publicPath(body, `/appointment/${token}`)}`;
+
+/** The payment page for one intent. */
+export const payUrl = (body: string, token: string) => `${appUrl()}${publicPath(body, `/pay/${token}`)}`;
 
 /**
  * The new-lead URL. One stable public form; `src` tags where the link was
  * shared, so the same page can be put on the website, in an email signature and
  * in a tender response and still say which of them produced the enquiry.
  */
-export const enquiryUrl = (source = "") =>
-  `${appUrl()}/enquire${source ? `?src=${encodeURIComponent(source)}` : ""}`;
+export const enquiryUrl = (body: string, source = "") =>
+  `${appUrl()}${publicPath(body, "/enquire")}${source ? `?src=${encodeURIComponent(source)}` : ""}`;

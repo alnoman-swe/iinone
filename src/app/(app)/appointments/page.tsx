@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { bookingUrl, enquiryUrl } from "@/lib/routes";
 import { diaryLabels, editValues, tomorrowIn } from "@/lib/booking-server";
 import { bodyZone, displayZone } from "@/lib/timezone-server";
+import { bodySlug } from "@/lib/settings-server";
 import { dayKeyIn, zoneLabel } from "@/lib/timezone";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
@@ -19,6 +20,7 @@ export const metadata = { title: "Diary" };
  * cannot see both in one place ends up double-booking an auditor.
  */
 export default async function AppointmentsPage() {
+  const slug = await bodySlug();
   const [appointments, links, users] = await Promise.all([
     prisma.appointment.findMany({
       orderBy: { start: "asc" },
@@ -88,7 +90,7 @@ export default async function AppointmentsPage() {
     createsLead: l.createsLead,
     active: l.active,
     booked: l._count.appointments,
-    url: bookingUrl(l.slug),
+    url: bookingUrl(slug, l.slug),
   }));
 
   // The diary is kept by the people who hold audits and sell them.
@@ -150,9 +152,9 @@ export default async function AppointmentsPage() {
             sales board, so nothing waits in a mailbox. Add <code className="num">?src=</code> to say
             where you shared it — the tag lands on the lead as its source.
           </p>
-          <CopyLink url={enquiryUrl()} label="On your website" />
-          <CopyLink url={enquiryUrl("email signature")} label="In an email signature" />
-          <CopyLink url={enquiryUrl("linkedin")} label="On LinkedIn" />
+          <CopyLink url={enquiryUrl(slug)} label="On your website" />
+          <CopyLink url={enquiryUrl(slug, "email signature")} label="In an email signature" />
+          <CopyLink url={enquiryUrl(slug, "linkedin")} label="On LinkedIn" />
         </div>
       </section>
 

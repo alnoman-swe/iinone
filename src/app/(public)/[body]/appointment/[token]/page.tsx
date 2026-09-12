@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CalendarCheck, Clock, MapPin, User } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
+import { prisma, withBody } from "@/lib/db";
+import { bodyBySlug } from "@/lib/public-server";
 import { cancelBooking } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@/lib/domain";
 import { LocalTime } from "@/components/LocalTime";
@@ -19,9 +20,11 @@ export const metadata = { title: "Your appointment" };
  * lands and what the confirmation email links to, so it has to read as a
  * receipt first and a control panel second.
  */
-export default async function AppointmentPage({ params }: PageProps<"/appointment/[token]">) {
-  const { token } = await params;
+export default async function AppointmentPage({ params }: PageProps<"/[body]/appointment/[token]">) {
+  const { body: bodySlug, token } = await params;
+  const body = await bodyBySlug(bodySlug);
 
+  return withBody(body.id, async () => {
   const appt = await prisma.appointment.findUnique({
     where: { token },
     include: { owner: { select: { name: true } }, link: { select: { slug: true, name: true } } },
@@ -40,7 +43,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
      callers that can render them, and here there are none to render. */
   async function cancel(formData: FormData) {
     "use server";
-    await cancelBooking(token, null, formData);
+    await cancelBooking(body.slug, token, null, formData);
   }
 
   // The clock they booked in, falling back to ours if it was booked by hand.
@@ -102,7 +105,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
           <div className="mt-7 space-y-3">
             {appt.cancelReason && <p className="text-sm text-muted">Reason given: {appt.cancelReason}</p>}
             {appt.link && (
-              <Link className="btn" href={`/book/${appt.link.slug}`}>
+              <Link className="btn" href={`/${body.slug}/book/${appt.link.slug}`}>
                 Book another time
               </Link>
             )}
@@ -127,7 +130,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
               {appt.link && (
                 <p className="help mt-2">
                   To move it, cancel here and{" "}
-                  <Link className="underline" href={`/book/${appt.link.slug}`}>
+                  <Link className="underline" href={`/${body.slug}/book/${appt.link.slug}`}>
                     pick a new time
                   </Link>
                   .
@@ -139,4 +142,5 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
       </div>
     </div>
   );
+  });
 }

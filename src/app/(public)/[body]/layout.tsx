@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { getIssuer } from "@/lib/settings-server";
+import { issuerOf } from "@/lib/settings-server";
+import { bodyBySlug } from "@/lib/public-server";
 
 /**
  * The front door.
@@ -11,8 +11,9 @@ import { getIssuer } from "@/lib/settings-server";
  * certification body's own identity rather than the product's chrome, because
  * these pages are the first thing a prospect sees of them.
  */
-export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const issuer = await getIssuer();
+export default async function PublicLayout({ children, params }: LayoutProps<"/[body]">) {
+  const { body } = await params;
+  const issuer = issuerOf(await bodyBySlug(body));
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
@@ -22,7 +23,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <header className="border-b border-outline-variant bg-surface-container">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5 outline-offset-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-spine font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
               IIN
             </span>
             <span className="leading-tight">

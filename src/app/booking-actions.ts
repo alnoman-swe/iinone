@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { prisma, withBody } from "@/lib/db";
+import { bodyBySlug } from "@/lib/public-server";
+import { bodySlug } from "@/lib/settings-server";
 import { currentActor } from "@/lib/session";
 import { log } from "@/lib/audit-log";
 import { requireStaff } from "@/lib/portal-server";
@@ -80,7 +82,7 @@ async function confirmByEmail(appointmentId: string, cancelled = false) {
         withWhom: appt.owner?.name ?? "",
         contactName: appt.contactName || appt.organization?.contactName || "",
       },
-      appointmentUrl(appt.token),
+      appointmentUrl(await bodySlug(), appt.token),
       cancelled,
     ),
   });
@@ -225,7 +227,7 @@ export async function saveBookingLink(id: string | null, _prev: unknown, formDat
   for (let n = 2; await prisma.bookingLink.findUnique({ where: { slug } }); n += 1) slug = `${base}-${n}`;
 
   const link = await prisma.bookingLink.create({ data: { ...fields, slug } });
-  await log(null, `Booking link created: ${link.name}`, "", "", `/book/${link.slug}`);
+  await log(null, `Booking link created: ${link.name}`, "", "", `/${await bodySlug()}/book/${link.slug}`);
   revalidatePath("/appointments", "layout");
   return { created: link.id };
 }
@@ -241,7 +243,7 @@ export async function toggleBookingLink(id: string): Promise<ActionResult> {
     `Booking link ${link.active ? "stopped taking" : "reopened for"} bookings: ${link.name}`,
     "",
     "",
-    `/book/${link.slug}`,
+    `/${await bodySlug()}/book/${link.slug}`,
   );
   revalidatePath("/appointments", "layout");
   return { ok: true };
@@ -281,8 +283,15 @@ const clean = (formData: FormData, key: string, max = 200) =>
  * stranger cannot attach a meeting to somebody else's certification by posting
  * an id they guessed.
  */
-export async function bookSlot(slug: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
+export async function bookSlot(
+  body: string,
+  slug: string,
+  _prev: unknown,
+  formData: FormData,
+): Promise<ActionResult> {
   if (trapped(formData)) return { error: "Something went wrong. Please try again." };
+  const tenant = await bodyBySlug(body);
+  return withBody(tenant.id, async () => {
 
   const link = await prisma.bookingLink.findUnique({ where: { slug } });
   if (!link || !link.active) return { error: "This booking page is no longer taking appointments." };
@@ -332,7 +341,7 @@ export async function bookSlot(slug: string, _prev: unknown, formData: FormData)
         ownerId: link.ownerId,
         nextAction: `Hold the ${link.name.toLowerCase()}`,
         nextActionAt: start,
-        via: `via the public booking page /book/${link.slug}`,
+        via: `via the public booking page /${tenant.slug}/book/${link.slug}`,
       });
       organizationId = created.org.id;
       cycleId = created.cycle.id;
@@ -363,11 +372,19 @@ export async function bookSlot(slug: string, _prev: unknown, formData: FormData)
   await confirmByEmail(appt.id);
   refreshAppointments(cycleId);
   revalidatePath("/pipeline");
-  redirect(`/appointment/${appt.token}`);
+  redirect(`/${tenant.slug}/appointment/${appt.token}`);
+  });
 }
 
 /** The booker's own cancel, from the link in their confirmation email. */
-export async function cancelBooking(token: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
+export async function cancelBooking(
+  body: string,
+  token: string,
+  _prev: unknown,
+  formData: FormData,
+): Promise<ActionResult> {
+  const tenant = await bodyBySlug(body);
+  return withBody(tenant.id, async () => {
   const appt = await prisma.appointment.findUnique({ where: { token } });
   if (!appt) return { error: "This booking could not be found." };
   if (appt.status === "CANCELLED") return { ok: true };
@@ -392,8 +409,9 @@ export async function cancelBooking(token: string, _prev: unknown, formData: For
 
   await confirmByEmail(appt.id, true);
   refreshAppointments(appt.cycleId);
-  revalidatePath(`/appointment/${token}`);
+  revalidatePath(`/${tenant.slug}/appointment/${token}`);
   return { ok: true };
+  });
 }
 
 /**
@@ -402,14 +420,17 @@ export async function cancelBooking(token: string, _prev: unknown, formData: For
  * like any other — the board is the triage queue, so there is no second inbox
  * for somebody to forget to check.
  */
-export async function submitEnquiry(formData: FormData): Promise<void> {
-  if (trapped(formData)) redirect("/enquire/thanks");
+export async function submitEnquiry(body: string, formData: FormData): Promise<void> {
+  const tenant = await bodyBySlug(body);
+  const thanks = `/${tenant.slug}/enquire/thanks`;
+  if (trapped(formData)) redirect(thanks);
+  await withBody(tenant.id, async () => {
 
   const name = clean(formData, "name", 160);
   const contactEmail = clean(formData, "contactEmail", 160);
   // Redirect rather than return: this form is posted directly, without
   // JavaScript in the loop, so there is no action state to render an error into.
-  if (!name || !contactEmail.includes("@")) redirect("/enquire?e=1");
+  if (!name || !contactEmail.includes("@")) redirect(`/${tenant.slug}/enquire?e=1`);
 
   const known = await findOrganizationByEmail(contactEmail);
   if (known) {
@@ -422,7 +443,7 @@ export async function submitEnquiry(formData: FormData): Promise<void> {
         detail: `${known.name} — ${clean(formData, "message", 2000)}`,
       },
     });
-    redirect("/enquire/thanks");
+    redirect(thanks);
   }
 
   await createLead({
@@ -444,5 +465,6 @@ export async function submitEnquiry(formData: FormData): Promise<void> {
 
   revalidatePath("/pipeline");
   revalidatePath("/clients");
-  redirect("/enquire/thanks");
+  });
+  redirect(thanks);
 }

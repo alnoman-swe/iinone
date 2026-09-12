@@ -1,4 +1,5 @@
 import { providerByKey } from "@/lib/payments";
+import { rawPrisma, withBody } from "@/lib/db";
 import { settleIntent, emailReceipt } from "@/app/invoice-actions";
 
 /**
@@ -30,18 +31,27 @@ export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/[p
 
   if (event.status !== "SUCCEEDED") return new Response("Acknowledged", { status: 200 });
 
-  const result = await settleIntent(event.externalId, event.amount);
-  if ("error" in result) return new Response(result.error, { status: 422 });
+  // No session here: the intent says which certification body is being paid.
+  const intent = await rawPrisma.paymentIntent.findFirst({
+    where: { externalId: event.externalId },
+    select: { invoice: { select: { bodyId: true } } },
+  });
+  if (!intent) return new Response("Unknown intent", { status: 404 });
 
-  // A receipt is a courtesy; failing to send one must not make the provider
-  // think the settlement failed and retry it.
-  if (!result.already && result.invoiceId) {
-    try {
-      await emailReceipt(result.invoiceId, event.amount);
-    } catch {
-      /* recorded in the outbox as FAILED; the money is already banked */
+  return withBody(intent.invoice.bodyId, async () => {
+    const result = await settleIntent(event.externalId, event.amount);
+    if ("error" in result) return new Response(result.error, { status: 422 });
+
+    // A receipt is a courtesy; failing to send one must not make the provider
+    // think the settlement failed and retry it.
+    if (!result.already && result.invoiceId) {
+      try {
+        await emailReceipt(result.invoiceId, event.amount);
+      } catch {
+        /* recorded in the outbox as FAILED; the money is already banked */
+      }
     }
-  }
 
-  return new Response("Settled", { status: 200 });
+    return new Response("Settled", { status: 200 });
+  });
 }

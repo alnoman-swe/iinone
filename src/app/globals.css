@@ -1815,7 +1815,7 @@ html {
 
 @keyframes toast-in {
   from {
-    transform: translateY(0.75rem);
+    transform: translateY(0.5rem) scale(0.97);
     opacity: 0;
   }
   to {

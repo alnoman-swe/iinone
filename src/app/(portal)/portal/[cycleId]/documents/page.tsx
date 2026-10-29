@@ -68,9 +68,14 @@ export default async function PortalDocuments({
         <section className="panel overflow-hidden">
           <div className="panel-head">
             <h2 className="panel-title">Certificate</h2>
-            <Tag pen={cert.status === "ACTIVE" ? "green" : "red"}>
-              {CERTIFICATE_STATUSES[cert.status as keyof typeof CERTIFICATE_STATUSES] ?? cert.status}
-            </Tag>
+            <div className="flex items-center gap-3">
+              <Tag pen={cert.status === "ACTIVE" ? "green" : "red"}>
+                {CERTIFICATE_STATUSES[cert.status as keyof typeof CERTIFICATE_STATUSES] ?? cert.status}
+              </Tag>
+              <Link href={`/portal/${cycle.id}/documents/certificate`} className="btn btn-sm">
+                View &amp; download
+              </Link>
+            </div>
           </div>
           <div className="panel-body flex flex-wrap items-start gap-6">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brass-100 text-brass-700">

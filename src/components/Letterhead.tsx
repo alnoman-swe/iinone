@@ -3,30 +3,10 @@ import type { Issuer } from "@/lib/settings-server";
 /**
  * The issuer half of a document header, from the Settings → Certification body
  * screen. One component so a change of name, address or accreditation reaches
- * the proposal, the invoice, the certificate and the payment page together.
- *
- * `certificate` is the same information laid out for ceremony: centred, no
- * postal detail, because the accreditation mark is what has to be legible
- * there (ISO 17021-1 §8.3).
+ * the proposal, the invoice and the payment page together. The certificate
+ * lays the same fields out for ceremony in `CertificateDoc`.
  */
-export function Letterhead({
-  issuer,
-  variant = "document",
-}: {
-  issuer: Issuer;
-  variant?: "document" | "certificate";
-}) {
-  if (variant === "certificate")
-    return (
-      <div className="text-center">
-        <div className="font-mono text-xl font-medium tracking-[0.3em]">{issuer.name}</div>
-        {issuer.legalName && (
-          <div className="mt-1 font-sans text-xs text-muted">{issuer.legalName}</div>
-        )}
-        <div className="stamp mt-1.5 font-sans">{issuer.accreditation}</div>
-      </div>
-    );
-
+export function Letterhead({ issuer }: { issuer: Issuer }) {
   return (
     <div>
       <div className="font-mono text-lg font-medium tracking-[0.2em]">{issuer.name}</div>

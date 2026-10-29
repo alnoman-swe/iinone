@@ -252,7 +252,7 @@ function Hero() {
           </div>
         </div>
 
-        <div className="mt-14 max-w-4xl" style={{ "--accent": INK.drift } as React.CSSProperties}>
+        <div className="mt-14 max-w-5xl" style={{ "--accent": INK.drift } as React.CSSProperties}>
           <Plate n="01" name="The pile" />
           <div className="site-accent-rule mt-3.5 mb-5" aria-hidden />
           <RetypeStage />

@@ -1,5 +1,6 @@
 import { rawPrisma } from "@/lib/db";
 import { devLogin } from "@/app/auth-actions";
+import { DevReset } from "@/components/DevReset";
 import { ROLES, parseRoles } from "@/lib/domain";
 
 /** One-click sign-in for every person in the database. Renders only under `next dev`. */
@@ -9,7 +10,7 @@ export async function DevLogin() {
     orderBy: [{ body: { slug: "asc" } }, { name: "asc" }],
     select: { id: true, name: true, roles: true, body: { select: { slug: true } } },
   });
-  if (users.length === 0) return null;
+  if (users.length === 0) return <DevReset />;
 
   return (
     <details className="mt-6 border-t border-outline-variant pt-5">
@@ -36,6 +37,7 @@ export async function DevLogin() {
           </li>
         ))}
       </ul>
+      <DevReset />
     </details>
   );
 }

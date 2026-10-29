@@ -1,5 +1,6 @@
 "use server";
 
+import { execFileSync } from "node:child_process";
 import { redirect } from "next/navigation";
 
 import { prisma, rawPrisma, withBody } from "@/lib/db";
@@ -127,4 +128,14 @@ export async function devLogin(userId: string) {
   const user = await rawPrisma.user.findUniqueOrThrow({ where: { id: userId } });
   await startSession(user.id);
   redirect(homeFor(user.roles));
+}
+
+/**
+ * Development only: wipe the database back to the seed. The seed clears every
+ * session too, so this lands on the login page rather than a dead cookie.
+ */
+export async function resetPrototype() {
+  if (process.env.NODE_ENV !== "development") throw new Error("Not available.");
+  execFileSync("npm", ["run", "seed"], { cwd: process.cwd(), stdio: "ignore" });
+  redirect("/login");
 }

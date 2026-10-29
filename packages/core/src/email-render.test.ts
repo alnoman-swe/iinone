@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "./render.ts";
-import { STEPS } from "../dunning.ts";
+import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "./email-render.ts";
+import { STEPS } from "./dunning.ts";
 
 const inv = {
   number: "IINONE/INV/2026/0003",

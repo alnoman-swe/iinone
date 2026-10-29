@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { prisma, withBody } from "@/lib/db";
-import { bodyBySlug } from "@/lib/public-server";
+import { api, type Data } from "@/lib/api";
+import type { AppointmentsService } from "api/appointments/appointments.service";
 import { submitEnquiry } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@iinone/core/domain";
 import { Callout, Req } from "@/components/ui";
@@ -23,15 +23,8 @@ export const metadata = { title: "Enquiry" };
 export default async function EnquirePage({ params, searchParams }: PageProps<"/[body]/enquire">) {
   const [{ body: slug }, { src, e }] = await Promise.all([params, searchParams]);
   const source = Array.isArray(src) ? src[0] : src;
-  const body = await bodyBySlug(slug);
-
-  const link = await withBody(body.id, () =>
-    prisma.bookingLink.findFirst({
-      where: { active: true, createsLead: true },
-      orderBy: { createdAt: "asc" },
-      select: { slug: true, name: true },
-    }),
-  );
+  const { slug: bodySlug, enquiryLink: link } = await api<Data<AppointmentsService["publicBody"]>>(`/public/${slug}`);
+  const body = { slug: bodySlug };
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">

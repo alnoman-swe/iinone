@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
 import { currentActor } from "@/lib/session";
-import { canSignOffTables } from "@/lib/settings-access";
+import { canSignOffTables } from "@iinone/core/settings-access";
 import { TABLES } from "@iinone/core/manday/tables";
 import { bandDiff, parseBands, resolveTable } from "@iinone/core/manday/resolve";
 import type { SchemeId } from "@iinone/core/manday/types";
@@ -22,13 +23,7 @@ export default async function SchemeTablePage({
   if (!(scheme in TABLES)) notFound();
 
   const base = TABLES[scheme as SchemeId];
-  const [cfg, actor] = await Promise.all([
-    prisma.schemeTableConfig.findFirst({
-      where: { scheme },
-      include: { verifiedBy: true },
-    }),
-    currentActor(),
-  ]);
+  const [cfg, actor] = await Promise.all([api<Data<SettingsAdminService["scheme"]>>(`/settings/schemes/${scheme}`), currentActor()]);
 
   const resolved = resolveTable(base, cfg ?? undefined);
   const rows = bandDiff(base, resolved);

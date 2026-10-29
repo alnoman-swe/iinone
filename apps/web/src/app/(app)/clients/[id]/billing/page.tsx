@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
 import { statusOf, totals } from "@iinone/core/invoice";
 import { INVOICE_KINDS } from "@iinone/core/domain";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
@@ -15,14 +16,7 @@ export const metadata = { title: "Client billing" };
 export default async function ClientBilling({ params }: PageProps<"/clients/[id]/billing">) {
   const { id } = await params;
 
-  const [client, invoices] = await Promise.all([
-    prisma.organization.findUnique({ where: { id }, select: { baseCurrency: true } }),
-    prisma.invoice.findMany({
-      where: { cycle: { organizationId: id } },
-      orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
-      include: { lines: true, payments: true, cycle: { select: { id: true, reference: true } } },
-    }),
-  ]);
+  const { currency, invoices } = await api<Data<ClientsService["billing"]>>(`/clients/${id}/billing`);
 
   const now = new Date();
   const rows = invoices.map((inv) => {
@@ -35,7 +29,6 @@ export default async function ClientBilling({ params }: PageProps<"/clients/[id]
     .reduce((n, r) => n + r.t.balance, 0);
   const overdue = rows.filter((r) => r.status === "OVERDUE");
   const paid = rows.filter((r) => r.status === "PAID").reduce((n, r) => n + r.t.total, 0);
-  const currency = client?.baseCurrency ?? "USD";
 
   return (
     <div className="space-y-6">

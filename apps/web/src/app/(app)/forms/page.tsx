@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
-import type { FormSchema } from "@/lib/forms";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
+import type { FormSchema } from "@iinone/core/forms";
 import { createTemplate } from "@/app/actions";
 import { Empty, fmtDate, PageHeader, Tag } from "@/components/ui";
 import { TEMPLATE_CATEGORIES } from "@iinone/core/domain";
@@ -8,11 +9,8 @@ import { TEMPLATE_CATEGORIES } from "@iinone/core/domain";
 export const metadata = { title: "Templates" };
 
 export default async function TemplatesPage() {
-  const [templates, counts] = await Promise.all([
-    prisma.formTemplate.findMany({ where: { archived: false }, orderBy: { name: "asc" } }),
-    prisma.formRecord.groupBy({ by: ["templateKey"], _count: { _all: true } }),
-  ]);
-  const used = new Map(counts.map((c) => [c.templateKey, c._count._all]));
+  const { templates, used: usedBy } = await api<Data<SettingsAdminService["templates"]>>("/settings/templates");
+  const used = new Map(Object.entries(usedBy));
 
   return (
     <div className="space-y-6">

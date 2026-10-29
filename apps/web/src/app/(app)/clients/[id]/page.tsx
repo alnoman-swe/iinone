@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
 import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
-import { nextDue } from "@/lib/schedule";
+import { nextDue } from "@iinone/core/schedule";
 import { ClientDetails } from "@/components/ClientForms";
 import { InvitePortal } from "@/components/InvitePortal";
 import { Callout, Empty, fmtDate, Tag } from "@/components/ui";
@@ -14,27 +14,7 @@ export const metadata = { title: "Client" };
 export default async function ClientOverview({ params }: PageProps<"/clients/[id]">) {
   const { id } = await params;
 
-  const client = await prisma.organization.findUnique({
-    where: { id },
-    include: {
-      cycles: {
-        orderBy: { createdAt: "desc" },
-        include: {
-          owner: { select: { name: true } },
-          certificate: true,
-          auditEvents: { include: { findings: true } },
-        },
-      },
-      users: { select: { id: true, name: true, email: true, passwordHash: true } },
-      appointments: {
-        where: { status: { in: ["REQUESTED", "CONFIRMED"] }, start: { gte: new Date() } },
-        orderBy: { start: "asc" },
-        take: 3,
-        include: { owner: { select: { name: true } } },
-      },
-    },
-  });
-  if (!client) notFound();
+  const client = await api<Data<ClientsService["overview"]>>(`/clients/${id}`);
 
   const openMajors = client.cycles
     .flatMap((c) => c.auditEvents)
@@ -109,8 +89,8 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
                       </Link>
                       <p className="help mt-0.5 truncate">{u.email}</p>
                     </div>
-                    <Tag pen={u.passwordHash ? "green" : "amber"}>
-                      {u.passwordHash ? "Active" : "Invited"}
+                    <Tag pen={u.active ? "green" : "amber"}>
+                      {u.active ? "Active" : "Invited"}
                     </Tag>
                   </li>
                 ))}

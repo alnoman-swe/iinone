@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { currentActor } from "@/lib/session";
-import { isClient } from "@/lib/portal";
+import { isClient } from "@iinone/core/portal";
 
 /**
  * The portal's front door. Only the guard and the ground live here — the

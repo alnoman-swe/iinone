@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
 import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
-import { nextDue } from "@/lib/schedule";
+import { nextDue } from "@iinone/core/schedule";
 import { Empty, fmtDate, fmtMoney, Tag } from "@/components/ui";
 
 export const metadata = { title: "Client certifications" };
@@ -11,16 +12,7 @@ export const metadata = { title: "Client certifications" };
 export default async function ClientCycles({ params }: PageProps<"/clients/[id]/cycles">) {
   const { id } = await params;
 
-  const cycles = await prisma.certificationCycle.findMany({
-    where: { organizationId: id },
-    orderBy: { createdAt: "desc" },
-    include: {
-      owner: { select: { name: true } },
-      certificate: true,
-      stage: { select: { name: true } },
-      auditEvents: { include: { findings: true } },
-    },
-  });
+  const cycles = await api<Data<ClientsService["cycles"]>>(`/clients/${id}/cycles`);
 
   return (
     <section className="panel">

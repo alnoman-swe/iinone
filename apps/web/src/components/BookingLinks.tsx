@@ -5,8 +5,8 @@ import { LinkSimple, Plus, Power, Trash, X } from "@/components/icons";
 
 import { deleteBookingLink, saveBookingLink, toggleBookingLink } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
-import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@/lib/booking";
-import { zoneOffsetLabel, zoneOptions } from "@/lib/timezone";
+import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@iinone/core/booking";
+import { zoneOffsetLabel, zoneOptions } from "@iinone/core/timezone";
 import { CopyLink } from "@/components/CopyLink";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";

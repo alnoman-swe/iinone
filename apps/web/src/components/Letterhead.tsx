@@ -1,4 +1,4 @@
-import type { Issuer } from "@/lib/settings-server";
+import type { Issuer } from "@iinone/core/issuer";
 
 /**
  * The issuer half of a document header, from the Settings → Certification body

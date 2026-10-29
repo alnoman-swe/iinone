@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 import { redirect } from "next/navigation";
 import { CaretRight } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
-import { currentActor } from "@/lib/session";
-import { clientTodos } from "@/lib/portal";
+import { clientTodos } from "@iinone/core/portal";
 import { SCHEME_NAMES, STATES } from "@iinone/core/domain";
 import { Empty, fmtDate, Tag } from "@/components/ui";
 
@@ -16,20 +16,7 @@ export const metadata = { title: "Your certifications" };
  * several.
  */
 export default async function PortalHome() {
-  const actor = await currentActor();
-
-  const cycles = actor.organizationId
-    ? await prisma.certificationCycle.findMany({
-        where: { organizationId: actor.organizationId },
-        include: {
-          forms: true,
-          proposals: true,
-          auditEvents: { include: { findings: true } },
-          certificate: true,
-        },
-        orderBy: { createdAt: "desc" },
-      })
-    : [];
+  const cycles = await api<Data<PortalService["home"]>>("/portal/cycles");
 
   if (cycles.length === 1) redirect(`/portal/${cycles[0].id}`);
 

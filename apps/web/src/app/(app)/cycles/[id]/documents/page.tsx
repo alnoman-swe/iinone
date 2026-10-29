@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
-import { completeness, type FormSchema } from "@/lib/forms";
-import { isPerVisit } from "@/lib/bridge";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
+import { completeness, type FormSchema } from "@iinone/core/forms";
+import { isPerVisit } from "@iinone/core/bridge";
 import { AUDIT_STATUSES, AUDIT_TYPES } from "@iinone/core/domain";
 import { startForm } from "@/app/actions";
 import { Empty, fmtDate, fmtSize, STATUS_PEN, Tag } from "@/components/ui";
@@ -91,21 +91,7 @@ function DocumentRow({
 
 export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const [cycle, templates] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: {
-        forms: true,
-        auditEvents: { orderBy: { createdAt: "asc" }, include: { findings: { select: { id: true, reference: true } } } },
-        files: {
-          select: { id: true, name: true, size: true, category: true, findingId: true, note: true, uploadedByName: true, createdAt: true },
-          orderBy: { createdAt: "desc" },
-        },
-      },
-    }),
-    prisma.formTemplate.findMany({ where: { archived: false }, orderBy: { name: "asc" } }),
-  ]);
-  if (!cycle) notFound();
+  const { cycle, templates } = await api<Data<CyclesService["documents"]>>(`/cycles/${id}/documents`);
 
   const cycleTemplates = templates.filter((t) => !isPerVisit(t.category));
   const visitTemplates = templates.filter((t) => isPerVisit(t.category));

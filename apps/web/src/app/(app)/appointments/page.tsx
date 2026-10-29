@@ -1,9 +1,8 @@
-import { prisma } from "@/lib/db";
-import { bookingUrl, enquiryUrl } from "@/lib/routes";
-import { diaryLabels, editValues, tomorrowIn } from "@/lib/booking-server";
-import { bodyZone, displayZone } from "@/lib/timezone-server";
-import { bodySlug } from "@/lib/settings-server";
-import { dayKeyIn, zoneLabel } from "@/lib/timezone";
+import { api, type Data } from "@/lib/api";
+import type { AppointmentsService } from "api/appointments/appointments.service";
+import { bookingUrl, enquiryUrl } from "@iinone/core/routes";
+import { diaryLabels, editValues, tomorrowIn } from "@iinone/core/diary";
+import { dayKeyIn, zoneLabel } from "@iinone/core/timezone";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
 import { BookingLinks, type LinkRow } from "@/components/BookingLinks";
@@ -20,27 +19,11 @@ export const metadata = { title: "Diary" };
  * cannot see both in one place ends up double-booking an auditor.
  */
 export default async function AppointmentsPage() {
-  const slug = await bodySlug();
-  const [appointments, links, users] = await Promise.all([
-    prisma.appointment.findMany({
-      orderBy: { start: "asc" },
-      take: 300,
-      include: {
-        owner: { select: { id: true, name: true } },
-        organization: { select: { id: true, name: true } },
-        cycle: { select: { id: true, reference: true } },
-        link: { select: { name: true } },
-      },
-    }),
-    prisma.bookingLink.findMany({
-      orderBy: { createdAt: "asc" },
-      include: { owner: { select: { name: true } }, _count: { select: { appointments: true } } },
-    }),
-    prisma.user.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, roles: true } }),
-  ]);
+  const { appointments, links, users, slug, zone, officeZone, organizations, cycles } = await api<Data<AppointmentsService["diary"]>>(
+    "/appointments",
+  );
 
   const now = new Date();
-  const [zone, officeZone] = await Promise.all([displayZone(), bodyZone()]);
   const rows: DiaryRow[] = appointments.map((a) => ({
     ...diaryLabels(a.start, now, zone),
     ...editValues(a.start, zone),
@@ -98,13 +81,6 @@ export default async function AppointmentsPage() {
     .filter((u) => !u.roles.split(",").every((r) => r.trim() === "CLIENT"))
     .map((u) => ({ id: u.id, name: u.name }));
 
-  const [organizations, cycles] = await Promise.all([
-    prisma.organization.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    prisma.certificationCycle.findMany({
-      orderBy: { createdAt: "desc" },
-      select: { id: true, reference: true, organizationId: true },
-    }),
-  ]);
 
   return (
     <div className="space-y-6">

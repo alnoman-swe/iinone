@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { currentActor } from "@/lib/session";
-import { canEditSettings, canSignOffTables, canViewSettings } from "@/lib/settings-access";
+import { canEditSettings, canSignOffTables, canViewSettings } from "@iinone/core/settings-access";
 import { Callout } from "@/components/ui";
 import { SettingsNav } from "@/components/SettingsNav";
 

@@ -1,0 +1,305 @@
+import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import { clientFindingPatch, clientProposalDecision, isClient, isStaff, ownsCycle, sitesLocked } from "@iinone/core/portal";
+import type { Actor } from "../auth/auth.guard.js";
+import { AppointmentsService } from "../appointments/appointments.service.js";
+import { InvoicesService } from "../invoices/invoices.service.js";
+import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
+import { SettingsService } from "../settings/settings.service.js";
+
+/**
+ * The client portal: one organisation's own certifications, nothing else.
+ * Every read and write starts from a cycle the signed-in client owns.
+ */
+
+const MAX_FILE = 10 * 1024 * 1024;
+/** What a certification file actually is. Anything else is refused, not stored. */
+const ALLOWED = /\.(pdf|docx?|xlsx?|pptx?|csv|txt|png|jpe?g|webp|zip)$/i;
+const CATEGORIES = ["MS_DOCS", "EVIDENCE", "OTHER"];
+
+export type Upload = { originalname: string; mimetype: string; size: number; buffer: Buffer };
+
+@Injectable()
+export class PortalService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+    private readonly invoices: InvoicesService,
+    private readonly appts: AppointmentsService,
+  ) {}
+
+  private db(actor: Actor) {
+    return this.prisma.scoped(actor.bodyId);
+  }
+
+  /** A cycle, only if the signed-in client's organisation owns it. */
+  async cycle(actor: Actor, cycleId: string) {
+    const cycle = await this.db(actor).certificationCycle.findUniqueOrThrow({
+      where: { id: cycleId },
+      include: {
+        organization: { include: { sites: true } },
+        forms: true,
+        aprs: true,
+        proposals: { orderBy: { version: "desc" } },
+        auditEvents: { include: { findings: true, team: { include: { user: { select: { id: true, name: true } } } } } },
+        certificate: true,
+        documents: { orderBy: { createdAt: "desc" } },
+      },
+    });
+    if (!ownsCycle(actor, cycle)) throw new ForbiddenException();
+    return cycle;
+  }
+
+  private async own(actor: Actor, cycleId: string) {
+    await this.db(actor).certificationCycle.findFirstOrThrow({ where: { id: cycleId, organizationId: actor.organizationId ?? "" }, select: { id: true } });
+    if (!isClient(actor.roles)) throw new ForbiddenException();
+    return this.db(actor);
+  }
+
+  private ownOrganization(actor: Actor) {
+    if (!isClient(actor.roles) || !actor.organizationId) throw new ForbiddenException();
+    return actor.organizationId;
+  }
+
+  private log(db: ScopedPrisma, actor: Actor, cycleId: string, action: string) {
+    return db.auditLog.create({ data: { cycleId, actorId: actor.id, action } });
+  }
+
+  /** Organisation-level changes are recorded against every cycle it holds. */
+  private async logAcross(db: ScopedPrisma, actor: Actor, organizationId: string, action: string) {
+    const cycles = await db.certificationCycle.findMany({ where: { organizationId }, select: { id: true } });
+    await db.auditLog.createMany({ data: cycles.map((c) => ({ cycleId: c.id, actorId: actor.id, action, detail: "via client portal" })) });
+    return cycles.map((c) => c.id);
+  }
+
+  // ------------------------------------------------------------------ reads
+
+  home(actor: Actor) {
+    if (!actor.organizationId) return [];
+    return this.db(actor).certificationCycle.findMany({
+      where: { organizationId: actor.organizationId },
+      include: { forms: true, proposals: true, auditEvents: { include: { findings: true } }, certificate: true },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  /** The portal frame: sibling cycles, what is owed, and the issuer block. */
+  async frame(actor: Actor, cycleId: string) {
+    const db = await this.own(actor, cycleId);
+    const [siblings, invoices, issuer] = await Promise.all([
+      db.certificationCycle.findMany({
+        where: { organizationId: actor.organizationId! },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, reference: true, schemes: true },
+      }),
+      db.invoice.findMany({ where: { cycleId, kind: "INVOICE" }, include: { lines: true, payments: true } }),
+      this.settings.issuer(db),
+    ]);
+    return { siblings, invoices, issuer };
+  }
+
+  async milestones(actor: Actor, cycleId: string) {
+    const db = await this.own(actor, cycleId);
+    return db.auditLog.findMany({ where: { cycleId, toState: { not: "" } }, select: { toState: true, at: true } });
+  }
+
+  async template(actor: Actor, cycleId: string, key: string) {
+    const db = await this.own(actor, cycleId);
+    const [template, issuer] = await Promise.all([db.formTemplate.findFirstOrThrow({ where: { key } }), this.settings.issuer(db)]);
+    return { template, issuer };
+  }
+
+  async certificate(actor: Actor, cycleId: string) {
+    const db = await this.own(actor, cycleId);
+    const [issuer, decision] = await Promise.all([
+      this.settings.issuer(db),
+      db.review.findFirst({
+        where: { cycleId, type: "DECISION" },
+        include: { reviewer: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+    return { issuer, decision };
+  }
+
+  async files(actor: Actor, cycleId: string) {
+    const db = await this.own(actor, cycleId);
+    return db.clientFile.findMany({
+      where: { cycleId },
+      select: { id: true, name: true, size: true, category: true, findingId: true, note: true, uploadedById: true, uploadedByName: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async invoiceList(actor: Actor, cycleId: string) {
+    const db = await this.own(actor, cycleId);
+    const [rows, body] = await Promise.all([
+      db.invoice.findMany({
+        where: { cycleId },
+        include: {
+          lines: { orderBy: { order: "asc" } },
+          payments: true,
+          // A live payment link, if one has been sent: the same token as the email.
+          intents: { where: { status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 1 },
+        },
+        orderBy: { issueDate: "desc" },
+      }),
+      db.certificationBody.findFirstOrThrow({ select: { slug: true } }),
+    ]);
+    return { rows, slug: body.slug };
+  }
+
+  /** Bookable links, the offer on the chosen one, and a reschedule offer per upcoming meeting. */
+  async appointments(actor: Actor, cycleId: string, type?: string) {
+    const db = await this.own(actor, cycleId);
+    const [appointments, links, officeZone, body] = await Promise.all([
+      db.appointment.findMany({
+        where: { OR: [{ cycleId }, { organizationId: actor.organizationId! }] },
+        orderBy: { start: "asc" },
+        include: { owner: { select: { name: true } }, link: true },
+      }),
+      db.bookingLink.findMany({ where: { active: true }, orderBy: { createdAt: "asc" }, include: { owner: { select: { name: true } } } }),
+      this.appts.bodyZone(db),
+      db.certificationBody.findFirstOrThrow({ select: { slug: true } }),
+    ]);
+    // Links that open a sales lead are for strangers; a client books the rest.
+    const clientLinks = links.filter((l) => !l.createsLead);
+    const offered = clientLinks.length ? clientLinks : links;
+    const link = offered.find((l) => l.slug === type) ?? offered[0] ?? null;
+    const now = new Date();
+    const upcoming = appointments.filter((a) => a.start >= now && ["REQUESTED", "CONFIRMED"].includes(a.status));
+    const [offer, moves] = await Promise.all([
+      link ? this.appts.offeredSlots(db, link) : null,
+      Promise.all(upcoming.map(async (a) => [a.id, a.link?.active ? (await this.appts.offeredSlots(db, a.link, a.id)).slots : null] as const)),
+    ]);
+    return { appointments, offered, link, officeZone, offer, moves: Object.fromEntries(moves), slug: body.slug };
+  }
+
+  // ----------------------------------------------------------------- writes
+
+  async respondToFinding(actor: Actor, findingId: string, f: { correction?: string; rootCause?: string; correctiveAction?: string }) {
+    const finding = await this.db(actor).finding.findUniqueOrThrow({ where: { id: findingId }, include: { auditEvent: true } });
+    const db = await this.own(actor, finding.auditEvent.cycleId);
+    if (finding.status === "CLOSED") throw new BadRequestException("This finding is closed and can no longer be answered.");
+    await db.finding.update({
+      where: { id: findingId },
+      data: clientFindingPatch({ correction: f.correction ?? "", rootCause: f.rootCause ?? "", correctiveAction: f.correctiveAction ?? "" }),
+    });
+    await this.log(db, actor, finding.auditEvent.cycleId, `Client responded to finding ${finding.reference}`);
+    return { cycleId: finding.auditEvent.cycleId };
+  }
+
+  /** Accepting in the portal has the same consequence as staff recording it: draft invoices. */
+  async decideProposal(actor: Actor, proposalId: string, decision: string) {
+    const proposal = await this.db(actor).proposal.findUniqueOrThrow({ where: { id: proposalId } });
+    const db = await this.own(actor, proposal.cycleId);
+    const outcome = clientProposalDecision(proposal, decision);
+    if ("error" in outcome) throw new BadRequestException(outcome.error);
+    await db.proposal.update({ where: { id: proposalId }, data: { status: outcome.status, decidedAt: new Date() } });
+    await this.log(db, actor, proposal.cycleId, `Client ${outcome.status.toLowerCase()} proposal v${proposal.version}`);
+    if (outcome.status === "ACCEPTED") {
+      const generated = await this.invoices.generateFromAcceptedProposal(db, proposal.cycleId);
+      if ("created" in generated && (generated.created ?? 0) > 0)
+        await this.log(db, actor, proposal.cycleId, `${generated.created} invoice(s) drafted from the accepted proposal`);
+    }
+    return { cycleId: proposal.cycleId };
+  }
+
+  async saveContact(actor: Actor, f: { contactName?: string; contactEmail?: string; contactPhone?: string; address?: string; website?: string }) {
+    const organizationId = this.ownOrganization(actor);
+    const db = this.db(actor);
+    await db.organization.update({
+      where: { id: organizationId },
+      data: { contactName: f.contactName ?? "", contactEmail: f.contactEmail ?? "", contactPhone: f.contactPhone ?? "", address: f.address ?? "", website: f.website ?? "" },
+    });
+    return { cycleIds: await this.logAcross(db, actor, organizationId, "Client updated the organisation contact details") };
+  }
+
+  /** Sites feed the manday calculation: frozen for the client once an APR on them is approved. */
+  private async assertSitesEditable(db: ScopedPrisma, organizationId: string) {
+    const aprs = await db.apr.findMany({ where: { cycle: { organizationId } }, select: { status: true } });
+    if (sitesLocked(aprs))
+      throw new BadRequestException("Your audit programme has been approved, so site details are now fixed. Contact us to change them.");
+  }
+
+  async saveSite(actor: Actor, siteId: string | null, f: { name?: string; address?: string; employees?: number; processes?: string }) {
+    const organizationId = this.ownOrganization(actor);
+    const db = this.db(actor);
+    await this.assertSitesEditable(db, organizationId);
+    const data = { name: f.name ?? "", address: f.address ?? "", employees: Number(f.employees ?? 0), processes: f.processes ?? "" };
+    if (!data.name.trim()) throw new BadRequestException("A site needs a name.");
+    if (siteId) {
+      // The where clause carries the ownership check: a foreign id updates nothing.
+      const { count } = await db.site.updateMany({ where: { id: siteId, organizationId }, data });
+      if (count === 0) throw new ForbiddenException();
+      return { cycleIds: await this.logAcross(db, actor, organizationId, `Client updated site "${data.name}" (${data.employees} employees)`) };
+    }
+    await db.site.create({ data: { ...data, organizationId } });
+    return { cycleIds: await this.logAcross(db, actor, organizationId, `Client added site "${data.name}" (${data.employees} employees)`) };
+  }
+
+  async removeSite(actor: Actor, siteId: string) {
+    const organizationId = this.ownOrganization(actor);
+    const db = this.db(actor);
+    await this.assertSitesEditable(db, organizationId);
+    const site = await db.site.findFirstOrThrow({ where: { id: siteId, organizationId } });
+    if (site.isHeadOffice) throw new BadRequestException("The head office cannot be removed.");
+    await db.site.delete({ where: { id: siteId } });
+    return { cycleIds: await this.logAcross(db, actor, organizationId, `Client removed site "${site.name}"`) };
+  }
+
+  async upload(actor: Actor, cycleId: string, files: Upload[], f: { findingId?: string; category?: string; note?: string }) {
+    const db = await this.own(actor, cycleId);
+    const real = files.filter((x) => x.size > 0);
+    if (real.length === 0) throw new BadRequestException("Choose a file to upload.");
+    for (const x of real) {
+      if (!ALLOWED.test(x.originalname)) throw new BadRequestException(`${x.originalname}: upload PDF, Office, image, CSV, text or ZIP files.`);
+      if (x.size > MAX_FILE) throw new BadRequestException(`${x.originalname} is over 10 MB. Split it or compress it first.`);
+    }
+    // Evidence must point at a finding on this certification; anything else is filed as a document.
+    const finding = f.findingId
+      ? await db.finding.findFirst({ where: { id: f.findingId, auditEvent: { cycleId } }, select: { id: true, reference: true } })
+      : null;
+    if (f.findingId && !finding) throw new BadRequestException("That finding is not on this certification.");
+    const category = finding ? "EVIDENCE" : f.category || "OTHER";
+    if (!CATEGORIES.includes(category)) throw new BadRequestException("Choose what the file is.");
+    const note = (f.note ?? "").trim().slice(0, 500);
+    for (const x of real)
+      await db.clientFile.create({
+        data: {
+          cycleId,
+          findingId: finding?.id ?? null,
+          category,
+          name: x.originalname.slice(0, 200),
+          mime: x.mimetype || "application/octet-stream",
+          size: x.size,
+          data: new Uint8Array(x.buffer),
+          note,
+          uploadedById: actor.id,
+          uploadedByName: actor.name,
+        },
+      });
+    await this.log(db, actor, cycleId, `Uploaded ${real.length === 1 ? real[0].originalname : `${real.length} files`}${finding ? ` as evidence for ${finding.reference}` : ""}`);
+    return { cycleId };
+  }
+
+  /** A client may withdraw their own upload; staff copies are never touched here. */
+  async deleteFile(actor: Actor, fileId: string) {
+    const file = await this.db(actor).clientFile.findUniqueOrThrow({ where: { id: fileId }, select: { cycleId: true, name: true, uploadedById: true } });
+    const db = await this.own(actor, file.cycleId);
+    if (file.uploadedById !== actor.id) throw new BadRequestException("Only the person who uploaded a file can remove it.");
+    await db.clientFile.delete({ where: { id: fileId } });
+    await this.log(db, actor, file.cycleId, `Removed uploaded file ${file.name}`);
+    return { cycleId: file.cycleId };
+  }
+
+  /** One uploaded file, for staff of the body or the client who owns the cycle. */
+  async download(actor: Actor, fileId: string) {
+    const file = await this.db(actor).clientFile.findUniqueOrThrow({
+      where: { id: fileId },
+      omit: { data: false },
+      include: { cycle: { select: { organizationId: true } } },
+    });
+    if (!isStaff(actor.roles) && !ownsCycle(actor, file.cycle)) throw new ForbiddenException();
+    return file;
+  }
+}

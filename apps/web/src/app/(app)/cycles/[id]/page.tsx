@@ -1,10 +1,9 @@
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
 import { currentActor } from "@/lib/session";
 import { REVIEW_OUTCOMES, REVIEW_TYPES, RISK_CATEGORIES, RISK_STATUSES, ROLES } from "@iinone/core/domain";
 import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
 import { sampleSize } from "@iinone/core/manday";
-import { invoiceRows } from "@/lib/invoicing-server";
 import { Callout, Empty, fmtDate, fmtMoneyExact, STATUS_PEN, Tag } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
@@ -12,23 +11,7 @@ export const metadata = { title: "Certification overview" };
 
 export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const [cycle, actor] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: {
-        organization: { include: { sites: true } },
-        risks: { orderBy: { createdAt: "asc" } },
-        reviews: { include: { reviewer: true }, orderBy: { createdAt: "asc" } },
-        auditLogs: { include: { actor: true }, orderBy: { at: "desc" }, take: 25 },
-      },
-    }),
-    currentActor(),
-  ]);
-  if (!cycle) notFound();
-
-  // Money is surfaced, never enforced. An overdue account is a commercial
-  // matter; no transition on this cycle is refused because of it.
-  const overdue = (await invoiceRows({ cycleId: id })).filter((r) => r.status === "OVERDUE");
+  const [{ cycle, overdue }, actor] = await Promise.all([api<Data<CyclesService["overview"]>>(`/cycles/${id}`), currentActor()]);
 
   const permanent = cycle.organization.sites.filter((s) => !s.temporary);
   const satellites = permanent.filter((s) => !s.isHeadOffice).length;

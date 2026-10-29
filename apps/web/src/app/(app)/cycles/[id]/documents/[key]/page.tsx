@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
 import { currentActor } from "@/lib/session";
-import { APPLICATION_KEY } from "@/lib/workflow";
-import type { FormSchema } from "@/lib/forms";
-import { isPerVisit, prefillApplication, prefillAuditReport } from "@/lib/bridge";
+import { APPLICATION_KEY } from "@iinone/core/workflow";
+import type { FormSchema } from "@iinone/core/forms";
+import { isPerVisit, prefillApplication, prefillAuditReport } from "@iinone/core/bridge";
 import { AUDIT_TYPES, SCHEME_NAMES } from "@iinone/core/domain";
-import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
@@ -22,21 +22,10 @@ export default async function DocumentPage({
   const { view, visit } = await searchParams;
   const scope = typeof visit === "string" ? visit : "";
 
-  const [cycle, template, actor, issuer] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: {
-        organization: { include: { sites: true } },
-        forms: { where: { templateKey: key, scope } },
-        // An empty scope matches no visit, which is exactly right for a cycle document.
-        auditEvents: { where: { id: scope }, include: { team: { include: { user: true } } } },
-      },
-    }),
-    prisma.formTemplate.findFirst({ where: { key } }),
+  const [{ cycle, template, issuer }, actor] = await Promise.all([
+    api<Data<CyclesService["document"]>>(`/cycles/${id}/documents/${key}?scope=${encodeURIComponent(scope)}`),
     currentActor(),
-    getIssuer(),
   ]);
-  if (!cycle || !template) notFound();
 
   const perVisit = isPerVisit(template.category);
   const event = scope ? cycle.auditEvents[0] : undefined;

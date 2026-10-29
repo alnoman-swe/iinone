@@ -3,11 +3,33 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 
-import { forgot, setPassword, signup } from "@/app/auth-actions";
 import type { ActionResult } from "@/lib/action-result";
 import { Callout } from "@/components/ui";
 
 type Result = ActionResult | null;
+
+/**
+ * Posts to the API from the browser, so the session cookie it sets lands here
+ * (through the /api rewrite). On success, a full load to `next` or the
+ * person's home, so every server component renders with the new cookie.
+ */
+async function enter(path: string, body: unknown, next = ""): Promise<Result> {
+  const res = await fetch(`/api${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const { message } = await res.json().catch(() => ({}));
+    return { error: typeof message === "string" ? message : "Something went wrong. Try again." };
+  }
+  if (res.status === 204) return { ok: true };
+  const { home } = (await res.json()) as { home: string };
+  window.location.assign(next.startsWith("/") && !next.startsWith("//") ? next : home);
+  return null;
+}
+
+const form = (fd: FormData) => Object.fromEntries(fd);
 
 /** One field, the house way: label above, input below, ids matching. Passwords get a show/hide toggle. */
 function Field({
@@ -69,20 +91,11 @@ function Submit({ pending, children }: { pending: boolean; children: React.React
 }
 
 export function LoginForm({ next = "" }: { next?: string }) {
-  const [state, action, pending] = useActionState(async (_: Result, fd: FormData): Promise<Result> => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
-    });
-    if (!res.ok)
-      return { error: res.status === 401 ? "Email or password is incorrect." : "Could not sign in. Try again." };
-    const { home } = (await res.json()) as { home: string };
-    const to = String(fd.get("next") ?? "");
-    // A full load, so every server component renders with the new cookie.
-    window.location.assign(to.startsWith("/") && !to.startsWith("//") ? to : home);
-    return null;
-  }, null as Result);
+  const [state, action, pending] = useActionState(
+    (_: Result, fd: FormData) =>
+      enter("/auth/login", { email: fd.get("email"), password: fd.get("password") }, String(fd.get("next") ?? "")),
+    null as Result,
+  );
   return (
     <form action={action} className="space-y-5">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
@@ -120,7 +133,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function SignupForm() {
-  const [state, action, pending] = useActionState(signup, null as Result);
+  const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/signup", form(fd)), null as Result);
   return (
     <form action={action} className="space-y-7">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
@@ -190,7 +203,7 @@ export function SignupForm() {
 }
 
 export function ForgotForm() {
-  const [state, action, pending] = useActionState(forgot, null as Result);
+  const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/forgot", form(fd)), null as Result);
   if (state?.ok)
     return (
       <Callout tone="success" title="Check your email">
@@ -206,7 +219,10 @@ export function ForgotForm() {
 }
 
 export function SetPasswordForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState(setPassword.bind(null, token), null as Result);
+  const [state, action, pending] = useActionState(
+    (_: Result, fd: FormData) => enter("/auth/set-password", { token, password: fd.get("password") }),
+    null as Result,
+  );
   return (
     <form action={action} className="space-y-5">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
@@ -221,6 +237,20 @@ export function SetPasswordForm({ token }: { token: string }) {
         autoFocus
       />
       <Submit pending={pending}>Set password and sign in</Submit>
+    </form>
+  );
+}
+
+/** Development only: one-click sign-in as someone. The API refuses it outside development. */
+export function DevLoginButton({ userId, children }: { userId: string; children: React.ReactNode }) {
+  return (
+    <form action={() => enter("/auth/dev/login", { userId }).then(() => {})}>
+      <button
+        type="submit"
+        className="flex w-full items-center gap-3 px-1 py-2 text-left text-sm hover:bg-cream-200"
+      >
+        {children}
+      </button>
     </form>
   );
 }

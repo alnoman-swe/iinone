@@ -1,7 +1,6 @@
-import { prisma, withBody } from "@/lib/db";
-import { bodyBySlug } from "@/lib/public-server";
+import { api, type Data } from "@/lib/api";
+import type { InvoicesService } from "api/invoices/invoices.service";
 import { totals } from "@iinone/core/invoice";
-import { getIssuer } from "@/lib/settings-server";
 import { Letterhead } from "@/components/Letterhead";
 import { PayButton } from "@/components/PayButton";
 import { Callout, fmtDate, fmtMoneyExact } from "@/components/ui";
@@ -22,22 +21,7 @@ export const metadata = { title: "Pay invoice" };
  */
 export default async function PayPage({ params }: PageProps<"/[body]/pay/[token]">) {
   const { body: bodySlug, token } = await params;
-  const body = await bodyBySlug(bodySlug);
-
-  return withBody(body.id, async () => {
-  const issuer = await getIssuer();
-  const intent = await prisma.paymentIntent.findUnique({
-    where: { token },
-    include: {
-      invoice: {
-        include: {
-          lines: { orderBy: { order: "asc" } },
-          payments: true,
-          cycle: { include: { organization: true } },
-        },
-      },
-    },
-  });
+  const { issuer, intent } = await api<Data<InvoicesService["payPage"]>>(`/pay/${bodySlug}/${token}`);
 
   if (!intent) {
     return (
@@ -95,6 +79,7 @@ export default async function PayPage({ params }: PageProps<"/[body]/pay/[token]
             </Callout>
           ) : (
             <PayButton
+              slug={bodySlug}
               token={token}
               label={`Pay ${fmtMoneyExact(t.balance, invoice.currency)}`}
               demo={intent.provider === "manual"}
@@ -112,5 +97,4 @@ export default async function PayPage({ params }: PageProps<"/[body]/pay/[token]
       </div>
     </div>
   );
-  });
 }

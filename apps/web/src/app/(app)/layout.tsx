@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentActor } from "@/lib/session";
-import { isClient } from "@/lib/portal";
+import { isClient } from "@iinone/core/portal";
 import { ROLES } from "@iinone/core/domain";
 import { logout } from "@/app/auth-actions";
 import { MainNav } from "@/components/MainNav";
@@ -9,7 +9,8 @@ import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DevReset } from "@/components/DevReset";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { feed, unreadFor } from "@/lib/activity-server";
+import { api } from "@/lib/api";
+import type { Entry } from "@iinone/core/activity";
 
 /** Product chrome. Everything behind the front door renders inside this. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +22,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // The bell's own contents: a count for the glyph and the newest few for the
   // panel behind it, both cheap enough to sit in a layout that renders on
   // every page.
-  const [unread, recent] = await Promise.all([unreadFor(actor), feed(actor, 8)]);
+  const [unread, recent] = await Promise.all([
+    api<{ count: number }>("/activity/unread").then((r) => r.count),
+    api<Entry[]>("/activity?limit=8"),
+  ]);
   const bell = { entries: recent, unread, seenAt: actor.activitySeenAt, actorId: actor.id };
 
   return (

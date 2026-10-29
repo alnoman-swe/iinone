@@ -1,5 +1,5 @@
-import { visible, type Field, type FormData, type FormSchema } from "@/lib/forms";
-import type { Issuer } from "@/lib/settings-server";
+import { visible, type Field, type FormData, type FormSchema } from "@iinone/core/forms";
+import type { Issuer } from "@iinone/core/issuer";
 import { Letterhead } from "@/components/Letterhead";
 import { Prose } from "@/components/Prose";
 import { fmtDate } from "@/components/ui";

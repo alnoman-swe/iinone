@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { InvoicesService } from "api/invoices/invoices.service";
 import { EMAIL_KINDS, EMAIL_STATUSES } from "@iinone/core/domain";
 import { ResendButton } from "@/components/ResendButton";
 import {
@@ -22,13 +23,7 @@ export const metadata = { title: "Email outbox" };
  * PENDING and this page shows exactly what would have gone out.
  */
 export default async function OutboxPage() {
-  const messages = await prisma.emailMessage.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    include: { invoice: { select: { id: true, number: true, cycleId: true } } },
-  });
-
-  const configured = Boolean(process.env.RESEND_API_KEY);
+  const { messages, configured } = await api<Data<InvoicesService["outbox"]>>("/invoices/outbox");
   const failed = messages.filter((m) => m.status === "FAILED").length;
 
   return (

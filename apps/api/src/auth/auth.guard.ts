@@ -2,6 +2,7 @@ import {
   CanActivate,
   createParamDecorator,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   SetMetadata,
   UnauthorizedException,
@@ -32,12 +33,18 @@ type AuthedRequest = Request & { actor?: Actor };
 /** Opts a route out of the global session guard. */
 export const Public = () => SetMetadata("public", true);
 
+/**
+ * Lets portal (CLIENT) users through. Everything else is staff-only by default,
+ * so a forgotten decorator fails closed.
+ */
+export const ClientsAllowed = () => SetMetadata("clients", true);
+
 /** The signed-in person; only on routes the guard let through. */
 export const CurrentActor = createParamDecorator(
   (_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<AuthedRequest>().actor!,
 );
 
-/** Every route needs a live session unless marked @Public(). */
+/** Every route needs a live staff session unless marked @Public() or @ClientsAllowed(). */
 @Injectable()
 export class SessionGuard implements CanActivate {
   constructor(
@@ -46,8 +53,8 @@ export class SessionGuard implements CanActivate {
   ) {}
 
   async canActivate(ctx: ExecutionContext) {
-    const isPublic = this.reflector.getAllAndOverride<boolean>("public", [ctx.getHandler(), ctx.getClass()]);
-    if (isPublic) return true;
+    const meta = (key: string) => this.reflector.getAllAndOverride<boolean>(key, [ctx.getHandler(), ctx.getClass()]);
+    if (meta("public")) return true;
 
     const req = ctx.switchToHttp().getRequest<AuthedRequest>();
     const token: string | undefined = req.cookies?.[SESSION_COOKIE];
@@ -69,6 +76,7 @@ export class SessionGuard implements CanActivate {
       timeZone: u.timeZone,
       activitySeenAt: u.activitySeenAt,
     };
+    if (req.actor.roles.includes("CLIENT") && !meta("clients")) throw new ForbiddenException();
     return true;
   }
 }

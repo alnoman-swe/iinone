@@ -1,9 +1,8 @@
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
 import { computeFees } from "@iinone/core/manday/fees";
 import type { Derivation as D } from "@iinone/core/manday/types";
 import { PROPOSAL_STATUSES, SCHEME_NAMES } from "@iinone/core/domain";
-import { getIssuer } from "@/lib/settings-server";
 import { Derivation } from "@/components/Derivation";
 import { Letterhead } from "@/components/Letterhead";
 import { ProposalActions } from "@/components/ProposalActions";
@@ -13,16 +12,7 @@ export const metadata = { title: "Proposal" };
 
 export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const issuer = await getIssuer();
-  const cycle = await prisma.certificationCycle.findUnique({
-    where: { id },
-    include: {
-      organization: { include: { sites: true } },
-      proposals: { include: { apr: true }, orderBy: { version: "desc" } },
-      aprs: { where: { status: "APPROVED" }, orderBy: { version: "desc" }, take: 1 },
-    },
-  });
-  if (!cycle) notFound();
+  const { issuer, cycle } = await api<Data<CyclesService["proposal"]>>(`/cycles/${id}/proposal`);
 
   const proposal = cycle.proposals[0];
   const apr = proposal?.apr ?? cycle.aprs[0];

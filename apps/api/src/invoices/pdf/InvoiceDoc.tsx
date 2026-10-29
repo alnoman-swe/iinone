@@ -1,6 +1,6 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import type { Totals } from "@iinone/core/invoice";
-import { fmtDate, fmtMoney, INK, styles } from "./theme.ts";
+import { fmtDate, fmtMoney, INK, styles } from "./theme.js";
 
 /**
  * The invoice as a PDF. Deliberately a second rendering of the same data rather

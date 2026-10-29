@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
 import { currentActor } from "@/lib/session";
-import { canEditSettings } from "@/lib/settings-access";
+import { canEditSettings } from "@iinone/core/settings-access";
 import { ROLES, parseRoles } from "@iinone/core/domain";
 import { createUser } from "@/app/settings-actions";
 import { Text } from "@/components/SettingsUI";
@@ -10,14 +11,7 @@ import { Callout, Empty, Tag } from "@/components/ui";
 export const metadata = { title: "People" };
 
 export default async function PeoplePage() {
-  const [users, organizations, actor] = await Promise.all([
-    prisma.user.findMany({
-      orderBy: { name: "asc" },
-      include: { organization: true, _count: { select: { teamRoles: true, reviews: true } } },
-    }),
-    prisma.organization.findMany({ orderBy: { name: "asc" } }),
-    currentActor(),
-  ]);
+  const [{ users, organizations }, actor] = await Promise.all([api<Data<SettingsAdminService["people"]>>("/settings/people"), currentActor()]);
   const editable = canEditSettings(actor.roles);
 
   const staff = users.filter((u) => !parseRoles(u.roles).includes("CLIENT"));

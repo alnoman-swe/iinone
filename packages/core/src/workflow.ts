@@ -1,4 +1,4 @@
-import type { Role, State } from "@iinone/core/domain";
+import type { Role, State } from "./domain.ts";
 
 /** The two template keys the workflow itself knows about. */
 export const APPLICATION_KEY = "application";

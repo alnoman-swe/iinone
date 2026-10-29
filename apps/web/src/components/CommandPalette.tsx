@@ -15,7 +15,7 @@ import {
 } from "@/components/icons";
 
 import { lookup } from "@/app/search-actions";
-import { DESTINATIONS, type Hit, type HitKind } from "@/lib/search";
+import { DESTINATIONS, type Hit, type HitKind } from "@iinone/core/search";
 
 /**
  * ⌘K.

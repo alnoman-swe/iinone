@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { applicationToCycle, prefillApplication, prefillAuditReport, suggestApr } from "./bridge.ts";
 import { lintSchema, bumpVersion, hasErrors, type FormSchema } from "./forms.ts";
-import type { AuditInput } from "@iinone/core/manday/types";
+import type { AuditInput } from "./manday/types.ts";
 
 const input = (o: Partial<AuditInput> = {}): AuditInput => ({
   schemes: [{ scheme: "ISO9001" }, { scheme: "ISO22000" }],

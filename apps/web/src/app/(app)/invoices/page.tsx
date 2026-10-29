@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ageing, isLive, receivables } from "@iinone/core/invoice";
-import { invoiceRows } from "@/lib/invoicing-server";
+import { api, type Data } from "@/lib/api";
+import type { InvoicesService } from "api/invoices/invoices.service";
 import { INVOICE_STATUSES } from "@iinone/core/domain";
 import { DunningButton } from "@/components/DunningButton";
 import {
@@ -27,7 +28,7 @@ export const metadata = { title: "Receivables" };
 export default async function ReceivablesPage() {
   // Drafts are intent, not money owed. Every figure below counts issued
   // documents only, or the register would report unbilled work as receivable.
-  const rows = (await invoiceRows()).filter((r) => isLive(r.status));
+  const rows = (await api<Data<InvoicesService["register"]>>("/invoices")).filter((r) => isLive(r.status));
 
   const open = rows.filter((r) => r.totals.balance > 0.005 && r.invoice.kind === "INVOICE");
   const overdue = open.filter((r) => r.status === "OVERDUE");

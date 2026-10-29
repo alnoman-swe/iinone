@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell } from "@/components/icons";
 
-import { describe, isUnread, type Entry } from "@/lib/activity";
+import { describe, isUnread, type Entry } from "@iinone/core/activity";
 import { fmtTime } from "@/components/ui";
 
 /**

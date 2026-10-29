@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { detectZone, dateTimeIn, zoneOffsetLabel } from "@/lib/timezone";
+import { detectZone, dateTimeIn, zoneOffsetLabel } from "@iinone/core/timezone";
 
 /**
  * An appointment time, in the clock of whoever is reading it.

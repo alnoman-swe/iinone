@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
 import { currentActor } from "@/lib/session";
 import type { AuditInput, Site } from "@iinone/core/manday/types";
-import { APPLICATION_KEY } from "@/lib/workflow";
 import { AprWorkbench } from "@/components/AprWorkbench";
 import { ApproveApr } from "@/components/ApproveApr";
 import { PrintButton } from "@/components/PrintButton";
 import { Callout, fmtDate, Tag } from "@/components/ui";
-import { currentTables, feeBookOf, getBody } from "@/lib/settings-server";
+import { feeBookOf } from "@iinone/core/issuer";
 import { APR_STATUSES } from "@iinone/core/domain";
 
 export const metadata = { title: "Audit programme" };
@@ -22,20 +21,7 @@ const siteKey = (sites: Site[]) =>
 
 export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const [cycle, actor, body, tables] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: {
-        organization: { include: { sites: true } },
-        aprs: { include: { approvedBy: true }, orderBy: { version: "desc" } },
-        forms: { where: { templateKey: APPLICATION_KEY, scope: "" } },
-      },
-    }),
-    currentActor(),
-    getBody(),
-    currentTables(),
-  ]);
-  if (!cycle) notFound();
+  const [{ cycle, body, tables }, actor] = await Promise.all([api<Data<CyclesService["apr"]>>(`/cycles/${id}/apr`), currentActor()]);
 
   const latest = cycle.aprs[0];
   const approved = cycle.aprs.find((a) => a.status === "APPROVED");

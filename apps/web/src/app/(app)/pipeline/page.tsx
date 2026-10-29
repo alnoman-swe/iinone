@@ -1,6 +1,7 @@
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { PipelineService } from "api/work/pipeline.service";
 import { currentActor } from "@/lib/session";
-import { visibleOnBoard, type BoardStage } from "@/lib/pipeline";
+import { visibleOnBoard, type BoardStage } from "@iinone/core/pipeline";
 import { NewCycleForm } from "@/components/NewCycleForm";
 import { PipelineBoard, type LeadView } from "@/components/PipelineBoard";
 import { StageManager, type StageRow } from "@/components/StageManager";
@@ -9,14 +10,8 @@ import { Callout, Empty, PageHeader } from "@/components/ui";
 export const metadata = { title: "Pipeline" };
 
 export default async function PipelinePage() {
-  const [stageRows, cycles, users, actor] = await Promise.all([
-    prisma.pipelineStage.findMany({ where: { archived: false }, orderBy: { order: "asc" } }),
-    prisma.certificationCycle.findMany({
-      where: { stageId: { not: null } },
-      include: { organization: true, owner: true },
-      orderBy: { stageEnteredAt: "asc" },
-    }),
-    prisma.user.findMany({ orderBy: { name: "asc" } }),
+  const [{ stages: stageRows, cycles, users }, actor] = await Promise.all([
+    api<Data<PipelineService["board"]>>("/pipeline"),
     currentActor(),
   ]);
 

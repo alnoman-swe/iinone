@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
-import { invoiceRows } from "@/lib/invoicing-server";
+import { api, type Data } from "@/lib/api";
+import type { InvoicesService } from "api/invoices/invoices.service";
 import { INVOICE_STATUSES } from "@iinone/core/domain";
 import { isLive, receivables } from "@iinone/core/invoice";
 import { InvoiceCreate } from "@/components/InvoiceCreate";
@@ -12,14 +11,7 @@ export const metadata = { title: "Invoices" };
 export default async function CycleInvoicesPage({ params }: PageProps<"/cycles/[id]/invoices">) {
   const { id } = await params;
 
-  const [cycle, rows] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: { proposals: { where: { status: "ACCEPTED" }, take: 1 } },
-    }),
-    invoiceRows({ cycleId: id }),
-  ]);
-  if (!cycle) notFound();
+  const { cycle, rows } = await api<Data<InvoicesService["forCycle"]>>(`/cycles/${id}/invoices`);
 
   // Issued only: a draft has not been billed, so it is not yet money. The
   // figures go through `receivables()` rather than being summed here, so the

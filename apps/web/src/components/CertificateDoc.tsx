@@ -1,6 +1,6 @@
 import { Cormorant_Garamond } from "next/font/google";
 
-import type { Issuer } from "@/lib/settings-server";
+import type { Issuer } from "@iinone/core/issuer";
 import { CERTIFICATE_STATUSES, SCHEME_NAMES } from "@iinone/core/domain";
 import { fmtDate } from "@/components/ui";
 

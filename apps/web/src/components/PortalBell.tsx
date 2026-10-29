@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, CheckCircle, Path } from "@/components/icons";
 
-import { byDay, isUnread, type Entry } from "@/lib/activity";
+import { byDay, isUnread, type Entry } from "@iinone/core/activity";
 import { clientMarkNotificationsRead } from "@/app/portal-actions";
 import { fmtTime } from "@/components/ui";
 

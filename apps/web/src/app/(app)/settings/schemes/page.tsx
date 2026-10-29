@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
 import { currentActor } from "@/lib/session";
-import { canSignOffTables } from "@/lib/settings-access";
+import { canSignOffTables } from "@iinone/core/settings-access";
 import { TABLES } from "@iinone/core/manday/tables";
 import { bandDiff, parseBands, resolveTable } from "@iinone/core/manday/resolve";
 import type { SchemeId } from "@iinone/core/manday/types";
@@ -10,10 +11,7 @@ import { Callout, fmtDate, Tag } from "@/components/ui";
 export const metadata = { title: "Schemes" };
 
 export default async function SchemesPage() {
-  const [configs, actor] = await Promise.all([
-    prisma.schemeTableConfig.findMany({ include: { verifiedBy: true } }),
-    currentActor(),
-  ]);
+  const [configs, actor] = await Promise.all([api<Data<SettingsAdminService["schemes"]>>("/settings/schemes"), currentActor()]);
   const byScheme = new Map(configs.map((c) => [c.scheme, c]));
   const ids = Object.keys(TABLES) as SchemeId[];
   const unverified = ids.filter((id) => !byScheme.get(id)?.verifiedAt).length;

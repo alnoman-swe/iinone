@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { APPLICATION_KEY } from "@/lib/workflow";
-import type { FormSchema } from "@/lib/forms";
-import { prefillApplication } from "@/lib/bridge";
-import { getIssuer } from "@/lib/settings-server";
+import { APPLICATION_KEY } from "@iinone/core/workflow";
+import type { FormSchema } from "@iinone/core/forms";
+import { prefillApplication } from "@iinone/core/bridge";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { fmtDate, Tag } from "@/components/ui";
@@ -21,11 +21,7 @@ export default async function PortalApplicationPage({
   if (!loaded) notFound();
   const { cycle } = loaded;
 
-  const [template, issuer] = await Promise.all([
-    prisma.formTemplate.findFirst({ where: { key: APPLICATION_KEY } }),
-    getIssuer(),
-  ]);
-  if (!template) notFound();
+  const { template, issuer } = await api<Data<PortalService["template"]>>(`/portal/cycles/${cycleId}/templates/${APPLICATION_KEY}`);
 
   const record = cycle.forms.find((f) => f.templateKey === APPLICATION_KEY);
   const schema: FormSchema = JSON.parse(template.schema);

@@ -13,8 +13,9 @@ import {
 
 import { currentActor } from "@/lib/session";
 import { ROLES, STATES, type State } from "@iinone/core/domain";
-import { forRoles, type Task, type TaskKind } from "@/lib/worklist";
-import { workBoard } from "@/lib/worklist-server";
+import { forRoles, type Task, type TaskKind } from "@iinone/core/worklist";
+import { api, type Data } from "@/lib/api";
+import type { WorkService } from "api/work/work.service";
 import { Empty, Tag, fmtDate, fmtTime } from "@/components/ui";
 
 export const metadata = { title: "My work" };
@@ -79,7 +80,7 @@ const greeting = (h: number) =>
 export default async function WorkPage() {
   const actor = await currentActor();
   const now = new Date();
-  const { actionable, blocked, tasks, week } = await workBoard(actor, now);
+  const { actionable, blocked, tasks, week } = await api<Data<WorkService["board"]>>("/work");
 
   const mine = forRoles(tasks, actor.roles);
   const overdue = mine.filter((t) => t.dueIn !== null && t.dueIn < 0);

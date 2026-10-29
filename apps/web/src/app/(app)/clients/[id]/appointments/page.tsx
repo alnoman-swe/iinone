@@ -1,7 +1,9 @@
-import { prisma } from "@/lib/db";
-import { diaryLabels, editValues, tomorrowIn } from "@/lib/booking-server";
-import { displayZone } from "@/lib/timezone-server";
-import { dayKeyIn } from "@/lib/timezone";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
+import { diaryLabels, editValues, tomorrowIn } from "@iinone/core/diary";
+import { currentActor } from "@/lib/session";
+import { DEFAULT_ZONE, safeZone } from "@iinone/core/timezone";
+import { dayKeyIn } from "@iinone/core/timezone";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
 
@@ -13,27 +15,15 @@ export default async function ClientAppointments({
 }: PageProps<"/clients/[id]/appointments">) {
   const { id } = await params;
 
-  const [appointments, users, client, cycles] = await Promise.all([
-    prisma.appointment.findMany({
-      where: { organizationId: id },
-      orderBy: { start: "asc" },
-      include: {
-        owner: { select: { name: true } },
-        cycle: { select: { id: true, reference: true } },
-        link: { select: { name: true } },
-      },
-    }),
-    prisma.user.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, roles: true } }),
-    prisma.organization.findUnique({ where: { id }, select: { id: true, name: true } }),
-    prisma.certificationCycle.findMany({
-      where: { organizationId: id },
-      orderBy: { createdAt: "desc" },
-      select: { id: true, reference: true, organizationId: true },
-    }),
+  const [{ appointments, owners, client, cycles, bodyZone }, actor] = await Promise.all([
+    api<Data<ClientsService["appointments"]>>(
+      `/clients/${id}/appointments`,
+    ),
+    currentActor(),
   ]);
 
   const now = new Date();
-  const zone = await displayZone();
+  const zone = safeZone(actor.timeZone, safeZone(bodyZone, DEFAULT_ZONE));
   const rows: DiaryRow[] = appointments.map((a) => ({
     ...diaryLabels(a.start, now, zone),
     ...editValues(a.start, zone),
@@ -58,9 +48,6 @@ export default async function ClientAppointments({
     cancelReason: a.cancelReason,
   }));
 
-  const owners = users
-    .filter((u) => !u.roles.split(",").every((r) => r.trim() === "CLIENT"))
-    .map((u) => ({ id: u.id, name: u.name }));
 
   return (
     <div className="space-y-4">

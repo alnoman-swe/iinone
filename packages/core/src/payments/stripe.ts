@@ -23,7 +23,7 @@ import type { IntentArgs, Provider, WebhookResult } from "./provider.ts";
 const notConfigured = () =>
   new Error(
     "The Stripe adapter is a stub. Set PAYMENT_PROVIDER=manual, or implement " +
-      "src/lib/payments/stripe.ts and set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.",
+      "packages/core/src/payments/stripe.ts and set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.",
   );
 
 export const stripe: Provider = {

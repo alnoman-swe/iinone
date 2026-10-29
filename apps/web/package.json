@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --env-file-if-exists=../../.env --test --experimental-strip-types \"src/**/*.test.ts\"",
-    "seed": "node --env-file-if-exists=../../.env --experimental-strip-types --no-warnings scripts/seed.ts"
+    "test": "node --env-file-if-exists=../../.env --test --experimental-strip-types \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^3.1.0",
@@ -17,20 +16,17 @@
     "@atlaskit/pragmatic-drag-and-drop-live-region": "^2.1.0",
     "@hugeicons/core-free-icons": "^4.3.2",
     "@hugeicons/react": "^1.1.10",
-    "@prisma/client": "^7.10.0",
-    "@react-pdf/renderer": "^4.9.0",
+    "@iinone/core": "workspace:*",
     "next": "16.3.3",
     "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "resend": "^6.25.0",
-    "@prisma/adapter-pg": "^7.10.0",
-    "@iinone/core": "workspace:*"
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "api": "workspace:*",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",
     "tailwindcss": "^4",

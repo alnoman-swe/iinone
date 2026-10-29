@@ -2,12 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDots, Clock, User } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
 import { requireClientCycle } from "@/lib/portal-server";
-import { offeredSlots } from "@/lib/booking-server";
-import { bodyZone } from "@/lib/timezone-server";
-import { bodySlug } from "@/lib/settings-server";
-import { dateTimeIn, formatIn, safeZone } from "@/lib/timezone";
+import type { PortalService } from "api/portal/portal.service";
+import { dateTimeIn, formatIn, safeZone } from "@iinone/core/timezone";
 import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@iinone/core/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { AppointmentCard, type PortalAppointment } from "@/components/PortalAppointments";
@@ -30,65 +28,45 @@ export default async function PortalAppointments({
   params,
   searchParams,
 }: PageProps<"/portal/[cycleId]/appointments">) {
-  const slug = await bodySlug();
   const { cycleId } = await params;
   const { type, booked } = await searchParams;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
   const { actor, cycle } = loaded;
 
-  const [appointments, links, officeZone] = await Promise.all([
-    prisma.appointment.findMany({
-      where: { OR: [{ cycleId }, { organizationId: cycle.organizationId }] },
-      orderBy: { start: "asc" },
-      include: { owner: { select: { name: true } }, link: true },
-    }),
-    prisma.bookingLink.findMany({
-      where: { active: true },
-      orderBy: { createdAt: "asc" },
-      include: { owner: { select: { name: true } } },
-    }),
-    bodyZone(),
-  ]);
-
-  // Links that open a sales lead are for strangers. A client books the ones
-  // meant for existing clients, and falls back to anything open.
-  const clientLinks = links.filter((l) => !l.createsLead);
-  const offered = clientLinks.length ? clientLinks : links;
-  const link = offered.find((l) => l.slug === type) ?? offered[0];
+  // Bookable links (lead-making ones are for strangers), the offer on the
+  // chosen one, and a reschedule offer per upcoming meeting.
+  const { appointments, offered, link, officeZone, offer, moves, slug } = await api<Data<PortalService["appointments"]>>(
+    `/portal/cycles/${cycleId}/appointments${typeof type === "string" ? `?type=${encodeURIComponent(type)}` : ""}`,
+  );
 
   const now = new Date();
   const upcoming = appointments.filter((a) => a.start >= now && ["REQUESTED", "CONFIRMED"].includes(a.status));
   const past = appointments.filter((a) => !upcoming.includes(a)).reverse();
 
-  const [offer, cards] = await Promise.all([
-    link ? offeredSlots(link) : null,
-    Promise.all(
-      upcoming.map(async (a): Promise<PortalAppointment> => {
-        const zone = safeZone(a.timeZone, officeZone);
-        return {
-          id: a.id,
-          title: a.title || kindOf(a.kind),
-          kindLabel: kindOf(a.kind),
-          status: a.status,
-          statusLabel: statusOf(a.status),
-          startIso: a.start.toISOString(),
-          zone,
-          fallback: dateTimeIn(zone, a.start),
-          tile: {
-            day: formatIn(zone, a.start, { day: "numeric" }),
-            month: formatIn(zone, a.start, { month: "short" }),
-            weekday: formatIn(zone, a.start, { weekday: "short" }),
-          },
-          durationMins: a.durationMins,
-          ownerName: a.owner?.name ?? null,
-          location: a.location,
-          notes: a.notes,
-          slots: a.link?.active ? (await offeredSlots(a.link, now, a.id)).slots : null,
-        };
-      }),
-    ),
-  ]);
+  const cards = upcoming.map((a): PortalAppointment => {
+    const zone = safeZone(a.timeZone, officeZone);
+    return {
+      id: a.id,
+      title: a.title || kindOf(a.kind),
+      kindLabel: kindOf(a.kind),
+      status: a.status,
+      statusLabel: statusOf(a.status),
+      startIso: a.start.toISOString(),
+      zone,
+      fallback: dateTimeIn(zone, a.start),
+      tile: {
+        day: formatIn(zone, a.start, { day: "numeric" }),
+        month: formatIn(zone, a.start, { month: "short" }),
+        weekday: formatIn(zone, a.start, { weekday: "short" }),
+      },
+      durationMins: a.durationMins,
+      ownerName: a.owner?.name ?? null,
+      location: a.location,
+      notes: a.notes,
+      slots: moves[a.id] ?? null,
+    };
+  });
 
   return (
     <div className="space-y-6">

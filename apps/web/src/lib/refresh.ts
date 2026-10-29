@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 
-import { portalPaths, registerPaths } from "./routes.ts";
+import { portalPaths, registerPaths } from "@iinone/core/routes";
 
 /**
  * One cycle, two surfaces.

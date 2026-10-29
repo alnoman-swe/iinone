@@ -6,7 +6,7 @@
  * module pulls in React and Phosphor, and this one has to run under `node --test`.
  */
 
-import type { Tone } from "../dunning.ts";
+import type { Tone } from "./dunning.ts";
 
 const fmtMoney = (n: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);

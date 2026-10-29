@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Prohibit } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
-import { currentActor } from "@/lib/session";
+import { api, type Data } from "@/lib/api";
+import type { WorkService } from "api/work/work.service";
 import { REVIEW_OUTCOMES, REVIEW_TYPES } from "@iinone/core/domain";
-import { pendingReviews } from "@/lib/worklist-server";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Reviews" };
@@ -19,20 +18,7 @@ export const metadata = { title: "Reviews" };
  * somebody tries to sign.
  */
 export default async function ReviewsPage() {
-  const actor = await currentActor();
-  const [queue, recent] = await Promise.all([
-    pendingReviews(actor),
-    prisma.review.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 20,
-      include: {
-        reviewer: { select: { name: true } },
-        cycle: {
-          select: { id: true, reference: true, organization: { select: { name: true } } },
-        },
-      },
-    }),
-  ]);
+  const { queue, recent } = await api<Data<WorkService["reviews"]>>("/reviews");
 
   const mine = queue.filter((r) => r.blockedFor === null);
   const longest = queue.reduce((n, r) => Math.max(n, r.waitingDays), 0);

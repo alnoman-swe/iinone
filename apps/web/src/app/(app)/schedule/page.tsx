@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
-import { addMonths, programme } from "@/lib/schedule";
+import { api, type Data } from "@/lib/api";
+import type { WorkService } from "api/work/work.service";
+import { addMonths, programme } from "@iinone/core/schedule";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 import { DUE_STATUSES } from "@iinone/core/domain";
 
@@ -13,11 +14,7 @@ const PEN_HEX: Record<string, string> = {
 };
 
 export default async function SchedulePage() {
-  const cycles = await prisma.certificationCycle.findMany({
-    where: { decisionDate: { not: null } },
-    include: { organization: true, auditEvents: true, certificate: true },
-    orderBy: { decisionDate: "asc" },
-  });
+  const cycles = await api<Data<WorkService["schedule"]>>("/schedule");
 
   const now = new Date();
   const start = addMonths(now, -6);

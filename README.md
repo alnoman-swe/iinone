@@ -11,15 +11,49 @@ Full requirements live in [docs/SRS.html](docs/SRS.html).
 ## Getting started
 
 ```bash
-npm install
-npm run db     # push the Prisma schema, generate the client, seed demo data
-npm run dev    # http://localhost:3000
-npm test       # pure-logic tests plus a cross-tenant isolation test on a temp database
+cp .env.example .env
+pnpm install
+pnpm db        # Postgres in Docker, run migrations, seed demo data
+pnpm dev       # web http://localhost:3000, API http://localhost:4000/api
+pnpm test      # core logic, API end-to-end (incl. cross-tenant), web utilities
 ```
 
-Stack: Next.js (App Router, server actions), Prisma on SQLite, TypeScript,
-Tailwind. No dependencies beyond those: passwords are `crypto.scrypt`,
-sessions are a table and an httpOnly cookie.
+Stack: Next.js (App Router) for the web app, NestJS for the API, Prisma on
+Postgres, pnpm workspaces. Passwords are `crypto.scrypt`, sessions are a table
+and an httpOnly cookie.
+
+| Package | What |
+|---|---|
+| `apps/api` | NestJS API. Owns the database: Prisma schema, migrations and the demo seed live here. |
+| `apps/web` | Next.js app. No database access: pages read `api()`, forms are server actions that `send()` to the API. |
+| `packages/core` | Pure domain logic (workflow, manday engine, invoicing, booking, forms…) shared by both. No I/O. |
+
+### How the pieces talk
+
+- The browser only ever talks to the web app. `/api/*` is rewritten to Nest
+  (`next.config.ts`), so the session cookie is first-party.
+- Server components and server actions call the API with the browser's cookie
+  (`apps/web/src/lib/api.ts`). Response types come straight from the API's
+  services: `api<Data<ClientsService["overview"]>>(`/clients/${id}`)` — the API
+  emits `.d.ts` files and web imports them as types only.
+- Every API route needs a session (`SessionGuard`) and is **staff-only unless
+  marked** `@ClientsAllowed()` (portal) or `@Public()` (login, booking pages,
+  pay links, webhooks). A forgotten decorator fails closed.
+- Every query behind a session goes through `prisma.scoped(bodyId)`, which
+  confines it to one certification body (`packages/core/src/tenant.ts`). A
+  foreign or missing id is a 404.
+- Password hashes and uploaded file bytes are omitted from every query unless
+  one asks for them by name.
+
+### Schema changes
+
+Edit `apps/api/prisma/schema.prisma`, then `pnpm --filter api db:migrate`.
+
+### Production
+
+`pnpm build`, then `pnpm --filter api start` and `pnpm --filter web start`.
+`API_URL` must be set when the web app is **built**: the `/api` rewrite is
+fixed at build time.
 
 ## Signing in
 
@@ -46,22 +80,24 @@ page until it is claimed, so the whole flow works on an empty `.env`.
 
 Public pages live under the body's slug: `/grs/enquire`, `/grs/book/<link>`.
 
-Environment: `DATABASE_URL`, `APP_URL` (what public links are built from),
-`RESEND_API_KEY` and `INVOICE_FROM_EMAIL` (email transport, optional).
+Environment (`.env.example`): `DATABASE_URL`, `APP_URL` (what public links are
+built from), `API_URL` (where the web app reaches the API), `RESEND_API_KEY`
+and `INVOICE_FROM_EMAIL` (email transport, optional), `PAYMENT_PROVIDER`.
 
 ## Where things live
 
 | Area | Files |
 |---|---|
-| Manday & fee engine (IAF MD 5 / MD 1 / MD 11) | `src/lib/manday/` |
-| Lifecycle state machine & impartiality guards | `src/lib/workflow.ts` |
-| Surveillance/recert date derivation | `src/lib/schedule.ts` |
-| Sales board arithmetic | `src/lib/pipeline.ts` |
-| Dynamic form schemas (DB-backed, edited in-app) | `src/lib/forms.ts` |
-| All server actions | `src/app/actions.ts` |
+| Manday & fee engine (IAF MD 5 / MD 1 / MD 11) | `packages/core/src/manday/` |
+| Lifecycle state machine & impartiality guards | `packages/core/src/workflow.ts` (run by `apps/api/src/cycles/`) |
+| Surveillance/recert date derivation | `packages/core/src/schedule.ts` |
+| Sales board arithmetic | `packages/core/src/pipeline.ts` |
+| Dynamic form schemas (DB-backed, edited in-app) | `packages/core/src/forms.ts` |
+| Cycle API (workflow, APR, audits, findings) | `apps/api/src/cycles/` |
+| One API module per area | `apps/api/src/{auth,clients,cycles,invoices,work,appointments,settings,portal}/` |
 
-Everything in `src/lib` is pure and tested with `node --test`; the database and
-UI sit on top of it.
+Everything in `packages/core` is pure and tested with `node --test`; the API
+and UI sit on top of it.
 
 ---
 
@@ -99,13 +135,13 @@ address.
 
 **Multi-site.** Three things change, all automatically:
 
-1. **Pricing** (`src/lib/manday/index.ts`). The table value is computed on the
+1. **Pricing** (`packages/core/src/manday/index.ts`). The table value is computed on the
    *combined* permanent headcount, then a sample of `y = ⌈√x⌉` satellites adds
    time on top — each sampled site contributing half its own table duration,
    with a half-day floor. The APR derivation shows this as its own step, citing
    IAF MD 1:2018 §9.1.2 and naming the sites in the sample, so the working is
    auditable.
-2. **Planning** (`planAudit` in `src/app/actions.ts`). Every audit event records
+2. **Planning** (`planAudit` in `apps/api/src/cycles/cycles.service.ts`). Every audit event records
    the sites it covers in `sampledSiteIds`. The sample is the head office plus
    `⌈m·√x⌉` satellites, where `m` is 1 for Stage 1 / Stage 2, 0.6 for
    surveillance and 0.8 for recertification. Short-notice/special audits use the

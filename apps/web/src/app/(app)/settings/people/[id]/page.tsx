@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
 import { currentActor } from "@/lib/session";
-import { canEditSettings, declarationBlocks, deleteBlockedBy } from "@/lib/settings-access";
+import { canEditSettings, declarationBlocks, deleteBlockedBy } from "@iinone/core/settings-access";
 import { ROLES, parseRoles } from "@iinone/core/domain";
 import {
   addDeclaration,
@@ -11,7 +11,6 @@ import {
   resendInvite,
   updateUser,
 } from "@/app/settings-actions";
-import { undeliveredAuthLink } from "@/lib/invite-server";
 import { CopyLink } from "@/components/CopyLink";
 import { Area, Text } from "@/components/SettingsUI";
 import { ZoneSelect } from "@/components/ZoneSelect";
@@ -31,23 +30,12 @@ const REASONS = {
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const [user, organizations, actor] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id },
-      include: {
-        declarations: { include: { organization: true }, orderBy: { declaredAt: "desc" } },
-        _count: {
-          select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true },
-        },
-      },
-    }),
-    prisma.organization.findMany({ orderBy: { name: "asc" } }),
+  const [{ user, organizations, pendingLink }, actor] = await Promise.all([
+    api<Data<SettingsAdminService["person"]>>(`/settings/people/${id}`),
     currentActor(),
   ]);
-  if (!user) notFound();
 
   const editable = canEditSettings(actor.roles);
-  const pendingLink = user.passwordHash ? null : await undeliveredAuthLink(user.email);
   const roles = parseRoles(user.roles);
   const blocked = deleteBlockedBy(user._count);
 
@@ -55,7 +43,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     <div className="space-y-6">
       <Breadcrumb items={[{ href: "/settings/people", label: "People" }, { label: user.name }]} />
 
-      {!user.passwordHash && (
+      {!user.active && (
         <Callout tone="warn" title="Invite not yet accepted">
           <p>
             {user.name} has no password yet and cannot sign in until they open their invite link.

@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import type { ClientSummary } from "@iinone/core/contracts";
 import { STATES, type State } from "@iinone/core/domain";
-import { api } from "@/lib/api";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
 import { ClientSheet } from "@/components/ClientForms";
 import { Empty, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
 
@@ -17,7 +17,7 @@ export const metadata = { title: "Clients" };
  * a client with no live cycle still has contacts, sites, invoices and a history.
  */
 export default async function ClientsPage() {
-  const rows = await api<ClientSummary[]>("/clients");
+  const rows = await api<Data<ClientsService["list"]>>("/clients");
   const certified = rows.filter((r) => r.certified).length;
   const owing = rows.filter((r) => r.balance > 0.005).length;
 

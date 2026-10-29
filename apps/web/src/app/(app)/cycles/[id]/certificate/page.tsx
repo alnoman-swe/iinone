@@ -1,8 +1,7 @@
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
 import { CERTIFICATE_STATUSES } from "@iinone/core/domain";
-import { programme } from "@/lib/schedule";
-import { getIssuer } from "@/lib/settings-server";
+import { programme } from "@iinone/core/schedule";
 import { CertificateDoc } from "@/components/CertificateDoc";
 import { PrintButton } from "@/components/PrintButton";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
@@ -11,17 +10,7 @@ export const metadata = { title: "Certificate" };
 
 export default async function CertificatePage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const issuer = await getIssuer();
-  const cycle = await prisma.certificationCycle.findUnique({
-    where: { id },
-    include: {
-      organization: { include: { sites: true } },
-      certificate: true,
-      auditEvents: true,
-      reviews: { where: { type: "DECISION" }, include: { reviewer: true }, orderBy: { createdAt: "desc" }, take: 1 },
-    },
-  });
-  if (!cycle) notFound();
+  const { issuer, cycle } = await api<Data<CyclesService["certificate"]>>(`/cycles/${id}/certificate`);
 
   const cert = cycle.certificate;
   if (!cert) {

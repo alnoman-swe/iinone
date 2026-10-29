@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
@@ -10,10 +12,9 @@ import {
   type Icon,
 } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { clientTodos } from "@/lib/portal";
-import { reachedAt } from "@/lib/workflow";
+import { clientTodos } from "@iinone/core/portal";
+import { reachedAt } from "@iinone/core/workflow";
 import { fmtDate } from "@/components/ui";
 import { Journey, JourneyMeter } from "@/components/Journey";
 import { ProposalDecision } from "@/components/PortalForms";
@@ -28,10 +29,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
   const { cycle } = loaded;
 
   const reached = reachedAt(
-    await prisma.auditLog.findMany({
-      where: { cycleId, toState: { not: "" } },
-      select: { toState: true, at: true },
-    }),
+    await api<Data<PortalService["milestones"]>>(`/portal/cycles/${cycleId}/milestones`),
   );
   const todos = clientTodos(cycle);
   const liveProposal = cycle.proposals.find((p) => p.status === "SENT");

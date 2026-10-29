@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { STEPS, dueSteps, nextStep, stepsFrom } from "./dunning.ts";
-import type { InvoiceStatus } from "@iinone/core/invoice";
+import type { InvoiceStatus } from "./invoice.ts";
 
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 

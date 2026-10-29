@@ -1,18 +1,13 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { WorkService } from "api/work/work.service";
 import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { Empty, fmtDate, FINDING_PEN, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Findings" };
 
 export default async function FindingsPage() {
-  const findings = await prisma.finding.findMany({
-    where: { status: { not: "CLOSED" } },
-    orderBy: [{ type: "asc" }, { dueDate: "asc" }],
-    include: {
-      auditEvent: { include: { cycle: { include: { organization: true } } } },
-    },
-  });
+  const findings = await api<Data<WorkService["findings"]>>("/findings");
 
   const majors = findings.filter((f) => f.type === "MAJOR");
   const overdue = findings.filter((f) => f.dueDate && f.dueDate < new Date());

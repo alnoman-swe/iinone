@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { issuerOf } from "@/lib/settings-server";
-import { bodyBySlug } from "@/lib/public-server";
+import { api, type Data } from "@/lib/api";
+import type { AppointmentsService } from "api/appointments/appointments.service";
 
 /**
  * The front door.
@@ -13,7 +13,7 @@ import { bodyBySlug } from "@/lib/public-server";
  */
 export default async function PublicLayout({ children, params }: LayoutProps<"/[body]">) {
   const { body } = await params;
-  const issuer = issuerOf(await bodyBySlug(body));
+  const { issuer } = await api<Data<AppointmentsService["publicBody"]>>(`/public/${body}`);
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">

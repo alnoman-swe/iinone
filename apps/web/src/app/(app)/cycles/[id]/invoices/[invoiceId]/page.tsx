@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { InvoicesService } from "api/invoices/invoices.service";
 import { statusOf, totals } from "@iinone/core/invoice";
 import { EMAIL_STATUSES, INVOICE_STATUSES } from "@iinone/core/domain";
-import { getIssuer } from "@/lib/settings-server";
 import { InvoiceActions } from "@/components/InvoiceActions";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { PaymentForm } from "@/components/PaymentForm";
@@ -31,20 +31,8 @@ export default async function InvoicePage({
 }: PageProps<"/cycles/[id]/invoices/[invoiceId]">) {
   const { id, invoiceId } = await params;
 
-  const issuer = await getIssuer();
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId },
-    include: {
-      lines: { orderBy: { order: "asc" } },
-      payments: { orderBy: { receivedAt: "asc" } },
-      credits: true,
-      creditNotes: { include: { lines: true } },
-      emails: { orderBy: { createdAt: "desc" } },
-      reminders: { orderBy: { sentAt: "asc" } },
-      cycle: { include: { organization: true } },
-    },
-  });
-  if (!invoice || invoice.cycleId !== id) notFound();
+  const { issuer, invoice } = await api<Data<InvoicesService["detail"]>>(`/invoices/${invoiceId}`);
+  if (invoice.cycleId !== id) notFound();
 
   const t = totals(invoice.lines, invoice.payments, invoice.fxRate);
   const status = statusOf(invoice, t);
@@ -98,7 +86,7 @@ export default async function InvoicePage({
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">
-              Draft {credit ? "credit note" : "@iinone/core/invoice"}
+              Draft {credit ? "credit note" : "invoice"}
             </h2>
             <p className="help">
               Nothing is numbered or chased until this is issued. Issuing assigns the number, starts

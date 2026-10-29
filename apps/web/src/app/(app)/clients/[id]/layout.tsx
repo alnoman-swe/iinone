@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
 import { Envelope, Phone } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
 import { STATES, type State } from "@iinone/core/domain";
 import { OpenCycle } from "@/components/ClientForms";
 import { ClientTabs } from "@/components/ClientTabs";
@@ -15,21 +15,7 @@ import { Breadcrumb, fmtDate, Tag } from "@/components/ui";
 export default async function ClientLayout({ children, params }: LayoutProps<"/clients/[id]">) {
   const { id } = await params;
 
-  const client = await prisma.organization.findUnique({
-    where: { id },
-    include: {
-      sites: { select: { id: true, employees: true } },
-      cycles: {
-        orderBy: { createdAt: "desc" },
-        select: { id: true, state: true, expiryDate: true, certificate: { select: { status: true } } },
-      },
-      appointments: {
-        where: { status: { in: ["REQUESTED", "CONFIRMED"] }, start: { gte: new Date() } },
-        select: { id: true },
-      },
-    },
-  });
-  if (!client) notFound();
+  const client = await api<Data<ClientsService["header"]>>(`/clients/${id}/header`);
 
   const live = client.cycles.find((c) => !["WITHDRAWN", "REFUSED"].includes(c.state));
   const certificate = client.cycles.find((c) => c.certificate?.status === "ACTIVE");

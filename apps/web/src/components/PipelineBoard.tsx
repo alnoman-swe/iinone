@@ -41,7 +41,7 @@ import {
   weightedValue,
   type BoardStage,
   type SortKey,
-} from "@/lib/pipeline";
+} from "@iinone/core/pipeline";
 import { PageHeader, fmtMoney } from "@/components/ui";
 
 export type LeadView = {

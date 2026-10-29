@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { CalendarCheck, Clock, MapPin, User } from "@/components/icons";
 
-import { prisma, withBody } from "@/lib/db";
-import { bodyBySlug } from "@/lib/public-server";
+import { api, type Data } from "@/lib/api";
+import type { AppointmentsService } from "api/appointments/appointments.service";
 import { cancelBooking } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { LocalTime } from "@/components/LocalTime";
-import { bodyZone } from "@/lib/timezone-server";
-import { dateTimeIn, safeZone } from "@/lib/timezone";
+import { dateTimeIn } from "@iinone/core/timezone";
 import { Callout } from "@/components/ui";
 
 export const metadata = { title: "Your appointment" };
@@ -22,13 +21,7 @@ export const metadata = { title: "Your appointment" };
  */
 export default async function AppointmentPage({ params }: PageProps<"/[body]/appointment/[token]">) {
   const { body: bodySlug, token } = await params;
-  const body = await bodyBySlug(bodySlug);
-
-  return withBody(body.id, async () => {
-  const appt = await prisma.appointment.findUnique({
-    where: { token },
-    include: { owner: { select: { name: true } }, link: { select: { slug: true, name: true } } },
-  });
+  const { appt, zone } = await api<Data<AppointmentsService["appointmentPage"]>>(`/public/${bodySlug}/appointment/${token}`);
 
   if (!appt)
     return (
@@ -43,11 +36,9 @@ export default async function AppointmentPage({ params }: PageProps<"/[body]/app
      callers that can render them, and here there are none to render. */
   async function cancel(formData: FormData) {
     "use server";
-    await cancelBooking(body.slug, token, null, formData);
+    await cancelBooking(bodySlug, token, null, formData);
   }
 
-  // The clock they booked in, falling back to ours if it was booked by hand.
-  const zone = safeZone(appt.timeZone, await bodyZone());
 
   const cancelled = appt.status === "CANCELLED";
   const past = appt.start < new Date();
@@ -105,7 +96,7 @@ export default async function AppointmentPage({ params }: PageProps<"/[body]/app
           <div className="mt-7 space-y-3">
             {appt.cancelReason && <p className="text-sm text-muted">Reason given: {appt.cancelReason}</p>}
             {appt.link && (
-              <Link className="btn" href={`/${body.slug}/book/${appt.link.slug}`}>
+              <Link className="btn" href={`/${bodySlug}/book/${appt.link.slug}`}>
                 Book another time
               </Link>
             )}
@@ -130,7 +121,7 @@ export default async function AppointmentPage({ params }: PageProps<"/[body]/app
               {appt.link && (
                 <p className="help mt-2">
                   To move it, cancel here and{" "}
-                  <Link className="underline" href={`/${body.slug}/book/${appt.link.slug}`}>
+                  <Link className="underline" href={`/${bodySlug}/book/${appt.link.slug}`}>
                     pick a new time
                   </Link>
                   .
@@ -142,5 +133,4 @@ export default async function AppointmentPage({ params }: PageProps<"/[body]/app
       </div>
     </div>
   );
-  });
 }

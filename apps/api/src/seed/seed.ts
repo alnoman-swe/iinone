@@ -1,12 +1,12 @@
-import { prisma, rawPrisma, withBody } from "../src/lib/db.ts";
-import { bootstrapBody } from "../src/lib/bootstrap-server.ts";
+import { pathToFileURL } from "node:url";
+import { bootstrapBody, prisma, rawPrisma, withBody } from "./db.js";
 import { hashPassword } from "@iinone/core/auth";
-import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
+import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "@iinone/core/forms";
 import { computeAudit } from "@iinone/core/manday";
 import { computeFees, type FeeInput, type FeeSchedule } from "@iinone/core/manday/fees";
 import type { AuditInput } from "@iinone/core/manday/types";
-import { DEFAULT_WINDOWS } from "../src/lib/booking.ts";
-import { civilIn, instantOf } from "../src/lib/timezone.ts";
+import { DEFAULT_WINDOWS } from "@iinone/core/booking";
+import { civilIn, instantOf } from "@iinone/core/timezone";
 import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "@iinone/core/invoice";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -1040,9 +1040,14 @@ async function seedDemo(bodyId: string) {
   );
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => rawPrisma.$disconnect());
+/** Wipes every body and loads the demo. Used by `pnpm seed` and the dev-only reset endpoint. */
+export const runSeed = main;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main()
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(() => rawPrisma.$disconnect());
+}

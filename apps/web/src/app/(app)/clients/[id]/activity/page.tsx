@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
 import { STATES, type State } from "@iinone/core/domain";
 import { Empty, fmtDateTime, Tag } from "@/components/ui";
 
@@ -17,15 +18,7 @@ export const metadata = { title: "Client activity" };
 export default async function ClientActivity({ params }: PageProps<"/clients/[id]/activity">) {
   const { id } = await params;
 
-  const entries = await prisma.auditLog.findMany({
-    where: { OR: [{ organizationId: id }, { cycle: { organizationId: id } }] },
-    orderBy: { at: "desc" },
-    take: 200,
-    include: {
-      actor: { select: { name: true } },
-      cycle: { select: { id: true, reference: true } },
-    },
-  });
+  const entries = await api<Data<ClientsService["activity"]>>(`/clients/${id}/activity`);
 
   return (
     <section className="panel">

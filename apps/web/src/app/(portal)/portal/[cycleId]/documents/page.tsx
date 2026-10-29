@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 import { notFound } from "next/navigation";
 import { Certificate, ClipboardText, DownloadSimple, FileText, ShieldCheck } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { APPLICATION_KEY } from "@/lib/workflow";
+import { APPLICATION_KEY } from "@iinone/core/workflow";
 import { AUDIT_TYPES, CERTIFICATE_STATUSES } from "@iinone/core/domain";
 import { Empty, fmtDate, fmtSize, Tag } from "@/components/ui";
 import { DeleteFile, FileUpload } from "@/components/PortalForms";
@@ -33,11 +34,7 @@ export default async function PortalDocuments({
   const { actor, cycle } = loaded;
   const cert = cycle.certificate;
 
-  const files = await prisma.clientFile.findMany({
-    where: { cycleId },
-    select: { id: true, name: true, size: true, category: true, findingId: true, note: true, uploadedById: true, uploadedByName: true, createdAt: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const files = await api<Data<PortalService["files"]>>(`/portal/cycles/${cycleId}/files`);
 
   const findings = cycle.auditEvents.flatMap((a) => a.findings);
   const refOf = new Map(findings.map((f) => [f.id, f.reference]));

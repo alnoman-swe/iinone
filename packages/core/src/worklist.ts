@@ -11,7 +11,7 @@
  */
 
 import { offers, type Actor, type WorkflowCycle } from "./workflow.ts";
-import type { Role } from "@iinone/core/domain";
+import type { Role } from "./domain.ts";
 
 const DAY = 86_400_000;
 

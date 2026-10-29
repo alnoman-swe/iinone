@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { requireClientCycle } from "@/lib/portal-server";
-import { sitesLocked } from "@/lib/portal";
+import { sitesLocked } from "@iinone/core/portal";
 import { ContactForm, SiteEditor } from "@/components/PortalForms";
 
 export const metadata = { title: "Your organisation" };

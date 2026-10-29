@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DotsSixVertical, Plus, X } from "@/components/icons";
 
-import { FIELD_TYPES, type Field } from "@/lib/forms";
+import { FIELD_TYPES, type Field } from "@iinone/core/forms";
 
 /*
   The user's own stated worry, answered on the page.

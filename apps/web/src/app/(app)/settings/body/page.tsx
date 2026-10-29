@@ -1,16 +1,17 @@
-import { getBody } from "@/lib/settings-server";
 import { currentActor } from "@/lib/session";
-import { canEditSettings } from "@/lib/settings-access";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
+import { canEditSettings } from "@iinone/core/settings-access";
 import { saveIdentity } from "@/app/settings-actions";
 import { Area, Group, SaveBar, Text } from "@/components/SettingsUI";
 import { ZoneSelect } from "@/components/ZoneSelect";
-import { zoneLabel } from "@/lib/timezone";
+import { zoneLabel } from "@iinone/core/timezone";
 import { Callout } from "@/components/ui";
 
 export const metadata = { title: "Certification body" };
 
 export default async function BodyPage() {
-  const [body, actor] = await Promise.all([getBody(), currentActor()]);
+  const [body, actor] = await Promise.all([api<Data<SettingsAdminService["body"]>>("/settings/body"), currentActor()]);
   const editable = canEditSettings(actor.roles);
 
   return (

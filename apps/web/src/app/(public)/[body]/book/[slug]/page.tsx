@@ -1,15 +1,12 @@
-import { prisma, withBody } from "@/lib/db";
-import { bodyBySlug } from "@/lib/public-server";
-import { offeredSlots } from "@/lib/booking-server";
+import { api, type Data } from "@/lib/api";
+import type { AppointmentsService } from "api/appointments/appointments.service";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { Callout } from "@/components/ui";
 
 export async function generateMetadata({ params }: PageProps<"/[body]/book/[slug]">) {
   const { body, slug } = await params;
-  const link = await withBody((await bodyBySlug(body)).id, () =>
-    prisma.bookingLink.findUnique({ where: { slug }, select: { name: true } }),
-  );
+  const { link } = await api<Data<AppointmentsService["bookingPage"]>>(`/public/${body}/book/${slug}`);
   return { title: link?.name ?? "Book a time" };
 }
 
@@ -23,15 +20,8 @@ export async function generateMetadata({ params }: PageProps<"/[body]/book/[slug
  */
 export default async function BookPage({ params }: PageProps<"/[body]/book/[slug]">) {
   const { body: bodySlug, slug } = await params;
-  const body = await bodyBySlug(bodySlug);
-
-  // Everything below reads inside the body's scope: the link, the diary it is
-  // checked against, and the office clock the offer is written in.
-  return withBody(body.id, async () => {
-  const link = await prisma.bookingLink.findUnique({
-    where: { slug },
-    include: { owner: { select: { name: true } } },
-  });
+  // The link, the diary it is checked against, and the office clock the offer is written in.
+  const { link, slots, zone } = await api<Data<AppointmentsService["bookingPage"]>>(`/public/${bodySlug}/book/${slug}`);
 
   if (!link || !link.active)
     return (
@@ -42,7 +32,6 @@ export default async function BookPage({ params }: PageProps<"/[body]/book/[slug
       </div>
     );
 
-  const { slots, zone } = await offeredSlots(link);
 
   return (
     <div className="space-y-6">
@@ -58,7 +47,7 @@ export default async function BookPage({ params }: PageProps<"/[body]/book/[slug
 
       <BookingFlow
         link={{
-          body: body.slug,
+          body: bodySlug,
           slug: link.slug,
           name: link.name,
           purpose: link.purpose,
@@ -72,5 +61,4 @@ export default async function BookPage({ params }: PageProps<"/[body]/book/[slug
       />
     </div>
   );
-  });
 }

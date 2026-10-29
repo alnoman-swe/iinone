@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
 import { currentActor } from "@/lib/session";
-import { offers, reachedAt } from "@/lib/workflow";
+import { offers, reachedAt } from "@iinone/core/workflow";
 import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { TransitionBar } from "@/components/TransitionBar";
 import { Stepper } from "@/components/Journey";
@@ -11,25 +11,7 @@ import { CycleTabs } from "@/components/CycleTabs";
 export default async function CycleLayout({ children, params }: LayoutProps<"/cycles/[id]">) {
   const { id } = await params;
 
-  const [cycle, actor] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: {
-        organization: true,
-        owner: true,
-        forms: true,
-        aprs: true,
-        proposals: true,
-        auditEvents: { include: { team: true, findings: true } },
-        reviews: true,
-        risks: true,
-        certificate: true,
-        auditLogs: { where: { toState: { not: "" } }, select: { toState: true, at: true } },
-      },
-    }),
-    currentActor(),
-  ]);
-  if (!cycle) notFound();
+  const [cycle, actor] = await Promise.all([api<Data<CyclesService["header"]>>(`/cycles/${id}/header`), currentActor()]);
 
   const list = offers({ cycle, actor }).map((o) => ({
     to: o.transition.to,

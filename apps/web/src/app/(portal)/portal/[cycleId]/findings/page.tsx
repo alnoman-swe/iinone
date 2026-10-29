@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { AUDIT_TYPES } from "@iinone/core/domain";
 import { Callout, Empty } from "@/components/ui";
@@ -18,11 +19,9 @@ export default async function PortalFindings({ params }: PageProps<"/portal/[cyc
     .filter((g) => g.findings.length > 0);
 
   const open = groups.flatMap((g) => g.findings).filter((f) => f.status === "OPEN").length;
-  const files = await prisma.clientFile.findMany({
-    where: { cycleId, findingId: { not: null } },
-    select: { id: true, name: true, findingId: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const files = (await api<Data<PortalService["files"]>>(`/portal/cycles/${cycleId}/files`))
+    .filter((f) => f.findingId)
+    .reverse();
 
   return (
     <div className="space-y-6">

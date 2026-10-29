@@ -1,5 +1,6 @@
-import { prisma } from "@/lib/db";
-import { sitesLocked } from "@/lib/portal";
+import { api, type Data } from "@/lib/api";
+import type { ClientsService } from "api/clients/clients.service";
+import { sitesLocked } from "@iinone/core/portal";
 import { ClientSites } from "@/components/ClientForms";
 
 export const metadata = { title: "Client sites" };
@@ -12,16 +13,7 @@ export const metadata = { title: "Client sites" };
 export default async function ClientSitesPage({ params }: PageProps<"/clients/[id]/sites">) {
   const { id } = await params;
 
-  const [sites, aprs] = await Promise.all([
-    prisma.site.findMany({
-      where: { organizationId: id },
-      orderBy: [{ isHeadOffice: "desc" }, { name: "asc" }],
-    }),
-    prisma.apr.findMany({
-      where: { cycle: { organizationId: id } },
-      select: { status: true },
-    }),
-  ]);
+  const { sites, aprs } = await api<Data<ClientsService["sites"]>>(`/clients/${id}/sites`);
 
   const locked = sitesLocked(aprs)
     ? "An audit programme has been approved against this client, so the site list and headcount are frozen. Raising a new APR version is what re-opens them."

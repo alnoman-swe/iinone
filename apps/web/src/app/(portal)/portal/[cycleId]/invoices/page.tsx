@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 import { DownloadSimple } from "@/components/icons";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { bodySlug } from "@/lib/settings-server";
 import { daysOverdue, isLive, statusOf, totals } from "@iinone/core/invoice";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
 
@@ -30,21 +30,11 @@ const STATUS_TONE: Record<string, Pen> = {
  * internal working and must never appear here.
  */
 export default async function PortalInvoices({ params }: PageProps<"/portal/[cycleId]/invoices"> ) {
-  const slug = await bodySlug();
   const { cycleId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
 
-  const rows = await prisma.invoice.findMany({
-    where: { cycleId },
-    include: {
-      lines: { orderBy: { order: "asc" } },
-      payments: true,
-      // A live payment link, if one has been sent: the same token as the email.
-      intents: { where: { status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 1 },
-    },
-    orderBy: { issueDate: "desc" },
-  });
+  const { rows, slug } = await api<Data<PortalService["invoiceList"]>>(`/portal/cycles/${cycleId}/invoices`);
 
   const now = new Date();
   const documents = rows
@@ -105,7 +95,7 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
                   </span>
                   <Tag pen={STATUS_TONE[status] ?? "muted"}>{STATUS_LABEL[status] ?? status}</Tag>
                   <a
-                    href={`/cycles/${cycleId}/invoices/${inv.id}/pdf`}
+                    href={`/api/invoices/${inv.id}/pdf`}
                     className="btn btn-quiet btn-sm"
                     aria-label={`Download invoice ${inv.number} as PDF`}
                   >

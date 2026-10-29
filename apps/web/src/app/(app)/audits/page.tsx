@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { WorkService } from "api/work/work.service";
 import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@iinone/core/domain";
 import { Callout, Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
@@ -18,14 +19,7 @@ const DAY = 86_400_000;
  * find by opening thirty cycles.
  */
 export default async function AuditsPage() {
-  const events = await prisma.auditEvent.findMany({
-    orderBy: [{ plannedStart: "asc" }, { createdAt: "asc" }],
-    include: {
-      cycle: { select: { id: true, reference: true, organization: { select: { name: true } } } },
-      team: { include: { user: { select: { name: true } } } },
-      findings: { select: { type: true, status: true } },
-    },
-  });
+  const events = await api<Data<WorkService["audits"]>>("/audits");
 
   const now = new Date();
   const open = events.filter((e) => e.status !== "COMPLETE");

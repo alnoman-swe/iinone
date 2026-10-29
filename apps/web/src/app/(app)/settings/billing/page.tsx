@@ -1,8 +1,9 @@
-import { getBody } from "@/lib/settings-server";
 import { currentActor } from "@/lib/session";
-import { canEditSettings } from "@/lib/settings-access";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
+import { canEditSettings } from "@iinone/core/settings-access";
 import { saveBilling } from "@/app/settings-actions";
-import { STEPS } from "@/lib/dunning";
+import { STEPS } from "@iinone/core/dunning";
 import { PAYMENT_TERMS_DAYS } from "@iinone/core/invoice";
 import { Area, Group, SaveBar, Text } from "@/components/SettingsUI";
 import { Tag } from "@/components/ui";
@@ -20,7 +21,7 @@ const when = (offset: number) =>
       : `${offset} days overdue`;
 
 export default async function BillingPage() {
-  const [body, actor] = await Promise.all([getBody(), currentActor()]);
+  const [body, actor] = await Promise.all([api<Data<SettingsAdminService["body"]>>("/settings/body"), currentActor()]);
   const editable = canEditSettings(actor.roles);
 
   // Blank means the code defaults are in force; that is what the reader needs

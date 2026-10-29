@@ -11,7 +11,7 @@ import {
   type Field,
   type FormData as Data,
   type FormSchema,
-} from "@/lib/forms";
+} from "@iinone/core/forms";
 import { reopenForm, saveForm, submitForm } from "@/app/actions";
 import { Prose } from "@/components/Prose";
 import { Req } from "@/components/ui";

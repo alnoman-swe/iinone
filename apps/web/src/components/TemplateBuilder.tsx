@@ -47,8 +47,8 @@ import {
   type FormSchema,
   type LintIssue,
   type Section,
-} from "@/lib/forms";
-import { KNOWN_FIELDS } from "@/lib/bridge";
+} from "@iinone/core/forms";
+import { KNOWN_FIELDS } from "@iinone/core/bridge";
 import { saveTemplate } from "@/app/actions";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";

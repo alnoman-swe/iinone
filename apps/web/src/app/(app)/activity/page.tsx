@@ -3,11 +3,12 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
+import { cookies } from "next/headers";
+import { api } from "@/lib/api";
 import { currentActor } from "@/lib/session";
-import { isClient } from "@/lib/portal";
-import { byDay, describe, isUnread } from "@/lib/activity";
-import { feed } from "@/lib/activity-server";
+import { isClient } from "@iinone/core/portal";
+import { byDay, describe, isUnread } from "@iinone/core/activity";
+import type { Entry } from "@iinone/core/activity";
 import { Empty, fmtTime, PageHeader, Stat, StatRow } from "@/components/ui";
 
 export const metadata = { title: "Activity" };
@@ -28,10 +29,12 @@ export default async function ActivityPage() {
   if (isClient(actor.roles)) redirect("/portal");
 
   const seenAt = actor.activitySeenAt;
-  const entries = await feed(actor);
+  const entries = await api<Entry[]>("/activity");
+  // after() runs once the response is sent, when request APIs are gone: take the cookie now.
+  const cookie = (await cookies()).toString();
 
   after(async () => {
-    await prisma.user.update({ where: { id: actor.id }, data: { activitySeenAt: new Date() } });
+    await fetch(`${process.env.API_URL}/api/activity/seen`, { method: "POST", headers: { cookie } });
     // The unread badge lives in the spine, which is a layout — without this it
     // goes on claiming unread items you have just read.
     revalidatePath("/", "layout");

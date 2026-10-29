@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
-import { completeness, type FormSchema } from "@/lib/forms";
+import { api, type Data } from "@/lib/api";
+import type { CyclesService } from "api/cycles/cycles.service";
+import { completeness, type FormSchema } from "@iinone/core/forms";
 import { currentActor } from "@/lib/session";
 import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@iinone/core/domain";
-import { impartialityBlock } from "@/lib/workflow";
+import { impartialityBlock } from "@iinone/core/workflow";
 import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";
 import { FindingRow } from "@/components/FindingRow";
@@ -15,36 +15,10 @@ export const metadata = { title: "Audits" };
 
 export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
-  const [cycle, actor, auditors] = await Promise.all([
-    prisma.certificationCycle.findUnique({
-      where: { id },
-      include: {
-        organization: { include: { sites: true } },
-        auditEvents: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            team: { include: { user: true } },
-            findings: { orderBy: { reference: "asc" } },
-          },
-        },
-        reviews: true,
-        risks: true,
-        forms: true,
-        aprs: true,
-        proposals: true,
-        certificate: true,
-      },
-    }),
+  const [{ cycle, auditors, reportTemplates }, actor] = await Promise.all([
+    api<Data<CyclesService["audits"]>>(`/cycles/${id}/audits`),
     currentActor(),
-    prisma.user.findMany({ orderBy: { name: "asc" } }),
   ]);
-  if (!cycle) notFound();
-
-  // The documents each visit owes. One report per audit, never one per cycle.
-  const reportTemplates = await prisma.formTemplate.findMany({
-    where: { archived: false, category: "AUDIT" },
-    orderBy: { name: "asc" },
-  });
   const reportOf = (templateKey: string, eventId: string) =>
     cycle.forms.find((f) => f.templateKey === templateKey && f.scope === eventId);
 

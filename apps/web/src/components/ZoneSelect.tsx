@@ -1,5 +1,5 @@
 import { Choice } from "@/components/SettingsUI";
-import { zoneLabel, zoneOffsetLabel, zoneOptions } from "@/lib/timezone";
+import { zoneLabel, zoneOffsetLabel, zoneOptions } from "@iinone/core/timezone";
 
 /**
  * Every zone the platform knows, in a native select.

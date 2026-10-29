@@ -3,9 +3,10 @@
   "private": true,
   "packageManager": "pnpm@11.4.0",
   "scripts": {
-    "dev": "pnpm --parallel --filter api --filter web dev",
-    "build": "pnpm --filter api build && pnpm --filter web build",
+    "postinstall": "pnpm --filter @iinone/core build",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "db": "docker compose up -d && pnpm --filter api db:migrate && pnpm --filter web seed"
+    "db": "docker compose up -d && pnpm --filter api db:migrate && pnpm --filter api build && pnpm --filter api seed"
   }
 }

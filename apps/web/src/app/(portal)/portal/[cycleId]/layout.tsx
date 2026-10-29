@@ -1,17 +1,17 @@
 import Link from "next/link";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 import { notFound } from "next/navigation";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { getIssuer } from "@/lib/settings-server";
 import { SCHEME_NAMES, STATES } from "@iinone/core/domain";
-import { APPLICATION_KEY } from "@/lib/workflow";
+import { APPLICATION_KEY } from "@iinone/core/workflow";
 import { totals, statusOf } from "@iinone/core/invoice";
 import { logout } from "@/app/auth-actions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CycleSwitcher, PortalNav, type NavBadges } from "@/components/PortalNav";
 import { PortalBell } from "@/components/PortalBell";
-import { feed, unreadFor } from "@/lib/activity-server";
+import type { Entry } from "@iinone/core/activity";
 
 const SPINE_SELECT =
   "input min-h-0 h-9 w-full cursor-pointer border-spine-line bg-spine-raised py-0 text-[0.8125rem] font-semibold text-spine-ink";
@@ -32,19 +32,10 @@ export default async function PortalCycleLayout({
   if (!loaded) notFound();
   const { actor, cycle } = loaded;
 
-  const [siblings, invoices, issuer, unread, recent] = await Promise.all([
-    prisma.certificationCycle.findMany({
-      where: { organizationId: cycle.organizationId },
-      orderBy: { createdAt: "desc" },
-      select: { id: true, reference: true, schemes: true },
-    }),
-    prisma.invoice.findMany({
-      where: { cycleId, kind: "INVOICE" },
-      include: { lines: true, payments: true },
-    }),
-    getIssuer(),
-    unreadFor(actor),
-    feed(actor, 12),
+  const [{ siblings, invoices, issuer }, unread, recent] = await Promise.all([
+    api<Data<PortalService["frame"]>>(`/portal/cycles/${cycleId}/frame`),
+    api<{ count: number }>("/activity/unread").then((r) => r.count),
+    api<Entry[]>("/activity?limit=12"),
   ]);
 
   // What is actually waiting on the client, shown against the nav item that

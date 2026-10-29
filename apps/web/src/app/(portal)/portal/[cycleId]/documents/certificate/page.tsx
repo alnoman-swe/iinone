@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 
-import { prisma } from "@/lib/db";
 import { CERTIFICATE_STATUSES } from "@iinone/core/domain";
 import { requireClientCycle } from "@/lib/portal-server";
-import { getIssuer } from "@/lib/settings-server";
 import { CertificateDoc } from "@/components/CertificateDoc";
 import { PrintButton } from "@/components/PrintButton";
 import { BackLink, Empty, STATUS_PEN, Tag } from "@/components/ui";
@@ -37,14 +37,7 @@ export default async function PortalCertificate({ params }: PageProps<"/portal/[
     );
   }
 
-  const [issuer, decision] = await Promise.all([
-    getIssuer(),
-    prisma.review.findFirst({
-      where: { cycleId, type: "DECISION" },
-      include: { reviewer: true },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const { issuer, decision } = await api<Data<PortalService["certificate"]>>(`/portal/cycles/${cycleId}/certificate`);
 
   return (
     <div className="rise space-y-4">

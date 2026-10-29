@@ -1,22 +1,16 @@
 import Link from "next/link";
 import { CheckCircle } from "@/components/icons";
 
-import { prisma, withBody } from "@/lib/db";
-import { bodyBySlug } from "@/lib/public-server";
+import { api, type Data } from "@/lib/api";
+import type { AppointmentsService } from "api/appointments/appointments.service";
 
 export const metadata = { title: "Thank you" };
 
 /** Where an enquiry lands. Offers the booking link, because the next step after
  *  "we have your details" is a conversation, not another form. */
 export default async function EnquiryThanks({ params }: PageProps<"/[body]/enquire/thanks">) {
-  const body = await bodyBySlug((await params).body);
-  const link = await withBody(body.id, () =>
-    prisma.bookingLink.findFirst({
-      where: { active: true, createsLead: true },
-      orderBy: { createdAt: "asc" },
-      select: { slug: true, name: true, purpose: true },
-    }),
-  );
+  const { slug, enquiryLink: link } = await api<Data<AppointmentsService["publicBody"]>>(`/public/${(await params).body}`);
+  const body = { slug };
 
   return (
     <div className="mx-auto max-w-lg">

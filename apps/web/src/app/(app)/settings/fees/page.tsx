@@ -1,6 +1,8 @@
-import { feeBookOf, getBody, sampleDerivation, SAMPLE_AUDIT } from "@/lib/settings-server";
+import { feeBookOf } from "@iinone/core/issuer";
+import { api, type Data } from "@/lib/api";
+import type { SettingsAdminService } from "api/settings/admin.service";
 import { currentActor } from "@/lib/session";
-import { canEditSettings } from "@/lib/settings-access";
+import { canEditSettings } from "@iinone/core/settings-access";
 import { saveFees } from "@/app/settings-actions";
 import { computeFees } from "@iinone/core/manday/fees";
 import { Group, SaveBar, Text } from "@/components/SettingsUI";
@@ -9,17 +11,13 @@ import { Callout, fmtMoney } from "@/components/ui";
 export const metadata = { title: "Fees" };
 
 export default async function FeesPage() {
-  const [body, actor, derivation] = await Promise.all([
-    getBody(),
-    currentActor(),
-    sampleDerivation(),
-  ]);
+  const [{ body, derivation, sample }, actor] = await Promise.all([api<Data<SettingsAdminService["fees"]>>("/settings/fees"), currentActor()]);
   const editable = canEditSettings(actor.roles);
 
   // A rate is an abstraction until you see the three-year schedule it produces,
   // so the same numbers are priced against a worked example on the same screen.
   const fees = computeFees(derivation, feeBookOf(body));
-  const employees = SAMPLE_AUDIT.sites[0].employees;
+  const employees = sample.sites[0].employees;
 
   return (
     <div className="space-y-6">

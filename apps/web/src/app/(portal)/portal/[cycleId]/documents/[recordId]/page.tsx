@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
+import { api, type Data } from "@/lib/api";
+import type { PortalService } from "api/portal/portal.service";
 
-import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { APPLICATION_KEY } from "@/lib/workflow";
+import { APPLICATION_KEY } from "@iinone/core/workflow";
 import { AUDIT_TYPES } from "@iinone/core/domain";
-import type { FormSchema } from "@/lib/forms";
-import { getIssuer } from "@/lib/settings-server";
+import type { FormSchema } from "@iinone/core/forms";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
 import { BackLink, fmtDate } from "@/components/ui";
@@ -24,11 +24,7 @@ export default async function PortalReport({ params }: PageProps<"/portal/[cycle
   const audit = record && cycle.auditEvents.find((a) => a.id === record.scope);
   if (!record || !audit) notFound();
 
-  const [template, issuer] = await Promise.all([
-    prisma.formTemplate.findFirst({ where: { key: record.templateKey } }),
-    getIssuer(),
-  ]);
-  if (!template) notFound();
+  const { template, issuer } = await api<Data<PortalService["template"]>>(`/portal/cycles/${cycleId}/templates/${record.templateKey}`);
 
   const schema: FormSchema = JSON.parse(record.schemaSnapshot || template.schema);
   const visit = AUDIT_TYPES[audit.type as keyof typeof AUDIT_TYPES] ?? audit.type;

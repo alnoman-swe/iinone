@@ -14,7 +14,12 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     const url = process.env.DATABASE_URL!;
     // node-postgres ignores `?schema=`; Prisma's adapter takes it separately.
     const schema = new URL(url).searchParams.get("schema") ?? undefined;
-    super({ adapter: new PrismaPg({ connectionString: url }, { schema }) });
+    super({
+      adapter: new PrismaPg({ connectionString: url }, { schema }),
+      // Never sent anywhere unless a query asks for it by name: the hash only to
+      // the login check, a file's bytes only to its download.
+      omit: { user: { passwordHash: true }, clientFile: { data: true } },
+    });
   }
 
   scoped(bodyId: string) {

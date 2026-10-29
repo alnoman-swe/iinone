@@ -7,6 +7,10 @@
       "types": "./dist/manday/index.d.ts",
       "default": "./dist/manday/index.js"
     },
+    "./payments": {
+      "types": "./dist/payments/index.d.ts",
+      "default": "./dist/payments/index.js"
+    },
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"

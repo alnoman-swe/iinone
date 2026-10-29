@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { CalendarPlus, Clock, MapPin, User } from "@/components/icons";
 
 import { clientCancelAppointment, clientRescheduleAppointment } from "@/app/booking-actions";
-import { dayKeyIn, detectZone, formatIn, timeIn } from "@/lib/timezone";
+import { dayKeyIn, detectZone, formatIn, timeIn } from "@iinone/core/timezone";
 import { LocalTime } from "@/components/LocalTime";
 import { useToast } from "@/components/Toast";
 import { STATUS_PEN, Tag } from "@/components/ui";

@@ -1,22 +1,15 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { api, type Data } from "@/lib/api";
+import type { WorkService } from "api/work/work.service";
 import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
-import { nextDue } from "@/lib/schedule";
+import { nextDue } from "@iinone/core/schedule";
 import { Callout, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
 import { NewCycleForm } from "@/components/NewCycleForm";
 
 export const metadata = { title: "Certifications" };
 
 export default async function RegisterPage() {
-  const cycles = await prisma.certificationCycle.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      organization: true,
-      certificate: true,
-      owner: true,
-      auditEvents: { include: { findings: true } },
-    },
-  });
+  const cycles = await api<Data<WorkService["register"]>>("/register");
 
   const rows = cycles.map((c) => {
     const stage2 = c.auditEvents.find((a) => a.type === "STAGE2");

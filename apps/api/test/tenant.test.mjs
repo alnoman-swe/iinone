@@ -10,11 +10,11 @@ import { execSync } from "node:child_process";
  */
 // A throwaway Postgres schema beside the dev data, dropped afterwards.
 const schema = `test_${process.pid}`;
-const base = process.env.DATABASE_URL!;
+const base = process.env.DATABASE_URL;
 process.env.DATABASE_URL = `${base}${base.includes("?") ? "&" : "?"}schema=${schema}`;
-execSync("pnpm --filter api exec prisma db push", { env: process.env, stdio: "ignore" });
+execSync("pnpm exec prisma migrate deploy", { env: process.env, stdio: "ignore" });
 
-const { prisma, rawPrisma, withBody } = await import("./db.ts");
+const { prisma, rawPrisma, withBody } = await import("../dist/seed/db.js");
 
 let a = "";
 let b = "";

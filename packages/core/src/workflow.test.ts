@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { check, offers, reachedAt, type Ctx, type WorkflowCycle } from "./workflow.ts";
-import type { Role } from "@iinone/core/domain";
+import type { Role } from "./domain.ts";
 
 const cycle = (o: Partial<WorkflowCycle> = {}): WorkflowCycle => ({
   state: "LEAD",

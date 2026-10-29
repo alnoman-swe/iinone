@@ -1,9 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { rawPrisma } from "@/lib/db";
-import { parseRoles, type Role } from "@iinone/core/domain";
-import { hashToken, mintToken, tokenExpiry } from "@iinone/core/auth";
+import type { Role } from "@iinone/core/domain";
 
 export type Actor = {
   id: string;
@@ -20,28 +18,15 @@ export type Actor = {
   activitySeenAt: Date | null;
 };
 
-const COOKIE = "session";
-
-/** The signed-in person, or null. Memoised per request. */
+/** The signed-in person, or null, as the API sees the session cookie. Memoised per request. */
 export const sessionActor = cache(async (): Promise<Actor | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
-  const s = await rawPrisma.session.findUnique({
-    where: { tokenHash: hashToken(token) },
-    include: { user: true },
-  });
-  if (!s || s.expiresAt < new Date()) return null;
-  const u = s.user;
-  return {
-    id: u.id,
-    name: u.name,
-    email: u.email,
-    roles: parseRoles(u.roles),
-    bodyId: u.bodyId,
-    organizationId: u.organizationId,
-    timeZone: u.timeZone,
-    activitySeenAt: u.activitySeenAt,
-  };
+  const cookie = (await cookies()).toString();
+  if (!cookie.includes("session=")) return null;
+  const res = await fetch(`${process.env.API_URL}/api/auth/me`, { headers: { cookie }, cache: "no-store" });
+  if (res.status === 401) return null;
+  if (!res.ok) throw new Error(`GET /auth/me → ${res.status}`);
+  const a = (await res.json()) as Omit<Actor, "activitySeenAt"> & { activitySeenAt: string | null };
+  return { ...a, activitySeenAt: a.activitySeenAt ? new Date(a.activitySeenAt) : null };
 });
 
 /** Every screen and action behind the front door starts here. */
@@ -49,17 +34,4 @@ export async function currentActor(): Promise<Actor> {
   const actor = await sessionActor();
   if (!actor) redirect("/login");
   return actor;
-}
-
-export async function startSession(userId: string) {
-  const { token, hash } = mintToken();
-  const expires = tokenExpiry("SESSION");
-  await rawPrisma.session.create({ data: { tokenHash: hash, userId, expiresAt: expires } });
-  (await cookies()).set(COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    expires,
-  });
 }

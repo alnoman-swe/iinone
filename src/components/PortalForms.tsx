@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useTransition, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { Lock, Trash, UploadIcon } from "@/components/icons";
 
 import {
   clientDecideProposal,
+  clientDeleteFile,
   clientRemoveSite,
+  clientUploadFile,
   clientRespondToFinding,
   clientSaveContact,
   clientSaveSite,
@@ -19,17 +22,19 @@ const failure = (result: unknown): string | null =>
     ? String((result as { error: unknown }).error)
     : null;
 
-/** Shared plumbing: run a portal action, surface whatever refusal comes back. */
+/** Shared plumbing: run a portal action, surface the refusal or confirm the success. */
 function useAction() {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { notify } = useToast();
 
-  const run = (fn: () => Promise<unknown>) =>
+  const run = (fn: () => Promise<unknown>, done?: string) =>
     start(async () => {
       setError(null);
       const result = await fn();
       const message = failure(result);
       if (message) setError(message);
+      else if (done) notify(done);
     });
 
   return { pending, error, run };
@@ -62,7 +67,16 @@ export type PortalFinding = {
  * A client answers a non-conformity; it moves to "response submitted" and waits
  * for an auditor. Nothing here can close it — that is the auditor's call.
  */
-export function FindingResponse({ finding: f }: { finding: PortalFinding }) {
+export function FindingResponse({
+  finding: f,
+  evidence = [],
+  uploadHref,
+}: {
+  finding: PortalFinding;
+  /** Files already sent as evidence for this finding. */
+  evidence?: { id: string; name: string }[];
+  uploadHref?: string;
+}) {
   const [open, setOpen] = useState(f.status === "OPEN");
   const { pending, error, run } = useAction();
   const answered = f.status !== "OPEN";
@@ -71,7 +85,7 @@ export function FindingResponse({ finding: f }: { finding: PortalFinding }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    run(() => clientRespondToFinding(f.id, data));
+    run(() => clientRespondToFinding(f.id, data), "Response sent. Your auditor will review it.");
   };
 
   return (
@@ -144,6 +158,28 @@ export function FindingResponse({ finding: f }: { finding: PortalFinding }) {
             />
           </div>
 
+          <div>
+            <p className="label">Evidence</p>
+            {evidence.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
+                {evidence.map((e) => (
+                  <li key={e.id}>
+                    <a href={`/api/files/${e.id}`} className="tag bg-surface-container-low text-ink hover:text-primary">
+                      {e.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="help">No files yet. Records, photos or updated procedures help your auditor close this faster.</p>
+            )}
+            {uploadHref && f.status !== "CLOSED" && (
+              <a href={uploadHref} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">
+                Upload evidence
+              </a>
+            )}
+          </div>
+
           {f.status !== "CLOSED" && (
             <div className="flex items-center gap-3">
               <button type="submit" className="btn btn-sm" disabled={pending}>
@@ -192,7 +228,7 @@ export function ProposalDecision({
                   { confirmLabel: "Accept" },
                 )
               )
-                run(() => clientDecideProposal(proposal.id, "ACCEPTED"));
+                run(() => clientDecideProposal(proposal.id, "ACCEPTED"), "Proposal accepted. We will confirm the contract.");
             }}
           >
             Accept
@@ -206,7 +242,7 @@ export function ProposalDecision({
                   confirmLabel: "Decline",
                 })
               )
-                run(() => clientDecideProposal(proposal.id, "DECLINED"));
+                run(() => clientDecideProposal(proposal.id, "DECLINED"), "Proposal declined. We will be in touch.");
             }}
           >
             Decline
@@ -248,12 +284,17 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
         setAdding(false);
       }
       return result;
-    });
+    }, siteId ? "Site saved." : "Site added.");
   };
 
   return (
     <div className="panel-body space-y-4">
-      {locked && <p className="help">{locked}</p>}
+      {locked && (
+        <div className="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3">
+          <Lock size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden />
+          <p className="text-sm text-muted">{locked}</p>
+        </div>
+      )}
 
       <ul className="divide-y divide-outline-variant">
         {sites.map((site) => (
@@ -277,7 +318,7 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
                             confirmLabel: "Remove",
                           })
                         )
-                          run(() => clientRemoveSite(site.id));
+                          run(() => clientRemoveSite(site.id), "Site removed.");
                       }}
                     >
                       Remove
@@ -290,8 +331,13 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
         ))}
       </ul>
 
-      {!locked &&
-        (adding ? (
+      {locked ? (
+        <button className="btn btn-quiet btn-sm" disabled title={locked}>
+          <Lock size={14} aria-hidden />
+          Add a site
+        </button>
+      ) : (
+        adding ? (
           <form onSubmit={save(null)} className="space-y-3 rounded-lg bg-surface-container-low p-4">
             <SiteFields site={null} disabled={false} />
             <div className="flex gap-2">
@@ -307,7 +353,8 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
           <button className="btn btn-quiet btn-sm" onClick={() => setAdding(true)}>
             Add a site
           </button>
-        ))}
+        )
+      )}
 
       <Error>{error}</Error>
     </div>
@@ -382,7 +429,7 @@ export function ContactForm({
       const result = await clientSaveContact(data);
       if (!failure(result)) setSaved(true);
       return result;
-    });
+    }, "Contact details saved.");
   };
 
   const fields = [
@@ -422,5 +469,123 @@ export function ContactForm({
       </div>
       <Error>{error}</Error>
     </form>
+  );
+}
+
+// ---------------------------------------------------------------------- files
+
+/**
+ * Send us files. The input covers the whole drop zone, so dragging a file onto
+ * it is the browser's own behaviour rather than a drag library's.
+ */
+export function FileUpload({
+  cycleId,
+  findings,
+  preselect = "",
+}: {
+  cycleId: string;
+  /** Findings a file can be evidence for. */
+  findings: { id: string; reference: string; description: string }[];
+  preselect?: string;
+}) {
+  const { pending, error, run } = useAction();
+  const [names, setNames] = useState<string[]>([]);
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    // The select carries either a category or "finding:<id>".
+    const kind = String(data.get("kind") ?? "");
+    if (kind.startsWith("finding:")) data.set("findingId", kind.slice(8));
+    else data.set("category", kind);
+    run(async () => {
+      const result = await clientUploadFile(cycleId, data);
+      if (!failure(result)) {
+        form.reset();
+        setNames([]);
+      }
+      return result;
+    }, names.length > 1 ? `${names.length} files uploaded.` : "File uploaded.");
+  };
+
+  return (
+    <form onSubmit={submit} className="panel-body space-y-4">
+      <div className="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-low px-6 py-8 text-center transition-colors focus-within:border-primary hover:border-primary">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-wash text-primary">
+          <UploadIcon size={20} aria-hidden />
+        </span>
+        <p className="text-sm font-semibold">
+          {names.length ? names.join(", ") : "Drop files here, or click to choose"}
+        </p>
+        <p className="text-xs text-muted">PDF, Word, Excel, PowerPoint, images, CSV, text or ZIP. Up to 10 MB each.</p>
+        <input
+          type="file"
+          name="file"
+          multiple
+          required
+          aria-label="Files to upload"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.png,.jpg,.jpeg,.webp,.zip"
+          onChange={(e) => setNames([...(e.currentTarget.files ?? [])].map((f) => f.name))}
+          className="absolute inset-0 cursor-pointer opacity-0"
+        />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="upload-kind">
+            What is it?
+          </label>
+          <select id="upload-kind" name="kind" defaultValue={preselect ? `finding:${preselect}` : "MS_DOCS"} className="input">
+            <option value="MS_DOCS">Management system documentation</option>
+            {findings.length > 0 && (
+              <optgroup label="Evidence for a finding">
+                {findings.map((f) => (
+                  <option key={f.id} value={`finding:${f.id}`}>
+                    {f.reference} {f.description.slice(0, 60)}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <option value="OTHER">Something else we asked for</option>
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="upload-note">
+            Note for us <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="upload-note" name="note" className="input" placeholder="e.g. Quality manual, rev 4" />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button className="btn" type="submit" disabled={pending}>
+          {pending ? "Uploading…" : "Upload"}
+        </button>
+      </div>
+      <Error>{error}</Error>
+    </form>
+  );
+}
+
+export function DeleteFile({ id, name }: { id: string; name: string }) {
+  const { pending, error, run } = useAction();
+  const { confirm } = useToast();
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-quiet btn-sm"
+        disabled={pending}
+        aria-label={`Remove ${name}`}
+        onClick={async () => {
+          if (await confirm(`Remove ${name}? We will no longer have it on file.`, { tone: "danger", confirmLabel: "Remove" }))
+            run(() => clientDeleteFile(id), "File removed.");
+        }}
+      >
+        <Trash size={14} aria-hidden />
+      </button>
+      <Error>{error}</Error>
+    </>
   );
 }

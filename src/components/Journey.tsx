@@ -80,21 +80,23 @@ export function Journey({ state, reached: dates = {} }: { state: string; reached
             <li key={stage} className="relative flex gap-4 pb-5 last:pb-0">
               {/* The rail. Drawn per-item so it stops cleanly at the last marker. */}
               {i < MAIN_PATH.length - 1 && (
-                <span
-                  aria-hidden
-                  className={`absolute left-[0.6875rem] top-6 h-full w-px ${
-                    done ? "bg-mint-300" : "bg-outline-variant"
-                  }`}
-                />
+                <span aria-hidden className="absolute left-[0.6875rem] top-6 h-full w-px bg-outline-variant">
+                  {done && (
+                    <span
+                      className="rail-draw absolute inset-0 bg-forest-600"
+                      style={{ "--i": i } as React.CSSProperties}
+                    />
+                  )}
+                </span>
               )}
 
               <span
                 aria-hidden
                 className={`relative z-10 mt-0.5 flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-full border text-[0.625rem] font-semibold ${
                   current
-                    ? "border-transparent bg-spine text-white shadow-[0_0_0_3px_var(--color-mint-300)]"
+                    ? "journey-now border-transparent bg-primary text-on-primary"
                     : done
-                      ? "border-transparent bg-mint-300 text-spine"
+                      ? "border-transparent bg-forest-600 text-white"
                       : "border-outline-variant bg-surface text-faint"
                 }`}
               >
@@ -132,6 +134,76 @@ export function Journey({ state, reached: dates = {} }: { state: string; reached
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+/**
+ * The journey as one line: a meter that fills to where you are, each stage
+ * lighting as the fill passes it. The overview's hero — the answer to "where
+ * am I" before anything else on the page is read.
+ */
+export function JourneyMeter({ state }: { state: string }) {
+  const { here, aside, reached } = position(state);
+  const last = MAIN_PATH.length - 1;
+  const at = here >= 0 ? here : Math.max(0, Math.min(reached, last));
+  const stage = here >= 0 ? MAIN_PATH[here] : undefined;
+  const waiting = stage && WAITING_ON[stage];
+  // Reaching the last stage is finishing it: certified reads as complete.
+  const done = here === last ? MAIN_PATH.length : Math.max(0, Math.min(reached, MAIN_PATH.length));
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 max-w-xl">
+          <p className="text-sm font-medium text-muted">
+            {aside ? "Certification cycle" : `Stage ${at + 1} of ${MAIN_PATH.length}`}
+          </p>
+          <h2 className="mt-1 font-display text-[1.75rem] font-semibold leading-tight tracking-tight">
+            {STATES[state as State] ?? state}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{aside ?? (stage && MEANING[stage])}</p>
+        </div>
+        {waiting && (
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${
+              waiting === "you" ? "bg-wash-amber text-pen-amber" : "bg-primary-wash text-primary"
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${waiting === "you" ? "bg-pen-amber" : "bg-primary"}`} aria-hidden />
+            {waiting === "you" ? "Waiting on you" : "With us"}
+          </span>
+        )}
+      </div>
+
+      <div
+        className="meter mt-8"
+        role="progressbar"
+        aria-label="Certification progress"
+        aria-valuemin={0}
+        aria-valuemax={MAIN_PATH.length}
+        aria-valuenow={done}
+        aria-valuetext={`${done} of ${MAIN_PATH.length} stages complete`}
+        style={{ "--to": `${(at / last) * 100}%`, "--dur": `${at * 110}ms` } as React.CSSProperties}
+      >
+        <span className="meter-fill" />
+        {MAIN_PATH.map((s, i) => (
+          <span
+            key={s}
+            className="meter-dot"
+            title={STATES[s]}
+            data-state={i === here ? "current" : i < reached ? "done" : "todo"}
+            style={{ left: `${(i / last) * 100}%`, "--i": i } as React.CSSProperties}
+          />
+        ))}
+      </div>
+      <div className="mt-3 flex justify-between text-xs text-muted">
+        <span>{STATES[MAIN_PATH[0]]}</span>
+        <span className="num">
+          {done} of {MAIN_PATH.length} complete
+        </span>
+        <span>{STATES[MAIN_PATH[last]]}</span>
+      </div>
     </div>
   );
 }

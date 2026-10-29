@@ -340,6 +340,7 @@ export type CertificationCycleWhereInput = {
   reviews?: Prisma.ReviewListRelationFilter
   risks?: Prisma.RiskListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
+  files?: Prisma.ClientFileListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
@@ -377,6 +378,7 @@ export type CertificationCycleOrderByWithRelationInput = {
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
   risks?: Prisma.RiskOrderByRelationAggregateInput
   documents?: Prisma.DocumentOrderByRelationAggregateInput
+  files?: Prisma.ClientFileOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
@@ -418,6 +420,7 @@ export type CertificationCycleWhereUniqueInput = Prisma.AtLeast<{
   reviews?: Prisma.ReviewListRelationFilter
   risks?: Prisma.RiskListRelationFilter
   documents?: Prisma.DocumentListRelationFilter
+  files?: Prisma.ClientFileListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
@@ -503,6 +506,7 @@ export type CertificationCycleCreateInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -536,6 +540,7 @@ export type CertificationCycleUncheckedCreateInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -569,6 +574,7 @@ export type CertificationCycleUpdateInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -602,6 +608,7 @@ export type CertificationCycleUncheckedUpdateInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -1000,6 +1007,20 @@ export type CertificationCycleUpdateOneRequiredWithoutRisksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationCycleUpdateToOneWithWhereWithoutRisksInput, Prisma.CertificationCycleUpdateWithoutRisksInput>, Prisma.CertificationCycleUncheckedUpdateWithoutRisksInput>
 }
 
+export type CertificationCycleCreateNestedOneWithoutFilesInput = {
+  create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutFilesInput, Prisma.CertificationCycleUncheckedCreateWithoutFilesInput>
+  connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutFilesInput
+  connect?: Prisma.CertificationCycleWhereUniqueInput
+}
+
+export type CertificationCycleUpdateOneRequiredWithoutFilesNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutFilesInput, Prisma.CertificationCycleUncheckedCreateWithoutFilesInput>
+  connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutFilesInput
+  upsert?: Prisma.CertificationCycleUpsertWithoutFilesInput
+  connect?: Prisma.CertificationCycleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificationCycleUpdateToOneWithWhereWithoutFilesInput, Prisma.CertificationCycleUpdateWithoutFilesInput>, Prisma.CertificationCycleUncheckedUpdateWithoutFilesInput>
+}
+
 export type CertificationCycleCreateNestedOneWithoutDocumentsInput = {
   create?: Prisma.XOR<Prisma.CertificationCycleCreateWithoutDocumentsInput, Prisma.CertificationCycleUncheckedCreateWithoutDocumentsInput>
   connectOrCreate?: Prisma.CertificationCycleCreateOrConnectWithoutDocumentsInput
@@ -1129,6 +1150,7 @@ export type CertificationCycleCreateWithoutOwnerInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1161,6 +1183,7 @@ export type CertificationCycleUncheckedCreateWithoutOwnerInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1243,6 +1266,7 @@ export type CertificationCycleCreateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1275,6 +1299,7 @@ export type CertificationCycleUncheckedCreateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1332,6 +1357,7 @@ export type CertificationCycleCreateWithoutStageInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1364,6 +1390,7 @@ export type CertificationCycleUncheckedCreateWithoutStageInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1421,6 +1448,7 @@ export type CertificationCycleCreateWithoutFormsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1453,6 +1481,7 @@ export type CertificationCycleUncheckedCreateWithoutFormsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1501,6 +1530,7 @@ export type CertificationCycleUpdateWithoutFormsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -1533,6 +1563,7 @@ export type CertificationCycleUncheckedUpdateWithoutFormsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -1565,6 +1596,7 @@ export type CertificationCycleCreateWithoutAprsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1597,6 +1629,7 @@ export type CertificationCycleUncheckedCreateWithoutAprsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1645,6 +1678,7 @@ export type CertificationCycleUpdateWithoutAprsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -1677,6 +1711,7 @@ export type CertificationCycleUncheckedUpdateWithoutAprsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -1709,6 +1744,7 @@ export type CertificationCycleCreateWithoutProposalsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1741,6 +1777,7 @@ export type CertificationCycleUncheckedCreateWithoutProposalsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1789,6 +1826,7 @@ export type CertificationCycleUpdateWithoutProposalsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -1821,6 +1859,7 @@ export type CertificationCycleUncheckedUpdateWithoutProposalsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -1853,6 +1892,7 @@ export type CertificationCycleCreateWithoutAuditEventsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -1885,6 +1925,7 @@ export type CertificationCycleUncheckedCreateWithoutAuditEventsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -1933,6 +1974,7 @@ export type CertificationCycleUpdateWithoutAuditEventsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -1965,6 +2007,7 @@ export type CertificationCycleUncheckedUpdateWithoutAuditEventsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -1997,6 +2040,7 @@ export type CertificationCycleCreateWithoutReviewsInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -2029,6 +2073,7 @@ export type CertificationCycleUncheckedCreateWithoutReviewsInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -2077,6 +2122,7 @@ export type CertificationCycleUpdateWithoutReviewsInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -2109,6 +2155,7 @@ export type CertificationCycleUncheckedUpdateWithoutReviewsInput = {
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -2141,6 +2188,7 @@ export type CertificationCycleCreateWithoutCertificateInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -2173,6 +2221,7 @@ export type CertificationCycleUncheckedCreateWithoutCertificateInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -2221,6 +2270,7 @@ export type CertificationCycleUpdateWithoutCertificateInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -2253,6 +2303,7 @@ export type CertificationCycleUncheckedUpdateWithoutCertificateInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -2285,6 +2336,7 @@ export type CertificationCycleCreateWithoutRisksInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutCycleInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -2317,6 +2369,7 @@ export type CertificationCycleUncheckedCreateWithoutRisksInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutCycleInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -2365,6 +2418,7 @@ export type CertificationCycleUpdateWithoutRisksInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutCycleNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -2396,6 +2450,155 @@ export type CertificationCycleUncheckedUpdateWithoutRisksInput = {
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCycleNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutCycleNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
+}
+
+export type CertificationCycleCreateWithoutFilesInput = {
+  id?: string
+  reference: string
+  state?: string
+  schemes?: string
+  scopeStatement?: string
+  source?: string
+  estimatedValue?: number
+  decisionDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
+  body?: Prisma.CertificationBodyCreateNestedOneWithoutCyclesInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutCyclesInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCyclesInput
+  stage?: Prisma.PipelineStageCreateNestedOneWithoutCyclesInput
+  forms?: Prisma.FormRecordCreateNestedManyWithoutCycleInput
+  certificate?: Prisma.CertificateCreateNestedOneWithoutCycleInput
+  aprs?: Prisma.AprCreateNestedManyWithoutCycleInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutCycleInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutCycleInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
+  risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
+}
+
+export type CertificationCycleUncheckedCreateWithoutFilesInput = {
+  bodyId?: string
+  id?: string
+  reference: string
+  organizationId: string
+  state?: string
+  schemes?: string
+  scopeStatement?: string
+  ownerId?: string | null
+  source?: string
+  estimatedValue?: number
+  decisionDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stageId?: string | null
+  stageEnteredAt?: Date | string | null
+  nextAction?: string
+  nextActionAt?: Date | string | null
+  lostReason?: string
+  forms?: Prisma.FormRecordUncheckedCreateNestedManyWithoutCycleInput
+  certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCycleInput
+  aprs?: Prisma.AprUncheckedCreateNestedManyWithoutCycleInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCycleInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutCycleInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
+  risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
+}
+
+export type CertificationCycleCreateOrConnectWithoutFilesInput = {
+  where: Prisma.CertificationCycleWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificationCycleCreateWithoutFilesInput, Prisma.CertificationCycleUncheckedCreateWithoutFilesInput>
+}
+
+export type CertificationCycleUpsertWithoutFilesInput = {
+  update: Prisma.XOR<Prisma.CertificationCycleUpdateWithoutFilesInput, Prisma.CertificationCycleUncheckedUpdateWithoutFilesInput>
+  create: Prisma.XOR<Prisma.CertificationCycleCreateWithoutFilesInput, Prisma.CertificationCycleUncheckedCreateWithoutFilesInput>
+  where?: Prisma.CertificationCycleWhereInput
+}
+
+export type CertificationCycleUpdateToOneWithWhereWithoutFilesInput = {
+  where?: Prisma.CertificationCycleWhereInput
+  data: Prisma.XOR<Prisma.CertificationCycleUpdateWithoutFilesInput, Prisma.CertificationCycleUncheckedUpdateWithoutFilesInput>
+}
+
+export type CertificationCycleUpdateWithoutFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeStatement?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.CertificationBodyUpdateOneRequiredWithoutCyclesNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutCyclesNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedCyclesNestedInput
+  stage?: Prisma.PipelineStageUpdateOneWithoutCyclesNestedInput
+  forms?: Prisma.FormRecordUpdateManyWithoutCycleNestedInput
+  certificate?: Prisma.CertificateUpdateOneWithoutCycleNestedInput
+  aprs?: Prisma.AprUpdateManyWithoutCycleNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutCycleNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutCycleNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
+  risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
+}
+
+export type CertificationCycleUncheckedUpdateWithoutFilesInput = {
+  bodyId?: Prisma.StringFieldUpdateOperationsInput | string
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  schemes?: Prisma.StringFieldUpdateOperationsInput | string
+  scopeStatement?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageEnteredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextAction?: Prisma.StringFieldUpdateOperationsInput | string
+  nextActionAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lostReason?: Prisma.StringFieldUpdateOperationsInput | string
+  forms?: Prisma.FormRecordUncheckedUpdateManyWithoutCycleNestedInput
+  certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCycleNestedInput
+  aprs?: Prisma.AprUncheckedUpdateManyWithoutCycleNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCycleNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutCycleNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
+  risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
@@ -2429,6 +2632,7 @@ export type CertificationCycleCreateWithoutDocumentsInput = {
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutCycleInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -2461,6 +2665,7 @@ export type CertificationCycleUncheckedCreateWithoutDocumentsInput = {
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutCycleInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -2509,6 +2714,7 @@ export type CertificationCycleUpdateWithoutDocumentsInput = {
   auditEvents?: Prisma.AuditEventUpdateManyWithoutCycleNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -2541,6 +2747,7 @@ export type CertificationCycleUncheckedUpdateWithoutDocumentsInput = {
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutCycleNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -2574,6 +2781,7 @@ export type CertificationCycleCreateWithoutInvoicesInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
 }
@@ -2606,6 +2814,7 @@ export type CertificationCycleUncheckedCreateWithoutInvoicesInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
 }
@@ -2654,6 +2863,7 @@ export type CertificationCycleUpdateWithoutInvoicesInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
 }
@@ -2686,6 +2896,7 @@ export type CertificationCycleUncheckedUpdateWithoutInvoicesInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
 }
@@ -2718,6 +2929,7 @@ export type CertificationCycleCreateWithoutAuditLogsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
 }
@@ -2750,6 +2962,7 @@ export type CertificationCycleUncheckedCreateWithoutAuditLogsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
 }
@@ -2798,6 +3011,7 @@ export type CertificationCycleUpdateWithoutAuditLogsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
 }
@@ -2830,6 +3044,7 @@ export type CertificationCycleUncheckedUpdateWithoutAuditLogsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
 }
@@ -2861,6 +3076,7 @@ export type CertificationCycleCreateWithoutBodyInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCycleInput
@@ -2893,6 +3109,7 @@ export type CertificationCycleUncheckedCreateWithoutBodyInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCycleInput
@@ -2951,6 +3168,7 @@ export type CertificationCycleCreateWithoutAppointmentsInput = {
   reviews?: Prisma.ReviewCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutCycleInput
 }
@@ -2983,6 +3201,7 @@ export type CertificationCycleUncheckedCreateWithoutAppointmentsInput = {
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCycleInput
   risks?: Prisma.RiskUncheckedCreateNestedManyWithoutCycleInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCycleInput
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutCycleInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCycleInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutCycleInput
 }
@@ -3031,6 +3250,7 @@ export type CertificationCycleUpdateWithoutAppointmentsInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
 }
@@ -3063,6 +3283,7 @@ export type CertificationCycleUncheckedUpdateWithoutAppointmentsInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
 }
@@ -3115,6 +3336,7 @@ export type CertificationCycleUpdateWithoutOwnerInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -3147,6 +3369,7 @@ export type CertificationCycleUncheckedUpdateWithoutOwnerInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -3221,6 +3444,7 @@ export type CertificationCycleUpdateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -3253,6 +3477,7 @@ export type CertificationCycleUncheckedUpdateWithoutOrganizationInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -3327,6 +3552,7 @@ export type CertificationCycleUpdateWithoutStageInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -3359,6 +3585,7 @@ export type CertificationCycleUncheckedUpdateWithoutStageInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -3433,6 +3660,7 @@ export type CertificationCycleUpdateWithoutBodyInput = {
   reviews?: Prisma.ReviewUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutCycleNestedInput
@@ -3465,6 +3693,7 @@ export type CertificationCycleUncheckedUpdateWithoutBodyInput = {
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCycleNestedInput
   risks?: Prisma.RiskUncheckedUpdateManyWithoutCycleNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutCycleNestedInput
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutCycleNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCycleNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutCycleNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCycleNestedInput
@@ -3504,6 +3733,7 @@ export type CertificationCycleCountOutputType = {
   reviews: number
   risks: number
   documents: number
+  files: number
   invoices: number
   auditLogs: number
   appointments: number
@@ -3517,6 +3747,7 @@ export type CertificationCycleCountOutputTypeSelect<ExtArgs extends runtime.Type
   reviews?: boolean | CertificationCycleCountOutputTypeCountReviewsArgs
   risks?: boolean | CertificationCycleCountOutputTypeCountRisksArgs
   documents?: boolean | CertificationCycleCountOutputTypeCountDocumentsArgs
+  files?: boolean | CertificationCycleCountOutputTypeCountFilesArgs
   invoices?: boolean | CertificationCycleCountOutputTypeCountInvoicesArgs
   auditLogs?: boolean | CertificationCycleCountOutputTypeCountAuditLogsArgs
   appointments?: boolean | CertificationCycleCountOutputTypeCountAppointmentsArgs
@@ -3584,6 +3815,13 @@ export type CertificationCycleCountOutputTypeCountDocumentsArgs<ExtArgs extends 
 /**
  * CertificationCycleCountOutputType without action
  */
+export type CertificationCycleCountOutputTypeCountFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClientFileWhereInput
+}
+
+/**
+ * CertificationCycleCountOutputType without action
+ */
 export type CertificationCycleCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InvoiceWhereInput
 }
@@ -3635,6 +3873,7 @@ export type CertificationCycleSelect<ExtArgs extends runtime.Types.Extensions.In
   reviews?: boolean | Prisma.CertificationCycle$reviewsArgs<ExtArgs>
   risks?: boolean | Prisma.CertificationCycle$risksArgs<ExtArgs>
   documents?: boolean | Prisma.CertificationCycle$documentsArgs<ExtArgs>
+  files?: boolean | Prisma.CertificationCycle$filesArgs<ExtArgs>
   invoices?: boolean | Prisma.CertificationCycle$invoicesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.CertificationCycle$auditLogsArgs<ExtArgs>
   appointments?: boolean | Prisma.CertificationCycle$appointmentsArgs<ExtArgs>
@@ -3729,6 +3968,7 @@ export type CertificationCycleInclude<ExtArgs extends runtime.Types.Extensions.I
   reviews?: boolean | Prisma.CertificationCycle$reviewsArgs<ExtArgs>
   risks?: boolean | Prisma.CertificationCycle$risksArgs<ExtArgs>
   documents?: boolean | Prisma.CertificationCycle$documentsArgs<ExtArgs>
+  files?: boolean | Prisma.CertificationCycle$filesArgs<ExtArgs>
   invoices?: boolean | Prisma.CertificationCycle$invoicesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.CertificationCycle$auditLogsArgs<ExtArgs>
   appointments?: boolean | Prisma.CertificationCycle$appointmentsArgs<ExtArgs>
@@ -3762,6 +4002,7 @@ export type $CertificationCyclePayload<ExtArgs extends runtime.Types.Extensions.
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
     risks: Prisma.$RiskPayload<ExtArgs>[]
     documents: Prisma.$DocumentPayload<ExtArgs>[]
+    files: Prisma.$ClientFilePayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
@@ -4198,6 +4439,7 @@ export interface Prisma__CertificationCycleClient<T, Null = never, ExtArgs exten
   reviews<T extends Prisma.CertificationCycle$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   risks<T extends Prisma.CertificationCycle$risksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$risksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.CertificationCycle$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  files<T extends Prisma.CertificationCycle$filesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$filesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.CertificationCycle$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.CertificationCycle$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.CertificationCycle$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificationCycle$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4870,6 +5112,30 @@ export type CertificationCycle$documentsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
+}
+
+/**
+ * CertificationCycle.files
+ */
+export type CertificationCycle$filesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClientFile
+   */
+  select?: Prisma.ClientFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClientFile
+   */
+  omit?: Prisma.ClientFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClientFileInclude<ExtArgs> | null
+  where?: Prisma.ClientFileWhereInput
+  orderBy?: Prisma.ClientFileOrderByWithRelationInput | Prisma.ClientFileOrderByWithRelationInput[]
+  cursor?: Prisma.ClientFileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClientFileScalarFieldEnum | Prisma.ClientFileScalarFieldEnum[]
 }
 
 /**

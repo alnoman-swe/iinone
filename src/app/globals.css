@@ -2690,3 +2690,389 @@ html {
     background: var(--color-surface-variant);
   }
 }
+
+/*
+  ============================================================================
+  The client portal — a light desk, not the registrar's rail
+  ============================================================================
+  Staff live inside the dark spine; a client visits. Their chrome is white and
+  hairlined so the one moving thing on the page — how far their certification
+  has come — is what the eye lands on. Viridian marks "done", amber "yours".
+*/
+@layer components {
+  .portal-mark {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    width: 2.25rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(140deg, var(--color-forest-600), var(--color-primary));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--shadow-sm);
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-on-primary);
+  }
+
+  /* "Waiting on you" — amber, the portal's one colour for the client's turn. */
+  .portal-count {
+    margin-left: auto;
+    min-width: 1.25rem;
+    padding-inline: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-warning-container);
+    color: var(--color-on-warning-container);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+
+  .portal-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    width: 2.25rem;
+    border-radius: 999px;
+    background: var(--color-primary-wash);
+    color: var(--color-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .notif-day {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container-low);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-on-surface-variant);
+  }
+  .notif-glyph {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    width: 2rem;
+    border-radius: 999px;
+    background: var(--color-surface-variant);
+    color: var(--color-on-surface-variant);
+  }
+  .notif-glyph[data-unread] {
+    background: var(--color-primary-wash);
+    color: var(--color-primary);
+  }
+
+  /* ---- The journey meter: the overview's hero ---- */
+  .meter {
+    position: relative;
+    height: 0.375rem;
+    margin-inline: 0.4375rem;
+    border-radius: 999px;
+    background: var(--color-surface-variant);
+  }
+  .meter-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--to);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-forest-600), var(--color-mint-300));
+    overflow: hidden;
+  }
+  .meter-dot {
+    position: absolute;
+    top: 50%;
+    height: 0.875rem;
+    width: 0.875rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-charcoal-300);
+    background: var(--color-surface-container);
+    transform: translate(-50%, -50%);
+  }
+  .meter-dot[data-state="done"] {
+    border-color: var(--color-forest-600);
+    background: var(--color-forest-600);
+  }
+  .meter-dot[data-state="current"] {
+    height: 1.125rem;
+    width: 1.125rem;
+    border: 3px solid var(--color-primary);
+    background: var(--color-surface-container);
+  }
+
+  .fact {
+    padding: 1rem 1.25rem;
+  }
+  .fact-label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+/* The one orchestrated moment: the fill runs, each stage lights as it passes,
+   the current one keeps breathing. Everything else on the page stays still. */
+@keyframes meter-fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes meter-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes dot-on {
+  from {
+    border-color: var(--color-charcoal-300);
+    background: var(--color-surface-container);
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  60% {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+@keyframes dot-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+@keyframes rail-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes count-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}
+@keyframes notif-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem) scale(0.98);
+  }
+}
+@keyframes countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter-fill {
+    animation: meter-fill var(--dur, 0ms) linear 200ms both;
+  }
+  .meter-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: meter-sheen 2.8s var(--ease-smooth) 1.4s infinite;
+  }
+  .meter-dot[data-state="done"] {
+    animation: dot-on 360ms var(--ease-lift) both;
+    animation-delay: calc(200ms + var(--i) * 110ms);
+  }
+  .meter-dot[data-state="current"] {
+    animation: dot-ping 1.8s var(--ease-smooth) infinite;
+    animation-delay: var(--dur, 0ms);
+  }
+  .rise > * {
+    animation: rise 480ms var(--ease-smooth) both;
+  }
+  .rise > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .rise > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .rise > :nth-child(n + 4) {
+    animation-delay: 210ms;
+  }
+  .rail-draw {
+    transform-origin: top;
+    animation: rail-draw 420ms var(--ease-smooth) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .journey-now {
+    animation: dot-ping 1.8s var(--ease-smooth) infinite;
+  }
+  .bell-count {
+    animation: count-pop 420ms var(--ease-lift) 300ms both;
+  }
+  .portal-notif:popover-open {
+    animation: notif-in 200ms var(--ease-lift);
+  }
+}
+
+/* The notice toast's fuse. Hovering holds it, so nobody loses a message mid-read. */
+.toast-fuse {
+  transform-origin: left;
+  animation: countdown var(--life) linear forwards;
+}
+.toast-note:hover .toast-fuse {
+  animation-play-state: paused;
+}
+
+/*
+  Sign-in scene. One 8s beat certifies one standard: the pipeline fills
+  Application → Certified, the seal stamps, then the next standard rolls in.
+  The resting (reduced-motion) state is the finished certificate.
+*/
+.cert-grid {
+  background-image:
+    linear-gradient(var(--color-spine-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-spine-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, #000 20%, transparent 75%);
+  opacity: 0.55;
+}
+.cert-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-mint-300) 16%, transparent), transparent 65%);
+}
+.cert-spin,
+.cert-spin-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cert-stamp-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transform: rotate(-90deg);
+  transform-origin: 120px 120px;
+}
+.cert-std {
+  opacity: 0;
+}
+.cert-std:first-child {
+  opacity: 1;
+}
+/* A step's lit state lives in its colour; dot and label both read currentColor. */
+.cert-step {
+  color: var(--color-mint-300);
+}
+.cert-scene .cert-dot {
+  background: currentColor;
+  border-color: currentColor;
+}
+.cert-scene .cert-label {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-spin {
+    animation: cert-spin 90s linear infinite;
+  }
+  .cert-spin-rev {
+    animation: cert-spin 140s linear infinite reverse;
+  }
+  .cert-glow {
+    animation: cert-breathe 8s ease-in-out infinite;
+  }
+  .cert-std {
+    animation: cert-std 32s var(--ease-standard) infinite both;
+  }
+  .cert-std:first-child {
+    opacity: 0;
+  }
+  .cert-fill {
+    animation: cert-fill 8s var(--ease-standard) infinite;
+  }
+  .cert-stamp-ring {
+    animation: cert-ring 8s var(--ease-standard) infinite;
+  }
+  .cert-badge {
+    animation: cert-badge 8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  }
+  .cert-step-1 {
+    animation: cert-lit-1 8s var(--ease-standard) infinite;
+  }
+  .cert-step-2 {
+    animation: cert-lit-2 8s var(--ease-standard) infinite;
+  }
+  .cert-step-3 {
+    animation: cert-lit-3 8s var(--ease-standard) infinite;
+  }
+  .cert-step-3 .cert-dot {
+    animation: cert-pulse 8s ease-out infinite;
+  }
+}
+
+@keyframes cert-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cert-breathe {
+  0%, 100% { opacity: 0.55; scale: 0.94; }
+  75% { opacity: 1; scale: 1.04; }
+}
+@keyframes cert-std {
+  0% { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  2.5%, 22.5% { opacity: 1; transform: none; filter: none; }
+  25%, 100% { opacity: 0; transform: translateY(-8px); filter: blur(4px); }
+}
+@keyframes cert-fill {
+  0% { transform: scaleX(0); opacity: 1; }
+  75%, 92% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes cert-ring {
+  0%, 72% { stroke-dashoffset: 1; opacity: 1; }
+  82%, 92% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes cert-badge {
+  0%, 74% { opacity: 0; transform: scale(0.6); }
+  80%, 93% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+/* A step is dim until the fill reaches it, lit until the beat resets. */
+@keyframes cert-lit-1 {
+  0%, 22% { color: var(--color-spine-muted); }
+  26%, 94% { color: var(--color-mint-300); }
+  100% { color: var(--color-spine-muted); }
+}
+@keyframes cert-lit-2 {
+  0%, 47% { color: var(--color-spine-muted); }
+  51%, 94% { color: var(--color-mint-300); }
+  100% { color: var(--color-spine-muted); }
+}
+@keyframes cert-lit-3 {
+  0%, 72% { color: var(--color-spine-muted); }
+  76%, 94% { color: var(--color-mint-300); }
+  100% { color: var(--color-spine-muted); }
+}
+@keyframes cert-pulse {
+  0%, 74% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-mint-300) 60%, transparent); }
+  90%, 100% { box-shadow: 0 0 0 10px transparent; }
+}

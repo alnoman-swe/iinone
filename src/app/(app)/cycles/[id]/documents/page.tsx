@@ -5,7 +5,7 @@ import { completeness, type FormSchema } from "@/lib/forms";
 import { isPerVisit } from "@/lib/bridge";
 import { AUDIT_STATUSES, AUDIT_TYPES } from "@/lib/domain";
 import { startForm } from "@/app/actions";
-import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, fmtSize, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Documents" };
 
@@ -96,7 +96,11 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
       where: { id },
       include: {
         forms: true,
-        auditEvents: { orderBy: { createdAt: "asc" } },
+        auditEvents: { orderBy: { createdAt: "asc" }, include: { findings: { select: { id: true, reference: true } } } },
+        files: {
+          select: { id: true, name: true, size: true, category: true, findingId: true, note: true, uploadedByName: true, createdAt: true },
+          orderBy: { createdAt: "desc" },
+        },
       },
     }),
     prisma.formTemplate.findMany({ where: { archived: false }, orderBy: { name: "asc" } }),
@@ -109,6 +113,7 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
     cycle.forms.find((f) => f.templateKey === key && f.scope === scope);
 
   const submitted = cycle.forms.filter((f) => f.submittedAt).length;
+  const refOf = new Map(cycle.auditEvents.flatMap((e) => e.findings).map((f) => [f.id, f.reference]));
 
   return (
     <div className="space-y-4">
@@ -184,6 +189,40 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
               </ul>
             </div>
           ))
+        )}
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2 className="panel-title">From the client</h2>
+          <span className="stamp">Uploaded through the client portal</span>
+        </div>
+        {cycle.files.length === 0 ? (
+          <Empty>Nothing uploaded yet. Stage 1 documentation and finding evidence land here.</Empty>
+        ) : (
+          <ul className="divide-y divide-outline-variant">
+            {cycle.files.map((f) => (
+              <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{f.name}</span>
+                  <span className="stamp">
+                    {f.findingId
+                      ? `Evidence for ${refOf.get(f.findingId) ?? "a finding"}`
+                      : f.category === "MS_DOCS"
+                        ? "Management system documentation"
+                        : "Other"}
+                    {" · "}
+                    {fmtSize(f.size)} ·{" "}
+                    {f.uploadedByName} · {fmtDate(f.createdAt)}
+                  </span>
+                  {f.note && <p className="mt-0.5 text-xs">{f.note}</p>}
+                </div>
+                <a href={`/api/files/${f.id}`} className="btn btn-quiet btn-sm">
+                  Download
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>

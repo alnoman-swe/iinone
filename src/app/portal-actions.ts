@@ -8,6 +8,7 @@ import { isClient, clientFindingPatch, clientProposalDecision, sitesLocked } fro
 import { generateFromAcceptedProposal } from "@/lib/invoicing-server";
 import { requireClientCycle } from "@/lib/portal-server";
 import { refreshCycle, refreshOrganizationCycles } from "@/lib/refresh";
+import type { ActionResult } from "@/lib/action-result";
 
 /**
  * Everything a client may write. Each action re-derives the owning cycle from
@@ -174,5 +175,79 @@ export async function clientRemoveSite(siteId: string) {
 
   await prisma.site.deleteMany({ where: { id: siteId, organizationId } });
   await logAcrossOrganization(organizationId, `Client removed site "${site.name}"`);
+  return { ok: true };
+}
+
+// -------------------------------------------------------------- notifications
+
+/** The portal bell's "Mark all as read". Same stamp the staff feed page writes. */
+export async function clientMarkNotificationsRead() {
+  const actor = await currentActor();
+  if (!isClient(actor.roles)) throw new Error("Not permitted.");
+  await prisma.user.update({ where: { id: actor.id }, data: { activitySeenAt: new Date() } });
+  revalidatePath("/portal", "layout");
+}
+
+// ---------------------------------------------------------------------- files
+
+const MAX_FILE = 10 * 1024 * 1024;
+/** What a certification file actually is. Anything else is refused, not stored. */
+const ALLOWED = /\.(pdf|docx?|xlsx?|pptx?|csv|txt|png|jpe?g|webp|zip)$/i;
+const CATEGORIES = ["MS_DOCS", "EVIDENCE", "OTHER"];
+
+export async function clientUploadFile(cycleId: string, formData: FormData): Promise<ActionResult> {
+  const { actor, cycle } = await requireClientCycle(cycleId);
+
+  const files = formData.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) return { error: "Choose a file to upload." };
+  for (const f of files) {
+    if (!ALLOWED.test(f.name)) return { error: `${f.name}: upload PDF, Office, image, CSV, text or ZIP files.` };
+    if (f.size > MAX_FILE) return { error: `${f.name} is over 10 MB. Split it or compress it first.` };
+  }
+
+  // Evidence must point at a finding on this certification; anything else is filed as a document.
+  const findingId = String(formData.get("findingId") ?? "");
+  const finding = findingId
+    ? cycle.auditEvents.flatMap((a) => a.findings).find((f) => f.id === findingId)
+    : undefined;
+  if (findingId && !finding) return { error: "That finding is not on this certification." };
+  const category = finding ? "EVIDENCE" : String(formData.get("category") ?? "OTHER");
+  if (!CATEGORIES.includes(category)) return { error: "Choose what the file is." };
+
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  for (const f of files)
+    await prisma.clientFile.create({
+      data: {
+        cycleId,
+        findingId: finding?.id ?? null,
+        category,
+        name: f.name.slice(0, 200),
+        mime: f.type || "application/octet-stream",
+        size: f.size,
+        data: new Uint8Array(await f.arrayBuffer()),
+        note,
+        uploadedById: actor.id,
+        uploadedByName: actor.name,
+      },
+    });
+
+  await log(
+    cycleId,
+    `Uploaded ${files.length === 1 ? files[0].name : `${files.length} files`}${finding ? ` as evidence for ${finding.reference}` : ""}`,
+  );
+  refresh(cycleId);
+  return { ok: true };
+}
+
+/** A client may withdraw their own upload; staff copies are never touched here. */
+export async function clientDeleteFile(fileId: string): Promise<ActionResult> {
+  const file = await prisma.clientFile.findUnique({ where: { id: fileId }, select: { cycleId: true, name: true, uploadedById: true } });
+  if (!file) return { error: "That file no longer exists." };
+  const { actor } = await requireClientCycle(file.cycleId);
+  if (file.uploadedById !== actor.id) return { error: "Only the person who uploaded a file can remove it." };
+
+  await prisma.clientFile.delete({ where: { id: fileId } });
+  await log(file.cycleId, `Removed uploaded file ${file.name}`);
+  refresh(file.cycleId);
   return { ok: true };
 }

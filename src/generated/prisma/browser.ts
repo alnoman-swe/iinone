@@ -98,6 +98,15 @@ export type Certificate = Prisma.CertificateModel
  */
 export type Risk = Prisma.RiskModel
 /**
+ * Model ClientFile
+ * A file the client sent us: management system documentation for stage 1,
+ * evidence behind a finding response, anything else we asked for. Stored in
+ * the database so a backup of the register is a backup of the evidence.
+ * ponytail: bytes in SQLite, fine at tens of MB per client; move `data` to
+ * object storage if uploads grow past that.
+ */
+export type ClientFile = Prisma.ClientFileModel
+/**
  * Model Document
  * 
  */

@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "@/components/icons";
+import {
+  ArrowRight,
+  Buildings,
+  CalendarDots,
+  Certificate,
+  ClipboardText,
+  Flag,
+  type Icon,
+} from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { clientTodos } from "@/lib/portal";
 import { reachedAt } from "@/lib/workflow";
-import { fmtDate, Stat, StatRow } from "@/components/ui";
-import { Journey } from "@/components/Journey";
+import { fmtDate } from "@/components/ui";
+import { Journey, JourneyMeter } from "@/components/Journey";
 import { ProposalDecision } from "@/components/PortalForms";
 
 export const metadata = { title: "Overview" };
@@ -32,47 +40,79 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
     .filter((a) => a.plannedStart && a.status !== "COMPLETE")
     .sort((a, b) => a.plannedStart!.getTime() - b.plannedStart!.getTime())[0];
 
+  const sites = cycle.organization.sites.filter((s) => !s.temporary);
+  const facts: { icon: Icon; label: string; value: string | number; note: string; alert?: boolean }[] = [
+    {
+      icon: Certificate,
+      label: "Certificate",
+      value: cycle.certificate?.status === "ACTIVE" ? "Live" : "Not yet issued",
+      note: cycle.certificate
+        ? `Expires ${fmtDate(cycle.certificate.expiryDate)}`
+        : "Issued after the certification decision",
+    },
+    {
+      icon: CalendarDots,
+      label: "Next audit",
+      value: nextAudit?.plannedStart ? fmtDate(nextAudit.plannedStart) : "Not scheduled",
+      note: nextAudit ? nextAudit.type.replace("_", " ").toLowerCase() : "We agree dates with you first",
+    },
+    {
+      icon: Flag,
+      label: "Open findings",
+      value: openFindings.length,
+      note: openFindings.length ? "Awaiting your response" : "Nothing outstanding",
+      alert: openFindings.length > 0,
+    },
+    {
+      icon: Buildings,
+      label: "Sites in scope",
+      value: sites.length,
+      note: `${cycle.organization.sites.reduce((n, s) => n + s.employees, 0)} employees`,
+    },
+  ];
+
   return (
-    <div className="space-y-7">
-      <StatRow>
-        <Stat
-          label="Certificate"
-          value={cycle.certificate?.status === "ACTIVE" ? "Live" : "—"}
-          note={
-            cycle.certificate
-              ? `Expires ${fmtDate(cycle.certificate.expiryDate)}`
-              : "Issued after the certification decision"
-          }
-        />
-        <Stat
-          label="Next audit"
-          value={nextAudit?.plannedStart ? fmtDate(nextAudit.plannedStart) : "—"}
-          note={nextAudit ? nextAudit.type.replace("_", " ").toLowerCase() : "None scheduled yet"}
-        />
-        <Stat
-          label="Open findings"
-          value={openFindings.length}
-          tone={openFindings.length > 0 ? "alert" : undefined}
-          note={openFindings.length ? "Awaiting your response" : "Nothing outstanding"}
-        />
-        <Stat
-          label="Sites in scope"
-          value={cycle.organization.sites.filter((s) => !s.temporary).length}
-          note={`${cycle.organization.sites.reduce((n, s) => n + s.employees, 0)} employees`}
-        />
-      </StatRow>
+    <div className="rise space-y-6">
+      <section className="panel">
+        <div className="px-6 pb-7 pt-6 sm:px-8">
+          <JourneyMeter state={cycle.state} />
+        </div>
+        {/* Hairline grid: the 1px gap shows the rule colour behind the cells. */}
+        <dl className="grid grid-cols-2 gap-px border-t border-outline-variant bg-outline-variant lg:grid-cols-4">
+          {facts.map(({ icon: Icon, label, value, note, alert }) => (
+            <div key={label} className="fact bg-surface-container-low">
+              <dt className="fact-label">
+                <Icon size={14} aria-hidden />
+                {label}
+              </dt>
+              <dd className={`num mt-1.5 text-lg font-semibold ${alert ? "text-error" : "text-ink"}`}>{value}</dd>
+              <p className="mt-0.5 text-xs text-muted">{note}</p>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {todos.length > 0 && (
-        <section className="panel border-l-4 border-l-pen-amber">
+        <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">What we need from you</h2>
+            <span className="portal-count">{todos.length}</span>
           </div>
-          <ul className="divide-y divide-outline-variant">
+          <ul className="space-y-2 px-4 pb-4">
             {todos.map((t) => (
-              <li key={t.label} className="flex items-center gap-4 px-6 py-3.5">
-                <span className="flex-1 text-sm">{t.label}</span>
-                <Link href={`/portal/${cycle.id}/${t.section}`} className="btn btn-sm">
-                  {t.cta} <ArrowRight size={14} aria-hidden />
+              <li key={t.label}>
+                <Link
+                  href={`/portal/${cycle.id}/${t.section}`}
+                  className="group flex items-center gap-4 rounded-xl border border-outline-variant px-4 py-3 transition-colors hover:border-pen-amber/40 hover:bg-wash-amber/40"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-wash-amber text-pen-amber">
+                    <ClipboardText size={17} aria-hidden />
+                  </span>
+                  <span className="flex-1 text-sm font-medium">{t.label}</span>
+                  <span className="flex items-center gap-1 text-sm font-semibold text-primary">
+                    {t.cta}
+                    <ArrowRight size={14} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -101,7 +141,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <section className="panel">
           <div className="panel-head">
-            <h2 className="panel-title">Your journey to certification</h2>
+            <h2 className="panel-title">Every stage, step by step</h2>
           </div>
           <div className="panel-body">
             <Journey state={cycle.state} reached={reached} />

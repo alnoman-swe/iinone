@@ -41,13 +41,14 @@ const refreshAppointments = (cycleId?: string | null) => {
 };
 
 /** Everything already in the way of a new booking through this link. */
-async function busyFor(link: { id: string; ownerId: string | null }): Promise<Busy[]> {
+async function busyFor(link: { id: string; ownerId: string | null }, exclude?: string): Promise<Busy[]> {
   const rows = await prisma.appointment.findMany({
     // An owned link is blocked by that person's whole diary; an unowned one only
     // by its own bookings, since anybody free can take it.
     where: {
       status: { in: ACTIVE },
       start: { gte: new Date() },
+      ...(exclude ? { id: { not: exclude } } : {}),
       ...(link.ownerId ? { ownerId: link.ownerId } : { bookingLinkId: link.id }),
     },
     select: { start: true, durationMins: true },
@@ -372,6 +373,11 @@ export async function bookSlot(
   await confirmByEmail(appt.id);
   refreshAppointments(cycleId);
   revalidatePath("/pipeline");
+  // A client booking from the portal stays in the portal.
+  if (requestedCycle && cycleId) {
+    await log(cycleId, `Appointment booked: ${link.name}`);
+    redirect(`/portal/${cycleId}/appointments?booked=1`);
+  }
   redirect(`/${tenant.slug}/appointment/${appt.token}`);
   });
 }
@@ -412,6 +418,65 @@ export async function cancelBooking(
   revalidatePath(`/${tenant.slug}/appointment/${token}`);
   return { ok: true };
   });
+}
+
+// ============================================================ client: the portal
+
+/** The signed-in client's own appointment, or a refusal. */
+async function ownAppointment(id: string) {
+  const actor = await currentActor();
+  const appt = await prisma.appointment.findUnique({ where: { id }, include: { link: true } });
+  if (!appt || !isClient(actor.roles) || !ownsCycle(actor, { organizationId: appt.organizationId ?? "" }))
+    return null;
+  return { actor, appt };
+}
+
+export async function clientCancelAppointment(id: string, reason: string): Promise<ActionResult> {
+  const own = await ownAppointment(id);
+  if (!own) return { error: "Not permitted." };
+  const { actor, appt } = own;
+  if (!ACTIVE.includes(appt.status) || appt.start < new Date())
+    return { error: "Only an upcoming appointment can be cancelled." };
+
+  await prisma.appointment.update({
+    where: { id },
+    data: {
+      status: "CANCELLED",
+      cancelledAt: new Date(),
+      cancelReason: reason.trim().slice(0, 500) || `Cancelled by ${actor.name}`,
+    },
+  });
+  if (appt.cycleId) await log(appt.cycleId, `Appointment cancelled by ${actor.name} (client)`);
+  await confirmByEmail(id, true);
+  refreshAppointments(appt.cycleId);
+  return { ok: true };
+}
+
+/**
+ * Move a booking to another offered slot. Checked exactly as a new booking is,
+ * with this appointment's own time taken out of the way.
+ */
+export async function clientRescheduleAppointment(id: string, startIso: string): Promise<ActionResult> {
+  const own = await ownAppointment(id);
+  if (!own) return { error: "Not permitted." };
+  const { actor, appt } = own;
+  if (!ACTIVE.includes(appt.status) || appt.start < new Date())
+    return { error: "Only an upcoming appointment can be moved." };
+  if (!appt.link || !appt.link.active)
+    return { error: "This meeting was arranged by hand. Contact us to move it." };
+
+  const start = new Date(startIso);
+  if (Number.isNaN(start.getTime())) return { error: "Choose a new time." };
+  const zone = await linkZone(appt.link);
+  if (!isOffered({ ...appt.link, timeZone: zone }, start, { busy: await busyFor(appt.link, id) }))
+    return { error: "That time has just been taken. Please choose another." };
+
+  await prisma.appointment.update({ where: { id }, data: { start, status: "CONFIRMED" } });
+  if (appt.cycleId)
+    await log(appt.cycleId, `Appointment moved by ${actor.name} (client) from ${dateTimeIn(zone, appt.start)} to ${dateTimeIn(zone, start)}`);
+  await confirmByEmail(id);
+  refreshAppointments(appt.cycleId);
+  return { ok: true };
 }
 
 /**

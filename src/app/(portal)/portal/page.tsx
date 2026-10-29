@@ -36,9 +36,7 @@ export default async function PortalHome() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-14 outline-none">
       <header className="mb-8">
-        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-spine font-display text-xs font-bold tracking-tight text-white">
-          IIN
-        </span>
+        <span className="portal-mark">IIN</span>
         <h1 className="page-title mt-5">Your certifications</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Choose a certification to see where it stands and what we need from you.
@@ -53,7 +51,7 @@ export default async function PortalHome() {
           </Empty>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="rise space-y-3">
           {cycles.map((cycle) => {
             const todos = clientTodos(cycle);
             const schemes = (JSON.parse(cycle.schemes || "[]") as { standard: string }[])

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { DownloadSimple } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
@@ -103,6 +104,14 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
                     {inv.title || (inv.kind === "CREDIT_NOTE" ? "Credit note" : "Certification fees")}
                   </span>
                   <Tag pen={STATUS_TONE[status] ?? "muted"}>{STATUS_LABEL[status] ?? status}</Tag>
+                  <a
+                    href={`/cycles/${cycleId}/invoices/${inv.id}/pdf`}
+                    className="btn btn-quiet btn-sm"
+                    aria-label={`Download invoice ${inv.number} as PDF`}
+                  >
+                    <DownloadSimple size={14} aria-hidden />
+                    PDF
+                  </a>
                   {payToken && (
                     <a href={`/${slug}/pay/${payToken}`} className="btn btn-sm">
                       Pay {fmtMoneyExact(t.balance, inv.currency)}

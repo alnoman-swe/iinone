@@ -219,6 +219,10 @@ export const fmtMoneyExact = (n: number, currency = "USD") =>
     maximumFractionDigits: 2,
   }).format(n);
 
+/** A file's size the way people say it. */
+export const fmtSize = (n: number) =>
+  n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+
 export const FINDING_PEN: Record<string, Pen> = {
   MAJOR: "red",
   MINOR: "amber",

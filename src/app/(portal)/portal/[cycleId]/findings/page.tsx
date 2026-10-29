@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { AUDIT_TYPES } from "@/lib/domain";
 import { Callout, Empty } from "@/components/ui";
@@ -17,6 +18,11 @@ export default async function PortalFindings({ params }: PageProps<"/portal/[cyc
     .filter((g) => g.findings.length > 0);
 
   const open = groups.flatMap((g) => g.findings).filter((f) => f.status === "OPEN").length;
+  const files = await prisma.clientFile.findMany({
+    where: { cycleId, findingId: { not: null } },
+    select: { id: true, name: true, findingId: true },
+    orderBy: { createdAt: "asc" },
+  });
 
   return (
     <div className="space-y-6">
@@ -62,6 +68,8 @@ export default async function PortalFindings({ params }: PageProps<"/portal/[cyc
                     correctiveAction: f.correctiveAction,
                     dueDate: f.dueDate?.toISOString() ?? null,
                   }}
+                  evidence={files.filter((x) => x.findingId === f.id)}
+                  uploadHref={`/portal/${cycleId}/documents?finding=${f.id}#upload`}
                 />
               ))}
             </ul>

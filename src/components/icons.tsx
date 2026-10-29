@@ -6,6 +6,8 @@ import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
+  CloudUploadIcon,
+  Download01Icon,
   ArrowUp01Icon,
   ArrowUpDownIcon,
   Redo02Icon,
@@ -183,6 +185,8 @@ export const PaperPlaneTilt = glyph(SentIcon, "PaperPlaneTilt");
 export const Bell = glyph(Notification01Icon, "Bell");
 export const BellRinging = glyph(Notification02Icon, "BellRinging");
 export const Printer = glyph(PrinterIcon, "Printer");
+export const UploadIcon = glyph(CloudUploadIcon, "UploadIcon");
+export const DownloadSimple = glyph(Download01Icon, "DownloadSimple");
 export const LinkSimple = glyph(Link01Icon, "LinkSimple");
 export const ArrowSquareOut = glyph(LinkSquare01Icon, "ArrowSquareOut");
 export const Copy = glyph(Copy01Icon, "Copy");

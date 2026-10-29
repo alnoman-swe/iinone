@@ -412,6 +412,7 @@ export const ModelName = {
   Review: 'Review',
   Certificate: 'Certificate',
   Risk: 'Risk',
+  ClientFile: 'ClientFile',
   Document: 'Document',
   Invoice: 'Invoice',
   InvoiceLine: 'InvoiceLine',
@@ -442,7 +443,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration" | "bookingLink" | "appointment" | "session" | "authToken"
+    modelProps: "user" | "organization" | "site" | "certificationCycle" | "pipelineStage" | "formTemplate" | "formRecord" | "apr" | "proposal" | "auditEvent" | "auditTeamMember" | "finding" | "review" | "certificate" | "risk" | "clientFile" | "document" | "invoice" | "invoiceLine" | "payment" | "paymentIntent" | "emailMessage" | "reminder" | "auditLog" | "certificationBody" | "schemeTableConfig" | "impartialityDeclaration" | "bookingLink" | "appointment" | "session" | "authToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1553,6 +1554,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.RiskCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.RiskCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClientFile: {
+      payload: Prisma.$ClientFilePayload<ExtArgs>
+      fields: Prisma.ClientFileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClientFileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClientFileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>
+        }
+        findFirst: {
+          args: Prisma.ClientFileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClientFileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>
+        }
+        findMany: {
+          args: Prisma.ClientFileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>[]
+        }
+        create: {
+          args: Prisma.ClientFileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>
+        }
+        createMany: {
+          args: Prisma.ClientFileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClientFileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>[]
+        }
+        delete: {
+          args: Prisma.ClientFileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>
+        }
+        update: {
+          args: Prisma.ClientFileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>
+        }
+        deleteMany: {
+          args: Prisma.ClientFileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClientFileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClientFileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>[]
+        }
+        upsert: {
+          args: Prisma.ClientFileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClientFilePayload>
+        }
+        aggregate: {
+          args: Prisma.ClientFileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClientFile>
+        }
+        groupBy: {
+          args: Prisma.ClientFileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClientFileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClientFileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClientFileCountAggregateOutputType> | number
         }
       }
     }
@@ -2960,6 +3035,24 @@ export const RiskScalarFieldEnum = {
 export type RiskScalarFieldEnum = (typeof RiskScalarFieldEnum)[keyof typeof RiskScalarFieldEnum]
 
 
+export const ClientFileScalarFieldEnum = {
+  id: 'id',
+  cycleId: 'cycleId',
+  findingId: 'findingId',
+  category: 'category',
+  name: 'name',
+  mime: 'mime',
+  size: 'size',
+  data: 'data',
+  note: 'note',
+  uploadedById: 'uploadedById',
+  uploadedByName: 'uploadedByName',
+  createdAt: 'createdAt'
+} as const
+
+export type ClientFileScalarFieldEnum = (typeof ClientFileScalarFieldEnum)[keyof typeof ClientFileScalarFieldEnum]
+
+
 export const DocumentScalarFieldEnum = {
   id: 'id',
   cycleId: 'cycleId',
@@ -3286,6 +3379,13 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3452,6 +3552,7 @@ export type GlobalOmitConfig = {
   review?: Prisma.ReviewOmit
   certificate?: Prisma.CertificateOmit
   risk?: Prisma.RiskOmit
+  clientFile?: Prisma.ClientFileOmit
   document?: Prisma.DocumentOmit
   invoice?: Prisma.InvoiceOmit
   invoiceLine?: Prisma.InvoiceLineOmit

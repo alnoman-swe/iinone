@@ -1,29 +1,61 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 
 import { forgot, login, setPassword, signup } from "@/app/auth-actions";
 import type { ActionResult } from "@/lib/action-result";
-import { Callout, Req } from "@/components/ui";
+import { Callout } from "@/components/ui";
 
 type Result = ActionResult | null;
 
-/** One field, the house way: label above, input below, ids matching. */
+/** One field, the house way: label above, input below, ids matching. Passwords get a show/hide toggle. */
 function Field({
   id,
   label,
   required,
   help,
+  type,
   ...input
-}: React.InputHTMLAttributes<HTMLInputElement> & { id: string; label: string; help?: string }) {
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string;
+  label: string;
+  help?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  const isPassword = type === "password";
   return (
     <div>
       <label className="label" htmlFor={id}>
-        {label} {required && <Req />}
+        {label}
       </label>
-      <input id={id} name={id} className="input" required={required} {...input} />
-      {help && <p className="help mt-1">{help}</p>}
+      <div className="relative">
+        <input
+          id={id}
+          name={id}
+          className={isPassword ? "input pr-16" : "input"}
+          type={isPassword && shown ? "text" : type}
+          required={required}
+          aria-describedby={help ? `${id}-help` : undefined}
+          {...input}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShown((v) => !v)}
+            aria-label={shown ? "Hide password" : "Show password"}
+            aria-pressed={shown}
+            className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-semibold text-muted hover:bg-surface-variant hover:text-on-surface"
+          >
+            {shown ? "Hide" : "Show"}
+          </button>
+        )}
+      </div>
+      {help && (
+        <p id={`${id}-help`} className="help mt-1.5">
+          {help}
+        </p>
+      )}
     </div>
   );
 }
@@ -31,7 +63,7 @@ function Field({
 function Submit({ pending, children }: { pending: boolean; children: React.ReactNode }) {
   return (
     <button className="btn btn-lg w-full" type="submit" disabled={pending}>
-      {pending ? "One moment…" : children}
+      {pending ? "Please wait…" : children}
     </button>
   );
 }
@@ -43,52 +75,91 @@ export function LoginForm({ next = "" }: { next?: string }) {
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
       {next && <input type="hidden" name="next" value={next} />}
       <Field id="email" label="Email" type="email" autoComplete="email" required autoFocus />
-      <Field id="password" label="Password" type="password" autoComplete="current-password" required />
+      <div>
+        <Field id="password" label="Password" type="password" autoComplete="current-password" required />
+        <div className="mt-2 flex justify-end">
+          <Link className="text-sm font-medium text-muted transition-colors hover:text-primary" href="/forgot">
+            Forgot your password?
+          </Link>
+        </div>
+      </div>
       <Submit pending={pending}>Sign in</Submit>
-      <p className="help text-center">
-        <Link className="font-semibold text-primary underline" href="/forgot">
-          Forgotten your password?
-        </Link>
-      </p>
     </form>
+  );
+}
+
+const CURRENCIES = [
+  ["USD", "US dollar"],
+  ["EUR", "Euro"],
+  ["GBP", "British pound"],
+  ["BDT", "Bangladeshi taka"],
+  ["INR", "Indian rupee"],
+  ["AED", "UAE dirham"],
+];
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="space-y-4">
+      <legend className="mb-4 text-sm font-semibold text-on-surface">{title}</legend>
+      {children}
+    </fieldset>
   );
 }
 
 export function SignupForm() {
   const [state, action, pending] = useActionState(signup, null as Result);
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-7">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
 
-      <fieldset className="space-y-4">
-        <legend className="eyebrow mb-1">Your certification body</legend>
-        <Field id="bodyName" label="Name" required autoComplete="organization" placeholder="GRS Certification" />
-        <Field
-          id="slug"
-          label="Web address"
-          help="Letters and numbers. Your public enquiry page lives at /<address>/enquire. Left blank, it is made from the name."
-          placeholder="grs"
-          pattern="[A-Za-z0-9-]*"
-        />
+      <Section title="Your certification body">
+        <Field id="bodyName" label="Name" required autoComplete="organization" placeholder="GRS Certification" autoFocus />
+        <div>
+          <label className="label" htmlFor="slug">
+            Web address <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <div className="input flex items-center gap-0 p-0 focus-within:border-primary focus-within:shadow-[0_0_0_2px_var(--color-surface-container),0_0_0_4px_var(--color-iris-400)]">
+            <span className="pl-3.5 text-muted select-none">/</span>
+            <input
+              id="slug"
+              name="slug"
+              placeholder="grs"
+              pattern="[A-Za-z0-9-]*"
+              title="Letters, numbers and hyphens"
+              className="min-w-0 flex-1 bg-transparent py-2.5 pr-1 pl-0.5 outline-none placeholder:text-charcoal-500"
+            />
+            <span className="pr-3.5 text-sm text-muted select-none">/enquire</span>
+          </div>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="country" label="Country" autoComplete="country-name" />
+          <Field id="country" label="Country" autoComplete="country-name" placeholder="Bangladesh" />
           <div>
             <label className="label" htmlFor="currency">
               Currency
             </label>
-            <select id="currency" name="currency" className="input" defaultValue="USD">
-              {["USD", "EUR", "GBP", "BDT", "INR", "AED"].map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <div className="relative">
+              <select id="currency" name="currency" className="input appearance-none pr-10" defaultValue="USD">
+                {CURRENCIES.map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {code} · {name}
+                  </option>
+                ))}
+              </select>
+              <svg
+                aria-hidden
+                viewBox="0 0 20 20"
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              >
+                <path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
           </div>
         </div>
-      </fieldset>
+      </Section>
 
-      <fieldset className="space-y-4">
-        <legend className="eyebrow mb-1">You</legend>
-        <Field id="name" label="Your name" required autoComplete="name" />
-        <Field id="email" label="Email" type="email" required autoComplete="email" />
+      <Section title="Your account">
+        <Field id="name" label="Full name" required autoComplete="name" />
+        <Field id="email" label="Work email" type="email" required autoComplete="email" />
         <Field
           id="password"
           label="Password"
@@ -96,14 +167,11 @@ export function SignupForm() {
           required
           minLength={8}
           autoComplete="new-password"
-          help="At least 8 characters."
+          placeholder="8+ characters"
         />
-      </fieldset>
+      </Section>
 
-      <Submit pending={pending}>Create the register</Submit>
-      <p className="help">
-        You start with every role. Invite colleagues from Settings › People and hand the hats over.
-      </p>
+      <Submit pending={pending}>Create account</Submit>
     </form>
   );
 }

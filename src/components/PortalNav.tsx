@@ -14,9 +14,8 @@ import {
 } from "@/components/icons";
 
 /**
- * The portal's nav. Same spine vocabulary as the register's MainNav, but scoped
- * to one certification: a client navigates within their cycle, never across the
- * register.
+ * The portal's nav, scoped to one certification: a client navigates within
+ * their cycle, never across the register. Same spine vocabulary as MainNav.
  */
 const SECTIONS = [
   { slug: "", label: "Overview", icon: Path },

@@ -15,7 +15,7 @@ export default async function PortalOrganisation({
   const { cycle } = loaded;
 
   const locked = sitesLocked(cycle.aprs)
-    ? "Your audit programme is approved, so these figures are now fixed. Ask us if something has changed."
+    ? "Sites are locked because your audit programme is approved: these figures set your audit days. To add or change a site, contact us and we will update the programme."
     : null;
 
   return (

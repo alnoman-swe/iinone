@@ -66,6 +66,7 @@ export const ModelName = {
   Review: 'Review',
   Certificate: 'Certificate',
   Risk: 'Risk',
+  ClientFile: 'ClientFile',
   Document: 'Document',
   Invoice: 'Invoice',
   InvoiceLine: 'InvoiceLine',
@@ -352,6 +353,24 @@ export const RiskScalarFieldEnum = {
 } as const
 
 export type RiskScalarFieldEnum = (typeof RiskScalarFieldEnum)[keyof typeof RiskScalarFieldEnum]
+
+
+export const ClientFileScalarFieldEnum = {
+  id: 'id',
+  cycleId: 'cycleId',
+  findingId: 'findingId',
+  category: 'category',
+  name: 'name',
+  mime: 'mime',
+  size: 'size',
+  data: 'data',
+  note: 'note',
+  uploadedById: 'uploadedById',
+  uploadedByName: 'uploadedByName',
+  createdAt: 'createdAt'
+} as const
+
+export type ClientFileScalarFieldEnum = (typeof ClientFileScalarFieldEnum)[keyof typeof ClientFileScalarFieldEnum]
 
 
 export const DocumentScalarFieldEnum = {

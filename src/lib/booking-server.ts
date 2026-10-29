@@ -30,11 +30,14 @@ const ACTIVE = ["REQUESTED", "CONFIRMED"];
 export async function offeredSlots(
   link: OfferLink,
   now = new Date(),
+  /** An appointment being moved: its own time must not block the new one. */
+  exclude?: string,
 ): Promise<{ slots: string[]; zone: string }> {
   const busy = await prisma.appointment.findMany({
     where: {
       status: { in: ACTIVE },
       start: { gte: now },
+      ...(exclude ? { id: { not: exclude } } : {}),
       ...(link.ownerId ? { ownerId: link.ownerId } : { bookingLinkId: link.id }),
     },
     select: { start: true, durationMins: true },

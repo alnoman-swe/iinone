@@ -11,10 +11,10 @@ export default async function SetPasswordPage({ params }: PageProps<"/set-passwo
   const { token } = await params;
 
   return (
-    <div className="panel px-8 py-8">
-      <h1 className="page-title">Choose a password</h1>
+    <div>
+      <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight">Choose a password</h1>
       <p className="mt-2 text-sm text-muted">You will be signed in straight after.</p>
-      <div className="mt-6">
+      <div className="mt-8">
         <SetPasswordForm token={token} />
       </div>
     </div>

@@ -127,6 +127,7 @@ model CertificationCycle {
   reviews      Review[]
   risks        Risk[]
   documents    Document[]
+  files        ClientFile[]
   invoices     Invoice[]
   auditLogs    AuditLog[]
   appointments Appointment[]
@@ -361,6 +362,31 @@ model Risk {
   treatment   String   @default("")
   status      String   @default("OPEN")
   createdAt   DateTime @default(now())
+
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+}
+
+/// A file the client sent us: management system documentation for stage 1,
+/// evidence behind a finding response, anything else we asked for. Stored in
+/// the database so a backup of the register is a backup of the evidence.
+/// ponytail: bytes in SQLite, fine at tens of MB per client; move `data` to
+/// object storage if uploads grow past that.
+model ClientFile {
+  id             String   @id @default(cuid())
+  cycleId        String
+  /// Evidence for this finding, when it is evidence. Plain id: a finding
+  /// deleted later must not take the client's file with it.
+  findingId      String?
+  /// MS_DOCS | EVIDENCE | OTHER.
+  category       String   @default("OTHER")
+  name           String
+  mime           String   @default("application/octet-stream")
+  size           Int
+  data           Bytes
+  note           String   @default("")
+  uploadedById   String?
+  uploadedByName String   @default("")
+  createdAt      DateTime @default(now())
 
   cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
 }

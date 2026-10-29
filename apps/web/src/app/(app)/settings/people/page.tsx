@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { canEditSettings } from "@/lib/settings-access";
-import { ROLES, parseRoles } from "@/lib/domain";
+import { ROLES, parseRoles } from "@iinone/core/domain";
 import { createUser } from "@/app/settings-actions";
 import { Text } from "@/components/SettingsUI";
 import { Callout, Empty, Tag } from "@/components/ui";

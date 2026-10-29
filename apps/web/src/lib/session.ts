@@ -2,8 +2,8 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { rawPrisma } from "@/lib/db";
-import { parseRoles, type Role } from "@/lib/domain";
-import { hashToken, mintToken, tokenExpiry } from "@/lib/auth";
+import { parseRoles, type Role } from "@iinone/core/domain";
+import { hashToken, mintToken, tokenExpiry } from "@iinone/core/auth";
 
 export type Actor = {
   id: string;
@@ -62,11 +62,4 @@ export async function startSession(userId: string) {
     secure: process.env.NODE_ENV === "production",
     expires,
   });
-}
-
-export async function endSession() {
-  const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
-  if (token) await rawPrisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
-  jar.delete(COOKIE);
 }

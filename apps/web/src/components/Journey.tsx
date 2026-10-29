@@ -1,5 +1,5 @@
 import { Check } from "@/components/icons";
-import { MAIN_PATH, STATES, type State } from "@/lib/domain";
+import { MAIN_PATH, STATES, type State } from "@iinone/core/domain";
 import { fmtDate } from "@/components/ui";
 
 /**

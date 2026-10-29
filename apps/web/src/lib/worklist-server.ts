@@ -1,5 +1,5 @@
 import { prisma } from "./db.ts";
-import { AUDIT_TYPES, FINDING_TYPES, REVIEW_TYPES, STATES, type State } from "./domain.ts";
+import { AUDIT_TYPES, FINDING_TYPES, REVIEW_TYPES, STATES, type State } from "@iinone/core/domain";
 import { invoiceRows } from "./invoicing-server.ts";
 import { impartialityBlock, type Actor } from "./workflow.ts";
 import { dueIn, triage, within, type Diaried, type Task, type WorkCycle } from "./worklist.ts";

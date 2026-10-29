@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { ArrowRight, Lock } from "@/components/icons";
 import { moveCycle } from "@/app/actions";
 import { useToast } from "@/components/Toast";
-import type { State } from "@/lib/domain";
+import type { State } from "@iinone/core/domain";
 
 export type OfferView = {
   to: State;

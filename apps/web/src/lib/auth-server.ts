@@ -1,5 +1,5 @@
 import { rawPrisma, withBody } from "@/lib/db";
-import { mintToken, tokenExpiry } from "@/lib/auth";
+import { mintToken, tokenExpiry } from "@iinone/core/auth";
 import { sendEmail } from "@/lib/email/send";
 import { appUrl } from "@/lib/routes";
 

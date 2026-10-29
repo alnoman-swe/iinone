@@ -1,7 +1,7 @@
 import type { Prisma } from "../generated/prisma/client.ts";
 import { prisma } from "./db.ts";
-import { computeFees } from "./manday/fees.ts";
-import { daysOverdue, draftsFromSchedule, statusOf, totals } from "./invoice.ts";
+import { computeFees } from "@iinone/core/manday/fees";
+import { daysOverdue, draftsFromSchedule, statusOf, totals } from "@iinone/core/invoice";
 
 /**
  * The I/O half of invoice generation, kept out of the "use server" module so it

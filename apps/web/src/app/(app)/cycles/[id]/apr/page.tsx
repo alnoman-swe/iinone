@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import type { AuditInput, Site } from "@/lib/manday/types";
+import type { AuditInput, Site } from "@iinone/core/manday/types";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import { AprWorkbench } from "@/components/AprWorkbench";
 import { ApproveApr } from "@/components/ApproveApr";
 import { PrintButton } from "@/components/PrintButton";
 import { Callout, fmtDate, Tag } from "@/components/ui";
 import { currentTables, feeBookOf, getBody } from "@/lib/settings-server";
-import { APR_STATUSES } from "@/lib/domain";
+import { APR_STATUSES } from "@iinone/core/domain";
 
 export const metadata = { title: "Audit programme" };
 

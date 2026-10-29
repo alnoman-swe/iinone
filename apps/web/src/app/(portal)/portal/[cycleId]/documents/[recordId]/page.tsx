@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { APPLICATION_KEY } from "@/lib/workflow";
-import { AUDIT_TYPES } from "@/lib/domain";
+import { AUDIT_TYPES } from "@iinone/core/domain";
 import type { FormSchema } from "@/lib/forms";
 import { getIssuer } from "@/lib/settings-server";
 import { DocumentView } from "@/components/DocumentView";

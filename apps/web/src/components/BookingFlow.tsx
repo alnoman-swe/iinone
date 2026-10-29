@@ -4,7 +4,7 @@ import { useActionState, useMemo, useState, useSyncExternalStore } from "react";
 import { CalendarDots, Clock, Globe, MapPin, User } from "@/components/icons";
 
 import { bookSlot } from "@/app/booking-actions";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 import { dayKeyIn, detectZone, formatIn, timeIn, zoneLabel, zoneOptions } from "@/lib/timezone";
 import type { ActionResult } from "@/lib/action-result";
 import { Callout } from "@/components/ui";

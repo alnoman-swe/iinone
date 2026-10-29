@@ -1,4 +1,4 @@
-import type { AuditInput } from "./manday/types.ts";
+import type { AuditInput } from "@iinone/core/manday/types";
 import type { FormData } from "./forms.ts";
 
 /**

@@ -31,8 +31,8 @@ import {
   Warning,
 } from "@/components/icons";
 
-import { ROLES, SCHEME_NAMES, type Role } from "@/lib/domain";
-import { TABLES } from "@/lib/manday";
+import { ROLES, SCHEME_NAMES, type Role } from "@iinone/core/domain";
+import { TABLES } from "@iinone/core/manday";
 import { RetypeStage } from "@/components/site/RetypeStage";
 import { DerivationMachine } from "@/components/site/DerivationMachine";
 import { TemplateBench } from "@/components/site/TemplateBench";

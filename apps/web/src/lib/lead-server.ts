@@ -59,27 +59,15 @@ export async function nextReference(): Promise<string> {
   return `${prefix}${String((Number.isFinite(seq) ? seq : 0) + 1).padStart(4, "0")}`;
 }
 
-/**
- * An organisation already on file with this contact email, if there is one.
- *
- * ponytail: scans every organisation and compares in JS, because SQLite has no
- * case-insensitive `mode` in Prisma. Fine at a few thousand clients; store a
- * lowercased email column and index it if the register ever gets big.
- */
+/** An organisation already on file with this contact email, if there is one. */
 export async function findOrganizationByEmail(email: string) {
-  const clean = email.trim().toLowerCase();
+  const clean = email.trim();
   if (!clean) return null;
-  const orgs = await prisma.organization.findMany({
-    where: { OR: [{ contactEmail: { not: "" } }, { billingEmail: { not: "" } }] },
+  const is = { equals: clean, mode: "insensitive" as const };
+  return prisma.organization.findFirst({
+    where: { OR: [{ contactEmail: is }, { billingEmail: is }] },
     select: { id: true, name: true, contactEmail: true, billingEmail: true },
   });
-  return (
-    orgs.find(
-      (o) =>
-        o.contactEmail.trim().toLowerCase() === clean ||
-        o.billingEmail.trim().toLowerCase() === clean,
-    ) ?? null
-  );
 }
 
 export async function createLead(input: LeadInput) {

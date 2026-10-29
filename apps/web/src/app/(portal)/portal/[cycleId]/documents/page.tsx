@@ -5,7 +5,7 @@ import { Certificate, ClipboardText, DownloadSimple, FileText, ShieldCheck } fro
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { APPLICATION_KEY } from "@/lib/workflow";
-import { AUDIT_TYPES, CERTIFICATE_STATUSES } from "@/lib/domain";
+import { AUDIT_TYPES, CERTIFICATE_STATUSES } from "@iinone/core/domain";
 import { Empty, fmtDate, fmtSize, Tag } from "@/components/ui";
 import { DeleteFile, FileUpload } from "@/components/PortalForms";
 

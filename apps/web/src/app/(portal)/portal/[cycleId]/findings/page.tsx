@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
-import { AUDIT_TYPES } from "@/lib/domain";
+import { AUDIT_TYPES } from "@iinone/core/domain";
 import { Callout, Empty } from "@/components/ui";
 import { FindingResponse } from "@/components/PortalForms";
 

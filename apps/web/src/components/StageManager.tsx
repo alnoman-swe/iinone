@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { CaretDown, CaretUp, Plus, SlidersHorizontal, Trash, X } from "@/components/icons";
 import { archiveStage, createStage, reorderStage, updateStage } from "@/app/actions";
 import { STAGE_KINDS } from "@/lib/pipeline";
-import { STATES, type State } from "@/lib/domain";
+import { STATES, type State } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
 import { Callout } from "@/components/ui";
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { completeness, type FormSchema } from "@/lib/forms";
 import { isPerVisit } from "@/lib/bridge";
-import { AUDIT_STATUSES, AUDIT_TYPES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES } from "@iinone/core/domain";
 import { startForm } from "@/app/actions";
 import { Empty, fmtDate, fmtSize, STATUS_PEN, Tag } from "@/components/ui";
 

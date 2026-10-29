@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { SCOPE, scopeArgs, tenantWhere } from "./tenant.ts";
 
 test("every model in the schema is scoped or explicitly exempt", () => {
-  const schema = readFileSync(new URL("../../prisma/schema.prisma", import.meta.url), "utf8");
+  const schema = readFileSync(new URL("../../../apps/api/prisma/schema.prisma", import.meta.url), "utf8");
   const models = [...schema.matchAll(/^model (\w+)/gm)].map((m) => m[1]);
   for (const m of models) assert.ok(m in SCOPE, `${m} missing from SCOPE`);
   for (const m of Object.keys(SCOPE)) assert.ok(models.includes(m), `${m} no longer in the schema`);

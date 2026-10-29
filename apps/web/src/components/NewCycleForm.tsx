@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "@/components/icons";
 import { createCycle } from "@/app/actions";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 
 /**
  * Adding a lead is a modal errand: you are not reading the board while you do

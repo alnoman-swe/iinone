@@ -8,7 +8,7 @@ import { offeredSlots } from "@/lib/booking-server";
 import { bodyZone } from "@/lib/timezone-server";
 import { bodySlug } from "@/lib/settings-server";
 import { dateTimeIn, formatIn, safeZone } from "@/lib/timezone";
-import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@/lib/domain";
+import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@iinone/core/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { AppointmentCard, type PortalAppointment } from "@/components/PortalAppointments";
 import { Callout, Empty, STATUS_PEN, Tag } from "@/components/ui";

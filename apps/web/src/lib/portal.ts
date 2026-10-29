@@ -1,5 +1,5 @@
 import { APPLICATION_KEY } from "./workflow.ts";
-import type { Role } from "./domain.ts";
+import type { Role } from "@iinone/core/domain";
 
 /**
  * Client portal authorisation, kept pure so it can be tested without a

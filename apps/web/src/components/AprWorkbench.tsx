@@ -2,11 +2,11 @@
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { Sparkle, X } from "@/components/icons";
-import { computeAudit, ADJUSTMENTS, TABLES } from "@/lib/manday";
-import { computeFees, type FeeInput } from "@/lib/manday/fees";
-import type { AuditInput, Override, SchemeId } from "@/lib/manday/types";
-import type { SchemeTable } from "@/lib/manday/tables";
-import { APR_STATUSES, SCHEME_NAMES } from "@/lib/domain";
+import { computeAudit, ADJUSTMENTS, TABLES } from "@iinone/core/manday";
+import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
+import type { AuditInput, Override, SchemeId } from "@iinone/core/manday/types";
+import type { SchemeTable } from "@iinone/core/manday/tables";
+import { APR_STATUSES, SCHEME_NAMES } from "@iinone/core/domain";
 import type { FormData } from "@/lib/forms";
 import { suggestApr } from "@/lib/bridge";
 import { saveApr } from "@/app/actions";

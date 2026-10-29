@@ -30,7 +30,7 @@ import { preserveOffsetOnSource } from "@atlaskit/pragmatic-drag-and-drop/elemen
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { announce } from "@atlaskit/pragmatic-drag-and-drop-live-region";
 import { moveLead, updateLead } from "@/app/actions";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 import {
   ageInDays,
   board,

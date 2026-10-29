@@ -2,7 +2,7 @@ import { feeBookOf, getBody, sampleDerivation, SAMPLE_AUDIT } from "@/lib/settin
 import { currentActor } from "@/lib/session";
 import { canEditSettings } from "@/lib/settings-access";
 import { saveFees } from "@/app/settings-actions";
-import { computeFees } from "@/lib/manday/fees";
+import { computeFees } from "@iinone/core/manday/fees";
 import { Group, SaveBar, Text } from "@/components/SettingsUI";
 import { Callout, fmtMoney } from "@/components/ui";
 

@@ -2,7 +2,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { createElement } from "react";
 
 import { prisma } from "@/lib/db";
-import { totals } from "@/lib/invoice";
+import { totals } from "@iinone/core/invoice";
 import { sessionActor } from "@/lib/session";
 import { isStaff, ownsCycle } from "@/lib/portal";
 import { getIssuer } from "@/lib/settings-server";

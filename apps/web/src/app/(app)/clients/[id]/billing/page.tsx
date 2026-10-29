@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/db";
-import { statusOf, totals } from "@/lib/invoice";
-import { INVOICE_KINDS } from "@/lib/domain";
+import { statusOf, totals } from "@iinone/core/invoice";
+import { INVOICE_KINDS } from "@iinone/core/domain";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Client billing" };

@@ -1,0 +1,11 @@
+{
+  "name": "iinone",
+  "private": true,
+  "packageManager": "pnpm@11.4.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "build": "pnpm --filter api build && pnpm --filter web build",
+    "test": "pnpm -r test",
+    "db": "docker compose up -d && pnpm --filter api db:migrate && pnpm --filter web seed"
+  }
+}

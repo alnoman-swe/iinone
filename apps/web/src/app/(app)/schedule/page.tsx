@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { addMonths, programme } from "@/lib/schedule";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
-import { DUE_STATUSES } from "@/lib/domain";
+import { DUE_STATUSES } from "@iinone/core/domain";
 
 export const metadata = { title: "Surveillance schedule" };
 

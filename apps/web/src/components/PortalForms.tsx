@@ -12,7 +12,7 @@ import {
   clientSaveContact,
   clientSaveSite,
 } from "@/app/portal-actions";
-import { FINDING_STATES, FINDING_TYPES } from "@/lib/domain";
+import { FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
 import { fmtDate, fmtMoney, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
 

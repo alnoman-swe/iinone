@@ -17,7 +17,7 @@ import { appointmentUrl } from "@/lib/routes";
 import { dateTimeIn, instantOf, isValidZone, safeZone, zoneOffsetLabel } from "@/lib/timezone";
 import { bodyZone, displayZone, linkZone } from "@/lib/timezone-server";
 import { isOffered, linkSlug, minutesOf, normaliseWindows, type Busy } from "@/lib/booking";
-import { APPOINTMENT_KINDS } from "@/lib/domain";
+import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { renderAppointmentEmail } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send";
 import type { ActionResult } from "@/lib/action-result";

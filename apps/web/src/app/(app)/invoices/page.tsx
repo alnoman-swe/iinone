@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ageing, isLive, receivables } from "@/lib/invoice";
+import { ageing, isLive, receivables } from "@iinone/core/invoice";
 import { invoiceRows } from "@/lib/invoicing-server";
-import { INVOICE_STATUSES } from "@/lib/domain";
+import { INVOICE_STATUSES } from "@iinone/core/domain";
 import { DunningButton } from "@/components/DunningButton";
 import {
   Callout,

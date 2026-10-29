@@ -1,6 +1,6 @@
 import { prisma, withBody } from "@/lib/db";
 import { bodyBySlug } from "@/lib/public-server";
-import { totals } from "@/lib/invoice";
+import { totals } from "@iinone/core/invoice";
 import { getIssuer } from "@/lib/settings-server";
 import { Letterhead } from "@/components/Letterhead";
 import { PayButton } from "@/components/PayButton";

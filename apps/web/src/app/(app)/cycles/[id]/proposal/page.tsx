@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { computeFees } from "@/lib/manday/fees";
-import type { Derivation as D } from "@/lib/manday/types";
-import { PROPOSAL_STATUSES, SCHEME_NAMES } from "@/lib/domain";
+import { computeFees } from "@iinone/core/manday/fees";
+import type { Derivation as D } from "@iinone/core/manday/types";
+import { PROPOSAL_STATUSES, SCHEME_NAMES } from "@iinone/core/domain";
 import { getIssuer } from "@/lib/settings-server";
 import { Derivation } from "@/components/Derivation";
 import { Letterhead } from "@/components/Letterhead";

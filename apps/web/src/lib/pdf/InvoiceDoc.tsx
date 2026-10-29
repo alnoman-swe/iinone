@@ -1,5 +1,5 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
-import type { Totals } from "../invoice.ts";
+import type { Totals } from "@iinone/core/invoice";
 import { fmtDate, fmtMoney, INK, styles } from "./theme.ts";
 
 /**

@@ -1,14 +1,16 @@
 "use server";
 
 import { execFileSync } from "node:child_process";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { prisma, rawPrisma, withBody } from "@/lib/db";
-import { endSession, sessionActor, startSession } from "@/lib/session";
-import { hashPassword, hashToken, isLive, MIN_PASSWORD, verifyPassword } from "@/lib/auth";
+import { sessionActor, startSession } from "@/lib/session";
+import { api } from "@/lib/api";
+import { hashPassword, hashToken, isLive, MIN_PASSWORD } from "@iinone/core/auth";
 import { sendAuthLink } from "@/lib/auth-server";
 import { bootstrapBody } from "@/lib/bootstrap-server";
-import { ROLES } from "@/lib/domain";
+import { ROLES } from "@iinone/core/domain";
 import type { ActionResult } from "@/lib/action-result";
 
 /**
@@ -29,7 +31,8 @@ const STAFF_ROLES = Object.keys(ROLES)
 const homeFor = (roles: string) => (roles.includes("CLIENT") ? "/portal" : "/work");
 
 export async function logout() {
-  await endSession();
+  await api("/auth/logout", { method: "POST" });
+  (await cookies()).delete("session");
   redirect("/login");
 }
 
@@ -75,18 +78,6 @@ export async function signup(_prev: unknown, fd: FormData): Promise<ActionResult
 
   await startSession(user.id);
   redirect("/work");
-}
-
-export async function login(_prev: unknown, fd: FormData): Promise<ActionResult> {
-  const email = str(fd, "email").toLowerCase();
-  const user = await rawPrisma.user.findUnique({ where: { email } });
-  // One message for both failures: which half was wrong is not the caller's business.
-  if (!user || !(await verifyPassword(String(fd.get("password") ?? ""), user.passwordHash)))
-    return { error: "Email or password is incorrect." };
-
-  await startSession(user.id);
-  const next = str(fd, "next");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(user.roles));
 }
 
 export async function forgot(_prev: unknown, fd: FormData): Promise<ActionResult> {
@@ -136,6 +127,6 @@ export async function devLogin(userId: string) {
  */
 export async function resetPrototype() {
   if (process.env.NODE_ENV !== "development") throw new Error("Not available.");
-  execFileSync("npm", ["run", "seed"], { cwd: process.cwd(), stdio: "ignore" });
+  execFileSync("pnpm", ["seed"], { cwd: process.cwd(), stdio: "ignore" });
   redirect("/login");
 }

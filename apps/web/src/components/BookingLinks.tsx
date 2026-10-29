@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { LinkSimple, Plus, Power, Trash, X } from "@/components/icons";
 
 import { deleteBookingLink, saveBookingLink, toggleBookingLink } from "@/app/booking-actions";
-import { APPOINTMENT_KINDS } from "@/lib/domain";
+import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@/lib/booking";
 import { zoneOffsetLabel, zoneOptions } from "@/lib/timezone";
 import { CopyLink } from "@/components/CopyLink";

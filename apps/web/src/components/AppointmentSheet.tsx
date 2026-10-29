@@ -4,7 +4,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { CalendarPlus, PencilSimple, X } from "@/components/icons";
 
 import { createAppointment, updateAppointment } from "@/app/booking-actions";
-import { APPOINTMENT_KINDS } from "@/lib/domain";
+import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import type { ActionResult } from "@/lib/action-result";
 import { Callout } from "@/components/ui";
 

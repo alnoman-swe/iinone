@@ -55,7 +55,7 @@ export function InvoiceActions({
             disabled={pending}
             onClick={() => run(() => issueInvoice(invoiceId))}
           >
-            <PaperPlaneTilt size={14} aria-hidden /> Issue {credit ? "credit note" : "invoice"}
+            <PaperPlaneTilt size={14} aria-hidden /> Issue {credit ? "credit note" : "@iinone/core/invoice"}
           </button>
         )}
 

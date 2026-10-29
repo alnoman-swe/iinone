@@ -1,0 +1,74 @@
+import {
+  CanActivate,
+  createParamDecorator,
+  ExecutionContext,
+  Injectable,
+  SetMetadata,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import type { Request } from "express";
+import { hashToken } from "@iinone/core/auth";
+import { parseRoles, type Role } from "@iinone/core/domain";
+import { PrismaService } from "../prisma/prisma.service.js";
+
+export const SESSION_COOKIE = "session";
+
+export type Actor = {
+  id: string;
+  name: string;
+  email: string;
+  roles: Role[];
+  /** The certification body this person belongs to. Every query is scoped to it. */
+  bodyId: string;
+  /** Set for CLIENT users. Every portal query is scoped to it. */
+  organizationId: string | null;
+  timeZone: string;
+  activitySeenAt: Date | null;
+};
+
+type AuthedRequest = Request & { actor?: Actor };
+
+/** Opts a route out of the global session guard. */
+export const Public = () => SetMetadata("public", true);
+
+/** The signed-in person; only on routes the guard let through. */
+export const CurrentActor = createParamDecorator(
+  (_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<AuthedRequest>().actor!,
+);
+
+/** Every route needs a live session unless marked @Public(). */
+@Injectable()
+export class SessionGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  async canActivate(ctx: ExecutionContext) {
+    const isPublic = this.reflector.getAllAndOverride<boolean>("public", [ctx.getHandler(), ctx.getClass()]);
+    if (isPublic) return true;
+
+    const req = ctx.switchToHttp().getRequest<AuthedRequest>();
+    const token: string | undefined = req.cookies?.[SESSION_COOKIE];
+    if (!token) throw new UnauthorizedException();
+    const s = await this.prisma.session.findUnique({
+      where: { tokenHash: hashToken(token) },
+      include: { user: true },
+    });
+    if (!s || s.expiresAt < new Date()) throw new UnauthorizedException();
+
+    const u = s.user;
+    req.actor = {
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      roles: parseRoles(u.roles),
+      bodyId: u.bodyId,
+      organizationId: u.organizationId,
+      timeZone: u.timeZone,
+      activitySeenAt: u.activitySeenAt,
+    };
+    return true;
+  }
+}

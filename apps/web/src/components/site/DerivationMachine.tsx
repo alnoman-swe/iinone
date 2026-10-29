@@ -9,9 +9,9 @@ import {
   type SchemeId,
   type Site,
   type Step,
-} from "@/lib/manday";
-import { computeFees } from "@/lib/manday/fees";
-import { SCHEME_NAMES } from "@/lib/domain";
+} from "@iinone/core/manday";
+import { computeFees } from "@iinone/core/manday/fees";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 
 /*
   The same engine the product quotes from, wired to a set of dials.

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { completeness, type FormSchema } from "@/lib/forms";
 import { currentActor } from "@/lib/session";
-import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@iinone/core/domain";
 import { impartialityBlock } from "@/lib/workflow";
 import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";

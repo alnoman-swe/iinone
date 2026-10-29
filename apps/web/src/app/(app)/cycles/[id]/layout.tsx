@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { offers, reachedAt } from "@/lib/workflow";
-import { SCHEME_NAMES, STATES, type State } from "@/lib/domain";
+import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { TransitionBar } from "@/components/TransitionBar";
 import { Stepper } from "@/components/Journey";
 import { Breadcrumb, fmtDate, Tag } from "@/components/ui";

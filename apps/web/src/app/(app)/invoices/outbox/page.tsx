@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { EMAIL_KINDS, EMAIL_STATUSES } from "@/lib/domain";
+import { EMAIL_KINDS, EMAIL_STATUSES } from "@iinone/core/domain";
 import { ResendButton } from "@/components/ResendButton";
 import {
   Breadcrumb,

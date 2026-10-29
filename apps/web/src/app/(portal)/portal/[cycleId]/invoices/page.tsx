@@ -4,7 +4,7 @@ import { DownloadSimple } from "@/components/icons";
 import { prisma } from "@/lib/db";
 import { requireClientCycle } from "@/lib/portal-server";
 import { bodySlug } from "@/lib/settings-server";
-import { daysOverdue, isLive, statusOf, totals } from "@/lib/invoice";
+import { daysOverdue, isLive, statusOf, totals } from "@iinone/core/invoice";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
 
 export const metadata = { title: "Invoices" };

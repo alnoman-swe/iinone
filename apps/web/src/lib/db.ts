@@ -1,15 +1,17 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.ts";
-import { scopeArgs } from "./tenant.ts";
+import { scopeArgs } from "@iinone/core/tenant";
 
-const url = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
+const url = process.env.DATABASE_URL!;
+// node-postgres ignores `?schema=`; Prisma's adapter takes it separately.
+const schema = new URL(url).searchParams.get("schema") ?? undefined;
 
 const g = globalThis as unknown as { prisma?: PrismaClient };
 
 /** Unscoped. Only for auth, public token resolvers, webhooks, the seed and tests. */
 export const rawPrisma =
-  g.prisma ?? new PrismaClient({ adapter: new PrismaBetterSqlite3({ url }) });
+  g.prisma ?? new PrismaClient({ adapter: new PrismaPg({ connectionString: url }, { schema }) });
 if (process.env.NODE_ENV !== "production") g.prisma = rawPrisma;
 
 /**

@@ -16,7 +16,7 @@ import {
   statusOf,
   totals,
   type LineInput,
-} from "@/lib/invoice";
+} from "@iinone/core/invoice";
 import { billingSettings, bodySlug, getIssuer } from "@/lib/settings-server";
 import { nextStep } from "@/lib/dunning";
 import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "@/lib/email/render";
@@ -169,7 +169,7 @@ export async function createCreditNote(invoiceId: string) {
     },
   });
 
-  await log(parent.cycleId, `Credit note drafted against ${parent.number ?? "invoice"}`);
+  await log(parent.cycleId, `Credit note drafted against ${parent.number ?? "@iinone/core/invoice"}`);
   refresh(parent.cycleId);
   return { ok: true, id: note.id };
 }

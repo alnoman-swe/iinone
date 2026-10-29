@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { X } from "@/components/icons";
 import { deletePayment, recordPayment } from "@/app/invoice-actions";
-import { PAYMENT_METHODS } from "@/lib/domain";
+import { PAYMENT_METHODS } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
 import { fmtDate, fmtMoneyExact } from "@/components/ui";
 

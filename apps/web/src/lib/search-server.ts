@@ -1,5 +1,5 @@
 import { prisma } from "./db.ts";
-import { SCHEME_NAMES, STATES, type State } from "./domain.ts";
+import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { DESTINATIONS, rank, type Hit } from "./search.ts";
 
 /**
@@ -18,9 +18,7 @@ export async function search(query: string): Promise<Hit[]> {
   const q = query.trim();
   if (q.length < 2) return [];
 
-  // SQLite has no case-insensitive `mode`, and `contains` on it is already
-  // case-insensitive for ASCII, so this is the portable spelling.
-  const like = { contains: q };
+  const like = { contains: q, mode: "insensitive" as const };
 
   const [clients, cycles, invoices, findings, certificates, people] = await Promise.all([
     prisma.organization.findMany({

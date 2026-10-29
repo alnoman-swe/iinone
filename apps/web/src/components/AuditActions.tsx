@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { planAudit } from "@/app/actions";
-import { AUDIT_TYPES } from "@/lib/domain";
+import { AUDIT_TYPES } from "@iinone/core/domain";
 
 export function AuditActions({ cycleId, existing }: { cycleId: string; existing: string[] }) {
   const [pending, start] = useTransition();

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { statusOf, totals } from "@/lib/invoice";
-import { EMAIL_STATUSES, INVOICE_STATUSES } from "@/lib/domain";
+import { statusOf, totals } from "@iinone/core/invoice";
+import { EMAIL_STATUSES, INVOICE_STATUSES } from "@iinone/core/domain";
 import { getIssuer } from "@/lib/settings-server";
 import { InvoiceActions } from "@/components/InvoiceActions";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
@@ -98,7 +98,7 @@ export default async function InvoicePage({
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">
-              Draft {credit ? "credit note" : "invoice"}
+              Draft {credit ? "credit note" : "@iinone/core/invoice"}
             </h2>
             <p className="help">
               Nothing is numbered or chased until this is issued. Issuing assigns the number, starts

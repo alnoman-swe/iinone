@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/db";
-import { CERTIFICATE_STATUSES } from "@/lib/domain";
+import { CERTIFICATE_STATUSES } from "@iinone/core/domain";
 import { requireClientCycle } from "@/lib/portal-server";
 import { getIssuer } from "@/lib/settings-server";
 import { CertificateDoc } from "@/components/CertificateDoc";

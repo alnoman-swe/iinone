@@ -10,7 +10,7 @@ import {
   removeClientSite,
   updateClient,
 } from "@/app/client-actions";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
 import { Callout } from "@/components/ui";

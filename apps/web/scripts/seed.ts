@@ -1,13 +1,13 @@
 import { prisma, rawPrisma, withBody } from "../src/lib/db.ts";
 import { bootstrapBody } from "../src/lib/bootstrap-server.ts";
-import { hashPassword } from "../src/lib/auth.ts";
+import { hashPassword } from "@iinone/core/auth";
 import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "../src/lib/forms.ts";
-import { computeAudit } from "../src/lib/manday/index.ts";
-import { computeFees, type FeeInput, type FeeSchedule } from "../src/lib/manday/fees.ts";
-import type { AuditInput } from "../src/lib/manday/types.ts";
+import { computeAudit } from "@iinone/core/manday";
+import { computeFees, type FeeInput, type FeeSchedule } from "@iinone/core/manday/fees";
+import type { AuditInput } from "@iinone/core/manday/types";
 import { DEFAULT_WINDOWS } from "../src/lib/booking.ts";
 import { civilIn, instantOf } from "../src/lib/timezone.ts";
-import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "../src/lib/invoice.ts";
+import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "@iinone/core/invoice";
 
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 

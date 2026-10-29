@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/db";
-import { SCHEME_NAMES, STATES, type State } from "@/lib/domain";
+import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { nextDue } from "@/lib/schedule";
 import { Empty, fmtDate, fmtMoney, Tag } from "@/components/ui";
 

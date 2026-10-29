@@ -1,14 +1,24 @@
-// SQLite for the prototype. The schema is Postgres-compatible: swap the
-// provider and the DATABASE_URL and nothing else changes. Enums are modelled as
-// String because SQLite has none; the allowed values live in src/lib/domain.ts.
+// Postgres. Enums are still modelled as String (the allowed values live in
+// apps/web/src/lib/domain.ts); turning them into native enums is a separate
+// migration once the API owns all writes.
 
+// The API's client.
 generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+// ponytail: the web app still reads the database directly while pages move
+// to the API one area at a time. Delete this generator with the last one.
+generator web {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../../web/src/generated/prisma"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model User {

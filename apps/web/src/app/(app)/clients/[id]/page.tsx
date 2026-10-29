@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/db";
-import { SCHEME_NAMES, STATES, type State } from "@/lib/domain";
+import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { nextDue } from "@/lib/schedule";
 import { ClientDetails } from "@/components/ClientForms";
 import { InvitePortal } from "@/components/InvitePortal";

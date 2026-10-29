@@ -7,7 +7,7 @@
  * (invoiceId, step) means a double-run cannot chase a client twice.
  */
 
-import type { InvoiceStatus } from "./invoice.ts";
+import type { InvoiceStatus } from "@iinone/core/invoice";
 
 const DAY = 86_400_000;
 

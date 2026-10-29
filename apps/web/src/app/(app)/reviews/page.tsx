@@ -3,7 +3,7 @@ import { Prohibit } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { REVIEW_OUTCOMES, REVIEW_TYPES } from "@/lib/domain";
+import { REVIEW_OUTCOMES, REVIEW_TYPES } from "@iinone/core/domain";
 import { pendingReviews } from "@/lib/worklist-server";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 

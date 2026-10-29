@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import type { FormSchema } from "@/lib/forms";
 import { createTemplate } from "@/app/actions";
 import { Empty, fmtDate, PageHeader, Tag } from "@/components/ui";
-import { TEMPLATE_CATEGORIES } from "@/lib/domain";
+import { TEMPLATE_CATEGORIES } from "@iinone/core/domain";
 
 export const metadata = { title: "Templates" };
 

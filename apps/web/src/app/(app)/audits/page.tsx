@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/db";
-import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@iinone/core/domain";
 import { Callout, Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Audits" };

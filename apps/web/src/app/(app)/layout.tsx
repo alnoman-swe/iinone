@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentActor } from "@/lib/session";
 import { isClient } from "@/lib/portal";
-import { ROLES } from "@/lib/domain";
+import { ROLES } from "@iinone/core/domain";
 import { logout } from "@/app/auth-actions";
 import { MainNav } from "@/components/MainNav";
 import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES } from "@/lib/domain";
+import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { Empty, fmtDate, FINDING_PEN, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Findings" };

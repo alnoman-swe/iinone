@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
-import { REVIEW_OUTCOMES, REVIEW_TYPES, RISK_CATEGORIES, RISK_STATUSES, ROLES } from "@/lib/domain";
+import { REVIEW_OUTCOMES, REVIEW_TYPES, RISK_CATEGORIES, RISK_STATUSES, ROLES } from "@iinone/core/domain";
 import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
-import { sampleSize } from "@/lib/manday";
+import { sampleSize } from "@iinone/core/manday";
 import { invoiceRows } from "@/lib/invoicing-server";
 import { Callout, Empty, fmtDate, fmtMoneyExact, STATUS_PEN, Tag } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";

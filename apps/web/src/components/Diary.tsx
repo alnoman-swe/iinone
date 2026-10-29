@@ -14,7 +14,7 @@ import {
 } from "@/components/icons";
 
 import { setAppointmentStatus } from "@/app/booking-actions";
-import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@/lib/domain";
+import { APPOINTMENT_KINDS, APPOINTMENT_STATUSES } from "@iinone/core/domain";
 import { AppointmentSheet, type ApptDraft } from "@/components/AppointmentSheet";
 import { useToast } from "@/components/Toast";
 import { Callout, Empty, STATUS_PEN, Tag } from "@/components/ui";

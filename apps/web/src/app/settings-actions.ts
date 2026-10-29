@@ -6,11 +6,11 @@ import { redirect } from "next/navigation";
 import { currentBodyId, prisma } from "@/lib/db";
 import { sendAuthLink } from "@/lib/auth-server";
 import { log } from "@/lib/audit-log";
-import { ROLES, type Role } from "@/lib/domain";
+import { ROLES, type Role } from "@iinone/core/domain";
 import { deleteBlockedBy } from "@/lib/settings-access";
 import { requireSettingsAdmin, requireTableSignOff } from "@/lib/settings-server";
-import { validateBands } from "@/lib/manday/resolve";
-import { TABLES } from "@/lib/manday/tables";
+import { validateBands } from "@iinone/core/manday/resolve";
+import { TABLES } from "@iinone/core/manday/tables";
 import { STEPS } from "@/lib/dunning";
 import { isValidZone } from "@/lib/timezone";
 

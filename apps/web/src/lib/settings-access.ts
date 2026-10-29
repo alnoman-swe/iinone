@@ -1,4 +1,4 @@
-import type { Role } from "./domain.ts";
+import type { Role } from "@iinone/core/domain";
 import { isStaff } from "./portal.ts";
 
 /**

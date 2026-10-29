@@ -1,7 +1,7 @@
 import { prisma, withBody } from "@/lib/db";
 import { bodyBySlug } from "@/lib/public-server";
 import { offeredSlots } from "@/lib/booking-server";
-import { APPOINTMENT_KINDS } from "@/lib/domain";
+import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { BookingFlow } from "@/components/BookingFlow";
 import { Callout } from "@/components/ui";
 

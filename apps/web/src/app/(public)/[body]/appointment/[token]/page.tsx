@@ -4,7 +4,7 @@ import { CalendarCheck, Clock, MapPin, User } from "@/components/icons";
 import { prisma, withBody } from "@/lib/db";
 import { bodyBySlug } from "@/lib/public-server";
 import { cancelBooking } from "@/app/booking-actions";
-import { APPOINTMENT_KINDS } from "@/lib/domain";
+import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { LocalTime } from "@/components/LocalTime";
 import { bodyZone } from "@/lib/timezone-server";
 import { dateTimeIn, safeZone } from "@/lib/timezone";

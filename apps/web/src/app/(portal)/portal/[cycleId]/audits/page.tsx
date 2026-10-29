@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ClockCountdown } from "@/components/icons";
 
 import { requireClientCycle } from "@/lib/portal-server";
-import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@/lib/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@iinone/core/domain";
 import { Empty, fmtDate, Tag } from "@/components/ui";
 
 export const metadata = { title: "Audits" };

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/db";
-import { STATES, type State } from "@/lib/domain";
+import { STATES, type State } from "@iinone/core/domain";
 import { Empty, fmtDateTime, Tag } from "@/components/ui";
 
 export const metadata = { title: "Client activity" };

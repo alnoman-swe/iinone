@@ -3,7 +3,7 @@ import { currentActor } from "@/lib/session";
 import { canEditSettings } from "@/lib/settings-access";
 import { saveBilling } from "@/app/settings-actions";
 import { STEPS } from "@/lib/dunning";
-import { PAYMENT_TERMS_DAYS } from "@/lib/invoice";
+import { PAYMENT_TERMS_DAYS } from "@iinone/core/invoice";
 import { Area, Group, SaveBar, Text } from "@/components/SettingsUI";
 import { Tag } from "@/components/ui";
 

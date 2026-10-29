@@ -12,7 +12,7 @@ import {
 } from "@/components/icons";
 
 import { currentActor } from "@/lib/session";
-import { ROLES, STATES, type State } from "@/lib/domain";
+import { ROLES, STATES, type State } from "@iinone/core/domain";
 import { forRoles, type Task, type TaskKind } from "@/lib/worklist";
 import { workBoard } from "@/lib/worklist-server";
 import { Empty, Tag, fmtDate, fmtTime } from "@/components/ui";

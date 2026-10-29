@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 
-import { forgot, login, setPassword, signup } from "@/app/auth-actions";
+import { forgot, setPassword, signup } from "@/app/auth-actions";
 import type { ActionResult } from "@/lib/action-result";
 import { Callout } from "@/components/ui";
 
@@ -69,7 +69,20 @@ function Submit({ pending, children }: { pending: boolean; children: React.React
 }
 
 export function LoginForm({ next = "" }: { next?: string }) {
-  const [state, action, pending] = useActionState(login, null as Result);
+  const [state, action, pending] = useActionState(async (_: Result, fd: FormData): Promise<Result> => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
+    });
+    if (!res.ok)
+      return { error: res.status === 401 ? "Email or password is incorrect." : "Could not sign in. Try again." };
+    const { home } = (await res.json()) as { home: string };
+    const to = String(fd.get("next") ?? "");
+    // A full load, so every server component renders with the new cookie.
+    window.location.assign(to.startsWith("/") && !to.startsWith("//") ? to : home);
+    return null;
+  }, null as Result);
   return (
     <form action={action} className="space-y-5">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}

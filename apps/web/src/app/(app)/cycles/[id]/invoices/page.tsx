@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { invoiceRows } from "@/lib/invoicing-server";
-import { INVOICE_STATUSES } from "@/lib/domain";
-import { isLive, receivables } from "@/lib/invoice";
+import { INVOICE_STATUSES } from "@iinone/core/domain";
+import { isLive, receivables } from "@iinone/core/invoice";
 import { InvoiceCreate } from "@/components/InvoiceCreate";
 import { Callout, Empty, fmtDate, fmtMoneyExact, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 

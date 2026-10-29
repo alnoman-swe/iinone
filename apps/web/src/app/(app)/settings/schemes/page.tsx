@@ -2,9 +2,9 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { canSignOffTables } from "@/lib/settings-access";
-import { TABLES } from "@/lib/manday/tables";
-import { bandDiff, parseBands, resolveTable } from "@/lib/manday/resolve";
-import type { SchemeId } from "@/lib/manday/types";
+import { TABLES } from "@iinone/core/manday/tables";
+import { bandDiff, parseBands, resolveTable } from "@iinone/core/manday/resolve";
+import type { SchemeId } from "@iinone/core/manday/types";
 import { Callout, fmtDate, Tag } from "@/components/ui";
 
 export const metadata = { title: "Schemes" };

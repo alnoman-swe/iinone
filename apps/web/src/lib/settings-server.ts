@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/db";
 import { currentActor, type Actor } from "@/lib/session";
 import { canEditSettings, canSignOffTables, canViewSettings } from "@/lib/settings-access";
-import { resolveTables } from "@/lib/manday/resolve";
+import { resolveTables } from "@iinone/core/manday/resolve";
 import { stepsFrom } from "@/lib/dunning";
 import { declarationBlocks } from "@/lib/settings-access";
-import { computeAudit } from "@/lib/manday";
-import type { FeeInput } from "@/lib/manday/fees";
-import type { AuditInput } from "@/lib/manday/types";
+import { computeAudit } from "@iinone/core/manday";
+import type { FeeInput } from "@iinone/core/manday/fees";
+import type { AuditInput } from "@iinone/core/manday/types";
 
 /**
  * The I/O half of settings. Decisions live in `settings-access.ts`, the same

@@ -5,7 +5,7 @@ import { CaretRight } from "@/components/icons";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { clientTodos } from "@/lib/portal";
-import { SCHEME_NAMES, STATES } from "@/lib/domain";
+import { SCHEME_NAMES, STATES } from "@iinone/core/domain";
 import { Empty, fmtDate, Tag } from "@/components/ui";
 
 export const metadata = { title: "Your certifications" };

@@ -1,9 +1,6 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 /**
  * The tenant boundary, against a real database. The unit test proves the
@@ -11,9 +8,11 @@ import { join } from "node:path";
  * the app actually uses — a foreign id is invisible, immutable, and a create
  * lands where the scope says.
  */
-const dir = mkdtempSync(join(tmpdir(), "iinone-"));
-process.env.DATABASE_URL = `file:${join(dir, "t.db")}`;
-execSync("npx prisma db push", { env: process.env, stdio: "ignore" });
+// A throwaway Postgres schema beside the dev data, dropped afterwards.
+const schema = `test_${process.pid}`;
+const base = process.env.DATABASE_URL!;
+process.env.DATABASE_URL = `${base}${base.includes("?") ? "&" : "?"}schema=${schema}`;
+execSync("pnpm --filter api exec prisma db push", { env: process.env, stdio: "ignore" });
 
 const { prisma, rawPrisma, withBody } = await import("./db.ts");
 
@@ -30,8 +29,8 @@ before(async () => {
 });
 
 after(async () => {
+  await rawPrisma.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
   await rawPrisma.$disconnect();
-  rmSync(dir, { recursive: true, force: true });
 });
 
 test("a create lands in the active tenant", async () => {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma, withBody } from "@/lib/db";
 import { bodyBySlug } from "@/lib/public-server";
 import { submitEnquiry } from "@/app/booking-actions";
-import { SCHEME_NAMES } from "@/lib/domain";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 import { Callout, Req } from "@/components/ui";
 
 export const metadata = { title: "Enquiry" };

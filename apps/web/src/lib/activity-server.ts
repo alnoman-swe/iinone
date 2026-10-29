@@ -1,5 +1,5 @@
 import { prisma } from "./db.ts";
-import { STATES, type State } from "./domain.ts";
+import { STATES, type State } from "@iinone/core/domain";
 import { isClient } from "./portal.ts";
 import { unreadCount, type Entry } from "./activity.ts";
 import type { Actor } from "./session.ts";

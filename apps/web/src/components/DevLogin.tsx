@@ -1,7 +1,7 @@
 import { rawPrisma } from "@/lib/db";
 import { devLogin } from "@/app/auth-actions";
 import { DevReset } from "@/components/DevReset";
-import { ROLES, parseRoles } from "@/lib/domain";
+import { ROLES, parseRoles } from "@iinone/core/domain";
 
 /** One-click sign-in for every person in the database. Renders only under `next dev`. */
 export async function DevLogin() {

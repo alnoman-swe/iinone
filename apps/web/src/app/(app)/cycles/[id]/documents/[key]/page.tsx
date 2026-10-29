@@ -5,7 +5,7 @@ import { currentActor } from "@/lib/session";
 import { APPLICATION_KEY } from "@/lib/workflow";
 import type { FormSchema } from "@/lib/forms";
 import { isPerVisit, prefillApplication, prefillAuditReport } from "@/lib/bridge";
-import { AUDIT_TYPES, SCHEME_NAMES } from "@/lib/domain";
+import { AUDIT_TYPES, SCHEME_NAMES } from "@iinone/core/domain";
 import { getIssuer } from "@/lib/settings-server";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";

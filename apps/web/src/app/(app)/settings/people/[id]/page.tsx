@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { currentActor } from "@/lib/session";
 import { canEditSettings, declarationBlocks, deleteBlockedBy } from "@/lib/settings-access";
-import { ROLES, parseRoles } from "@/lib/domain";
+import { ROLES, parseRoles } from "@iinone/core/domain";
 import {
   addDeclaration,
   deleteUser,

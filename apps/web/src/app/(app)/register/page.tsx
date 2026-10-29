@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@/lib/domain";
+import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { nextDue } from "@/lib/schedule";
 import { Callout, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
 import { NewCycleForm } from "@/components/NewCycleForm";

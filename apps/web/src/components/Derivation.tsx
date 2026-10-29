@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { CaretDown } from "@/components/icons";
-import type { Derivation as D, Step } from "@/lib/manday/types";
-import { SCHEME_NAMES } from "@/lib/domain";
+import type { Derivation as D, Step } from "@iinone/core/manday/types";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 
 /**
  * The signature of the product. A spreadsheet gives you a number; this gives you

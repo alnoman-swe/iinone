@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Envelope, Phone } from "@/components/icons";
 
 import { prisma } from "@/lib/db";
-import { STATES, type State } from "@/lib/domain";
+import { STATES, type State } from "@iinone/core/domain";
 import { OpenCycle } from "@/components/ClientForms";
 import { ClientTabs } from "@/components/ClientTabs";
 import { Breadcrumb, fmtDate, Tag } from "@/components/ui";

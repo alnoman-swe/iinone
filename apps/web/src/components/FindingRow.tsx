@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { updateFinding } from "@/app/actions";
-import { FINDING_STATES, FINDING_TYPES } from "@/lib/domain";
+import { FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { fmtDate, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
 
 export type FindingView = {

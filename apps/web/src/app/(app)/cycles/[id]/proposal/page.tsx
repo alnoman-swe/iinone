@@ -6,7 +6,7 @@ import { PROPOSAL_STATUSES, SCHEME_NAMES } from "@iinone/core/domain";
 import { Derivation } from "@/components/Derivation";
 import { Letterhead } from "@/components/Letterhead";
 import { ProposalActions } from "@/components/ProposalActions";
-import { Empty, fmtDate, fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, fmtDateTime, fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
 
 export const metadata = { title: "Proposal" };
 
@@ -158,8 +158,27 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
           </div>
           <div>
             <div className="eyebrow mb-6">Accepted for {cycle.organization.name}</div>
-            <div className="border-b border-ink" />
-            <div className="stamp mt-1">Signature, name, position and date</div>
+            {proposal?.signature ? (
+              <>
+                {/* A data URL the client drew; next/image adds nothing for an inline PNG. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={proposal.signature} alt={`Signature of ${proposal.signerName}`} className="-mt-4 h-16 w-auto" />
+                <div className="border-b border-ink" />
+                <div className="mt-1 text-sm">
+                  {proposal.signerName}
+                  {proposal.signerTitle && <span className="text-muted">, {proposal.signerTitle}</span>}
+                </div>
+                <div className="stamp mt-0.5">
+                  Signed electronically {fmtDateTime(proposal.decidedAt)}
+                  {proposal.signerIp && ` · from ${proposal.signerIp}`}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="border-b border-ink" />
+                <div className="stamp mt-1">Signature, name, position and date</div>
+              </>
+            )}
           </div>
         </section>
       </article>

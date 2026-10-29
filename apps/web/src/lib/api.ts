@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 /**
@@ -20,10 +20,17 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const revive = (_: string, v: unknown) => (typeof v === "string" && ISO.test(v) ? new Date(v) : v);
 
 async function call(path: string, init: RequestInit) {
+  // The browser's address, for the records that must say where an act came from (an e-signature).
+  const from = (await headers()).get("x-forwarded-for");
   return fetch(`${process.env.API_URL}/api${path}`, {
     ...init,
     cache: "no-store",
-    headers: { cookie: (await cookies()).toString(), "content-type": "application/json", ...init.headers },
+    headers: {
+      cookie: (await cookies()).toString(),
+      "content-type": "application/json",
+      ...(from ? { "x-forwarded-for": from } : {}),
+      ...init.headers,
+    },
   });
 }
 

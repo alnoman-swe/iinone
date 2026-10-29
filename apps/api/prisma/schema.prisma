@@ -88,6 +88,7 @@ model Site {
   processes      String  @default("")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  auditDays    AuditDay[]
 }
 
 /// The spine. Everything else hangs off one certification cycle.
@@ -132,6 +133,7 @@ model CertificationCycle {
   invoices     Invoice[]
   auditLogs    AuditLog[]
   appointments Appointment[]
+  auditReminders AuditReminder[]
 
   @@unique([bodyId, reference])
 }
@@ -254,6 +256,14 @@ model Proposal {
   decidedAt  DateTime?
   createdAt  DateTime  @default(now())
 
+  // --- The client's electronic signature on acceptance. Signed at `decidedAt`;
+  // the signing account is in the audit log. Blank on a proposal staff recorded.
+  signerName  String @default("")
+  signerTitle String @default("")
+  /// The drawn mark, as a PNG data URL.
+  signature   String @default("")
+  signerIp    String @default("")
+
   cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   apr      Apr                @relation(fields: [aprId], references: [id])
   invoices Invoice[]
@@ -281,6 +291,28 @@ model AuditEvent {
   team     AuditTeamMember[]
   findings Finding[]
   reviews  Review[]
+  days     AuditDay[]
+}
+
+/// One day of auditing within a visit. A visit's mandays need not be
+/// consecutive: five audit days can fall across ten calendar days and several
+/// sites. Travel days are simply not logged, so the sum is time on site.
+/// plannedStart/plannedEnd on the visit are kept as the first and last day.
+model AuditDay {
+  id           String   @id @default(cuid())
+  auditEventId String
+  date         DateTime
+  /// Blank for remote auditing or a location not on file.
+  siteId       String?
+  /// Mandays spent on this date, e.g. 0.5 or 1.
+  days         Float    @default(1)
+  note         String   @default("")
+  createdAt    DateTime @default(now())
+
+  auditEvent AuditEvent @relation(fields: [auditEventId], references: [id], onDelete: Cascade)
+  site       Site?      @relation(fields: [siteId], references: [id], onDelete: SetNull)
+
+  @@index([auditEventId, date])
 }
 
 model AuditTeamMember {
@@ -532,8 +564,8 @@ model EmailMessage {
   bodyHtml   String
   /// PENDING | SENT | FAILED
   status     String            @default("PENDING")
-  /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE
-  kind       String            @default("INVOICE")
+  /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE | APPOINTMENT | AUTH | AUDIT_REMINDER
+  kind      String            @default("INVOICE")
   provider   String            @default("")
   externalId String            @default("")
   error      String            @default("")
@@ -557,6 +589,23 @@ model Reminder {
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
   @@unique([invoiceId, step])
+}
+
+/// Records that one advance notice of an audit went to the client. Same
+/// mechanism as Reminder: the unique (cycleId, step) is the lock, so a sweep
+/// run twice sends nothing twice. `step` carries the due date, so a new
+/// three-year cycle on the same record starts with a clean sheet.
+model AuditReminder {
+  id      String   @id @default(cuid())
+  cycleId String
+  /// e.g. SURVEILLANCE_1@2027-03-01:M6
+  step    String
+  emailId String?
+  sentAt  DateTime @default(now())
+
+  cycle CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@unique([cycleId, step])
 }
 
 /// Append-only. Nothing in this table is ever updated or deleted.

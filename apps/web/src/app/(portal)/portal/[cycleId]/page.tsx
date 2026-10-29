@@ -15,9 +15,11 @@ import {
 import { requireClientCycle } from "@/lib/portal-server";
 import { clientTodos } from "@iinone/core/portal";
 import { reachedAt } from "@iinone/core/workflow";
-import { fmtDate } from "@/components/ui";
+import { whatsComing } from "@iinone/core/audit-reminders";
+import { fmtDate, fmtDateTime, fmtDay, fmtMoney } from "@/components/ui";
 import { Journey, JourneyMeter } from "@/components/Journey";
 import { ProposalDecision } from "@/components/PortalForms";
+import { WhatsComing } from "@/components/WhatsComing";
 
 export const metadata = { title: "Overview" };
 
@@ -33,10 +35,11 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
   );
   const todos = clientTodos(cycle);
   const liveProposal = cycle.proposals.find((p) => p.status === "SENT");
+  const signed = cycle.proposals.find((p) => p.status === "ACCEPTED" && p.signature);
   const openFindings = cycle.auditEvents.flatMap((a) => a.findings).filter((f) => f.status === "OPEN");
-  const nextAudit = cycle.auditEvents
-    .filter((a) => a.plannedStart && a.status !== "COMPLETE")
-    .sort((a, b) => a.plannedStart!.getTime() - b.plannedStart!.getTime())[0];
+  const coming = whatsComing(cycle);
+  const nextAudit = coming.find((i) => i.type !== "EXPIRY");
+  const nextBooked = nextAudit?.visit?.plannedStart;
 
   const sites = cycle.organization.sites.filter((s) => !s.temporary);
   const facts: { icon: Icon; label: string; value: string | number; note: string; alert?: boolean }[] = [
@@ -51,8 +54,12 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
     {
       icon: CalendarDots,
       label: "Next audit",
-      value: nextAudit?.plannedStart ? fmtDate(nextAudit.plannedStart) : "Not scheduled",
-      note: nextAudit ? nextAudit.type.replace("_", " ").toLowerCase() : "We agree dates with you first",
+      value: nextBooked
+        ? fmtDay(nextBooked, false)
+        : nextAudit?.dueDate
+          ? `By ${fmtDay(nextAudit.dueDate, false)}`
+          : "Not scheduled",
+      note: nextAudit ? nextAudit.label : "We agree dates with you first",
     },
     {
       icon: Flag,
@@ -132,9 +139,40 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
               currency: liveProposal.currency,
               validUntil: liveProposal.validUntil?.toISOString() ?? null,
             }}
+            organizationName={cycle.organization.name}
           />
         </section>
       )}
+
+      {!liveProposal && signed && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Your signed acceptance</h2>
+            <span className="stamp">Proposal v{signed.version}</span>
+          </div>
+          <div className="panel-body flex flex-wrap items-end gap-x-8 gap-y-3">
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={signed.signature}
+                alt={`Signature of ${signed.signerName}`}
+                className="h-14 w-auto rounded-md bg-white px-2"
+              />
+              <p className="mt-1 text-sm">
+                {signed.signerName}
+                {signed.signerTitle && <span className="text-muted">, {signed.signerTitle}</span>}
+              </p>
+            </div>
+            <p className="text-xs text-muted">
+              Signed electronically {fmtDateTime(signed.decidedAt)}
+              <br />
+              {fmtMoney(signed.total, signed.currency)}
+            </p>
+          </div>
+        </section>
+      )}
+
+      <WhatsComing items={coming} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <section className="panel">

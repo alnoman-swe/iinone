@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "./email-render.ts";
+import { renderAuditNoticeEmail, renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "./email-render.ts";
 import { STEPS } from "./dunning.ts";
 
 const inv = {
@@ -77,4 +77,27 @@ test("the receipt states what landed and what is left", () => {
   assert.match(subject, /Payment received/);
   assert.match(bodyHtml, /\$2,000\.00/);
   assert.match(bodyHtml, /\$1,246\.25/);
+});
+
+test("an audit notice lists each agreed day, which need not be consecutive", () => {
+  const notice = {
+    organizationName: "Bengal <Textiles>",
+    cycleReference: "IINONE-2026-0001",
+    label: "Surveillance audit 1",
+    dueDate: new Date("2026-04-10T00:00:00Z"),
+    days: [
+      { date: new Date("2026-03-02T00:00:00Z"), days: 1, site: "Head office" },
+      { date: new Date("2026-03-09T00:00:00Z"), days: 0.5, site: "" },
+    ],
+    issuerName: "GRS Certification",
+    issuerFooter: "Accredited",
+  };
+  const { subject, bodyHtml } = renderAuditNoticeEmail(notice, "M6", "https://x.test/portal/c1");
+  assert.match(subject, /Surveillance audit 1 due by 10 Apr 2026 — six months to plan/);
+  assert.match(bodyHtml, /Mon, 02 Mar 2026/);
+  assert.match(bodyHtml, /Remote \/ to be confirmed/);
+  assert.match(bodyHtml, /1\.5 audit days/);
+  assert.match(bodyHtml, /Bengal &lt;Textiles&gt;/);
+  assert.match(bodyHtml, /https:\/\/x\.test\/portal\/c1/);
+  assert.match(renderAuditNoticeEmail({ ...notice, days: [] }, "M3").bodyHtml, /To be agreed/);
 });

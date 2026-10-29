@@ -260,6 +260,34 @@ export async function completeAudit(auditEventId: string, formData: FormData) {
   refresh(cycleId);
 }
 
+/** One day of auditing on a visit. Days need not be consecutive; travel is never logged. */
+export async function addAuditDay(auditEventId: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
+  const res = await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/days`, {
+    date: str(formData, "date"),
+    siteId: str(formData, "siteId") || undefined,
+    days: Number(str(formData, "days") || 1),
+    note: str(formData, "note"),
+  });
+  if ("error" in res) return { error: res.error };
+  refresh(res.data.cycleId);
+  return { ok: true, saved: new Date().toISOString() };
+}
+
+export async function removeAuditDay(dayId: string) {
+  const { cycleId } = must(await send<{ cycleId: string }>("DELETE", `/audit-days/${dayId}`));
+  refresh(cycleId);
+}
+
+/** The advance-notice sweep: six months, three, one and one week before each audit falls due. */
+export async function runAuditNotices() {
+  await requireStaff();
+  const res = await send<{ sent: number }>("POST", "/audit-notices");
+  if ("error" in res) return res;
+  revalidatePath("/schedule");
+  revalidatePath("/invoices/outbox");
+  return { sent: res.data.sent };
+}
+
 export async function addFinding(auditEventId: string, formData: FormData) {
   const { cycleId } = must(
     await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/findings`, {

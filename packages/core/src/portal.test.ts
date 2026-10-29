@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   clientFindingPatch,
   clientMayEditForm,
+  acceptanceSignature,
   clientProposalDecision,
   clientTodos,
   isStaff,
@@ -82,6 +83,16 @@ test("only an issued proposal can be decided", () => {
 test("a proposal decision is limited to accept or decline", () => {
   const out = clientProposalDecision({ status: "SENT" }, "WITHDRAWN");
   assert.deepEqual(out, { error: "A proposal can only be accepted or declined." });
+});
+
+test("an acceptance needs a name, a drawn mark and explicit consent", () => {
+  const ok = { signerName: "  Jane   Doe ", signerTitle: "CEO", signature: "data:image/png;base64,iVBORw0KGgo=", consent: true };
+  assert.deepEqual(acceptanceSignature(ok), { signerName: "Jane Doe", signerTitle: "CEO", signature: ok.signature });
+  assert.ok("error" in acceptanceSignature({ ...ok, signerName: " " }));
+  assert.ok("error" in acceptanceSignature({ ...ok, signature: "" }));
+  assert.ok("error" in acceptanceSignature({ ...ok, signature: "data:image/svg+xml;base64,PHN2Zz4=" }));
+  assert.ok("error" in acceptanceSignature({ ...ok, signature: `data:image/png;base64,${"A".repeat(200_000)}` }));
+  assert.ok("error" in acceptanceSignature({ ...ok, consent: false }));
 });
 
 // ----------------------------------------------------------------------- sites

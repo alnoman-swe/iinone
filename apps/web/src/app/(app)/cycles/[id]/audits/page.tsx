@@ -7,8 +7,9 @@ import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@iinone/
 import { impartialityBlock } from "@iinone/core/workflow";
 import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";
+import { AuditDays } from "@/components/AuditDays";
 import { FindingRow } from "@/components/FindingRow";
-import { Callout, Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDate, fmtDay, STATUS_PEN, Tag } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "Audits" };
@@ -61,7 +62,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               </Tag>
             </h2>
             <span className="stamp">
-              {event.mandays} mandays · {fmtDate(event.actualStart ?? event.plannedStart)}
+              {event.mandays} mandays · {fmtDay(event.actualStart ?? event.plannedStart, false)}
             </span>
           </div>
 
@@ -78,6 +79,20 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               <span className="stamp">IAF MD 1 §9.1.2</span>
             </div>
           )}
+
+          <AuditDays
+            eventId={event.id}
+            planned={event.mandays}
+            locked={event.status === "COMPLETE"}
+            sites={cycle.organization.sites.map((x) => ({ id: x.id, name: x.name }))}
+            days={event.days.map((d) => ({
+              id: d.id,
+              date: d.date.toISOString(),
+              days: d.days,
+              site: d.site?.name ?? "",
+              note: d.note,
+            }))}
+          />
 
           {reportTemplates.length > 0 && (
             <ul className="divide-y divide-outline-variant border-b border-outline-variant">
@@ -180,9 +195,12 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               ) : (
                 <form action={completeAudit.bind(null, event.id)} className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
-                    <input name="actualStart" type="date" className="input" aria-label="Start date" />
-                    <input name="actualEnd" type="date" className="input" aria-label="End date" />
+                    <input name="actualStart" type="date" className="input" aria-label="First day" />
+                    <input name="actualEnd" type="date" className="input" aria-label="Last day" />
                   </div>
+                  {event.days.length > 0 && (
+                    <p className="help">Leave the dates blank to use the first and last logged audit day.</p>
+                  )}
                   <textarea
                     name="conclusion"
                     className="input"

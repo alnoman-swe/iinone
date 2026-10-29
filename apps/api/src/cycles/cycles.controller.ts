@@ -71,6 +71,13 @@ class CompleteDto {
   @IsOptional() @IsString() recommendation?: string;
 }
 
+class AuditDayDto {
+  @IsString() date!: string;
+  @IsOptional() @IsString() siteId?: string;
+  @IsOptional() @IsNumber() days?: number;
+  @IsOptional() @IsString() note?: string;
+}
+
 class FindingDto {
   @IsOptional() @IsString() type?: string;
   @IsOptional() @IsString() clause?: string;
@@ -234,6 +241,22 @@ export class CycleRecordsController {
   @Delete("team-members/:id")
   removeTeamMember(@CurrentActor() a: Actor, @Param("id") id: string) {
     return this.cycles.removeTeamMember(a, id);
+  }
+
+  @Post("audits/:id/days")
+  addAuditDay(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: AuditDayDto) {
+    return this.cycles.addAuditDay(a, id, dto);
+  }
+
+  @Delete("audit-days/:id")
+  removeAuditDay(@CurrentActor() a: Actor, @Param("id") id: string) {
+    return this.cycles.removeAuditDay(a, id);
+  }
+
+  /** The advance-notice sweep. What a daily cron would call; safe to press twice. */
+  @Post("audit-notices")
+  runAuditNotices(@CurrentActor() a: Actor) {
+    return this.cycles.runAuditNotices(a);
   }
 
   @Post("audits/:id/complete")

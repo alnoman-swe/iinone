@@ -40,9 +40,19 @@ export async function clientRespondToFinding(findingId: string, formData: FormDa
   );
 }
 
-/** Accepting here has the same consequence as staff recording it: draft invoices. */
-export async function clientDecideProposal(proposalId: string, decision: string) {
-  const res = await send<{ cycleId: string }>("POST", `/portal/proposals/${proposalId}/decide`, { decision });
+/**
+ * Accepting here has the same consequence as staff recording it: draft
+ * invoices. An acceptance carries the signer's electronic signature.
+ */
+export async function clientDecideProposal(
+  proposalId: string,
+  decision: string,
+  signature?: { signerName: string; signerTitle: string; signature: string; consent: boolean },
+) {
+  const res = await send<{ cycleId: string }>("POST", `/portal/proposals/${proposalId}/decide`, {
+    decision,
+    ...signature,
+  });
   if (!("error" in res) && decision === "ACCEPTED") revalidatePath("/invoices");
   return cycleDone(res);
 }

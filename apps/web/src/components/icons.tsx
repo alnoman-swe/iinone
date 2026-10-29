@@ -64,6 +64,7 @@ import {
   Notification02Icon,
   Package01Icon,
   PencilEdit01Icon,
+  SignatureIcon,
   PlusSignIcon,
   PowerIcon,
   PrinterIcon,
@@ -208,6 +209,7 @@ export const Plus = glyph(PlusSignIcon, "Plus");
 export const X = glyph(Cancel01Icon, "X");
 export const Trash = glyph(Delete02Icon, "Trash");
 export const PencilSimple = glyph(PencilEdit01Icon, "PencilSimple");
+export const Signature = glyph(SignatureIcon, "Signature");
 export const DotsSixVertical = glyph(DragDropVerticalIcon, "DotsSixVertical");
 export const Rows = glyph(RowsThreeIcon, "Rows");
 export const ArrowRight = glyph(ArrowRight01Icon, "ArrowRight");

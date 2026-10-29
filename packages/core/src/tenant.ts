@@ -29,6 +29,8 @@ export const SCOPE = {
   Document: ["cycle", "bodyId"],
   ClientFile: ["cycle", "bodyId"],
   AuditTeamMember: ["auditEvent", "cycle", "bodyId"],
+  AuditDay: ["auditEvent", "cycle", "bodyId"],
+  AuditReminder: ["cycle", "bodyId"],
   Finding: ["auditEvent", "cycle", "bodyId"],
   InvoiceLine: ["invoice", "bodyId"],
   Payment: ["invoice", "bodyId"],

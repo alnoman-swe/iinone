@@ -1,5 +1,14 @@
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
-import { clientFindingPatch, clientProposalDecision, isClient, isStaff, ownsCycle, sitesLocked } from "@iinone/core/portal";
+import {
+  acceptanceSignature,
+  clientFindingPatch,
+  clientProposalDecision,
+  isClient,
+  isStaff,
+  ownsCycle,
+  sitesLocked,
+  type SignatureInput,
+} from "@iinone/core/portal";
 import type { Actor } from "../auth/auth.guard.js";
 import { AppointmentsService } from "../appointments/appointments.service.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
@@ -40,7 +49,13 @@ export class PortalService {
         forms: true,
         aprs: true,
         proposals: { orderBy: { version: "desc" } },
-        auditEvents: { include: { findings: true, team: { include: { user: { select: { id: true, name: true } } } } } },
+        auditEvents: {
+          include: {
+            findings: true,
+            team: { include: { user: { select: { id: true, name: true } } } },
+            days: { include: { site: { select: { name: true } } }, orderBy: { date: "asc" } },
+          },
+        },
         certificate: true,
         documents: { orderBy: { createdAt: "desc" } },
       },
@@ -188,14 +203,34 @@ export class PortalService {
     return { cycleId: finding.auditEvent.cycleId };
   }
 
-  /** Accepting in the portal has the same consequence as staff recording it: draft invoices. */
-  async decideProposal(actor: Actor, proposalId: string, decision: string) {
+  /**
+   * Accepting in the portal has the same consequence as staff recording it:
+   * draft invoices. An acceptance is also an electronic signature — the
+   * signer's name, position and drawn mark, the time, the address it came
+   * from, and (in the audit log) the account that signed.
+   */
+  async decideProposal(actor: Actor, proposalId: string, decision: string, sign: SignatureInput = {}, ip = "") {
     const proposal = await this.db(actor).proposal.findUniqueOrThrow({ where: { id: proposalId } });
     const db = await this.own(actor, proposal.cycleId);
     const outcome = clientProposalDecision(proposal, decision);
     if ("error" in outcome) throw new BadRequestException(outcome.error);
-    await db.proposal.update({ where: { id: proposalId }, data: { status: outcome.status, decidedAt: new Date() } });
-    await this.log(db, actor, proposal.cycleId, `Client ${outcome.status.toLowerCase()} proposal v${proposal.version}`);
+    const signed = outcome.status === "ACCEPTED" ? acceptanceSignature(sign) : null;
+    if (signed && "error" in signed) throw new BadRequestException(signed.error);
+
+    await db.proposal.update({
+      where: { id: proposalId },
+      data: { status: outcome.status, decidedAt: new Date(), ...(signed ? { ...signed, signerIp: ip.slice(0, 64) } : {}) },
+    });
+    await db.auditLog.create({
+      data: {
+        cycleId: proposal.cycleId,
+        actorId: actor.id,
+        action: `Client ${outcome.status.toLowerCase()} proposal v${proposal.version}`,
+        detail: signed
+          ? `Signed electronically by ${signed.signerName}${signed.signerTitle ? `, ${signed.signerTitle}` : ""}${ip ? ` from ${ip}` : ""}`
+          : "via client portal",
+      },
+    });
     if (outcome.status === "ACCEPTED") {
       const generated = await this.invoices.generateFromAcceptedProposal(db, proposal.cycleId);
       if ("created" in generated && (generated.created ?? 0) > 0)

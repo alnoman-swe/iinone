@@ -1,15 +1,19 @@
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
 import type { State } from "@iinone/core/domain";
+import { renderAuditNoticeEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
 import { computeAudit, siteSample } from "@iinone/core/manday";
 import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput, AuditStage } from "@iinone/core/manday/types";
 import { clientMayEditForm, isStaff, ownsCycle } from "@iinone/core/portal";
+import { appUrl } from "@iinone/core/routes";
 import { expiryOf } from "@iinone/core/schedule";
 import { APPLICATION_KEY, check } from "@iinone/core/workflow";
 import type { Actor } from "../auth/auth.guard.js";
 import { ClientsService, type SiteInput } from "../clients/clients.service.js";
+import { EmailService } from "../email/email.service.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
 import { LeadsService, type LeadInput } from "../leads/leads.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
@@ -52,6 +56,7 @@ export class CyclesService {
     private readonly invoicing: InvoicesService,
     private readonly leads: LeadsService,
     private readonly clients: ClientsService,
+    private readonly email: EmailService,
   ) {}
 
   private db(actor: Actor) {
@@ -121,7 +126,11 @@ export class CyclesService {
           organization: { include: { sites: true } },
           auditEvents: {
             orderBy: { createdAt: "asc" },
-            include: { team: { include: { user: true } }, findings: { orderBy: { reference: "asc" } } },
+            include: {
+              team: { include: { user: true } },
+              findings: { orderBy: { reference: "asc" } },
+              days: { include: { site: { select: { name: true } } }, orderBy: { date: "asc" } },
+            },
           },
           reviews: true,
           risks: true,
@@ -497,6 +506,114 @@ export class CyclesService {
     );
   }
 
+  /**
+   * One day of auditing on a visit. Days need not be consecutive — five audit
+   * days can fall across ten calendar days and several sites, with travel in
+   * between left unlogged. The visit's planned window follows the days.
+   */
+  async addAuditDay(actor: Actor, auditEventId: string, input: { date: string; siteId?: string; days?: number; note?: string }) {
+    const db = this.db(actor);
+    const event = await db.auditEvent.findUniqueOrThrow({
+      where: { id: auditEventId },
+      include: { cycle: { select: { organizationId: true } } },
+    });
+    if (event.status === "COMPLETE") throw new BadRequestException("This audit is reported complete, so its days are fixed.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date ?? "")) throw new BadRequestException("Choose the date of the audit day.");
+    const date = new Date(`${input.date}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) throw new BadRequestException("Choose the date of the audit day.");
+    const days = Number(input.days ?? 1);
+    if (!(days > 0 && days <= 10) || Math.round(days * 4) !== days * 4)
+      throw new BadRequestException("Log mandays in quarter-day steps, up to 10 on one date.");
+
+    // A site must be the client's own; the scoped read already confines it to this body.
+    const site = input.siteId
+      ? await db.site.findFirst({ where: { id: input.siteId, organizationId: event.cycle.organizationId }, select: { id: true, name: true } })
+      : null;
+    if (input.siteId && !site) throw new BadRequestException("That site is not one of this client's.");
+    if (await db.auditDay.findFirst({ where: { auditEventId, date, siteId: site?.id ?? null } }))
+      throw new BadRequestException("That date and location is already logged. Change its mandays by removing it and adding it again.");
+
+    await db.auditDay.create({ data: { auditEventId, date, siteId: site?.id ?? null, days, note: (input.note ?? "").trim().slice(0, 200) } });
+    await this.syncWindow(db, auditEventId);
+    await this.log(db, actor, event.cycleId, `${event.type} audit day added`, "", "", `${input.date} · ${site?.name ?? "remote"} · ${days} manday(s)`);
+    return { cycleId: event.cycleId };
+  }
+
+  async removeAuditDay(actor: Actor, dayId: string) {
+    const db = this.db(actor);
+    const day = await db.auditDay.findUniqueOrThrow({ where: { id: dayId }, include: { auditEvent: true } });
+    if (day.auditEvent.status === "COMPLETE") throw new BadRequestException("This audit is reported complete, so its days are fixed.");
+    await db.auditDay.delete({ where: { id: dayId } });
+    await this.syncWindow(db, day.auditEventId);
+    await this.log(db, actor, day.auditEvent.cycleId, `${day.auditEvent.type} audit day removed`, "", "", day.date.toISOString().slice(0, 10));
+    return { cycleId: day.auditEvent.cycleId };
+  }
+
+  /** The visit's planned window is derived from its days, so the two cannot disagree. */
+  private async syncWindow(db: ScopedPrisma, auditEventId: string) {
+    const span = daySpan(await db.auditDay.findMany({ where: { auditEventId }, select: { date: true, days: true } }));
+    await db.auditEvent.update({ where: { id: auditEventId }, data: { plannedStart: span?.first ?? null, plannedEnd: span?.last ?? null } });
+  }
+
+  // ---------------------------------------------------------- audit notices
+
+  /**
+   * Sweeps every certified cycle and sends at most one advance notice each —
+   * six months, three, one and one week before a surveillance or
+   * recertification audit is due. Same shape as the invoice dunning sweep:
+   * the AuditReminder row is claimed before sending, so two sweeps at once
+   * cannot both write to a client, and a second run the same day sends nothing.
+   */
+  async runAuditNotices(actor: Actor) {
+    const db = this.db(actor);
+    const [cycles, issuer] = await Promise.all([
+      db.certificationCycle.findMany({
+        where: { decisionDate: { not: null }, state: { notIn: ["WITHDRAWN", "REFUSED"] } },
+        include: {
+          organization: true,
+          auditReminders: { select: { step: true } },
+          auditEvents: { include: { days: { include: { site: { select: { name: true } } }, orderBy: { date: "asc" } } } },
+        },
+      }),
+      this.settings.issuer(db),
+    ]);
+    const now = new Date();
+    let sent = 0;
+
+    for (const cycle of cycles) {
+      const notice = dueNotice(whatsComing(cycle, now), cycle.auditReminders.map((r) => r.step), now);
+      if (!notice) continue;
+      const to = cycle.organization.contactEmail || cycle.organization.billingEmail;
+      if (!to) continue;
+
+      let claim;
+      try {
+        claim = await db.auditReminder.create({ data: { cycleId: cycle.id, step: notice.key } });
+      } catch {
+        continue;
+      }
+      const message = renderAuditNoticeEmail(
+        {
+          organizationName: cycle.organization.name,
+          cycleReference: cycle.reference,
+          label: notice.item.label,
+          dueDate: notice.item.dueDate!,
+          days: (notice.item.visit?.days ?? []).map((d) => ({ date: d.date, days: d.days, site: d.site?.name ?? "" })),
+          issuerName: issuer.name,
+          issuerFooter: issuer.footer,
+        },
+        notice.step.key,
+        `${appUrl()}/portal/${cycle.id}`,
+      );
+      const result = await this.email.send(actor.bodyId, { to, kind: "AUDIT_REMINDER", message });
+      // The claim stands even if the transport failed: the attempt is in the outbox.
+      await db.auditReminder.update({ where: { id: claim.id }, data: { emailId: result.id } });
+      await this.log(db, actor, cycle.id, `Audit notice sent: ${notice.item.label}`, "", "", `${notice.step.lead} ahead, to ${to}`);
+      sent += 1;
+    }
+    return { sent };
+  }
+
   /** Sites are editable up to the point an APR is approved; the rules are the client file's. */
   async addSite(actor: Actor, cycleId: string, input: SiteInput) {
     const db = this.db(actor);
@@ -533,12 +650,14 @@ export class CyclesService {
     input: { actualStart?: string; actualEnd?: string; conclusion?: string; recommendation?: string },
   ) {
     const db = this.db(actor);
+    // Left blank, the actual window is the logged days, not today.
+    const span = daySpan(await db.auditDay.findMany({ where: { auditEventId }, select: { date: true, days: true } }));
     const event = await db.auditEvent.update({
       where: { id: auditEventId },
       data: {
         status: "COMPLETE",
-        actualStart: new Date(input.actualStart || Date.now()),
-        actualEnd: new Date(input.actualEnd || Date.now()),
+        actualStart: input.actualStart ? new Date(input.actualStart) : (span?.first ?? new Date()),
+        actualEnd: input.actualEnd ? new Date(input.actualEnd) : (span?.last ?? new Date()),
         conclusion: input.conclusion ?? "",
         recommendation: input.recommendation ?? "",
       },

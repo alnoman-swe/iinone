@@ -4,6 +4,7 @@ import type { WorkService } from "api/work/work.service";
 import { addMonths, programme } from "@iinone/core/schedule";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 import { DUE_STATUSES } from "@iinone/core/domain";
+import { AuditNoticesButton } from "@/components/AuditNoticesButton";
 
 export const metadata = { title: "Surveillance schedule" };
 
@@ -46,6 +47,14 @@ export default async function SchedulePage() {
         title="Every certified client on one axis"
         lead="Dates are derived from each decision date, so they cannot drift out of step with the record. Anything left of the marked line is already late."
       />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-sm text-muted">
+          Clients are written to six months, three months, one month and one week before each surveillance
+          and recertification audit falls due, with the agreed days listed. Each notice goes once.
+        </p>
+        <AuditNoticesButton />
+      </div>
 
       <StatRow>
         <Stat label="Certified clients" value={String(rows.length)} note="On the horizon" />

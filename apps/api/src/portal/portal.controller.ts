@@ -1,7 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Res, UploadedFiles, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, Res, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
-import { IsOptional, IsString, IsNumber } from "class-validator";
-import type { Response } from "express";
+import { IsBoolean, IsOptional, IsString, IsNumber } from "class-validator";
+import type { Request, Response } from "express";
 import { ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { PortalService, type Upload } from "./portal.service.js";
 
@@ -13,7 +13,15 @@ class FindingResponseDto {
 
 class DecisionDto {
   @IsString() decision!: string;
+  @IsOptional() @IsString() signerName?: string;
+  @IsOptional() @IsString() signerTitle?: string;
+  @IsOptional() @IsString() signature?: string;
+  @IsOptional() @IsBoolean() consent?: boolean;
 }
+
+/** The signer's address: the first hop the web app forwarded, else the socket's. */
+const clientIp = (req: Request) =>
+  String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim() || req.ip || "";
 
 class ContactDto {
   @IsOptional() @IsString() contactName?: string;
@@ -93,8 +101,9 @@ export class PortalController {
   }
 
   @Post("portal/proposals/:id/decide")
-  decide(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: DecisionDto) {
-    return this.portal.decideProposal(a, id, dto.decision);
+  decide(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: DecisionDto, @Req() req: Request) {
+    const { decision, ...sign } = dto;
+    return this.portal.decideProposal(a, id, decision, sign, clientIp(req));
   }
 
   @Put("portal/organisation")

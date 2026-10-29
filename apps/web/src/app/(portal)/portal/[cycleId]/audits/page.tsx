@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { ClockCountdown } from "@/components/icons";
+import { ClockCountdown, MapPin } from "@/components/icons";
 
 import { requireClientCycle } from "@/lib/portal-server";
 import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@iinone/core/domain";
-import { Empty, fmtDate, Tag } from "@/components/ui";
+import { daySpan } from "@iinone/core/audit-reminders";
+import { Empty, fmtDay, Tag } from "@/components/ui";
 
 export const metadata = { title: "Audits" };
 
@@ -40,15 +41,15 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
                 </Tag>
                 <span className="ml-auto flex items-center gap-1.5 text-xs text-muted">
                   <ClockCountdown size={13} aria-hidden />
-                  {a.plannedStart ? fmtDate(a.plannedStart) : "Dates to be agreed"}
-                  {a.plannedEnd && ` – ${fmtDate(a.plannedEnd)}`}
+                  {a.plannedStart ? fmtDay(a.plannedStart, false) : "Dates to be agreed"}
+                  {a.plannedEnd && a.plannedEnd.getTime() !== a.plannedStart?.getTime() && ` – ${fmtDay(a.plannedEnd, false)}`}
                 </span>
               </div>
 
               <dl className="mt-3 grid gap-4 sm:grid-cols-3">
                 <div>
                   <dt className="eyebrow mb-1">Audit days</dt>
-                  <dd className="num text-sm">{a.mandays || "—"}</dd>
+                  <dd className="num text-sm">{daySpan(a.days)?.total ?? (a.mandays || "—")}</dd>
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="eyebrow mb-1">Audit team</dt>
@@ -71,6 +72,29 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
                   </dd>
                 </div>
               </dl>
+
+              {a.days.length > 0 && (
+                <div className="mt-4 border-t border-outline-variant pt-3">
+                  <p className="eyebrow mb-1">When and where</p>
+                  <p className="help mb-2">
+                    Audit days need not run back to back; the team may visit other locations in between.
+                  </p>
+                  <ul className="divide-y divide-outline-variant text-sm">
+                    {a.days.map((d) => (
+                      <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-1.5">
+                        <span className="num w-36 shrink-0">{fmtDay(d.date)}</span>
+                        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-muted">
+                          <MapPin size={13} aria-hidden />
+                          {d.site?.name ?? "Remote"}
+                        </span>
+                        <span className="num shrink-0 text-muted">
+                          {d.days} day{d.days === 1 ? "" : "s"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {a.conclusion && (
                 <div className="mt-4 border-t border-outline-variant pt-3">

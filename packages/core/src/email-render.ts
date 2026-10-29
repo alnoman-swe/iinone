@@ -6,6 +6,7 @@
  * module pulls in React and Phosphor, and this one has to run under `node --test`.
  */
 
+import type { NoticeKey } from "./audit-reminders.ts";
 import type { Tone } from "./dunning.ts";
 
 const fmtMoney = (n: number, currency: string) =>
@@ -213,6 +214,86 @@ export function renderAppointmentEmail(
       cancelled ? "Appointment cancelled" : "Appointment confirmed",
       body,
       manageUrl && !cancelled ? { label: "Reschedule or cancel", url: manageUrl } : undefined,
+    ),
+  };
+}
+
+export type RenderAuditNotice = {
+  organizationName: string;
+  cycleReference: string;
+  /** e.g. "Surveillance audit 1". */
+  label: string;
+  dueDate: Date;
+  /** The days already agreed, in date order. Empty until they are. */
+  days: { date: Date; days: number; site: string }[];
+  issuerName: string;
+  issuerFooter: string;
+};
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const fmtDay = (d: Date) =>
+  d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+
+const NOTICE_COPY: Record<NoticeKey, { subject: string; lead: (a: RenderAuditNotice) => string }> = {
+  M6: {
+    subject: "six months to plan",
+    lead: (a) =>
+      `Your ${a.label.toLowerCase()} is due to be completed by <strong>${fmtDate(a.dueDate)}</strong>. We are writing six months ahead so you can plan around it. If particular weeks suit you, or do not, let us know and we will work around them.`,
+  },
+  M3: {
+    subject: "three months to go",
+    lead: (a) =>
+      `Your ${a.label.toLowerCase()} is three months away, due by <strong>${fmtDate(a.dueDate)}</strong>. ${a.days.length ? "The dates below are agreed." : "If dates are not yet agreed, please reply so we can book the audit team."}`,
+  },
+  M1: {
+    subject: "one month to go",
+    lead: (a) =>
+      `Your ${a.label.toLowerCase()} is one month away. Please make sure the people, records and sites the auditors will need are available on the days below.`,
+  },
+  W1: {
+    subject: "next week",
+    lead: (a) =>
+      `A final note before your ${a.label.toLowerCase()}. The audit team will send the audit plan separately; if anything has changed on your side, tell us now so the visit can go ahead as planned.`,
+  },
+};
+
+/**
+ * Advance notice of an audit. Days are listed one by one because they need not
+ * be consecutive: five audit days can sit across two weeks and several sites.
+ */
+export function renderAuditNoticeEmail(a: RenderAuditNotice, step: NoticeKey, portalUrl?: string): Rendered {
+  const total = a.days.reduce((n, d) => n + d.days, 0);
+  const days = a.days.length
+    ? `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 16px">
+  ${a.days
+    .map(
+      (d) =>
+        `<tr><td style="padding:6px 0;border-top:1px solid #e0e0e0">${fmtDay(d.date)}</td><td style="padding:6px 0;border-top:1px solid #e0e0e0;color:#6b6b6b">${esc(d.site || "Remote / to be confirmed")}</td><td style="padding:6px 0;border-top:1px solid #e0e0e0;text-align:right;font-variant-numeric:tabular-nums">${d.days} day${d.days === 1 ? "" : "s"}</td></tr>`,
+    )
+    .join("")}
+</table>`
+    : "";
+
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(a.organizationName)},</p>
+    <p style="font-size:14px;line-height:1.6">${NOTICE_COPY[step].lead(a)}</p>
+    ${table([
+      ["Audit", esc(a.label)],
+      ["File", esc(a.cycleReference)],
+      ["Complete by", fmtDate(a.dueDate)],
+      ["Dates", a.days.length ? `${total} audit day${total === 1 ? "" : "s"}` : "To be agreed"],
+    ])}
+    ${days}`;
+
+  return {
+    subject: `${a.label} due by ${fmtDate(a.dueDate)} — ${NOTICE_COPY[step].subject}`,
+    bodyHtml: shell(
+      "Audit notice",
+      body,
+      portalUrl ? { label: "View in your portal", url: portalUrl } : undefined,
+      { name: a.issuerName, footer: a.issuerFooter },
     ),
   };
 }

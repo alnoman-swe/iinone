@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Lock, Trash, UploadIcon } from "@/components/icons";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { Lock, Signature, Trash, UploadIcon, X } from "@/components/icons";
+import { SignaturePad } from "@/components/SignaturePad";
 
 import {
   clientDecideProposal,
@@ -201,11 +202,14 @@ export function FindingResponse({
 
 export function ProposalDecision({
   proposal,
+  organizationName,
 }: {
   proposal: { id: string; version: number; total: number; currency: string; validUntil: string | null };
+  organizationName: string;
 }) {
   const { pending, error, run } = useAction();
   const { confirm } = useToast();
+  const [signing, setSigning] = useState(false);
 
   return (
     <div className="panel-body">
@@ -218,20 +222,8 @@ export function ProposalDecision({
           </p>
         </div>
         <div className="flex gap-2">
-          <button
-            className="btn btn-sm"
-            disabled={pending}
-            onClick={async () => {
-              if (
-                await confirm(
-                  `Accept proposal v${proposal.version} for ${fmtMoney(proposal.total, proposal.currency)}? This records your agreement and raises the fees.`,
-                  { confirmLabel: "Accept" },
-                )
-              )
-                run(() => clientDecideProposal(proposal.id, "ACCEPTED"), "Proposal accepted. We will confirm the contract.");
-            }}
-          >
-            Accept
+          <button className="btn btn-sm" disabled={pending} onClick={() => setSigning(true)}>
+            <Signature size={15} aria-hidden /> Accept and sign
           </button>
           <button
             className="btn btn-quiet btn-sm"
@@ -250,10 +242,154 @@ export function ProposalDecision({
         </div>
       </div>
       <p className="help mt-3">
-        Accepting records your agreement. We will confirm the contract and schedule your audit.
+        Accepting is signed electronically. We will then confirm the contract and schedule your audit.
       </p>
       <Error>{error}</Error>
+
+      <SignProposal
+        open={signing}
+        onClose={() => setSigning(false)}
+        proposal={proposal}
+        organizationName={organizationName}
+      />
     </div>
+  );
+}
+
+/**
+ * The acceptance, as a signature: who is signing and in what capacity, a
+ * drawn (or adopted) mark, and an explicit agreement to be bound. The same
+ * drawer the rest of the app uses for a focused errand.
+ */
+function SignProposal({
+  open,
+  onClose,
+  proposal,
+  organizationName,
+}: {
+  open: boolean;
+  onClose: () => void;
+  proposal: { id: string; version: number; total: number; currency: string };
+  organizationName: string;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const { pending, error, run } = useAction();
+  const [name, setName] = useState("");
+  const [title, setTitle] = useState("");
+  const [mark, setMark] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  const ready = name.trim().length >= 2 && !!mark && consent;
+  const amount = fmtMoney(proposal.total, proposal.currency);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!ready || !mark) return;
+    run(async () => {
+      const result = await clientDecideProposal(proposal.id, "ACCEPTED", {
+        signerName: name,
+        signerTitle: title,
+        signature: mark,
+        consent,
+      });
+      if (!failure(result)) onClose();
+      return result;
+    }, "Proposal signed and accepted. We will confirm the contract.");
+  };
+
+  return (
+    <dialog ref={ref} onClose={onClose} className="sheet" aria-labelledby="sign-title">
+      <form onSubmit={submit} className="flex h-full flex-col">
+        <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">Proposal v{proposal.version}</p>
+            <h2 id="sign-title" className="mt-0.5 text-xl font-semibold tracking-tight">
+              Accept and sign
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              {organizationName} · <span className="num">{amount}</span>
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-sm p-1.5 text-muted hover:bg-charcoal-100 hover:text-ink">
+            <X size={18} aria-hidden />
+            <span className="sr-only">Close</span>
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="signerName">
+                Full name
+              </label>
+              <input
+                id="signerName"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                maxLength={120}
+                required
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="signerTitle">
+                Position
+              </label>
+              <input
+                id="signerTitle"
+                className="input"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                autoComplete="organization-title"
+                placeholder="e.g. Managing Director"
+                maxLength={120}
+              />
+            </div>
+          </div>
+
+          <div>
+            <p className="label">Signature</p>
+            <SignaturePad onChange={setMark} adopt={name} />
+          </div>
+
+          <label className="flex items-start gap-3 rounded-xl border border-outline-variant p-4 text-sm leading-relaxed">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            <span>
+              I am authorised to sign for <strong>{organizationName}</strong> and accept proposal v{proposal.version},
+              including fees of <strong className="num">{amount}</strong>. I agree that this electronic signature
+              is as binding as one made by hand.
+            </span>
+          </label>
+
+          <p className="help">
+            With your signature we record your name and position, the date and time, and the network address
+            you signed from. A copy appears on the proposal for both parties.
+          </p>
+          <Error>{error}</Error>
+        </div>
+
+        <footer className="flex items-center justify-end gap-2 border-t border-outline-variant px-6 py-4">
+          <button type="button" className="btn btn-quiet" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn" disabled={!ready || pending}>
+            {pending ? "Signing…" : "Sign and accept"}
+          </button>
+        </footer>
+      </form>
+    </dialog>
   );
 }
 

@@ -72,6 +72,34 @@ export function clientProposalDecision(
   return { status: decision };
 }
 
+/**
+ * A drawn signature is a few kilobytes of strokes. Kept under the API's 100 kB
+ * JSON limit, so an oversized one gets this message rather than a bare 413.
+ */
+const MAX_SIGNATURE = 90_000;
+const PNG_DATA_URL = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
+
+export type SignatureInput = { signerName?: string; signerTitle?: string; signature?: string; consent?: boolean };
+
+/**
+ * What an acceptance must carry to stand as an electronic signature: who
+ * signed, a deliberate mark, and an explicit agreement to be bound. Declining
+ * needs none of it.
+ */
+export function acceptanceSignature(
+  input: SignatureInput,
+): { signerName: string; signerTitle: string; signature: string } | { error: string } {
+  const signerName = (input.signerName ?? "").trim().replace(/\s+/g, " ");
+  const signerTitle = (input.signerTitle ?? "").trim().replace(/\s+/g, " ");
+  const signature = input.signature ?? "";
+  if (signerName.length < 2 || signerName.length > 120) return { error: "Type your full name to sign." };
+  if (signerTitle.length > 120) return { error: "Keep your position under 120 characters." };
+  if (!PNG_DATA_URL.test(signature) || signature.length > MAX_SIGNATURE)
+    return { error: "Draw your signature in the box to sign." };
+  if (input.consent !== true) return { error: "Confirm that you agree to be bound by this proposal." };
+  return { signerName, signerTitle, signature };
+}
+
 export type PortalCycle = {
   state: string;
   forms: { templateKey: string; submittedAt: Date | null }[];

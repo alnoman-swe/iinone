@@ -204,6 +204,21 @@ export const fmtDate = (d: Date | string | null | undefined) =>
     ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
     : "—";
 
+/**
+ * A calendar day stored as UTC midnight — an audit day, not an instant — read
+ * in UTC, so it is the same date to a client in New York as to one in Dhaka.
+ */
+export const fmtDay = (d: Date | string | null | undefined, weekday = true) =>
+  d
+    ? new Date(d).toLocaleDateString("en-GB", {
+        ...(weekday ? { weekday: "short" as const } : {}),
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : "—";
+
 export const fmtMoney = (n: number, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
 

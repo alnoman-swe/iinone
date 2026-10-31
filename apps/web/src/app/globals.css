@@ -3076,3 +3076,290 @@ html {
   0%, 74% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-mint-300) 60%, transparent); }
   90%, 100% { box-shadow: 0 0 0 10px transparent; }
 }
+
+/*
+  ============================================================================
+  Platform console — the operator's view across every certification body
+  ============================================================================
+  Same livery as the app; the only new thing is the charts. One series per
+  chart, in the primary, so no legend is needed and colour never carries
+  identity. Motion is a single entrance per mark — the line sweeps in, the
+  columns rise, the figures count — then the screen holds still. Hover follows
+  the pointer on a short transition so the crosshair glides rather than jumps.
+*/
+@layer components {
+  .pc-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-spine-muted);
+    transition: background-color 150ms var(--ease-standard), color 150ms var(--ease-standard);
+  }
+  .pc-nav-link:hover {
+    background: var(--color-spine-raised);
+    color: var(--color-spine-ink);
+  }
+  .pc-nav-link[aria-current="page"] {
+    background: var(--color-spine-raised);
+    color: #fff;
+    box-shadow: inset 2px 0 0 var(--color-mint-300);
+  }
+
+  .pc-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background: var(--color-surface-container-low);
+    color: var(--color-muted);
+  }
+  .pc-trend[data-dir="up"] {
+    background: var(--color-success-container);
+    color: var(--color-on-success-container);
+  }
+  .pc-trend[data-dir="down"] {
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+  }
+
+  /* ---- chart anatomy ---- */
+  .pc-chart {
+    overflow-x: clip;
+    color: var(--color-primary);
+    padding: 1.25rem 1.5rem 1rem;
+  }
+  .pc-plot {
+    position: relative;
+    margin-left: 2.75rem;
+  }
+  .pc-grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--color-outline-variant);
+    pointer-events: none;
+  }
+  .pc-grid > span {
+    position: absolute;
+    right: calc(100% + 0.625rem);
+    top: 0;
+    transform: translateY(-50%);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-charcoal-500);
+    white-space: nowrap;
+  }
+  .pc-hit {
+    position: absolute;
+    inset: 0;
+    cursor: crosshair;
+    border-radius: var(--radius-sm);
+    touch-action: pan-y;
+  }
+  .pc-hit:focus-visible {
+    outline: 2px solid var(--color-tertiary);
+    outline-offset: 4px;
+  }
+  .pc-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .pc-axis-x {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.625rem 0 0 2.75rem;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-charcoal-500);
+  }
+
+  .pc-dot {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 2px var(--color-surface-container);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: left 120ms var(--ease-standard), top 120ms var(--ease-standard);
+  }
+  .pc-cross {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-charcoal-300);
+    pointer-events: none;
+    transition: left 120ms var(--ease-standard);
+  }
+  .pc-tip {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    gap: 0.125rem;
+    min-width: 6.5rem;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-container);
+    padding: 0.5rem 0.75rem;
+    box-shadow: 0 8px 24px -12px rgb(12 17 29 / 0.35);
+    transform: translate(0.75rem, 0);
+    pointer-events: none;
+    white-space: nowrap;
+    transition: left 120ms var(--ease-standard);
+  }
+  .pc-tip[data-flip] {
+    transform: translate(calc(-100% - 0.75rem), 0);
+  }
+  .pc-tip-at {
+    font-size: 0.6875rem;
+    color: var(--color-charcoal-500);
+  }
+  .pc-tip-val {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  /* ---- columns ---- */
+  .pc-cols {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .pc-col-slot {
+    position: relative;
+    display: flex;
+    flex: 1;
+    height: 100%;
+    align-items: flex-end;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    outline-offset: 2px;
+  }
+  .pc-col {
+    display: block;
+    width: 100%;
+    max-width: 24px;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: currentColor;
+    opacity: 0.85;
+    transform-origin: bottom;
+    transition: opacity 150ms var(--ease-standard);
+  }
+  .pc-col-slot:hover .pc-col,
+  .pc-col-slot:focus-visible .pc-col {
+    opacity: 1;
+  }
+  .pc-tip-col {
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 0;
+    display: none;
+  }
+  .pc-col-slot:hover .pc-tip-col,
+  .pc-col-slot:focus-visible .pc-tip-col {
+    display: grid;
+  }
+
+  /* ---- horizontal share bars (lifecycle, busiest bodies) ---- */
+  .pc-bar-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-primary-wash);
+    overflow: hidden;
+  }
+  .pc-bar {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-primary);
+  }
+
+  .pc-spark {
+    color: var(--color-primary);
+    overflow: visible;
+  }
+
+  .pc-kpi {
+    transition: background-color 200ms var(--ease-standard);
+  }
+  .pc-kpi:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-sweep {
+    animation: pc-sweep 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pc-dot-end {
+    animation:
+      pc-pop 300ms 900ms var(--ease-standard) both,
+      pc-ping 2.6s 1.4s ease-out infinite;
+  }
+  .pc-col {
+    animation: pc-rise 700ms calc(var(--i, 0) * 35ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pc-bar {
+    transform-origin: left;
+    animation: trace 800ms calc(var(--i, 0) * 60ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pc-spark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: pc-draw 900ms 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+@keyframes pc-sweep {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% -2% -10% 0);
+  }
+}
+@keyframes pc-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pc-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+@keyframes pc-ping {
+  0% {
+    box-shadow: 0 0 0 2px var(--color-surface-container), 0 0 0 2px color-mix(in oklab, currentColor 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 2px var(--color-surface-container), 0 0 0 10px transparent;
+  }
+}
+@keyframes pc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

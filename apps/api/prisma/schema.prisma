@@ -677,6 +677,11 @@ model CertificationBody {
   certificateFee        Float @default(0)
   annualIncreasePercent Float @default(0)
 
+  /// Platform console. A suspended body cannot sign in; its data is untouched.
+  suspendedAt   DateTime?
+  suspendReason String    @default("")
+
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   users         User[]

@@ -12,6 +12,7 @@ import {
 import { IsEmail, IsOptional, IsString } from "class-validator";
 import type { Request, Response } from "express";
 import { hashToken, verifyPassword } from "@iinone/core/auth";
+import { isSuperAdmin } from "@iinone/core/platform";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { ClientsAllowed, CurrentActor, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
 import { AuthService, homeFor } from "./auth.service.js";
@@ -63,10 +64,14 @@ export class AuthController {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.trim().toLowerCase() },
       omit: { passwordHash: false },
+      include: { body: { select: { suspendedAt: true } } },
     });
     // One message for both failures: which half was wrong is not the caller's business.
     if (!user || !(await verifyPassword(dto.password, user.passwordHash)))
       throw new UnauthorizedException("Email or password is incorrect.");
+    // Said only after the password checks out, so it reveals nothing to a guesser.
+    if (user.body.suspendedAt && !isSuperAdmin(user.email, process.env.SUPER_ADMIN_EMAILS))
+      throw new UnauthorizedException("This account is suspended. Contact support to restore access.");
     await this.auth.startSession(res, user.id);
     return { home: homeFor(user.roles) };
   }

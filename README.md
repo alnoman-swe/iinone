@@ -73,6 +73,16 @@ crosses the line. Create one at `/signup`, or use the seeded demo body
 | Client — Bengal Agro (mid-cycle) | `shirin@bengalagro.example` |
 | Client — Delta Systems (certified) | `rifat@deltasystems.example` |
 
+### Platform console
+
+`/platform` is the SaaS operator's view across every certification body:
+usage, money and lifecycle charts, every tenant and person, and the account
+controls — suspend or reactivate a body, send a reset link, sign someone out
+everywhere, or sign in as them for support. Every one of those is written into
+the tenant's own audit trail. Operators are listed by email in
+`SUPER_ADMIN_EMAILS` (the example `.env` makes `imran@grs.example` one); a
+console link then appears in their sidebar. Everyone else gets a 404.
+
 Staff are added from Settings › People and clients from their record
 ("Invite to the portal"); both get a single-use set-password link. With no
 `RESEND_API_KEY` the link is recorded in the outbox and shown on the person's

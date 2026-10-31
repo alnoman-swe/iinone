@@ -9,6 +9,7 @@ import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DevReset } from "@/components/DevReset";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Gauge } from "@/components/icons";
 import { api } from "@/lib/api";
 import type { Entry } from "@iinone/core/activity";
 
@@ -62,6 +63,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         <div className="mt-5 flex-1">
           <MainNav />
+          {actor.superAdmin && (
+            <Link href="/platform" className="pc-nav-link mx-3 mt-4">
+              <Gauge size={18} aria-hidden />
+              Platform console
+            </Link>
+          )}
         </div>
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}

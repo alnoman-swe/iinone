@@ -16,6 +16,8 @@ export type Actor = {
   timeZone: string;
   /** When this person last opened the activity feed. Unread is derived from it. */
   activitySeenAt: Date | null;
+  /** A platform operator. Opens /platform, which sees every body. */
+  superAdmin: boolean;
 };
 
 /** The signed-in person, or null, as the API sees the session cookie. Memoised per request. */

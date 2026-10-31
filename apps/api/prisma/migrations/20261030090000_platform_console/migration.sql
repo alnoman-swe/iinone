@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "CertificationBody" ADD COLUMN     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN     "suspendReason" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "suspendedAt" TIMESTAMP(3);

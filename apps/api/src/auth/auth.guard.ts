@@ -11,6 +11,7 @@ import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
 import { hashToken } from "@iinone/core/auth";
 import { parseRoles, type Role } from "@iinone/core/domain";
+import { isSuperAdmin } from "@iinone/core/platform";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 export const SESSION_COOKIE = "session";
@@ -26,6 +27,8 @@ export type Actor = {
   organizationId: string | null;
   timeZone: string;
   activitySeenAt: Date | null;
+  /** A platform operator (SUPER_ADMIN_EMAILS). Sees every body through /platform. */
+  superAdmin: boolean;
 };
 
 type AuthedRequest = Request & { actor?: Actor };
@@ -38,6 +41,9 @@ export const Public = () => SetMetadata("public", true);
  * so a forgotten decorator fails closed.
  */
 export const ClientsAllowed = () => SetMetadata("clients", true);
+
+/** Platform operators only. Reads across every body, so it is refused to everyone else. */
+export const PlatformOnly = () => SetMetadata("platform", true);
 
 /** The signed-in person; only on routes the guard let through. */
 export const CurrentActor = createParamDecorator(
@@ -61,11 +67,14 @@ export class SessionGuard implements CanActivate {
     if (!token) throw new UnauthorizedException();
     const s = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token) },
-      include: { user: true },
+      include: { user: { include: { body: { select: { suspendedAt: true } } } } },
     });
     if (!s || s.expiresAt < new Date()) throw new UnauthorizedException();
 
     const u = s.user;
+    const superAdmin = isSuperAdmin(u.email, process.env.SUPER_ADMIN_EMAILS);
+    // Suspension also deletes the body's sessions; this catches any minted since.
+    if (u.body.suspendedAt && !superAdmin) throw new UnauthorizedException();
     req.actor = {
       id: u.id,
       name: u.name,
@@ -75,7 +84,9 @@ export class SessionGuard implements CanActivate {
       organizationId: u.organizationId,
       timeZone: u.timeZone,
       activitySeenAt: u.activitySeenAt,
+      superAdmin,
     };
+    if (meta("platform") && !superAdmin) throw new ForbiddenException();
     if (req.actor.roles.includes("CLIENT") && !meta("clients")) throw new ForbiddenException();
     return true;
   }

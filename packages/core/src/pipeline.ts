@@ -151,7 +151,7 @@ export const DEFAULT_STAGES = [
     kind: "OPEN",
     wipLimit: 12,
     staleAfter: 21,
-    guidance: "IINONE is accredited for the scope and has competent auditors available.",
+    guidance: "We are accredited for the scope and has competent auditors available.",
   },
   {
     name: "Quote discussed",

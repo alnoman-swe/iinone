@@ -233,3 +233,55 @@ test("a hand-made client user lands on the portal", async () => {
   assert.equal((await res.json()).home, "/portal");
   assert.equal((await call("GET", "/settings/body", undefined, cookieOf(res))).status, 403);
 });
+
+test("SaaS mail: each body sends under its own name, replies go to its own inbox", async () => {
+  // Fay is back to admin; give two bodies their own reply addresses.
+  await db.user.update({ where: { email: "fay@feat.example" }, data: { roles: "ADMIN" } });
+  const fay = await login("fay@feat.example");
+  assert.equal((await call("PUT", "/settings/identity", { tradingName: "Feat Cert", email: "office@feat.example" }, fay)).status, 204);
+  const ops = await login("ops@platform.example");
+  await call("PUT", "/settings/identity", { tradingName: "Platform HQ", email: "help@hq.example" }, ops);
+
+  // Catch what would reach Resend instead of sending it.
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("api.resend.com")) {
+      sent.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ id: "re_test" }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return realFetch(url, init);
+  };
+  process.env.RESEND_API_KEY = "re_test_key";
+  process.env.EMAIL_FROM = "mail@iinone.example";
+  try {
+    await call("POST", "/auth/forgot", { email: "aud@feat.example" });
+    await call("POST", "/auth/forgot", { email: "ops@platform.example" });
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.EMAIL_FROM;
+  }
+  const [a, b] = sent;
+  assert.equal(a.from, '"Feat Cert" <mail@iinone.example>');
+  assert.equal(a.reply_to ?? a.replyTo, "office@feat.example");
+  assert.equal(b.from, '"Platform HQ" <mail@iinone.example>');
+  assert.equal(b.reply_to ?? b.replyTo, "help@hq.example");
+
+  // Each body's outbox holds only its own mail.
+  const { bodyId } = await db.user.findUniqueOrThrow({ where: { email: "fay@feat.example" } });
+  const outbox = await db.emailMessage.findMany({ where: { bodyId }, select: { to: true } });
+  assert.ok(outbox.every((m) => !m.to.includes("platform.example")));
+});
+
+test("SaaS: invites and references carry the body, not the platform", async () => {
+  const fay = await login("fay@feat.example");
+  await call("POST", "/settings/people", { name: "New", email: "new@feat.example", roles: ["SALES"] }, fay);
+  const invite = await db.emailMessage.findFirstOrThrow({ where: { to: "new@feat.example" } });
+  assert.match(invite.subject, /^Feat Cert has invited you/);
+
+  const org = await (await call("POST", "/clients", { name: "Epsilon", employees: 3 }, fay)).json();
+  const cycle = await (await call("POST", `/clients/${org.id}/cycles`, { standards: ["ISO9001"] }, fay)).json();
+  const { reference } = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycle.id } });
+  assert.match(reference, /^FEAT-CERT-\d{4}-0001$/);
+});

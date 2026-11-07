@@ -138,3 +138,31 @@ test("recertification granted early carries the old expiry on by three years", a
   assert.equal(cert.expiryDate.toISOString().slice(0, 10), want.toISOString().slice(0, 10));
   assert.equal(cert.version, 2);
 });
+
+test("each record action is refused to a role the workflow does not give it", async () => {
+  const { id } = await (await call("POST", "/cycles", { name: "Roles Ltd" })).json();
+  const visit = await db.auditEvent.create({ data: { cycleId: id, type: "STAGE1" } });
+  const apr = await db.apr.create({ data: { cycleId: id, version: 1, input: "{}", derivation: '{"initial":1}', feeInput: "{}" } });
+  const as = (roles) => db.user.update({ where: { id: me.id }, data: { roles } });
+  const refused = async (roles, method, path, body) => {
+    await as(roles);
+    const res = await call(method, path, body);
+    assert.equal(res.status, 403, `${roles} ${method} ${path}`);
+    assert.match((await res.json()).message, /requires the/);
+  };
+  try {
+    await refused("SALES", "POST", `/cycles/${id}/audits`, { type: "STAGE1" });
+    await refused("AUDITOR", "POST", `/audits/${visit.id}/team`, { userId: me.id, role: "AUDITOR" });
+    await refused("AUDITOR", "POST", `/cycles/${id}/proposals`);
+    await refused("AUDITOR", "PUT", `/cycles/${id}/apr`, { input: {}, feeInput: {} });
+    await refused("APP_REVIEWER", "POST", `/aprs/${apr.id}/approve`);
+    await refused("SALES", "POST", `/cycles/${id}/risks`, { description: "x" });
+    await refused("SALES", "POST", `/audits/${visit.id}/findings`, { type: "MINOR" });
+    await refused("TECHNICAL_REVIEWER", "POST", `/audits/${visit.id}/days`, { date: "2026-12-01" });
+    // and the role it does belong to gets through
+    await as("SCHEME_MANAGER");
+    assert.equal((await call("POST", `/cycles/${id}/audits`, { type: "STAGE1" })).status, 204);
+  } finally {
+    await as(me.roles.join(","));
+  }
+});

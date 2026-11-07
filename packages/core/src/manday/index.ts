@@ -189,7 +189,7 @@ export function computeScheme(
   if (rounded !== round(v)) {
     v = push(
       steps,
-      { rule: "IINONE quoting policy", label: "Rounded to nearest half day", op: "note" },
+      { rule: "Quoting policy", label: "Rounded to nearest half day", op: "note" },
       v,
       rounded,
     );

@@ -101,7 +101,7 @@ async function seedInvoices(
         ...(issueDate
           ? {
               status: "ISSUED",
-              number: `IINONE/INV/${issueDate.getFullYear()}/${String(seq++).padStart(4, "0")}`,
+              number: `GRS/INV/${issueDate.getFullYear()}/${String(seq++).padStart(4, "0")}`,
               issueDate,
               dueDate: dueDateFrom(issueDate),
             }
@@ -136,7 +136,7 @@ async function seedInvoices(
           kind: "CREDIT_NOTE",
           creditsInvoiceId: invoice.id,
           status: "ISSUED",
-          number: `IINONE/CN/${creditDate.getFullYear()}/${String(creditSeq++).padStart(4, "0")}`,
+          number: `GRS/CN/${creditDate.getFullYear()}/${String(creditSeq++).padStart(4, "0")}`,
           issueDate: creditDate,
           title: note.title,
           currency: note.currency,
@@ -154,7 +154,7 @@ async function seedInvoices(
           invoiceId: invoice.id,
           amount: Math.min(creditTotal, totals(invoice.lines, [], 1).total),
           method: "OFFSET",
-          reference: `IINONE/CN/${creditDate.getFullYear()}/${String(creditSeq - 1).padStart(4, "0")}`,
+          reference: `GRS/CN/${creditDate.getFullYear()}/${String(creditSeq - 1).padStart(4, "0")}`,
           receivedAt: creditDate,
         },
       });
@@ -165,7 +165,7 @@ async function seedInvoices(
         invoiceId: invoice.id,
         to: "accounts@example.test",
         kind: "INVOICE",
-        subject: `Invoice ${invoice.number} from IINONE`,
+        subject: `Invoice ${invoice.number} from GRS Certification`,
         bodyHtml: "<p>Seeded outbox entry.</p>",
         status: "PENDING",
         error: "No transport configured (RESEND_API_KEY unset). Recorded, not sent.",
@@ -278,7 +278,7 @@ async function seedDemo(bodyId: string) {
 
   await prisma.certificationCycle.create({
     data: {
-      reference: "IINONE-2026-0031",
+      reference: "GRS-2026-0031",
       organizationId: meghna.id,
       state: "LEAD",
       ownerId: sara.id,
@@ -322,7 +322,7 @@ async function seedDemo(bodyId: string) {
     });
     await prisma.certificationCycle.create({
       data: {
-        reference: `IINONE-2026-${l.ref}`,
+        reference: `GRS-2026-${l.ref}`,
         organizationId: org.id,
         state: "LEAD",
         ownerId: sara.id,
@@ -379,7 +379,7 @@ async function seedDemo(bodyId: string) {
 
   const bengalCycle = await prisma.certificationCycle.create({
     data: {
-      reference: "IINONE-2025-0114",
+      reference: "GRS-2025-0114",
       organizationId: bengal.id,
       state: "STAGE2",
       ownerId: sara.id,
@@ -464,7 +464,7 @@ async function seedDemo(bodyId: string) {
           {
             category: "IMPARTIALITY",
             description:
-              "Applicant used SafeFood Consulting BD to build the system. No IINONE personnel are connected to that consultancy.",
+              "Applicant used SafeFood Consulting BD to build the system. No GRS personnel are connected to that consultancy.",
             likelihood: 2,
             impact: 4,
             treatment:
@@ -693,7 +693,7 @@ async function seedDemo(bodyId: string) {
       {
         cycleId: bengalCycle.id,
         type: "PROPOSAL",
-        title: "Proposal IINONE-2025-0114 v1",
+        title: "Proposal GRS-2025-0114 v1",
         hash: "seed-proposal-1",
         snapshot: JSON.stringify({ total: bengalFees.total, currency: bengalFees.currency }),
         createdAt: d("2026-03-20"),
@@ -742,7 +742,7 @@ async function seedDemo(bodyId: string) {
 
   const deltaCycle = await prisma.certificationCycle.create({
     data: {
-      reference: "IINONE-2025-0042",
+      reference: "GRS-2025-0042",
       organizationId: delta.id,
       state: "CERTIFIED",
       ownerId: sara.id,
@@ -767,7 +767,7 @@ async function seedDemo(bodyId: string) {
       risks: {
         create: {
           category: "IMPARTIALITY",
-          description: "No prior IINONE relationship. No consultancy provided by IINONE.",
+          description: "No prior relationship with GRS. No consultancy provided by GRS.",
           likelihood: 1,
           impact: 3,
           treatment: "Standard impartiality declaration signed by the audit team.",
@@ -777,7 +777,7 @@ async function seedDemo(bodyId: string) {
       certificate: {
         create: {
           bodyId,
-          number: "IINONE/IS/2025/0042",
+          number: "GRS/IS/2025/0042",
           schemes: "ISO27001",
           scope:
             "Provision of custom software development and managed hosting services, in accordance with the Statement of Applicability v4.2 dated 2025-01-30.",

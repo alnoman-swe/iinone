@@ -12,6 +12,11 @@ import { PrismaService } from "../prisma/prisma.service.js";
  *
  * With no RESEND_API_KEY the row is still written and simply stays PENDING, so
  * the app runs, and the outbox shows exactly what would have gone out.
+ *
+ * Multi-tenant: every body sends through the platform's one verified address
+ * (EMAIL_FROM), under its own display name, with replies going to the body's
+ * own inbox (Settings → Certification body → email). Nothing says "IINONE"
+ * to a body's client.
  */
 
 export type SendArgs = {
@@ -23,6 +28,12 @@ export type SendArgs = {
   attachment?: { filename: string; content: Buffer };
 };
 
+/** `"Acme Cert" <mail@platform>`; quotes and angle brackets stripped so a name cannot forge the address. */
+export const fromHeader = (name: string, address: string) => {
+  const clean = name.replace(/["<>\r\n\\]/g, "").trim();
+  return clean ? `"${clean}" <${address}>` : address;
+};
+
 export type SendResult = { id: string; status: "SENT" | "PENDING" | "FAILED"; error?: string };
 
 @Injectable()
@@ -31,6 +42,10 @@ export class EmailService {
 
   async send(bodyId: string, { to, cc = "", invoiceId, kind, message, attachment }: SendArgs): Promise<SendResult> {
     const db = this.prisma.scoped(bodyId);
+    const body = await this.prisma.certificationBody.findUniqueOrThrow({
+      where: { id: bodyId },
+      select: { tradingName: true, legalName: true, email: true },
+    });
     const key = process.env.RESEND_API_KEY;
     const row = await db.emailMessage.create({
       data: {
@@ -57,7 +72,8 @@ export class EmailService {
 
     try {
       const { data, error } = await new Resend(key).emails.send({
-        from: process.env.INVOICE_FROM_EMAIL ?? "billing@example.invalid",
+        from: fromHeader(body.tradingName || body.legalName, process.env.EMAIL_FROM || process.env.INVOICE_FROM_EMAIL || "no-reply@example.invalid"),
+        ...(body.email ? { replyTo: body.email } : {}),
         to: [to],
         ...(cc ? { cc: cc.split(",").map((s) => s.trim()).filter(Boolean) } : {}),
         subject: message.subject,

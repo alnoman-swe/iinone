@@ -34,20 +34,14 @@ export type Rendered = { subject: string; bodyHtml: string };
 /** Who the email is from, once, at the top and the foot. */
 type Sender = { name: string; footer: string };
 
-/**
- * Only the booking emails fall back to this. Anything carrying a figure names
- * the configured certification body instead, because that is who is owed.
- */
-const HOUSE: Sender = { name: "IINONE", footer: "Certification body accredited to ISO/IEC 17021-1" };
-
 const senderOf = (inv: RenderInvoice): Sender => ({ name: inv.issuerName, footer: inv.issuerFooter });
 
 /** `cta` is the one button an email is allowed: pay, or manage a booking. */
 const shell = (
   title: string,
   body: string,
-  cta?: { label: string; url: string },
-  from: Sender = HOUSE,
+  cta: { label: string; url: string } | undefined,
+  from: Sender,
 ) => `
 <div style="font-family:ui-sans-serif,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1c1b1f">
   <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">${from.name}</div>
@@ -176,6 +170,9 @@ export type RenderAppointment = {
   location: string;
   withWhom: string;
   contactName: string;
+  /** The certification body the meeting is with; never the platform. */
+  issuerName: string;
+  issuerFooter: string;
 };
 
 /**
@@ -194,7 +191,7 @@ export function renderAppointmentEmail(
       ${
         cancelled
           ? `Your ${appt.kindLabel.toLowerCase()} on ${appt.when} has been cancelled. Nothing further is needed — book again whenever it suits you.`
-          : `Your ${appt.kindLabel.toLowerCase()} with IINONE is confirmed. We look forward to speaking with you.`
+          : `Your ${appt.kindLabel.toLowerCase()} with ${esc(appt.issuerName)} is confirmed. We look forward to speaking with you.`
       }
     </p>
     ${table([
@@ -214,6 +211,7 @@ export function renderAppointmentEmail(
       cancelled ? "Appointment cancelled" : "Appointment confirmed",
       body,
       manageUrl && !cancelled ? { label: "Reschedule or cancel", url: manageUrl } : undefined,
+      { name: appt.issuerName, footer: appt.issuerFooter },
     ),
   };
 }

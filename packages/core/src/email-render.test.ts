@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { renderAuditNoticeEmail, renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "./email-render.ts";
+import { renderAppointmentEmail, renderAuditNoticeEmail, renderInvoiceEmail, renderReceiptEmail, renderReminderEmail } from "./email-render.ts";
 import { STEPS } from "./dunning.ts";
 
 const inv = {
@@ -100,4 +100,13 @@ test("an audit notice lists each agreed day, which need not be consecutive", () 
   assert.match(bodyHtml, /Bengal &lt;Textiles&gt;/);
   assert.match(bodyHtml, /https:\/\/x\.test\/portal\/c1/);
   assert.match(renderAuditNoticeEmail({ ...notice, days: [] }, "M3").bodyHtml, /To be agreed/);
+});
+
+test("a booking confirmation names the certification body, never the platform", () => {
+  const { bodyHtml } = renderAppointmentEmail({
+    title: "Intro", kindLabel: "Discovery call", when: "4 Mar 2030 14:30", zone: "UTC", durationMins: 30,
+    location: "", withWhom: "", contactName: "Gil", issuerName: "Acme & Co", issuerFooter: "Acme · ISO/IEC 17021-1",
+  });
+  assert.match(bodyHtml, /with Acme &amp; Co is confirmed/);
+  assert.doesNotMatch(bodyHtml, /IINONE/);
 });

@@ -98,7 +98,8 @@ export class AuthService {
 
   /** Mints a single-use link and puts it in the outbox. Returns the URL. */
   async sendAuthLink(userId: string, kind: "INVITE" | "RESET") {
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { body: true } });
+    const bodyName = user.body.tradingName || user.body.legalName;
     const { token, hash } = mintToken();
     await this.prisma.authToken.create({ data: { tokenHash: hash, userId, kind, expiresAt: tokenExpiry(kind) } });
 
@@ -108,7 +109,7 @@ export class AuthService {
       to: user.email,
       kind: "AUTH",
       message: {
-        subject: invite ? "You have been invited to IINONE" : "Reset your IINONE password",
+        subject: invite ? `${bodyName} has invited you to IINONE` : "Reset your IINONE password",
         bodyHtml:
           `<p>Hello ${user.name},</p>` +
           `<p><a href="${url}">${invite ? "Set your password" : "Choose a new password"}</a>. ` +

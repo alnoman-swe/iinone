@@ -44,7 +44,9 @@ export class LeadsService {
    * not a row count, which collides the moment anything is deleted or imported.
    */
   async nextReference(db: ScopedPrisma): Promise<string> {
-    const prefix = `IINONE-${new Date().getFullYear()}-`;
+    // Each body numbers its own register, under its own name.
+    const { slug } = await db.certificationBody.findFirstOrThrow({ select: { slug: true } });
+    const prefix = `${slug.toUpperCase()}-${new Date().getFullYear()}-`;
     const last = await db.certificationCycle.findFirst({
       where: { reference: { startsWith: prefix } },
       orderBy: { reference: "desc" },

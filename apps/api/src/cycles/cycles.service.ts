@@ -411,6 +411,7 @@ export class CyclesService {
   // --------------------------------------------------- programme & proposal
 
   async saveApr(actor: Actor, cycleId: string, clientInput: AuditInput, feeInput: FeeInput) {
+    need(actor, ["APP_REVIEWER", "SCHEME_MANAGER"], "Drafting the audit programme");
     const db = this.db(actor);
     // Resolved here rather than trusted from the browser: the derivation frozen
     // is the auditable one, so it comes from this body's configured tables and
@@ -447,8 +448,7 @@ export class CyclesService {
   }
 
   async approveApr(actor: Actor, aprId: string) {
-    if (!actor.roles.includes("SCHEME_MANAGER"))
-      throw new BadRequestException("Only the Scheme Manager may approve an audit programme.");
+    need(actor, ["SCHEME_MANAGER"], "Approving an audit programme");
     const db = this.db(actor);
     const draft = await db.apr.findUniqueOrThrow({ where: { id: aprId } });
     if (draft.status !== "DRAFT") throw new BadRequestException("This version has already been approved.");
@@ -464,6 +464,7 @@ export class CyclesService {
   }
 
   async createProposal(actor: Actor, cycleId: string) {
+    need(actor, ["SCHEME_MANAGER", "SALES"], "Drafting a proposal");
     const db = this.db(actor);
     const apr = await db.apr.findFirst({ where: { cycleId, status: "APPROVED" }, orderBy: { version: "desc" } });
     if (!apr) throw new BadRequestException("Approve an audit programme before issuing a proposal.");
@@ -483,6 +484,7 @@ export class CyclesService {
   }
 
   async setProposalStatus(actor: Actor, proposalId: string, status: string) {
+    need(actor, ["SALES", "ADMIN"], "Sending or settling a proposal");
     const db = this.db(actor);
     const current = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
     if (!PROPOSAL_MOVES[current.status]?.includes(status))
@@ -524,6 +526,7 @@ export class CyclesService {
     cycleId: string,
     input: { category?: string; description?: string; likelihood?: number; impact?: number; treatment?: string },
   ) {
+    need(actor, ["APP_REVIEWER", "SCHEME_MANAGER"], "Recording an impartiality risk");
     const db = this.db(actor);
     await db.risk.create({
       data: {
@@ -541,6 +544,7 @@ export class CyclesService {
   // ----------------------------------------------------------------- audits
 
   async planAudit(actor: Actor, cycleId: string, type: string) {
+    need(actor, ["SCHEME_MANAGER", "ADMIN"], "Planning an audit");
     const db = this.db(actor);
     const [apr, cycle] = await Promise.all([
       db.apr.findFirst({ where: { cycleId, status: "APPROVED" }, orderBy: { version: "desc" } }),
@@ -577,6 +581,7 @@ export class CyclesService {
    * between left unlogged. The visit's planned window follows the days.
    */
   async addAuditDay(actor: Actor, auditEventId: string, input: { date: string; siteId?: string; days?: number; note?: string }) {
+    need(actor, ["SCHEME_MANAGER", "ADMIN", "AUDITOR"], "Logging audit days");
     const db = this.db(actor);
     const event = await db.auditEvent.findUniqueOrThrow({
       where: { id: auditEventId },
@@ -605,6 +610,7 @@ export class CyclesService {
   }
 
   async removeAuditDay(actor: Actor, dayId: string) {
+    need(actor, ["SCHEME_MANAGER", "ADMIN", "AUDITOR"], "Logging audit days");
     const db = this.db(actor);
     const day = await db.auditDay.findUniqueOrThrow({ where: { id: dayId }, include: { auditEvent: true } });
     if (day.auditEvent.status === "COMPLETE") throw new BadRequestException("This audit is reported complete, so its days are fixed.");
@@ -716,6 +722,7 @@ export class CyclesService {
   }
 
   async assignTeamMember(actor: Actor, auditEventId: string, userId: string, role = "AUDITOR") {
+    need(actor, ["SCHEME_MANAGER", "ADMIN"], "Appointing the audit team");
     const db = this.db(actor);
     const { cycleId, cycle } = await db.auditEvent.findUniqueOrThrow({
       where: { id: auditEventId },
@@ -745,6 +752,7 @@ export class CyclesService {
    * them for both.
    */
   async removeTeamMember(actor: Actor, memberId: string) {
+    need(actor, ["SCHEME_MANAGER", "ADMIN"], "Appointing the audit team");
     const db = this.db(actor);
     const member = await db.auditTeamMember.findUniqueOrThrow({ where: { id: memberId }, include: { auditEvent: true, user: { select: { name: true } } } });
     if (member.auditEvent.status === "COMPLETE")
@@ -786,6 +794,7 @@ export class CyclesService {
     auditEventId: string,
     input: { type?: string; clause?: string; description?: string; evidence?: string },
   ) {
+    need(actor, ["AUDITOR", "SCHEME_MANAGER"], "Raising a finding");
     const db = this.db(actor);
     const type = input.type ?? "MINOR";
     const [count, event] = await Promise.all([

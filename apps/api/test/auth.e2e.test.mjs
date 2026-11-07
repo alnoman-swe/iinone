@@ -112,7 +112,7 @@ test("client file: create, edit, sites, cycle, invite — and another body canno
   assert.equal((await send("DELETE", `/clients/${id}/sites/${last.id}`)).status, 400);
 
   const cycle = await (await post(`/clients/${id}/cycles`, { standards: ["ISO9001"] }, cookie)).json();
-  assert.match((await db.certificationCycle.findUniqueOrThrow({ where: { id: cycle.id } })).reference, /^IINONE-\d{4}-0001$/);
+  assert.match((await db.certificationCycle.findUniqueOrThrow({ where: { id: cycle.id } })).reference, /^ACME-CERT-\d{4}-0001$/);
 
   const invited = await (await post(`/clients/${id}/invite`, {}, cookie)).json();
   assert.ok(invited.userId);

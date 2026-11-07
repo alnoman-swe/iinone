@@ -143,7 +143,8 @@ export class AppointmentsService {
     if (!to) return;
     // Their clock, not ours: a booker in Lagos who chose "14:00" is told 14:00.
     const zone = safeZone(appt.timeZone, await this.bodyZone(db));
-    const { slug } = await db.certificationBody.findFirstOrThrow({ select: { slug: true } });
+    const body = await db.certificationBody.findFirstOrThrow();
+    const issuer = issuerOf(body);
     await this.email.send(bodyId, {
       to,
       kind: "APPOINTMENT",
@@ -157,8 +158,10 @@ export class AppointmentsService {
           location: appt.location,
           withWhom: appt.owner?.name ?? "",
           contactName: appt.contactName || appt.organization?.contactName || "",
+          issuerName: issuer.name,
+          issuerFooter: issuer.footer,
         },
-        appointmentUrl(slug, appt.token),
+        appointmentUrl(body.slug, appt.token),
         cancelled,
       ),
     });

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { addMonths, expiryOf, programme, nextDue } from "./schedule.ts";
+import { addMonths, expiryOf, programme, nextDue, programmeOf, renewedExpiry } from "./schedule.ts";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -52,11 +52,59 @@ test("completed surveillances drop out of the programme", () => {
 });
 
 test("nextDue surfaces the first item needing attention", () => {
-  const item = nextDue(new Date("2024-01-15T00:00:00Z"), { now: new Date("2025-06-01T00:00:00Z") });
+  const item = nextDue({ decisionDate: new Date("2024-01-15T00:00:00Z"), auditEvents: [] }, new Date("2025-06-01T00:00:00Z"));
   assert.equal(item!.label, "Surveillance audit 1");
   assert.equal(item!.status, "OVERDUE");
 });
 
 test("nextDue on an uncertified cycle is null", () => {
-  assert.equal(nextDue(null), null);
+  assert.equal(nextDue({ decisionDate: null, auditEvents: [] }), null);
+});
+
+const d = (s: string) => new Date(`${s}T00:00:00Z`);
+
+test("a recertified cycle runs a fresh period from its recertification audit", () => {
+  // First period: Stage 2 2022-01, decided 2022-02, surveillances 2023 and 2024.
+  // Recertification audit ends 2024-11, decided 2024-12 with expiry continued to 2028-02.
+  const cycle = {
+    decisionDate: d("2024-12-01"),
+    expiryDate: d("2028-02-01"),
+    auditEvents: [
+      { type: "STAGE2", actualEnd: d("2022-01-20") },
+      { type: "SURVEILLANCE", actualEnd: d("2023-01-10") },
+      { type: "SURVEILLANCE", actualEnd: d("2024-01-10") },
+      { type: "RECERTIFICATION", actualEnd: d("2024-11-15") },
+    ],
+  };
+  const p = programmeOf(cycle, d("2025-01-01"));
+  const surv = p.filter((i) => i.type === "SURVEILLANCE");
+  assert.equal(surv.length, 2, "the old period's surveillances do not count against the new one");
+  assert.deepEqual(surv[0].dueDate, d("2025-11-15"));
+  assert.equal(surv[0].status, "SCHEDULED");
+  assert.deepEqual(p.find((i) => i.type === "EXPIRY")!.dueDate, d("2028-02-01"));
+  assert.deepEqual(p.find((i) => i.type === "RECERTIFICATION")!.dueDate, d("2027-11-01"));
+
+  // One surveillance done in the new period: only the second remains.
+  const later = programmeOf({ ...cycle, auditEvents: [...cycle.auditEvents, { type: "SURVEILLANCE", actualEnd: d("2025-10-01") }] }, d("2025-12-01"));
+  assert.equal(later.filter((i) => i.type === "SURVEILLANCE").length, 1);
+});
+
+test("a recertification audit not yet decided does not open a new period", () => {
+  const p = programmeOf(
+    {
+      decisionDate: d("2022-02-01"),
+      auditEvents: [
+        { type: "STAGE2", actualEnd: d("2022-01-20") },
+        { type: "RECERTIFICATION", actualEnd: d("2024-11-15") },
+      ],
+    },
+    d("2024-12-01"),
+  );
+  assert.deepEqual(p.find((i) => i.type === "SURVEILLANCE")!.dueDate, d("2023-01-20"));
+});
+
+test("early recertification continues the old expiry; late starts from the decision", () => {
+  assert.deepEqual(renewedExpiry(d("2025-02-01"), d("2024-12-01")), d("2028-02-01"));
+  assert.deepEqual(renewedExpiry(d("2025-02-01"), d("2025-03-01")), d("2028-03-01"));
+  assert.deepEqual(renewedExpiry(null, d("2025-03-01")), d("2028-03-01"));
 });

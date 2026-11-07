@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { IsArray, IsIn, IsNumber, IsObject, IsOptional, IsString } from "class-validator";
-import { STATES, type State } from "@iinone/core/domain";
+import { FINDING_STATES, FINDING_TYPES, REVIEW_OUTCOMES, REVIEW_TYPES, STATES, TEAM_ROLES, type State } from "@iinone/core/domain";
 import type { FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput } from "@iinone/core/manday/types";
 import { ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
@@ -61,7 +61,7 @@ class SiteDto {
 
 class TeamDto {
   @IsString() userId!: string;
-  @IsOptional() @IsString() role?: string;
+  @IsOptional() @IsIn(Object.keys(TEAM_ROLES)) role?: string;
 }
 
 class CompleteDto {
@@ -79,22 +79,22 @@ class AuditDayDto {
 }
 
 class FindingDto {
-  @IsOptional() @IsString() type?: string;
+  @IsOptional() @IsIn(Object.keys(FINDING_TYPES)) type?: string;
   @IsOptional() @IsString() clause?: string;
   @IsOptional() @IsString() description?: string;
   @IsOptional() @IsString() evidence?: string;
 }
 
 class FindingUpdateDto {
-  @IsOptional() @IsString() status?: string;
+  @IsOptional() @IsIn(Object.keys(FINDING_STATES)) status?: string;
   @IsOptional() @IsString() correction?: string;
   @IsOptional() @IsString() rootCause?: string;
   @IsOptional() @IsString() correctiveAction?: string;
 }
 
 class ReviewDto {
-  @IsOptional() @IsString() type?: string;
-  @IsOptional() @IsString() outcome?: string;
+  @IsOptional() @IsIn(Object.keys(REVIEW_TYPES)) type?: string;
+  @IsOptional() @IsIn(Object.keys(REVIEW_OUTCOMES)) outcome?: string;
   @IsOptional() @IsString() comments?: string;
   @IsOptional() @IsString() auditEventId?: string;
 }
@@ -160,6 +160,11 @@ export class CyclesController {
   @Get(":id/documents")
   documents(@CurrentActor() a: Actor, @Param("id") id: string) {
     return this.cycles.documents(a, id);
+  }
+
+  @Get(":id/snapshots/:docId")
+  snapshot(@CurrentActor() a: Actor, @Param("id") id: string, @Param("docId") docId: string) {
+    return this.cycles.snapshotOf(a, id, docId);
   }
 
   @Get(":id/documents/:key")

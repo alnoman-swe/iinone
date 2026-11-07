@@ -167,7 +167,12 @@ test("cycle lifecycle through the workflow guards", async () => {
 
   assert.equal((await call("POST", `/cycles/${id}/proposals`)).status, 204);
   const { cycle: withProposal } = await (await call("GET", `/cycles/${id}/proposal`)).json();
-  assert.equal((await call("POST", `/proposals/${withProposal.proposals[0].id}/status`, { status: "ACCEPTED" })).status, 201);
+  const proposalId = withProposal.proposals[0].id;
+  // A quote is accepted only once it has been sent, and never sent twice.
+  assert.equal((await call("POST", `/proposals/${proposalId}/status`, { status: "ACCEPTED" })).status, 400);
+  assert.equal((await call("POST", `/proposals/${proposalId}/status`, { status: "SENT" })).status, 201);
+  assert.equal((await call("POST", `/proposals/${proposalId}/status`, { status: "ACCEPTED" })).status, 201);
+  assert.equal((await call("POST", `/proposals/${proposalId}/status`, { status: "DRAFT" })).status, 400);
   assert.ok((await db.invoice.count({ where: { cycleId: id } })) > 0);
 
   assert.equal((await call("POST", `/cycles/${id}/audits`, { type: "STAGE1" })).status, 204);
@@ -175,6 +180,7 @@ test("cycle lifecycle through the workflow guards", async () => {
   const visit = withAudit.auditEvents[0];
   assert.ok(visit.mandays > 0);
   const me = await (await call("GET", "/auth/me")).json();
+  await db.user.update({ where: { id: me.id }, data: { competences: "ISO9001,ISO14001,ISO45001,ISO22000,ISO27001,ISO20000" } });
   assert.equal((await call("POST", `/audits/${visit.id}/team`, { userId: me.id })).status, 201);
   assert.equal((await call("POST", `/audits/${visit.id}/findings`, { type: "MAJOR", clause: "7.1" })).status, 201);
   const finding = await db.finding.findFirstOrThrow({ where: { auditEventId: visit.id } });

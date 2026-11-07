@@ -53,6 +53,7 @@ class PersonDto {
   @IsOptional() @IsArray() @IsString({ each: true }) roles?: string[];
   @IsOptional() @IsString() organizationId?: string;
   @IsOptional() @IsString() timeZone?: string;
+  @IsOptional() @IsArray() @IsString({ each: true }) competences?: string[];
 }
 
 class DeclarationDto {

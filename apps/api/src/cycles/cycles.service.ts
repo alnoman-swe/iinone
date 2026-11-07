@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
-import type { State } from "@iinone/core/domain";
+import { SCHEME_NAMES, type Role, type State } from "@iinone/core/domain";
 import { renderAuditNoticeEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
 import { computeAudit, siteSample } from "@iinone/core/manday";
@@ -9,8 +10,8 @@ import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput, AuditStage } from "@iinone/core/manday/types";
 import { clientMayEditForm, isStaff, ownsCycle } from "@iinone/core/portal";
 import { appUrl } from "@iinone/core/routes";
-import { expiryOf } from "@iinone/core/schedule";
-import { APPLICATION_KEY, check } from "@iinone/core/workflow";
+import { expiryOf, renewedExpiry } from "@iinone/core/schedule";
+import { APPLICATION_KEY, check, findingCloseBlock, reviewBlock } from "@iinone/core/workflow";
 import type { Actor } from "../auth/auth.guard.js";
 import { ClientsService, type SiteInput } from "../clients/clients.service.js";
 import { EmailService } from "../email/email.service.js";
@@ -44,6 +45,16 @@ const SCHEME_ABBREV: Record<string, string> = {
   ISO20000: "TS",
 };
 
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** Which proposal statuses may follow which. Anything else is a mistake, not a correction. */
+const PROPOSAL_MOVES: Record<string, string[]> = { DRAFT: ["SENT"], SENT: ["ACCEPTED", "DECLINED"] };
+
+const need = (actor: Actor, roles: Role[], what: string) => {
+  if (!roles.some((r) => actor.roles.includes(r)))
+    throw new ForbiddenException(`${what} requires the ${roles.join(" or ")} role.`);
+};
+
 const formKey = (cycleId: string, templateKey: string, scope: string) => ({
   cycleId_templateKey_scope: { cycleId, templateKey, scope },
 });
@@ -64,7 +75,18 @@ export class CyclesService {
   }
 
   private log(db: ScopedPrisma, actor: Actor, cycleId: string | null, action: string, fromState = "", toState = "", detail = "") {
-    return db.auditLog.create({ data: { cycleId, actorId: actor.id, action, fromState, toState, detail } });
+    return db.auditLog.create({ data: { cycleId, actorId: actor.id || null, action, fromState, toState, detail } });
+  }
+
+  /**
+   * A frozen, hash-verified copy of a document as it left our hands. Live rows
+   * may be reopened and edited later; this one never is, so "what did the
+   * client actually receive" always has an answer. Versioned per cycle + type.
+   */
+  private async snapshot(db: ScopedPrisma, cycleId: string, type: string, title: string, payload: unknown) {
+    const snapshot = JSON.stringify(payload);
+    const version = (await db.document.count({ where: { cycleId, type } })) + 1;
+    await db.document.create({ data: { cycleId, type, title, version, snapshot, hash: sha256(snapshot) } });
   }
 
   // ------------------------------------------------------------------ reads
@@ -192,6 +214,10 @@ export class CyclesService {
             select: { id: true, name: true, size: true, category: true, findingId: true, note: true, uploadedByName: true, createdAt: true },
             orderBy: { createdAt: "desc" },
           },
+          documents: {
+            select: { id: true, type: true, title: true, version: true, hash: true, createdAt: true },
+            orderBy: { createdAt: "desc" },
+          },
         },
       }),
       db.formTemplate.findMany({ where: { archived: false }, orderBy: { name: "asc" } }),
@@ -217,6 +243,12 @@ export class CyclesService {
     return { cycle, template, issuer };
   }
 
+  /** One snapshot with its payload, re-hashed so tampering in the database shows. */
+  async snapshotOf(actor: Actor, cycleId: string, docId: string) {
+    const doc = await this.db(actor).document.findFirstOrThrow({ where: { id: docId, cycleId } });
+    return { ...doc, snapshot: JSON.parse(doc.snapshot) as unknown, verified: sha256(doc.snapshot) === doc.hash };
+  }
+
   // -------------------------------------------------------------- lifecycle
 
   async create(actor: Actor, input: Omit<LeadInput, "ownerId" | "actorId">) {
@@ -237,7 +269,7 @@ export class CyclesService {
     const seq = (await db.certificate.count()) + 1;
     // The same stem as the invoice series: one prefix in settings, both registers.
     const head = numberHead(billing.prefix, "CERT");
-    await db.certificate.create({
+    const certificate = await db.certificate.create({
       data: {
         cycleId,
         number: `${head}/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
@@ -251,6 +283,7 @@ export class CyclesService {
       where: { id: cycleId },
       data: { decisionDate: issueDate, expiryDate: expiryOf(issueDate) },
     });
+    await this.snapshot(db, cycleId, "CERTIFICATE", `Certificate ${certificate.number}`, certificate);
   }
 
   /** The one way a cycle changes state: through the workflow's guards. */
@@ -260,22 +293,27 @@ export class CyclesService {
     const blocked = check({ cycle, actor }, to);
     if (blocked) throw new BadRequestException(blocked);
 
-    await db.certificationCycle.update({ where: { id: cycleId }, data: { state: to } });
+    // Claimed against the state the guards read, so two clicks (or two people)
+    // cannot both move the cycle, and the certificate is issued once.
+    const { count } = await db.certificationCycle.updateMany({ where: { id: cycleId, state: cycle.state }, data: { state: to } });
+    if (count === 0) throw new BadRequestException("This cycle has just been moved by someone else. Refresh to see where it stands.");
     await this.log(db, actor, cycleId, `Moved to ${to}`, cycle.state, to);
 
     if (to === "CERTIFIED") {
       if (!cycle.certificate) {
         await this.issueCertificate(db, cycleId);
       } else if (cycle.state === "RECERTIFICATION") {
-        // Granting recertification starts a fresh three-year cycle: new decision
-        // date, new expiry, certificate reissued as the next version.
+        // Granting recertification starts a fresh three-year period: new decision
+        // date, certificate reissued as the next version, expiry carried on.
         const decisionDate = new Date();
-        const expiryDate = expiryOf(decisionDate);
+        const expiryDate = renewedExpiry(cycle.certificate.expiryDate, decisionDate);
         await db.certificate.updateMany({
           where: { cycleId },
           data: { status: "ACTIVE", issueDate: decisionDate, expiryDate, version: { increment: 1 } },
         });
         await db.certificationCycle.update({ where: { id: cycleId }, data: { decisionDate, expiryDate } });
+        const certificate = await db.certificate.findUniqueOrThrow({ where: { cycleId } });
+        await this.snapshot(db, cycleId, "CERTIFICATE", `Certificate ${certificate.number} v${certificate.version}`, certificate);
       } else if (cycle.state === "SUSPENDED") {
         await db.certificate.updateMany({ where: { cycleId }, data: { status: "ACTIVE" } });
       }
@@ -331,12 +369,23 @@ export class CyclesService {
       db.formTemplate.findFirstOrThrow({ where: { key: templateKey } }),
       db.formRecord.findUniqueOrThrow({ where: formKey(cycleId, templateKey, scope) }),
     ]);
+    const submittedAt = new Date();
     await db.formRecord.update({
       where: { id: record.id },
-      data: { submittedAt: new Date(), submittedBy: actor.name, templateVersion: template.version, schemaSnapshot: template.schema },
+      data: { submittedAt, submittedBy: actor.name, templateVersion: template.version, schemaSnapshot: template.schema },
     });
     const visit = scope ? await db.auditEvent.findUnique({ where: { id: scope }, select: { type: true } }) : null;
     await this.log(db, actor, cycleId, `${template.name} submitted`, "", "", visit ? `${visit.type} visit` : "");
+    // Per-visit documents version per visit, so the type carries the scope.
+    await this.snapshot(db, cycleId, scope ? `FORM:${templateKey}:${scope}` : `FORM:${templateKey}`, visit ? `${template.name} (${visit.type})` : template.name, {
+      templateKey,
+      scope,
+      templateVersion: template.version,
+      schema: JSON.parse(template.schema) as unknown,
+      data: JSON.parse(record.data) as unknown,
+      submittedBy: actor.name,
+      submittedAt,
+    });
 
     if (templateKey === APPLICATION_KEY) {
       const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
@@ -435,6 +484,11 @@ export class CyclesService {
 
   async setProposalStatus(actor: Actor, proposalId: string, status: string) {
     const db = this.db(actor);
+    const current = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
+    if (!PROPOSAL_MOVES[current.status]?.includes(status))
+      throw new BadRequestException(`A ${current.status.toLowerCase()} proposal cannot be marked ${status.toLowerCase()}.`);
+    if (status === "ACCEPTED" && current.validUntil && current.validUntil < new Date())
+      throw new BadRequestException("This proposal has passed its validity date. Issue a new version for the client to accept.");
     const proposal = await db.proposal.update({
       where: { id: proposalId },
       data: {
@@ -444,6 +498,17 @@ export class CyclesService {
       },
     });
     await this.log(db, actor, proposal.cycleId, `Proposal v${proposal.version} ${status.toLowerCase()}`);
+    if (status === "SENT") {
+      // What the client was quoted, frozen with the APR basis it was priced from.
+      const apr = await db.apr.findUniqueOrThrow({ where: { id: proposal.aprId } });
+      const derivation = JSON.parse(apr.derivation) as Parameters<typeof computeFees>[0];
+      await this.snapshot(db, proposal.cycleId, "PROPOSAL", `Proposal v${proposal.version}`, {
+        proposal,
+        aprVersion: apr.version,
+        derivation,
+        fees: computeFees(derivation, JSON.parse(apr.feeInput)),
+      });
+    }
     // Accepting a quote is when the money becomes real: the agreed schedule
     // turns into draft invoices, ready for an administrator to check and issue.
     if (status === "ACCEPTED") {
@@ -614,6 +679,27 @@ export class CyclesService {
     return { sent };
   }
 
+  /**
+   * Certificates past their expiry date are marked EXPIRED, so the register,
+   * the portal and the public check all say so without each re-deriving it.
+   * Recertification reactivates the same certificate as its next version.
+   */
+  async expireCertificates(actor: Actor) {
+    const db = this.db(actor);
+    const lapsed = await db.certificate.findMany({
+      where: { status: { in: ["ACTIVE", "SUSPENDED"] }, expiryDate: { lt: new Date() } },
+      select: { id: true, cycleId: true, number: true, status: true },
+    });
+    let expired = 0;
+    for (const c of lapsed) {
+      // Conditional, so two sweeps at once log the expiry once.
+      const { count } = await db.certificate.updateMany({ where: { id: c.id, status: c.status }, data: { status: "EXPIRED" } });
+      if (count) await this.log(db, actor, c.cycleId, `Certificate ${c.number} expired`);
+      expired += count;
+    }
+    return { expired };
+  }
+
   /** Sites are editable up to the point an APR is approved; the rules are the client file's. */
   async addSite(actor: Actor, cycleId: string, input: SiteInput) {
     const db = this.db(actor);
@@ -631,16 +717,40 @@ export class CyclesService {
 
   async assignTeamMember(actor: Actor, auditEventId: string, userId: string, role = "AUDITOR") {
     const db = this.db(actor);
-    const { cycleId } = await db.auditEvent.findUniqueOrThrow({ where: { id: auditEventId }, select: { cycleId: true } });
+    const { cycleId, cycle } = await db.auditEvent.findUniqueOrThrow({
+      where: { id: auditEventId },
+      select: { cycleId: true, cycle: { select: { schemes: true } } },
+    });
     // A foreign user id fails here: the scoped read cannot see it.
-    await db.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true } });
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, competences: true } });
+    // Impartiality first: it is the stronger bar, and the one that cannot be fixed by training.
     await this.settings.assertNoConflict(db, userId, cycleId);
+    if (role === "TEAM_LEADER" || role === "AUDITOR") {
+      const held = new Set(user.competences.split(","));
+      const schemes = (JSON.parse(cycle.schemes || "[]") as { scheme: string }[]).map((s) => s.scheme);
+      const missing = schemes.filter((s) => !held.has(s));
+      if (missing.length > 0)
+        throw new BadRequestException(
+          `${user.name} is not recorded as competent for ${missing.map((s) => SCHEME_NAMES[s] ?? s).join(", ")} (ISO 17021-1 §7.1). Add it in Settings › People, or assign them as a technical expert or observer.`,
+        );
+    }
     await db.auditEvent.update({ where: { id: auditEventId }, data: { team: { create: { userId, role } } } });
+    await this.log(db, actor, cycleId, `${user.name} appointed to the audit team`, "", "", role);
     return { cycleId };
   }
 
+  /**
+   * Only while the visit is open. Who audited is what keeps them out of the
+   * technical review and the decision; dropping them afterwards would clear
+   * them for both.
+   */
   async removeTeamMember(actor: Actor, memberId: string) {
-    const member = await this.db(actor).auditTeamMember.delete({ where: { id: memberId }, include: { auditEvent: true } });
+    const db = this.db(actor);
+    const member = await db.auditTeamMember.findUniqueOrThrow({ where: { id: memberId }, include: { auditEvent: true, user: { select: { name: true } } } });
+    if (member.auditEvent.status === "COMPLETE")
+      throw new BadRequestException("This audit is reported complete, so its team is part of the record.");
+    await db.auditTeamMember.delete({ where: { id: memberId } });
+    await this.log(db, actor, member.auditEvent.cycleId, `${member.user.name} removed from the audit team`);
     return { cycleId: member.auditEvent.cycleId };
   }
 
@@ -649,7 +759,12 @@ export class CyclesService {
     auditEventId: string,
     input: { actualStart?: string; actualEnd?: string; conclusion?: string; recommendation?: string },
   ) {
+    need(actor, ["AUDITOR", "SCHEME_MANAGER"], "Reporting an audit complete");
     const db = this.db(actor);
+    const visit = await db.auditEvent.findUniqueOrThrow({ where: { id: auditEventId }, include: { team: true } });
+    if (visit.status === "COMPLETE") throw new BadRequestException("This audit is already reported complete.");
+    // ISO 17021-1 §9.2.2: every audit has a named leader who answers for the report.
+    if (!visit.team.some((t) => t.role === "TEAM_LEADER")) throw new BadRequestException("Appoint a team leader before reporting the audit complete.");
     // Left blank, the actual window is the logged days, not today.
     const span = daySpan(await db.auditDay.findMany({ where: { auditEventId }, select: { date: true, days: true } }));
     const event = await db.auditEvent.update({
@@ -698,15 +813,27 @@ export class CyclesService {
     findingId: string,
     input: { status?: string; correction?: string; rootCause?: string; correctiveAction?: string },
   ) {
+    need(actor, ["AUDITOR", "SCHEME_MANAGER"], "Verifying or closing a finding");
     const db = this.db(actor);
     const status = input.status ?? "OPEN";
+    if (status === "CLOSED") {
+      const current = await db.finding.findUniqueOrThrow({ where: { id: findingId } });
+      const blocked = findingCloseBlock({
+        type: current.type,
+        correction: input.correction ?? current.correction,
+        rootCause: input.rootCause ?? current.rootCause,
+        correctiveAction: input.correctiveAction ?? current.correctiveAction,
+      });
+      if (blocked) throw new BadRequestException(blocked);
+    }
     const finding = await db.finding.update({
       where: { id: findingId },
       data: {
         status,
-        correction: input.correction ?? "",
-        rootCause: input.rootCause ?? "",
-        correctiveAction: input.correctiveAction ?? "",
+        // Left out means unchanged: never blank the client's own response.
+        correction: input.correction,
+        rootCause: input.rootCause,
+        correctiveAction: input.correctiveAction,
         closedAt: status === "CLOSED" ? new Date() : null,
       },
       include: { auditEvent: true },
@@ -722,6 +849,9 @@ export class CyclesService {
   ) {
     const db = this.db(actor);
     const type = input.type ?? "APPLICATION";
+    const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, include: WORKFLOW_INCLUDE });
+    const blocked = reviewBlock({ cycle, actor }, type);
+    if (blocked) throw new BadRequestException(blocked);
     await this.settings.assertNoConflict(db, actor.id, cycleId);
     await db.review.create({
       data: {

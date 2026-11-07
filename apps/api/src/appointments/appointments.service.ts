@@ -344,6 +344,25 @@ export class AppointmentsService {
     return { slug: body.slug, issuer: issuerOf(body), enquiryLink };
   }
 
+  /**
+   * Public certificate check (FR-CERT-3). Only what is printed on the
+   * certificate itself; an unknown number is a 404, same as a foreign one.
+   */
+  async verifyCertificate(slug: string, number: string) {
+    const { body, db } = await this.bySlug(slug);
+    const cert = await db.certificate.findFirst({
+      where: { number: number.trim() },
+      select: {
+        number: true, schemes: true, scope: true, issueDate: true, expiryDate: true, status: true, version: true,
+        cycle: { select: { organization: { select: { name: true } } } },
+      },
+    });
+    if (!cert) throw new NotFoundException("No certificate with that number.");
+    const { cycle, ...rest } = cert;
+    const lapsed = rest.status === "ACTIVE" && rest.expiryDate < new Date();
+    return { ...rest, status: lapsed ? "EXPIRED" : rest.status, organization: cycle.organization.name, issuer: issuerOf(body) };
+  }
+
   async bookingPage(bodySlug: string, slug: string) {
     const { db } = await this.bySlug(bodySlug);
     const link = await db.bookingLink.findUnique({ where: { slug }, include: { owner: { select: { name: true } } } });

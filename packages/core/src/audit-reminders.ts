@@ -7,7 +7,7 @@
  */
 
 import { AUDIT_TYPES } from "./domain.ts";
-import { addMonths, programme, type DueStatus } from "./schedule.ts";
+import { addMonths, period, programme, type DueStatus } from "./schedule.ts";
 
 const DAY = 86_400_000;
 
@@ -80,7 +80,7 @@ export function daySpan(days: VisitDay[]) {
  * type, so the client sees one line with both "due by" and "booked for".
  */
 export function whatsComing(
-  cycle: { decisionDate: Date | null; auditEvents: Visit[] },
+  cycle: { decisionDate: Date | null; expiryDate?: Date | null; auditEvents: Visit[] },
   now: Date = new Date(),
 ): Upcoming[] {
   const open = cycle.auditEvents.filter((v) => v.status !== "COMPLETE");
@@ -95,16 +95,13 @@ export function whatsComing(
 
   if (cycle.decisionDate) {
     const decided = cycle.decisionDate;
-    const stage2 = cycle.auditEvents.find((a) => a.type === "STAGE2");
-    const completed = cycle.auditEvents
-      .filter((a) => a.type === "SURVEILLANCE" && a.actualEnd)
-      .map((a) => a.actualEnd!);
+    const current = period({ ...cycle, decisionDate: decided });
     const recertDone = cycle.auditEvents.some(
       (a) => a.type === "RECERTIFICATION" && a.actualEnd && a.actualEnd > decided,
     );
-    let surveillance = completed.length;
+    let surveillance = current.completed.length;
 
-    for (const item of programme(decided, { anchor: stage2?.actualEnd ?? undefined, completed, now })) {
+    for (const item of programme(decided, { ...current, now })) {
       if (item.type === "RECERTIFICATION" && recertDone) continue;
       const tag = item.type === "SURVEILLANCE" ? `SURVEILLANCE_${++surveillance}` : item.type;
       const visit = item.type === "EXPIRY" ? null : take(item.type);

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { Type } from "class-transformer";
 import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
 import { ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
@@ -157,6 +157,12 @@ export class PublicController {
   @Get()
   body(@Param("body") body: string) {
     return this.appts.publicBody(body);
+  }
+
+  /** ?number=… because certificate numbers contain slashes. */
+  @Get("certificates/verify")
+  verifyCertificate(@Param("body") body: string, @Query("number") number = "") {
+    return this.appts.verifyCertificate(body, number);
   }
 
   @Get("book/:slug")

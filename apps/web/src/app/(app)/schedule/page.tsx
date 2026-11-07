@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { api, type Data } from "@/lib/api";
 import type { WorkService } from "api/work/work.service";
-import { addMonths, programme } from "@iinone/core/schedule";
+import { addMonths, programmeOf } from "@iinone/core/schedule";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 import { DUE_STATUSES } from "@iinone/core/domain";
 import { AuditNoticesButton } from "@/components/AuditNoticesButton";
@@ -23,16 +23,7 @@ export default async function SchedulePage() {
   const span = end.getTime() - start.getTime();
   const pct = (d: Date) => ((d.getTime() - start.getTime()) / span) * 100;
 
-  const rows = cycles.map((c) => {
-    const stage2 = c.auditEvents.find((a) => a.type === "STAGE2");
-    const completed = c.auditEvents
-      .filter((a) => a.type === "SURVEILLANCE" && a.actualEnd)
-      .map((a) => a.actualEnd!);
-    return {
-      cycle: c,
-      items: programme(c.decisionDate!, { anchor: stage2?.actualEnd ?? undefined, completed, now }),
-    };
-  });
+  const rows = cycles.map((c) => ({ cycle: c, items: programmeOf(c, now) }));
 
   const ticks = Array.from({ length: 9 }, (_, i) => addMonths(start, i * 3));
 

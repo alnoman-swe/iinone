@@ -44,13 +44,7 @@ export default async function ClientCycles({ params }: PageProps<"/clients/[id]/
             <tbody>
               {cycles.map((c) => {
                 const schemes: { scheme: string }[] = JSON.parse(c.schemes || "[]");
-                const stage2 = c.auditEvents.find((a) => a.type === "STAGE2");
-                const due = nextDue(c.decisionDate, {
-                  anchor: stage2?.actualEnd ?? undefined,
-                  completed: c.auditEvents
-                    .filter((a) => a.type === "SURVEILLANCE" && a.actualEnd)
-                    .map((a) => a.actualEnd!),
-                });
+                const due = nextDue(c);
                 const majors = c.auditEvents
                   .flatMap((a) => a.findings)
                   .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length;

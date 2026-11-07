@@ -61,7 +61,7 @@ export class InvoicesService {
   }
 
   private log(db: ScopedPrisma, actor: Actor | null, cycleId: string, action: string, detail = "") {
-    return db.auditLog.create({ data: { cycleId, actorId: actor?.id ?? null, action, detail } });
+    return db.auditLog.create({ data: { cycleId, actorId: actor?.id || null, action, detail } });
   }
 
   private load(db: ScopedPrisma, id: string) {

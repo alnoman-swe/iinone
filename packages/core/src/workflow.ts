@@ -18,10 +18,11 @@ export type WorkflowCycle = {
     id: string;
     type: string;
     status: string;
+    actualEnd?: Date | null;
     team: { userId: string; role: string }[];
     findings: { type: string; status: string }[];
   }[];
-  reviews: { type: string; outcome: string; reviewerId: string; auditEventId: string | null }[];
+  reviews: { type: string; outcome: string; reviewerId: string; auditEventId: string | null; createdAt?: Date }[];
   risks: { status: string }[];
   certificate: { status: string } | null;
 };
@@ -58,8 +59,20 @@ const openMajors = (c: Ctx) =>
     .flatMap((a) => a.findings)
     .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length;
 
-const reviewDone = (c: Ctx, type: string) =>
-  c.cycle.reviews.some((r) => r.type === type && r.outcome === "APPROVED");
+/**
+ * The latest review of a type is the one that stands: a technical reviewer who
+ * approved, then found a problem and recorded a refusal, has not approved.
+ * With `since`, the review must also postdate it — a recertification decision
+ * cannot be the one taken three years ago.
+ */
+const reviewDone = (c: Ctx, type: string, since?: Date | null) => {
+  const latest = c.cycle.reviews
+    .filter((r) => r.type === type)
+    .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0))
+    .at(-1);
+  if (latest?.outcome !== "APPROVED") return false;
+  return !since || !latest.createdAt || latest.createdAt >= since;
+};
 
 const reportSubmitted = (c: Ctx, auditEventId: string) =>
   c.cycle.forms.some(
@@ -127,11 +140,19 @@ const impartialityDocumented: Guard = (c) =>
 
 /** The review the workflow blocks on, recorded on the overview. */
 const reviewRecorded =
-  (type: string, label: string): Guard =>
+  (type: string, label: string, since?: (c: Ctx) => Date | null | undefined): Guard =>
   (c) =>
-    reviewDone(c, type)
+    reviewDone(c, type, since?.(c))
       ? null
       : { reason: `Record the ${label} with an approved outcome first.`, where: TAB.overview };
+
+/** When the latest visit of a type was completed: what a fresh review must follow. */
+const lastEnded = (type: string) => (c: Ctx) =>
+  auditsOf(c, type)
+    .map((a) => a.actualEnd)
+    .filter((d): d is Date => !!d)
+    .sort((a, b) => a.getTime() - b.getTime())
+    .at(-1);
 
 export const TRANSITIONS: Record<State, Transition[]> = {
   LEAD: [
@@ -298,19 +319,66 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       roles: ["DECISION_MAKER"],
       where: TAB.audits,
       guard: (c) =>
-        impartialityBlock(c, "DECISION") ?? reported(c, "RECERTIFICATION") ?? noOpenMajors(c),
+        impartialityBlock(c, "DECISION") ??
+        reported(c, "RECERTIFICATION") ??
+        noOpenMajors(c) ??
+        // ISO 17021-1 §9.6.3.2.2: recertification is decided on its own audit's results.
+        reviewRecorded("DECISION", "recertification decision", lastEnded("RECERTIFICATION"))(c),
     },
     { to: "WITHDRAWN", action: "Do not recertify", roles: ["DECISION_MAKER"], destructive: true },
   ],
 
   SUSPENDED: [
-    { to: "CERTIFIED", action: "Lift suspension", roles: ["DECISION_MAKER"], guard: noOpenMajors },
+    {
+      to: "CERTIFIED",
+      action: "Lift suspension",
+      roles: ["DECISION_MAKER"],
+      guard: (c) =>
+        c.cycle.certificate?.status === "EXPIRED"
+          ? "The certificate expired while suspended. It cannot be reinstated; withdraw it and start a new application."
+          : noOpenMajors(c),
+    },
     { to: "WITHDRAWN", action: "Withdraw certificate", roles: ["DECISION_MAKER"], destructive: true },
   ],
 
   WITHDRAWN: [],
   REFUSED: [],
 };
+
+/** Who records each review. The transition that reads it is gated separately. */
+export const REVIEWERS: Record<string, Role[]> = {
+  APPLICATION: ["APP_REVIEWER", "SCHEME_MANAGER"],
+  PRIMARY: ["AUDITOR", "SCHEME_MANAGER"],
+  TECHNICAL: ["TECHNICAL_REVIEWER"],
+  DECISION: ["DECISION_MAKER"],
+};
+
+/**
+ * Null if the actor may record this review, otherwise why not. The gate that
+ * matters is here, not only on the transition: a team leader who records the
+ * technical review has reviewed their own audit, whoever presses the button.
+ */
+export function reviewBlock(ctx: Ctx, type: string): string | null {
+  const roles = REVIEWERS[type];
+  if (!roles) return `Unknown review type ${type}.`;
+  if (!roles.some((r) => ctx.actor.roles.includes(r))) return `Requires the ${roles.join(" or ")} role.`;
+  if (type === "TECHNICAL" || type === "DECISION") return impartialityBlock(ctx, type);
+  return null;
+}
+
+/**
+ * ISO 17021-1 §9.4.9–9.4.10: a non-conformity is closed on the client's
+ * correction and corrective action, root cause identified. An OFI asks for none.
+ */
+export function findingCloseBlock(f: { type: string; correction: string; rootCause: string; correctiveAction: string }): string | null {
+  if (f.type === "OFI") return null;
+  const missing = [
+    !f.correction.trim() && "correction",
+    !f.rootCause.trim() && "root cause",
+    !f.correctiveAction.trim() && "corrective action",
+  ].filter(Boolean);
+  return missing.length ? `Record the ${missing.join(", ")} before closing this non-conformity.` : null;
+}
 
 export type Offer = {
   transition: Transition;

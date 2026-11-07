@@ -22,13 +22,7 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
     .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED");
 
   const overdue = client.cycles
-    .map((c) => {
-      const stage2 = c.auditEvents.find((a) => a.type === "STAGE2");
-      const completed = c.auditEvents
-        .filter((a) => a.type === "SURVEILLANCE" && a.actualEnd)
-        .map((a) => a.actualEnd!);
-      return { cycle: c, due: nextDue(c.decisionDate, { anchor: stage2?.actualEnd ?? undefined, completed }) };
-    })
+    .map((c) => ({ cycle: c, due: nextDue(c) }))
     .filter((r) => r.due?.status === "OVERDUE");
 
   return (

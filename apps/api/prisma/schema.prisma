@@ -32,6 +32,10 @@ model User {
   /// rather than stored: a Notification row per user per event would buy
   /// per-item read state that nothing in this product needs.
   activitySeenAt DateTime?
+  /// Standards this person is qualified to audit (ISO 17021-1 §7.1), comma
+  /// separated scheme codes like `roles`. Checked when they join an audit team
+  /// as team leader or auditor; experts and observers need none.
+  competences    String            @default("")
 
   ownedCycles  CertificationCycle[] @relation("CycleOwner")
   teamRoles    AuditTeamMember[]

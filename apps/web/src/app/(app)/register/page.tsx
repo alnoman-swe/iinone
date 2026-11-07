@@ -11,20 +11,13 @@ export const metadata = { title: "Certifications" };
 export default async function RegisterPage() {
   const cycles = await api<Data<WorkService["register"]>>("/register");
 
-  const rows = cycles.map((c) => {
-    const stage2 = c.auditEvents.find((a) => a.type === "STAGE2");
-    const surveillances = c.auditEvents.filter((a) => a.type === "SURVEILLANCE" && a.actualEnd);
-    return {
-      cycle: c,
-      openMajors: c.auditEvents
-        .flatMap((a) => a.findings)
-        .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length,
-      due: nextDue(c.decisionDate, {
-        anchor: stage2?.actualEnd ?? undefined,
-        completed: surveillances.map((s) => s.actualEnd!),
-      }),
-    };
-  });
+  const rows = cycles.map((c) => ({
+    cycle: c,
+    openMajors: c.auditEvents
+      .flatMap((a) => a.findings)
+      .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length,
+    due: nextDue(c),
+  }));
 
   const counts = new Map<string, number>();
   for (const c of cycles) counts.set(c.state, (counts.get(c.state) ?? 0) + 1);

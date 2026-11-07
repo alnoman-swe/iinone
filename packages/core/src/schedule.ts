@@ -44,11 +44,11 @@ const statusFor = (dueDate: Date, now: Date): DueStatus => {
  */
 export function programme(
   decisionDate: Date,
-  opts: { anchor?: Date; completed?: Date[]; now?: Date } = {},
+  opts: { anchor?: Date; completed?: Date[]; now?: Date; expiry?: Date } = {},
 ): DueItem[] {
   const now = opts.now ?? new Date();
   const anchor = opts.anchor ?? decisionDate;
-  const expiry = expiryOf(decisionDate);
+  const expiry = opts.expiry ?? expiryOf(decisionDate);
 
   const items: DueItem[] = [
     {
@@ -95,11 +95,47 @@ export function programme(
     }));
 }
 
-export function nextDue(
-  decisionDate: Date | null,
-  opts: { anchor?: Date; completed?: Date[]; now?: Date } = {},
-): DueItem | null {
-  if (!decisionDate) return null;
-  const list = programme(decisionDate, opts);
+/** A cycle as the programme reads it. Structurally a Prisma cycle with its visits. */
+export type CycleDates = {
+  decisionDate: Date | null;
+  expiryDate?: Date | null;
+  auditEvents: { type: string; actualEnd: Date | null }[];
+};
+
+/**
+ * The current three-year period. It opens with the audit the latest decision
+ * rests on — Stage 2, or the recertification audit once recertified — and only
+ * surveillance done since then counts against it. Without this, a recertified
+ * client keeps the first period's anchor and surveillances, and its new
+ * programme shows no surveillance at all.
+ */
+export function period(c: CycleDates & { decisionDate: Date }) {
+  const decided = c.decisionDate;
+  const opening = c.auditEvents
+    .filter((a) => (a.type === "STAGE2" || a.type === "RECERTIFICATION") && a.actualEnd && a.actualEnd <= decided)
+    .map((a) => a.actualEnd!)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  const anchor = opening ?? decided;
+  const completed = c.auditEvents
+    .filter((a) => a.type === "SURVEILLANCE" && a.actualEnd && a.actualEnd > anchor)
+    .map((a) => a.actualEnd!);
+  return { anchor, completed, expiry: c.expiryDate ?? undefined };
+}
+
+/** The programme of a cycle's current period; empty until certified. */
+export const programmeOf = (c: CycleDates, now = new Date()): DueItem[] =>
+  c.decisionDate ? programme(c.decisionDate, { ...period({ ...c, decisionDate: c.decisionDate }), now }) : [];
+
+/** The item that needs attention first: anything overdue or due soon, else the next one. */
+export function nextDue(c: CycleDates, now = new Date()): DueItem | null {
+  const list = programmeOf(c, now);
   return list.find((i) => i.status !== "SCHEDULED") ?? list[0] ?? null;
 }
+
+/**
+ * The expiry of a recertified certificate. Granted before the old one lapses,
+ * the new three years run on from the old expiry (ISO 17021-1 §9.6.3.2.3), so
+ * a client recertified early loses nothing; granted after, from the decision.
+ */
+export const renewedExpiry = (oldExpiry: Date | null, decided: Date) =>
+  oldExpiry && decided < oldExpiry ? addMonths(oldExpiry, 36) : expiryOf(decided);

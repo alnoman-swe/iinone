@@ -226,9 +226,9 @@ async function seedDemo(bodyId: string) {
       { name: "Sara Ahmed", email: "sara@grs.example", roles: "SALES" },
       { name: "Imran Hossain", email: "imran@grs.example", roles: "APP_REVIEWER,ADMIN" },
       { name: "Farhana Rahman", email: "farhana@grs.example", roles: "SCHEME_MANAGER,APP_REVIEWER" },
-      { name: "Kamal Uddin", email: "kamal@grs.example", roles: "AUDITOR" },
+      { name: "Kamal Uddin", email: "kamal@grs.example", roles: "AUDITOR", competences: "ISO9001,ISO14001,ISO22000,ISO27001" },
       // Working out of the London office: her diary reads in her own clock.
-      { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London" },
+      { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London", competences: "ISO9001,ISO22000,ISO27001,ISO45001" },
       { name: "Tanvir Chowdhury", email: "tanvir@grs.example", roles: "TECHNICAL_REVIEWER" },
       { name: "Rashed Karim", email: "rashed@grs.example", roles: "DECISION_MAKER" },
     ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),

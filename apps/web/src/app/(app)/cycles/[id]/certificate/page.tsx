@@ -1,7 +1,7 @@
 import { api, type Data } from "@/lib/api";
 import type { CyclesService } from "api/cycles/cycles.service";
 import { CERTIFICATE_STATUSES } from "@iinone/core/domain";
-import { programme } from "@iinone/core/schedule";
+import { programmeOf } from "@iinone/core/schedule";
 import { CertificateDoc } from "@/components/CertificateDoc";
 import { PrintButton } from "@/components/PrintButton";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
@@ -28,8 +28,7 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
     );
   }
 
-  const stage2 = cycle.auditEvents.find((a) => a.type === "STAGE2");
-  const due = programme(cert.issueDate, { anchor: stage2?.actualEnd ?? undefined });
+  const due = programmeOf({ decisionDate: cert.issueDate, expiryDate: cert.expiryDate, auditEvents: cycle.auditEvents });
   const sites = cycle.organization.sites.filter((s) => !s.temporary);
 
   return (

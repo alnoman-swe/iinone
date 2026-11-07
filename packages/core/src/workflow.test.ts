@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { check, offers, reachedAt, type Ctx, type WorkflowCycle } from "./workflow.ts";
+import { check, findingCloseBlock, offers, reachedAt, reviewBlock, type Ctx, type WorkflowCycle } from "./workflow.ts";
 import type { Role } from "./domain.ts";
 
 const cycle = (o: Partial<WorkflowCycle> = {}): WorkflowCycle => ({
@@ -264,4 +264,56 @@ test("reachedAt takes the latest arrival at each state", () => {
   assert.equal(dates.APPLICATION?.toISOString().slice(0, 10), "2026-01-08");
   assert.equal(dates.APPLICATION_REVIEW?.toISOString().slice(0, 10), "2026-01-05");
   assert.equal(dates.APR, undefined);
+});
+
+const at = (s: string) => new Date(`${s}T00:00:00Z`);
+const reportOf = (scope: string) => ({ templateKey: "audit-report", scope, submittedAt: at("2025-01-01") });
+
+test("a refusal recorded after an approval stands", () => {
+  const c = ctx(
+    {
+      state: "TECHNICAL_REVIEW",
+      auditEvents: [audit("STAGE2", ["alice"])],
+      reviews: [
+        { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null, createdAt: at("2025-01-02") },
+        { type: "TECHNICAL", outcome: "REFUSED", reviewerId: "bob", auditEventId: null, createdAt: at("2025-01-03") },
+      ],
+    },
+    "bob",
+    ["TECHNICAL_REVIEWER"],
+  );
+  assert.match(check(c, "DECISION") ?? "", /Record the technical review/);
+});
+
+test("recertification needs a decision recorded after its own audit", () => {
+  const recert = { ...audit("RECERTIFICATION", ["alice"]), actualEnd: at("2027-11-01") };
+  const base = { state: "RECERTIFICATION" as const, auditEvents: [recert], forms: [reportOf("RECERTIFICATION")] };
+  const old = { type: "DECISION", outcome: "APPROVED", reviewerId: "dan", auditEventId: null, createdAt: at("2025-01-01") };
+  assert.match(check(ctx({ ...base, reviews: [old] }, "dan", ["DECISION_MAKER"]), "CERTIFIED") ?? "", /recertification decision/);
+  const fresh = { ...old, createdAt: at("2027-11-05") };
+  assert.equal(check(ctx({ ...base, reviews: [old, fresh] }, "dan", ["DECISION_MAKER"]), "CERTIFIED"), null);
+});
+
+test("an expired certificate cannot be reinstated from suspension", () => {
+  const c = ctx({ state: "SUSPENDED", certificate: { status: "EXPIRED" } }, "dan", ["DECISION_MAKER"]);
+  assert.match(check(c, "CERTIFIED") ?? "", /expired while suspended/);
+  assert.equal(check(ctx({ state: "SUSPENDED", certificate: { status: "SUSPENDED" } }, "dan", ["DECISION_MAKER"]), "CERTIFIED"), null);
+});
+
+test("only an independent person may record the technical review or decision", () => {
+  const audited = { auditEvents: [audit("STAGE2", ["alice"])] };
+  assert.match(reviewBlock(ctx(audited, "alice", ["TECHNICAL_REVIEWER"]), "TECHNICAL") ?? "", /member of the audit team/);
+  assert.match(reviewBlock(ctx(audited, "bob", ["SALES"]), "TECHNICAL") ?? "", /Requires the TECHNICAL_REVIEWER role/);
+  assert.equal(reviewBlock(ctx(audited, "bob", ["TECHNICAL_REVIEWER"]), "TECHNICAL"), null);
+  const reviewed = { ...audited, reviews: [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null }] };
+  assert.match(reviewBlock(ctx(reviewed, "bob", ["DECISION_MAKER"]), "DECISION") ?? "", /other than the technical reviewer/);
+  assert.equal(reviewBlock(ctx(audited, "alice", ["APP_REVIEWER"]), "APPLICATION"), null);
+  assert.match(reviewBlock(ctx({}, "x", ["ADMIN"]), "BOGUS") ?? "", /Unknown review type/);
+});
+
+test("a non-conformity closes only on a full response", () => {
+  const f = { type: "MAJOR", correction: "fixed", rootCause: "", correctiveAction: " " };
+  assert.equal(findingCloseBlock(f), "Record the root cause, corrective action before closing this non-conformity.");
+  assert.equal(findingCloseBlock({ ...f, rootCause: "x", correctiveAction: "y" }), null);
+  assert.equal(findingCloseBlock({ type: "OFI", correction: "", rootCause: "", correctiveAction: "" }), null);
 });

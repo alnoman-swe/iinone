@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
-import { parseRoles, ROLES, type Role } from "@iinone/core/domain";
+import { parseRoles, ROLES, SCHEME_NAMES, type Role } from "@iinone/core/domain";
 import { STEPS } from "@iinone/core/dunning";
 import { emptySchema, hasErrors, lintSchema, slug, type FormSchema } from "@iinone/core/forms";
 import { computeAudit } from "@iinone/core/manday";
@@ -39,7 +39,7 @@ const zoneOr = (zone: string | undefined, fallback: string) => {
 
 const t = (v: string | undefined) => (v ?? "").trim();
 
-export type PersonInput = { name?: string; email?: string; roles?: string[]; organizationId?: string; timeZone?: string };
+export type PersonInput = { name?: string; email?: string; roles?: string[]; organizationId?: string; timeZone?: string; competences?: string[] };
 
 @Injectable()
 export class SettingsAdminService {
@@ -302,11 +302,22 @@ export class SettingsAdminService {
   async updateUser(actor: Actor, id: string, f: PersonInput) {
     const db = this.admin(actor);
     const roles = this.roles(f.roles);
+    // Left out means unchanged: the person form predates competences.
+    const competences = f.competences?.filter((s) => s in SCHEME_NAMES);
+    const before = await db.user.findUniqueOrThrow({ where: { id }, select: { competences: true } });
     const user = await db.user.update({
       where: { id },
-      data: { name: t(f.name), email: t(f.email).toLowerCase(), roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId) },
+      data: {
+        name: t(f.name),
+        email: t(f.email).toLowerCase(),
+        roles: roles.join(","),
+        organizationId: await this.scope(db, roles, f.organizationId),
+        competences: competences?.join(","),
+      },
     });
     await this.log(db, actor, "User updated", `${user.name}: ${roles.join(", ") || "no roles"}`);
+    if (competences && competences.join(",") !== before.competences)
+      await this.log(db, actor, "Competence updated", `${user.name}: ${competences.map((s) => SCHEME_NAMES[s]).join(", ") || "none"} (ISO 17021-1 §7.1)`);
   }
 
   async deleteUser(actor: Actor, id: string) {

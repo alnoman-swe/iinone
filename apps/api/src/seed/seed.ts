@@ -296,51 +296,6 @@ async function seedDemo(bodyId: string) {
     },
   });
 
-  // More leads so every open column has cards. A couple sit past their stage's
-  // staleAfter so the board's stale flag shows, and one is lost.
-  const moreLeads = [
-    { ref: "0032", org: "Padma Pharmaceuticals Ltd", sector: "Pharmaceutical manufacturing", nace: "21.20", contact: "Dr. Hasan Mahmud", email: "hasan@padmapharma.example", address: "Tongi Industrial Area, Gazipur", employees: 420, schemes: ["ISO9001"], value: 14500, stage: "New enquiry", entered: "2026-10-26", source: "Website enquiry", next: "Send the application form", nextAt: "2026-10-31" },
-    { ref: "0033", org: "Chittagong Shipping Lines", sector: "Freight logistics", nace: "52.29", contact: "Mizanur Rahman", email: "mizan@ctgship.example", address: "Agrabad C/A, Chattogram", employees: 210, schemes: ["ISO9001", "ISO45001"], value: 19800, stage: "New enquiry", entered: "2026-10-12", source: "Trade fair", next: "First call, ask about number of depots", nextAt: "2026-10-20" },
-    { ref: "0034", org: "Sundarban Software Ltd", sector: "Software development", nace: "62.01", contact: "Tahmina Akter", email: "tahmina@sundarbansoft.example", address: "Banani, Dhaka", employees: 85, schemes: ["ISO27001"], value: 16200, stage: "Contacted", entered: "2026-10-20", source: "LinkedIn", next: "Share ISO 27001 scope questionnaire", nextAt: "2026-11-03" },
-    { ref: "0035", org: "Rupsha Jute Mills", sector: "Jute textile manufacturing", nace: "13.10", contact: "Abul Kalam", email: "kalam@rupshajute.example", address: "Khalishpur, Khulna", employees: 760, schemes: ["ISO9001", "ISO14001"], value: 27500, stage: "Contacted", entered: "2026-09-30", source: "Referral from existing client", next: "Chase for site list", nextAt: "2026-10-15" },
-    { ref: "0036", org: "Karnaphuli Cement Ltd", sector: "Cement manufacturing", nace: "23.51", contact: "Shafiqul Islam", email: "shafiq@karnacement.example", address: "Patenga, Chattogram", employees: 340, schemes: ["ISO14001", "ISO45001"], value: 22000, stage: "Qualified", entered: "2026-10-18", source: "Cold call", next: "Book discovery call with plant manager", nextAt: "2026-11-05" },
-    { ref: "0037", org: "Sylhet Tea Estates", sector: "Tea cultivation and processing", nace: "01.27", contact: "Nusrat Jahan", email: "nusrat@sylhettea.example", address: "Sreemangal, Moulvibazar", employees: 1150, schemes: ["ISO22000"], value: 31000, stage: "Quote discussed", entered: "2026-10-08", source: "Website enquiry", next: "Revise quote for seasonal workforce", nextAt: "2026-11-02" },
-    { ref: "0038", org: "Dhaka Print & Pack", sector: "Printing and packaging", nace: "17.21", contact: "Rakib Hasan", email: "rakib@dhakaprint.example", address: "Tejgaon I/A, Dhaka", employees: 150, schemes: ["ISO9001"], value: 9800, stage: "Lost", entered: "2026-09-22", source: "Website enquiry", next: "", nextAt: null, lost: "Went with a cheaper local body" },
-  ];
-  for (const l of moreLeads) {
-    const org = await prisma.organization.create({
-      data: {
-        name: l.org,
-        country: "Bangladesh",
-        address: l.address,
-        sector: l.sector,
-        naceCode: l.nace,
-        contactName: l.contact,
-        contactEmail: l.email,
-        sites: { create: { name: "Head office", employees: l.employees, isHeadOffice: true } },
-      },
-    });
-    await prisma.certificationCycle.create({
-      data: {
-        reference: `GRS-2026-${l.ref}`,
-        organizationId: org.id,
-        state: "LEAD",
-        ownerId: sara.id,
-        source: l.source,
-        estimatedValue: l.value,
-        stageId: stageId(l.stage),
-        stageEnteredAt: d(l.entered),
-        nextAction: l.next,
-        nextActionAt: l.nextAt ? d(l.nextAt) : null,
-        lostReason: l.lost ?? "",
-        schemes: JSON.stringify(l.schemes.map((scheme) => ({ scheme }))),
-        auditLogs: {
-          create: { bodyId, actorId: sara.id, action: "Lead created", toState: "LEAD", at: d(l.entered) },
-        },
-      },
-    });
-  }
-
   // -------------------------------------------- Mid Stage 2 with an open major
   const bengal = await prisma.organization.create({
     data: {

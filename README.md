@@ -13,7 +13,7 @@ Full requirements live in [docs/SRS.html](docs/SRS.html).
 ```bash
 cp .env.example .env
 pnpm install
-pnpm db        # Postgres in Docker, run migrations, seed demo data
+pnpm db        # apply migrations to DATABASE_URL (Railway dev DB), seed demo data
 pnpm dev       # web http://localhost:3000, API http://localhost:4000/api
 pnpm test      # core logic, API end-to-end (incl. cross-tenant), web utilities
 ```

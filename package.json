@@ -7,6 +7,6 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "db": "docker compose up -d && pnpm --filter api db:migrate && pnpm --filter api build && pnpm --filter api seed"
+    "db": "pnpm --filter api db:deploy && pnpm --filter api build && pnpm --filter api seed"
   }
 }

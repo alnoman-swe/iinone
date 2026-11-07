@@ -41,7 +41,7 @@ export default async function CycleInvoicesPage({ params }: PageProps<"/cycles/[
       </div>
 
       {overdue.length > 0 && (
-        <Callout tone="danger" title={`${overdue.length} invoice(s) overdue`}>
+        <Callout tone="danger" title={`${overdue.length} ${overdue.length === 1 ? "invoice" : "invoices"} overdue`}>
           {fmtMoneyExact(
             overdue.reduce((n, r) => n + r.totals.balance, 0),
             currency,

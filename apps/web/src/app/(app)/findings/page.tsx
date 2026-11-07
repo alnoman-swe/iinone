@@ -55,7 +55,6 @@ export default async function FindingsPage() {
                 <tr>
                   <th scope="col">Ref</th>
                   <th scope="col">Client</th>
-                  <th scope="col">Audit</th>
                   <th scope="col">Type</th>
                   <th scope="col">Clause</th>
                   <th scope="col">Finding</th>
@@ -68,8 +67,14 @@ export default async function FindingsPage() {
                   const late = f.dueDate && f.dueDate < new Date();
                   return (
                     <tr key={f.id}>
-                      <td>{f.reference}</td>
-                      <td className="font-sans">
+                      <td className="whitespace-nowrap">
+                        {f.reference}
+                        <span className="mt-0.5 block font-sans text-xs text-muted">
+                          {AUDIT_TYPES[f.auditEvent.type as keyof typeof AUDIT_TYPES] ??
+                            f.auditEvent.type}
+                        </span>
+                      </td>
+                      <td className="min-w-[10rem] font-sans">
                         <Link
                           href={`/cycles/${f.auditEvent.cycleId}/audits`}
                           className="font-medium hover:underline"
@@ -77,18 +82,14 @@ export default async function FindingsPage() {
                           {f.auditEvent.cycle.organization.name}
                         </Link>
                       </td>
-                      <td className="font-sans text-xs text-muted">
-                        {AUDIT_TYPES[f.auditEvent.type as keyof typeof AUDIT_TYPES] ??
-                          f.auditEvent.type}
-                      </td>
                       <td>
                         <Tag pen={FINDING_PEN[f.type] ?? "muted"}>
                           {FINDING_TYPES[f.type as keyof typeof FINDING_TYPES] ?? f.type}
                         </Tag>
                       </td>
-                      <td className="text-xs">{f.clause || "—"}</td>
-                      <td className="max-w-[420px] font-sans text-sm">{f.description}</td>
-                      <td className={late ? "text-pen-red" : ""}>{fmtDate(f.dueDate)}</td>
+                      <td className="min-w-[6.5rem] text-xs">{f.clause || "—"}</td>
+                      <td className="min-w-[14rem] max-w-[420px] font-sans text-sm">{f.description}</td>
+                      <td className={`whitespace-nowrap ${late ? "text-pen-red" : ""}`}>{fmtDate(f.dueDate)}</td>
                       <td>
                         <Tag pen={STATUS_PEN[f.status] ?? "muted"}>
                           {FINDING_STATES[f.status as keyof typeof FINDING_STATES] ?? f.status}

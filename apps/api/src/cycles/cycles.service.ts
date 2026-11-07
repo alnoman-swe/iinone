@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
-import { SCHEME_NAMES, type Role, type State } from "@iinone/core/domain";
+import { AUDIT_TYPES, SCHEME_NAMES, type Role, type State } from "@iinone/core/domain";
 import { renderAuditNoticeEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
 import { computeAudit, siteSample } from "@iinone/core/manday";
@@ -564,7 +564,7 @@ export class CyclesService {
       db,
       actor,
       cycleId,
-      `${type} audit planned`,
+      `${AUDIT_TYPES[type as keyof typeof AUDIT_TYPES] ?? type} audit planned`,
       "",
       "",
       sample.length > 1 ? `Sites sampled: ${sample.map((x) => x.name).join(", ")}` : "",

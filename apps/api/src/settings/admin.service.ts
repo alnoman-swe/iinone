@@ -304,12 +304,19 @@ export class SettingsAdminService {
     const roles = this.roles(f.roles);
     // Left out means unchanged: the person form predates competences.
     const competences = f.competences?.filter((s) => s in SCHEME_NAMES);
+    const name = t(f.name);
+    const email = t(f.email).toLowerCase();
+    if (!name || !email) throw new BadRequestException("A name and an email address are required.");
+    // Always one admin left: the last can only be removed by another.
+    if (id === actor.id && !roles.includes("ADMIN")) throw new BadRequestException("You cannot remove your own administrator role.");
+    const clash = await this.prisma.user.findUnique({ where: { email }, select: { id: true } });
+    if (clash && clash.id !== id) throw new BadRequestException("That email address already has an account.");
     const before = await db.user.findUniqueOrThrow({ where: { id }, select: { competences: true } });
     const user = await db.user.update({
       where: { id },
       data: {
-        name: t(f.name),
-        email: t(f.email).toLowerCase(),
+        name,
+        email,
         roles: roles.join(","),
         organizationId: await this.scope(db, roles, f.organizationId),
         competences: competences?.join(","),
@@ -322,6 +329,7 @@ export class SettingsAdminService {
 
   async deleteUser(actor: Actor, id: string) {
     const db = this.admin(actor);
+    if (id === actor.id) throw new BadRequestException("You cannot delete your own account.");
     const user = await db.user.findUniqueOrThrow({
       where: { id },
       include: { _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true } } },

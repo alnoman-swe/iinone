@@ -66,7 +66,7 @@ export default async function ActivityPage() {
           <section key={day.key} className="reveal panel">
             <div className="panel-head">
               <h2 className="panel-title">{day.label}</h2>
-              <span className="stamp">{day.entries.length} entries</span>
+              <span className="stamp">{day.entries.length} {day.entries.length === 1 ? "entry" : "entries"}</span>
             </div>
             <ol className="divide-y divide-outline-variant">
               {day.entries.map((e) => {

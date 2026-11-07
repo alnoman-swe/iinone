@@ -80,7 +80,7 @@ export default async function ReceivablesPage() {
         <Stat
           label="Overdue"
           value={fmtMoneyExact(money.overdue, cur)}
-          note={`${overdue.length} invoice(s) past due`}
+          note={`${overdue.length} ${overdue.length === 1 ? "invoice" : "invoices"} past due`}
           tone={money.overdue > 0 ? "alert" : undefined}
         />
       </StatRow>

@@ -251,7 +251,7 @@ export default async function WorkPage() {
           </section>
 
           {/* ---- what nobody can move, and why ---- */}
-          <section className="reveal panel work-panel" style={LANE.blocked}>
+          <section className="reveal panel work-panel" style={blocked.length ? LANE.blocked : LANE.move}>
             <div className="panel-head">
               <h2 className="panel-title">Blocked</h2>
               <span className="stamp">Refusals, verbatim</span>

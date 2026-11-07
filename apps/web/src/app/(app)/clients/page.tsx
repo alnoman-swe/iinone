@@ -41,7 +41,7 @@ export default async function ClientsPage() {
         />
         <Stat
           label="Employees covered"
-          value={String(rows.reduce((n, r) => n + r.employees, 0))}
+          value={rows.reduce((n, r) => n + r.employees, 0).toLocaleString("en-GB")}
           note="Across every site on file"
         />
       </StatRow>

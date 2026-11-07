@@ -22,7 +22,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
         {overdue.length > 0 && (
           <Callout
             tone="danger"
-            title={`${overdue.length} invoice(s) overdue on this client`}
+            title={`${overdue.length} ${overdue.length === 1 ? "invoice" : "invoices"} overdue on this client`}
           >
             {fmtMoneyExact(
               overdue.reduce((n, r) => n + r.totals.balance, 0),

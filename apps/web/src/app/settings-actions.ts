@@ -78,6 +78,7 @@ const person = (formData: FormData) => ({
   roles: formData.getAll("roles").map(String),
   organizationId: str(formData, "organizationId"),
   timeZone: str(formData, "timeZone"),
+  competences: formData.getAll("competences").map(String),
 });
 
 export async function createUser(formData: FormData) {

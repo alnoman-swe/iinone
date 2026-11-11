@@ -3,7 +3,7 @@ import { api, type Data } from "@/lib/api";
 import type { SettingsAdminService } from "api/settings/admin.service";
 import { currentActor } from "@/lib/session";
 import { canEditSettings, declarationBlocks, deleteBlockedBy } from "@iinone/core/settings-access";
-import { ROLES, parseRoles } from "@iinone/core/domain";
+import { ROLES, SCHEME_NAMES, parseRoles } from "@iinone/core/domain";
 import {
   addDeclaration,
   deleteUser,
@@ -102,6 +102,25 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                 </label>
               ))}
             </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="label">Audit competence</legend>
+            <div className="mt-1 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+              {Object.entries(SCHEME_NAMES).map(([code, label]) => (
+                <label key={code} className="flex items-center gap-2.5 text-sm">
+                  <input
+                    type="checkbox"
+                    name="competences"
+                    value={code}
+                    defaultChecked={user.competences.split(",").includes(code)}
+                    className="accent-primary"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="help">Standards this person may audit as auditor or team leader (ISO 17021-1 §7.1).</p>
           </fieldset>
 
           <div>

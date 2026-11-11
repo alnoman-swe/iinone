@@ -283,7 +283,7 @@ export class SettingsAdminService {
     if (await this.prisma.user.findUnique({ where: { email }, select: { id: true } }))
       throw new BadRequestException("That email address already has an account.");
     const user = await db.user.create({
-      data: { name, email, roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId), timeZone: zoneOr(f.timeZone, "") },
+      data: { name, email, roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId), timeZone: zoneOr(f.timeZone, ""), competences: (f.competences ?? []).filter((c) => c in SCHEME_NAMES).join(",") },
     });
     // The invite is how they get a password; the outbox holds the link if no transport is configured.
     await this.auth.sendAuthLink(user.id, "INVITE");

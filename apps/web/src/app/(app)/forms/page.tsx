@@ -3,7 +3,8 @@ import { api, type Data } from "@/lib/api";
 import type { SettingsAdminService } from "api/settings/admin.service";
 import type { FormSchema } from "@iinone/core/forms";
 import { createTemplate } from "@/app/actions";
-import { Empty, fmtDate, PageHeader, Tag } from "@/components/ui";
+import { Empty, fmtDate, PageHeader, Req, Tag } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
 import { TEMPLATE_CATEGORIES } from "@iinone/core/domain";
 
 export const metadata = { title: "Templates" };
@@ -61,10 +62,11 @@ export default async function TemplatesPage() {
           </ul>
         )}
 
-        <form action={createTemplate} className="flex flex-wrap items-end gap-3 border-t border-outline-variant bg-charcoal-25 p-6">
+        <ActionForm action={createTemplate} className="flex flex-wrap items-end gap-3 border-t border-outline-variant bg-charcoal-25 p-6">
           <div className="min-w-[240px] flex-1">
             <label className="label" htmlFor="name">
               New template name
+              <Req />
             </label>
             <input
               id="name"
@@ -85,10 +87,8 @@ export default async function TemplatesPage() {
               <option value="GENERAL">General</option>
             </select>
           </div>
-          <button className="btn" type="submit">
-            Create template
-          </button>
-        </form>
+          <Submit busyText="Creating…">Create template</Submit>
+        </ActionForm>
       </section>
     </div>
   );

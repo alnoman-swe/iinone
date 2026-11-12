@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -44,6 +45,10 @@ export function PortalNav({
 }) {
   const pathname = usePathname();
   const base = `/portal/${cycleId}`;
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (horizontal) activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname, horizontal]);
 
   const hrefOf = (slug: string) => (slug ? `${base}/${slug}` : base);
   const isActive = (slug: string) =>
@@ -52,9 +57,13 @@ export function PortalNav({
   return (
     <nav
       aria-label="Your certification"
-      // Narrow screens wrap onto a second row rather than hiding items off the
-      // edge of a scroll strip nobody can see the end of.
-      className={horizontal ? "flex flex-wrap items-center gap-1" : "flex flex-col gap-0.5 px-3"}
+      // Narrow screens get one scrolling row; the edges fade so it reads as
+      // more to see, and the current item is scrolled into view.
+      className={
+        horizontal
+          ? "flex items-center gap-1 overflow-x-auto px-3 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-24px),transparent)] [scrollbar-width:none]"
+          : "flex flex-col gap-0.5 px-3"
+      }
     >
       {SECTIONS.map(({ slug, label, icon: Icon }) => {
         const count = badges[slug];
@@ -63,9 +72,10 @@ export function PortalNav({
             key={slug}
             href={hrefOf(slug)}
             aria-current={isActive(slug) ? "page" : undefined}
-            className={`spine-link ${horizontal ? "shrink-0" : ""}`}
+            ref={isActive(slug) ? activeRef : undefined}
+            className={`spine-link ${horizontal ? "shrink-0 whitespace-nowrap" : ""}`}
           >
-            <Icon size={horizontal ? 20 : 22} aria-hidden />
+            <Icon size={horizontal ? 18 : 22} aria-hidden />
             {label}
             {count ? (
               <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.6875rem] font-bold text-spine">

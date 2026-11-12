@@ -15,8 +15,11 @@ import {
 import { reopenForm, saveForm, submitForm } from "@/app/actions";
 import { Prose } from "@/components/Prose";
 import { Req } from "@/components/ui";
+import { ActionForm, FAILED, Submit } from "@/components/ActionForm";
+import { useToast } from "@/components/Toast";
 
-const failure = (e: unknown) => (e instanceof Error ? e.message : "The change was refused.");
+// A thrown action is a network or server failure; a refusal comes back as `{ error }`.
+const failure = (e: unknown) => (console.error(e), FAILED);
 
 export function SchemaForm({
   cycleId,
@@ -59,6 +62,7 @@ export function SchemaForm({
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { notify } = useToast();
   // The answer to jump to once its section has rendered. A ref, not state: it
   // is consumed by the effect below and must not itself cause a render.
   const focusId = useRef<string | null>(null);
@@ -96,7 +100,8 @@ export function SchemaForm({
     if (!dirty || !canEdit || previewOnly) return;
     start(async () => {
       try {
-        await saveForm(cycleId, templateKey, data, scope);
+        const refused = await saveForm(cycleId, templateKey, data, scope);
+        if (refused) return setError(refused.error);
         setDirty(false);
         setError(null);
       } catch (e) {
@@ -108,10 +113,12 @@ export function SchemaForm({
   const submit = () =>
     start(async () => {
       try {
-        await saveForm(cycleId, templateKey, data, scope);
+        const refused = await saveForm(cycleId, templateKey, data, scope);
+        if (refused) return setError(refused.error);
         setDirty(false);
         const result = await submitForm(cycleId, templateKey, scope);
-        setError(result && "error" in result ? (result.error ?? null) : null);
+        setError(result.error ?? null);
+        if (!result.error) notify("Submitted");
       } catch (e) {
         setError(failure(e));
       }
@@ -220,12 +227,12 @@ export function SchemaForm({
         )}
 
         {submittedAt && !previewOnly && (
-          <form action={reopenForm.bind(null, cycleId, templateKey, scope)} className="mt-3">
+          <ActionForm action={reopenForm.bind(null, cycleId, templateKey, scope)} success="Reopened for editing" className="mt-3">
             <p className="stamp">Submitted {new Date(submittedAt).toLocaleDateString("en-GB")}</p>
-            <button className="btn btn-quiet mt-2 w-full justify-center" type="submit">
+            <Submit className="btn btn-quiet mt-2 w-full justify-center" busyText="Reopening…">
               Reopen for editing
-            </button>
-          </form>
+            </Submit>
+          </ActionForm>
         )}
       </aside>
 

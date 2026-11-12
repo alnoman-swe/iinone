@@ -40,6 +40,30 @@ export function Req() {
   );
 }
 
+/** The busy mark. Sized by the surrounding font, coloured by the surrounding text. */
+export function Spinner({ className = "" }: { className?: string }) {
+  return <span aria-hidden className={`spinner ${className}`} />;
+}
+
+/**
+ * An info dot that explains a term on hover or keyboard focus. For the rules a
+ * user cannot guess (why a field is locked, what a number is derived from) —
+ * not for restating a label. A screen reader hears the text in the label.
+ */
+export function Hint({ text, className = "" }: { text: string; className?: string }) {
+  // ponytail: centred above the dot; flip/collision logic if one ever clips at a screen edge.
+  return (
+    <span className={`hint ${className}`}>
+      <button type="button" className="hint-dot" aria-label={`About this: ${text}`}>
+        <Info size={14} aria-hidden />
+      </button>
+      <span role="tooltip" aria-hidden className="hint-tip">
+        {text}
+      </span>
+    </span>
+  );
+}
+
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>

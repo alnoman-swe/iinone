@@ -197,12 +197,19 @@ export function JourneyMeter({ state }: { state: string }) {
           />
         ))}
       </div>
-      <div className="mt-3 flex justify-between text-xs text-muted">
-        <span>{STATES[MAIN_PATH[0]]}</span>
+      <div className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted">
+        <span>
+          {at < last ? (
+            <>
+              Next: <span className="font-medium text-ink">{STATES[MAIN_PATH[at + 1]]}</span>
+            </>
+          ) : (
+            "Every stage complete"
+          )}
+        </span>
         <span className="num">
           {done} of {MAIN_PATH.length} complete
         </span>
-        <span>{STATES[MAIN_PATH[last]]}</span>
       </div>
     </div>
   );

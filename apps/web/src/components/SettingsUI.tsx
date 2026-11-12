@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Req } from "@/components/ui";
 
 /**
  * The settings screens are forty inputs wearing the same clothes. These
@@ -34,6 +35,7 @@ export function Text({
     <div className={className}>
       <label className="label" htmlFor={name}>
         {label}
+        {required && <Req />}
       </label>
       <input
         id={name}

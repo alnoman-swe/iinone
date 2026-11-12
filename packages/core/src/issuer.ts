@@ -53,7 +53,7 @@ export const issuerOf = (b: BodyLike) => {
       .join(" · "),
     remitTo: b.remitTo,
     /** One line for the foot of an email. */
-    footer: [legalName || name, accreditation].join(" · "),
+    footer: [legalName || name, accreditation, b.email, b.phone, b.website].filter(Boolean).join(" · "),
   };
 };
 

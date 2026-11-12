@@ -42,7 +42,7 @@ import {
   type BoardStage,
   type SortKey,
 } from "@iinone/core/pipeline";
-import { PageHeader, fmtMoney } from "@/components/ui";
+import { fmtMoney, Spinner } from "@/components/ui";
 
 export type LeadView = {
   id: string;
@@ -102,6 +102,13 @@ const compact = (n: number) => {
 
 const shortDate = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(d);
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
 
 const SORTS: Record<SortKey, string> = {
   age: "Longest waiting",
@@ -232,12 +239,16 @@ export function PipelineBoard({
 
   return (
     <div className="board">
-      <PageHeader
-        eyebrow="Business development"
-        title="Sales pipeline"
-        lead={`${fmtMoney(totals.forecast)} forecast from ${fmtMoney(totals.openValue)} across ${totals.openCount} open lead${totals.openCount === 1 ? "" : "s"}.`}
-        actions={actions}
-      />
+      <header className="flex flex-none flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-end">
+        <div className="min-w-0 flex-1">
+          <h1 className="page-title">Sales pipeline</h1>
+          <p className="mt-1 text-sm text-on-surface-variant">
+            <span className="font-semibold text-ink tabular-nums">{fmtMoney(totals.forecast)}</span> forecast from{" "}
+            <span className="tabular-nums">{fmtMoney(totals.openValue)}</span> open
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">{actions}</div>
+      </header>
 
       <div className="board-tools">
         <div className="relative min-w-44 flex-1 sm:max-w-72">
@@ -442,9 +453,15 @@ function Lane({
 
       <div className="lane-body">
         {col.leads.length === 0 ? (
-          <p className="lane-slot">
-            {hot ? `Move to ${stage.name}` : narrowed ? "Nothing matches" : "Nothing here yet"}
-          </p>
+          hot ? (
+            <p className="lane-slot">Move to {stage.name}</p>
+          ) : (
+            <div className="lane-empty">
+              <span aria-hidden className="lane-empty-ring" />
+              <p>{narrowed ? "Nothing matches" : "No leads"}</p>
+              {canEdit && !narrowed && <p className="text-[0.6875rem] text-charcoal-500">Drag a card here</p>}
+            </div>
+          )
         ) : (
           col.leads.map((lead) => (
             <LeadCard
@@ -597,7 +614,21 @@ function LeadCard({
         )}
       </div>
 
+      {lead.standards.length > 0 && (
+        <div className="lead-chips">
+          {lead.standards.slice(0, 3).map((id) => (
+            <span key={id} className="lead-chip">
+              {SCHEME_NAMES[id as keyof typeof SCHEME_NAMES] ?? id}
+            </span>
+          ))}
+          {lead.standards.length > 3 && <span className="lead-chip">+{lead.standards.length - 3}</span>}
+        </div>
+      )}
+
       <div className="lead-foot">
+        <span className={`lead-avatar ${lead.ownerName ? "" : "is-empty"}`} aria-hidden>
+          {lead.ownerName ? initials(lead.ownerName) : "?"}
+        </span>
         <span className="lead-owner">{lead.ownerName ?? "Unassigned"}</span>
         <span className="lead-value">{compact(lead.estimatedValue)}</span>
       </div>
@@ -664,69 +695,67 @@ function LeadSheet({
     <dialog ref={ref} onClose={onClose} className="sheet" aria-labelledby="lead-sheet-title">
       {lead && (
         <div className="flex h-full flex-col">
-          <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
-            <div className="min-w-0 flex-1">
-              <p className="stamp font-mono">{lead.reference}</p>
-              <h2 id="lead-sheet-title" className="mt-0.5 truncate text-xl font-semibold tracking-tight">
-                {lead.client}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted">{lead.sector || "Sector not recorded"}</p>
+          <header className="border-b border-outline-variant px-6 pt-5 pb-4">
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-xs text-muted">{lead.reference}</p>
+                <h2 id="lead-sheet-title" className="mt-1 truncate font-display text-xl font-semibold tracking-tight">
+                  {lead.client}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted">{lead.sector || "Sector not recorded"}</p>
+              </div>
+              <Link
+                href={`/cycles/${lead.id}`}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted hover:bg-charcoal-100 hover:text-ink"
+              >
+                Full record
+                <ArrowSquareOut size={12} aria-hidden />
+              </Link>
+              <button type="button" onClick={onClose} className="rounded-md p-1.5 text-muted hover:bg-charcoal-100 hover:text-ink">
+                <X size={18} aria-hidden />
+                <span className="sr-only">Close</span>
+              </button>
             </div>
-            <Link
-              href={`/cycles/${lead.id}`}
-              className="stamp inline-flex items-center gap-1 rounded-sm px-2 py-1 hover:bg-charcoal-100 hover:text-ink"
-            >
-              Full record
-              <ArrowSquareOut size={12} aria-hidden />
-            </Link>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-sm p-1.5 text-muted hover:bg-charcoal-100 hover:text-ink"
-            >
-              <X size={18} aria-hidden />
-              <span className="sr-only">Close</span>
-            </button>
+
+            <dl className="mt-4 grid grid-cols-4 gap-3 rounded-xl bg-surface-container-low px-4 py-3">
+              {[
+                ["Value", compact(lead.estimatedValue)],
+                ["Weighted", stage ? compact(weightedValue(lead, stage)) : "–"],
+                ["In column", `${ageInDays(lead.stageEnteredAt)}d`],
+                ["Next action", lead.nextActionAt ? shortDate(lead.nextActionAt) : "Not set"],
+              ].map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="truncate text-[0.6875rem] text-muted">{k}</dt>
+                  <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </header>
 
           <div className="border-b border-outline-variant px-6 py-4">
-            <label className="label" htmlFor="lead-stage">
+            <p id="lead-stage-label" className="label">
               Column
-            </label>
-            <select
-              id="lead-stage"
-              className="input"
-              value={stage?.id ?? ""}
-              disabled={!canEdit}
-              onChange={(e) => onMove(e.target.value)}
-            >
-              {stages.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-
-            <dl className="facts mt-5">
-              <div>
-                <dt className="instrument-label">Value</dt>
-                <dd className="fact-value">{fmtMoney(lead.estimatedValue)}</dd>
-              </div>
-              <div>
-                <dt className="instrument-label">Weighted</dt>
-                <dd className="fact-value">{stage ? fmtMoney(weightedValue(lead, stage)) : "–"}</dd>
-              </div>
-              <div>
-                <dt className="instrument-label">In column</dt>
-                <dd className="fact-value">{ageInDays(lead.stageEnteredAt)}d</dd>
-              </div>
-              <div>
-                <dt className="instrument-label">Next action</dt>
-                <dd className="fact-value">
-                  {lead.nextActionAt ? shortDate(lead.nextActionAt) : "Not set"}
-                </dd>
-              </div>
-            </dl>
+            </p>
+            <div role="group" aria-labelledby="lead-stage-label" className="stage-steps">
+              {stages.map((s, i) => {
+                const here = s.id === stage?.id;
+                const passed = !here && stage && s.kind === "OPEN" && stage.kind !== "LOST" && s.order < stage.order;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={here}
+                    disabled={!canEdit && !here}
+                    onClick={() => !here && canEdit && onMove(s.id)}
+                    style={penStyle(s, i)}
+                    className={`stage-step ${passed ? "is-passed" : ""}`}
+                  >
+                    {passed && <Check size={12} aria-hidden />}
+                    {s.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -819,16 +848,11 @@ function LeadEditor({
 
       <fieldset>
         <legend className="label">Standards of interest</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+        <div className="flex flex-wrap gap-2">
           {Object.entries(SCHEME_NAMES).map(([id, name]) => (
-            <label key={id} className="flex items-center gap-1.5 text-sm">
-              <input
-                type="checkbox"
-                name="standards"
-                value={id}
-                defaultChecked={lead.standards.includes(id)}
-                className="accent-primary"
-              />
+            <label key={id} className="std-toggle">
+              <input type="checkbox" name="standards" value={id} defaultChecked={lead.standards.includes(id)} className="sr-only" />
+              <Check size={12} aria-hidden className="std-tick" />
               {name}
             </label>
           ))}
@@ -918,7 +942,8 @@ function LeadEditor({
       )}
 
       <div className="sticky bottom-0 -mx-6 flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-        <button className="btn" type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           {pending ? "Saving" : "Save lead"}
         </button>
         {state && "error" in state && (

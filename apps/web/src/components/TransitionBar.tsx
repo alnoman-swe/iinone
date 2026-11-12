@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { ArrowRight, Lock } from "@/components/icons";
 import { moveCycle } from "@/app/actions";
 import { useToast } from "@/components/Toast";
+import { FAILED } from "@/components/ActionForm";
+import { Spinner } from "@/components/ui";
 import type { State } from "@iinone/core/domain";
 
 export type OfferView = {
@@ -25,7 +27,8 @@ export type OfferView = {
 export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: OfferView[] }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const { confirm } = useToast();
+  const [moving, setMoving] = useState<State | null>(null);
+  const { confirm, notify } = useToast();
   const open = offers.filter((o) => !o.blockedBy);
   const blocked = offers.filter((o) => o.blockedBy);
 
@@ -47,16 +50,23 @@ export function TransitionBar({ cycleId, offers }: { cycleId: string; offers: Of
           disabled={pending}
           onClick={async () => {
             if (!(await confirmIfDestructive(o))) return;
+            setMoving(o.to);
             start(async () => {
               try {
                 const result = await moveCycle(cycleId, o.to);
                 setError(result?.error ?? null);
+                if (!result?.error) notify(`${o.action} — done`);
               } catch (e) {
-                setError(e instanceof Error ? e.message : "The move was refused.");
+                console.error(e);
+                setError(FAILED);
+              } finally {
+                setMoving(null);
               }
             });
           }}
+          aria-busy={moving === o.to}
         >
+          {moving === o.to && <Spinner />}
           {o.action}
         </button>
       ))}

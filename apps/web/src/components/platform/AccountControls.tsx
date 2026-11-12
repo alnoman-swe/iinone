@@ -6,6 +6,8 @@ import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { CopyLink } from "@/components/CopyLink";
 import { useToast } from "@/components/Toast";
 import { Lock, Power, User } from "@/components/icons";
+import { ActionForm, Submit } from "@/components/ActionForm";
+import { Req } from "@/components/ui";
 
 /** Announces an action's outcome as a toast, once per result. */
 function useOutcome(state: Result) {
@@ -23,13 +25,13 @@ export function SuspendControl({ id, name, suspended }: { id: string; name: stri
 
   if (suspended)
     return (
-      <form action={reactivateBody}>
+      <ActionForm action={reactivateBody} success="Account reactivated">
         <input type="hidden" name="id" value={id} />
-        <button className="btn" type="submit">
+        <Submit>
           <Power size={16} aria-hidden />
           Reactivate account
-        </button>
-      </form>
+        </Submit>
+      </ActionForm>
     );
 
   return open ? (
@@ -37,6 +39,7 @@ export function SuspendControl({ id, name, suspended }: { id: string; name: stri
       <input type="hidden" name="id" value={id} />
       <label className="eyebrow" htmlFor="suspend-reason">
         Reason (written to their audit trail)
+        <Req />
       </label>
       <textarea id="suspend-reason" name="reason" required rows={2} className="input" placeholder="e.g. Subscription unpaid since September" />
       <div className="flex justify-end gap-2">

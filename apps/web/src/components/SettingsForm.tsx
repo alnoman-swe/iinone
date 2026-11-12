@@ -2,8 +2,12 @@
 
 import { createContext, startTransition, useActionState, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { unstable_rethrow } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
+import { Busy, FAILED, Submit } from "@/components/ActionForm";
+
+export { Submit };
 
 type Action = (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
 
@@ -31,9 +35,15 @@ export function SettingsForm({
 }) {
   const [dirty, setDirty] = useState(false);
   const [state, formAction, pending] = useActionState(async (prev: ActionResult | null, fd: FormData) => {
-    const result = await action(prev, fd);
-    if (result.saved) setDirty(false);
-    return result;
+    try {
+      const result = await action(prev, fd);
+      if (result?.saved) setDirty(false);
+      return result ?? null;
+    } catch (e) {
+      unstable_rethrow(e);
+      console.error(e);
+      return { error: FAILED };
+    }
   }, null);
   const { notify } = useToast();
 
@@ -53,20 +63,9 @@ export function SettingsForm({
           startTransition(() => formAction(fd));
         }}
       >
-        {children}
+        <Busy.Provider value={pending}>{children}</Busy.Provider>
       </form>
     </FormState.Provider>
-  );
-}
-
-/** A submit button that knows its form is posting. */
-export function Submit({ children, className = "btn" }: { children: ReactNode; className?: string }) {
-  const { pending } = useContext(FormState);
-  return (
-    <button type="submit" className={className} disabled={pending} aria-busy={pending}>
-      {pending && <span aria-hidden className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
-      {children}
-    </button>
   );
 }
 

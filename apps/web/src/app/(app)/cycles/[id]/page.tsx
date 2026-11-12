@@ -6,7 +6,8 @@ import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
 import { sampleSize } from "@iinone/core/manday";
 import Link from "next/link";
 import { CASE_KINDS, CASE_OUTCOMES, CASE_STATES } from "@iinone/core/cases";
-import { Callout, Empty, fmtDate, fmtMoneyExact, STATUS_PEN, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDate, fmtMoneyExact, Hint, Req, STATUS_PEN, Tag } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "Certification overview" };
@@ -104,14 +105,14 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
                   </td>
                   <td className="text-right">
                     {cycle.organization.sites.length > 1 && (
-                      <form action={removeSite.bind(null, cycle.id, s.id)}>
+                      <ActionForm action={removeSite.bind(null, cycle.id, s.id)} success="Site removed">
                         <ConfirmSubmit
                           message={`Remove ${s.name}? Headcount and audit duration are recalculated without it.`}
                           className="btn-text btn-sm"
                         >
                           Remove
                         </ConfirmSubmit>
-                      </form>
+                      </ActionForm>
                     )}
                   </td>
                 </tr>
@@ -119,8 +120,9 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             </tbody>
           </table>
 
-          <form
+          <ActionForm
             action={addSite.bind(null, cycle.id)}
+            success="Site added"
             className="grid gap-2 border-t border-outline-variant bg-ground p-4 sm:grid-cols-[1fr_1fr_90px_140px_auto]"
           >
             <input name="name" className="input" placeholder="Site name" aria-label="Site name" required />
@@ -138,10 +140,8 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
               <option value="HEAD_OFFICE">Head office</option>
               <option value="TEMPORARY">Temporary</option>
             </select>
-            <button className="btn" type="submit">
-              Add site
-            </button>
-          </form>
+            <Submit busyText="Adding…">Add site</Submit>
+          </ActionForm>
         </section>
 
         <section className="panel">
@@ -180,7 +180,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             </ul>
           )}
 
-          <form action={addRisk.bind(null, cycle.id)} className="grid gap-3 bg-ground p-6 sm:grid-cols-2">
+          <ActionForm action={addRisk.bind(null, cycle.id)} success="Risk recorded" className="grid gap-3 bg-ground p-6 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="category">
                 Category
@@ -197,12 +197,14 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
               <div>
                 <label className="label" htmlFor="likelihood">
                   Likelihood
+                  <Hint text="1 (rare) to 5 (almost certain). The risk score is likelihood × impact." />
                 </label>
                 <input id="likelihood" name="likelihood" type="number" min={1} max={5} defaultValue={2} className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="impact">
                   Impact
+                  <Hint text="1 (negligible) to 5 (would compromise the certification decision)." />
                 </label>
                 <input id="impact" name="impact" type="number" min={1} max={5} defaultValue={3} className="input" />
               </div>
@@ -210,6 +212,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="description">
                 Risk
+                <Req />
               </label>
               <textarea id="description" name="description" className="input" required />
             </div>
@@ -220,11 +223,9 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
               <textarea id="treatment" name="treatment" className="input" />
             </div>
             <div>
-              <button className="btn" type="submit">
-                Record risk
-              </button>
+              <Submit busyText="Recording…">Record risk</Submit>
             </div>
-          </form>
+          </ActionForm>
         </section>
       </div>
 
@@ -287,7 +288,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             </ul>
           )}
 
-          <form action={recordReview.bind(null, cycle.id)} className="space-y-3 bg-ground p-6">
+          <ActionForm action={recordReview.bind(null, cycle.id)} success="Review recorded" className="space-y-3 bg-ground p-6">
             <div>
               <label className="label" htmlFor="type">
                 Record a review as {actor.name}
@@ -319,10 +320,8 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
               </label>
               <textarea id="comments" name="comments" className="input" />
             </div>
-            <button className="btn" type="submit">
-              Record review
-            </button>
-          </form>
+            <Submit busyText="Recording…">Record review</Submit>
+          </ActionForm>
         </section>
 
         <section className="panel">

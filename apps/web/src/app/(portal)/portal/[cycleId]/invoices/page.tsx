@@ -54,6 +54,7 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
 
   return (
     <div className="space-y-6">
+      {documents.length > 0 && (
       <StatRow>
         <Stat
           label="Outstanding"
@@ -73,6 +74,7 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
         />
         <Stat label="Documents" value={documents.length} note="Invoices and credit notes" />
       </StatRow>
+      )}
 
       <section className="panel">
         <div className="panel-head">

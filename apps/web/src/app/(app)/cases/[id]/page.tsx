@@ -11,7 +11,7 @@ import {
 } from "@iinone/core/cases";
 import { closeCase, decideCase, linkCase, referCase, updateCase, validateCase } from "@/app/case-actions";
 import { CaseStepForm } from "@/components/CaseForms";
-import { BackLink, Callout, fmtDate, fmtDateTime, Tag, type Pen } from "@/components/ui";
+import { BackLink, Callout, fmtDate, fmtDateTime, Tag, type Pen, Req } from "@/components/ui";
 
 export const metadata = { title: "Appeal or complaint" };
 
@@ -284,7 +284,10 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                     </select>
                   </label>
                   <label className="block">
-                    <span className="eyebrow mb-1 block">Decision and reasons</span>
+                    <span className="eyebrow mb-1 block">
+                      Decision and reasons
+                      <Req />
+                    </span>
                     <textarea name="decision" className="input" rows={4} required />
                   </label>
                   <label className="block">

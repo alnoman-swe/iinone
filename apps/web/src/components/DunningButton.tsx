@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { BellRinging } from "@/components/icons";
 import { runDunning } from "@/app/invoice-actions";
+import { useAction } from "@/components/ActionForm";
+import { useToast } from "@/components/Toast";
+import { Spinner } from "@/components/ui";
 
 /**
  * Runs the reminder sweep by hand. The same function is what a cron would call;
@@ -11,29 +14,28 @@ import { runDunning } from "@/app/invoice-actions";
  */
 export function DunningButton() {
   const [pending, start] = useTransition();
-  const [note, setNote] = useState<string | null>(null);
+  const run = useAction();
+  const { notify } = useToast();
 
   return (
-    <div className="flex items-center gap-2">
-      <button
-        className="btn btn-quiet"
-        disabled={pending}
-        onClick={() =>
-          start(async () => {
+    <button
+      className="btn btn-quiet"
+      disabled={pending}
+      aria-busy={pending}
+      onClick={() =>
+        start(async () => {
+          let sent = 0;
+          if (!(await run(async () => {
             const r = await runDunning();
-            setNote(
-              "error" in r
-                ? (r.error ?? null)
-                : r.sent === 0
-                  ? "Nothing due to chase."
-                  : `${r.sent} reminder${r.sent === 1 ? "" : "s"} sent.`,
-            );
-          })
-        }
-      >
-        <BellRinging size={14} aria-hidden /> {pending ? "Running…" : "Run reminders"}
-      </button>
-      {note && <span className="stamp">{note}</span>}
-    </div>
+            if (!("error" in r)) sent = r.sent ?? 0;
+            return r;
+          })))
+            return;
+          notify(sent === 0 ? "Nothing due to chase." : `${sent} reminder${sent === 1 ? "" : "s"} sent.`, sent ? "success" : "info");
+        })
+      }
+    >
+      {pending ? <Spinner /> : <BellRinging size={14} aria-hidden />} {pending ? "Running…" : "Run reminders"}
+    </button>
   );
 }

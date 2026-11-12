@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { clientRaiseCase } from "@/app/portal-actions";
 import type { ActionResult } from "@/lib/action-result";
+import { Req, Spinner } from "@/components/ui";
 
 /** Raising an appeal or complaint. The reference comes back at once, and by email. */
 export function PortalCaseForm({ cycleId }: { cycleId: string }) {
@@ -30,15 +31,22 @@ export function PortalCaseForm({ cycleId }: { cycleId: string }) {
         </label>
       </fieldset>
       <label className="block">
-        <span className="eyebrow mb-1 block">Subject</span>
+        <span className="eyebrow mb-1 block">
+          Subject
+          <Req />
+        </span>
         <input name="subject" className="input" required maxLength={200} placeholder="e.g. Major nonconformity S2-01" />
       </label>
       <label className="block">
-        <span className="eyebrow mb-1 block">Tell us what happened, and what you would like us to do</span>
+        <span className="eyebrow mb-1 block">
+          Tell us what happened, and what you would like us to do
+          <Req />
+        </span>
         <textarea name="description" className="input" rows={5} required />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn" type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           Send
         </button>
       </div>

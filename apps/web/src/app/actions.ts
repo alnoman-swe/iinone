@@ -15,15 +15,6 @@ import type { ActionResult } from "@/lib/action-result";
 /** Both surfaces. See `refreshCycle` — the client portal reads these records too. */
 const refresh = refreshCycle;
 
-/**
- * For the actions whose forms show no message: a refusal (an impartiality
- * conflict, say) surfaces as an error page, as it always has.
- */
-const must = <T>(r: { data: T } | { error: string }): T => {
-  if ("error" in r) throw new Error(r.error);
-  return r.data;
-};
-
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
 // ------------------------------------------------------------- the lifecycle
@@ -81,20 +72,24 @@ const stageFields = (formData: FormData) => ({
 });
 
 export async function createStage(_prev: unknown, formData: FormData) {
-  const { id } = must(await send<{ id: string }>("POST", "/pipeline/stages", stageFields(formData)));
+  const res = await send<{ id: string }>("POST", "/pipeline/stages", stageFields(formData));
+  if ("error" in res) return res;
+  const { id } = res.data;
   revalidatePath("/pipeline", "layout");
   return { created: id };
 }
 
 export async function updateStage(id: string, _prev: unknown, formData: FormData) {
-  must(await send("PATCH", `/pipeline/stages/${id}`, stageFields(formData)));
+  const res = await send("PATCH", `/pipeline/stages/${id}`, stageFields(formData));
+  if ("error" in res) return res;
   revalidatePath("/pipeline", "layout");
   return { saved: new Date().toISOString() };
 }
 
 /** Swaps order with the neighbour, so the board never has duplicate positions. */
 export async function reorderStage(id: string, direction: "up" | "down") {
-  must(await send("POST", `/pipeline/stages/${id}/reorder`, { direction }));
+  const res = await send("POST", `/pipeline/stages/${id}/reorder`, { direction });
+  if ("error" in res) return res;
   revalidatePath("/pipeline", "layout");
 }
 
@@ -107,7 +102,8 @@ export async function archiveStage(id: string): Promise<ActionResult> {
 
 /** `scope` is "" for a cycle-level document and an audit visit id for a per-visit one. */
 export async function saveForm(cycleId: string, templateKey: string, data: Record<string, unknown>, scope = "") {
-  must(await send("PUT", `/cycles/${cycleId}/forms/${templateKey}`, { data, scope }));
+  const res = await send("PUT", `/cycles/${cycleId}/forms/${templateKey}`, { data, scope });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
@@ -121,13 +117,15 @@ export async function submitForm(cycleId: string, templateKey: string, scope = "
 
 /** Reopening unfreezes: the draft follows the live template again. */
 export async function reopenForm(cycleId: string, templateKey: string, scope = "") {
-  must(await send("POST", `/cycles/${cycleId}/forms/${templateKey}/reopen`, { scope }));
+  const res = await send("POST", `/cycles/${cycleId}/forms/${templateKey}/reopen`, { scope });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
 export async function startForm(cycleId: string, templateKey: string, scope = "") {
   await requireStaff();
-  await saveForm(cycleId, templateKey, {}, scope);
+  const refused = await saveForm(cycleId, templateKey, {}, scope);
+  if (refused) return refused;
   redirect(`/cycles/${cycleId}/documents/${templateKey}${scope ? `?visit=${scope}` : ""}`);
 }
 
@@ -143,12 +141,12 @@ export async function saveTemplate(key: string, schema: FormSchema, name: string
 
 export async function createTemplate(formData: FormData) {
   if (!str(formData, "name").trim()) return;
-  const { key } = must(
-    await send<{ key: string }>("POST", "/settings/templates", {
-      name: str(formData, "name"),
-      category: str(formData, "category") || "GENERAL",
-    }),
-  );
+  const res = await send<{ key: string }>("POST", "/settings/templates", {
+    name: str(formData, "name"),
+    category: str(formData, "category") || "GENERAL",
+  });
+  if ("error" in res) return res;
+  const { key } = res.data;
   redirect(`/forms/${key}`);
 }
 
@@ -168,7 +166,8 @@ export async function archiveTemplate(key: string): Promise<ActionResult> {
 // ----------------------------------------------------- programme & proposal
 
 export async function saveApr(cycleId: string, input: AuditInput, feeInput: FeeInput) {
-  must(await send("PUT", `/cycles/${cycleId}/apr`, { input, feeInput }));
+  const res = await send("PUT", `/cycles/${cycleId}/apr`, { input, feeInput });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
@@ -187,76 +186,80 @@ export async function createProposal(cycleId: string): Promise<ActionResult> {
 }
 
 export async function setProposalStatus(proposalId: string, status: string) {
-  const { cycleId } = must(await send<{ cycleId: string }>("POST", `/proposals/${proposalId}/status`, { status }));
+  const res = await send<{ cycleId: string }>("POST", `/proposals/${proposalId}/status`, { status });
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   if (status === "ACCEPTED") revalidatePath("/invoices");
   refresh(cycleId);
 }
 
 export async function addRisk(cycleId: string, formData: FormData) {
-  must(
-    await send("POST", `/cycles/${cycleId}/risks`, {
-      category: str(formData, "category") || "IMPARTIALITY",
-      description: str(formData, "description"),
-      likelihood: Number(formData.get("likelihood") ?? 1),
-      impact: Number(formData.get("impact") ?? 1),
-      treatment: str(formData, "treatment"),
-    }),
-  );
+  const res = await send("POST", `/cycles/${cycleId}/risks`, {
+    category: str(formData, "category") || "IMPARTIALITY",
+    description: str(formData, "description"),
+    likelihood: Number(formData.get("likelihood") ?? 1),
+    impact: Number(formData.get("impact") ?? 1),
+    treatment: str(formData, "treatment"),
+  });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
 // ------------------------------------------------------------------- audits
 
 export async function planAudit(cycleId: string, type: string) {
-  must(await send("POST", `/cycles/${cycleId}/audits`, { type }));
+  const res = await send("POST", `/cycles/${cycleId}/audits`, { type });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
 /** Sites drive the manday calculation; editable until an APR is approved. */
 export async function addSite(cycleId: string, formData: FormData) {
   if (!str(formData, "name").trim()) return;
-  must(
-    await send("POST", `/cycles/${cycleId}/sites`, {
-      name: str(formData, "name"),
-      address: str(formData, "address"),
-      employees: Number(formData.get("employees") ?? 0),
-      kind: str(formData, "kind") || "SATELLITE",
-      processes: str(formData, "processes"),
-    }),
-  );
+  const res = await send("POST", `/cycles/${cycleId}/sites`, {
+    name: str(formData, "name"),
+    address: str(formData, "address"),
+    employees: Number(formData.get("employees") ?? 0),
+    kind: str(formData, "kind") || "SATELLITE",
+    processes: str(formData, "processes"),
+  });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
 export async function removeSite(cycleId: string, siteId: string) {
-  // The last site can never go; the API refuses, and as before nothing happens.
-  await send("DELETE", `/cycles/${cycleId}/sites/${siteId}`);
+  // The last site can never go; the API says so, and the form shows it.
+  const res = await send("DELETE", `/cycles/${cycleId}/sites/${siteId}`);
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
 export async function assignTeamMember(auditEventId: string, formData: FormData) {
-  const { cycleId } = must(
-    await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/team`, {
-      userId: str(formData, "userId"),
-      role: str(formData, "role") || "AUDITOR",
-    }),
-  );
+  const res = await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/team`, {
+    userId: str(formData, "userId"),
+    role: str(formData, "role") || "AUDITOR",
+  });
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   refresh(cycleId);
 }
 
 export async function removeTeamMember(memberId: string) {
-  const { cycleId } = must(await send<{ cycleId: string }>("DELETE", `/team-members/${memberId}`));
+  const res = await send<{ cycleId: string }>("DELETE", `/team-members/${memberId}`);
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   refresh(cycleId);
 }
 
 export async function completeAudit(auditEventId: string, formData: FormData) {
-  const { cycleId } = must(
-    await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/complete`, {
-      actualStart: str(formData, "actualStart"),
-      actualEnd: str(formData, "actualEnd"),
-      conclusion: str(formData, "conclusion"),
-      recommendation: str(formData, "recommendation"),
-    }),
-  );
+  const res = await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/complete`, {
+    actualStart: str(formData, "actualStart"),
+    actualEnd: str(formData, "actualEnd"),
+    conclusion: str(formData, "conclusion"),
+    recommendation: str(formData, "recommendation"),
+  });
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   refresh(cycleId);
 }
 
@@ -282,7 +285,9 @@ export async function addAuditDay(auditEventId: string, _prev: unknown, formData
 }
 
 export async function removeAuditDay(dayId: string) {
-  const { cycleId } = must(await send<{ cycleId: string }>("DELETE", `/audit-days/${dayId}`));
+  const res = await send<{ cycleId: string }>("DELETE", `/audit-days/${dayId}`);
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   refresh(cycleId);
 }
 
@@ -297,59 +302,58 @@ export async function runAuditNotices() {
 }
 
 export async function addFinding(auditEventId: string, formData: FormData) {
-  const { cycleId } = must(
-    await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/findings`, {
-      type: str(formData, "type") || "MINOR",
-      clause: str(formData, "clause"),
-      description: str(formData, "description"),
-      evidence: str(formData, "evidence"),
-    }),
-  );
+  const res = await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/findings`, {
+    type: str(formData, "type") || "MINOR",
+    clause: str(formData, "clause"),
+    description: str(formData, "description"),
+    evidence: str(formData, "evidence"),
+  });
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   refresh(cycleId);
 }
 
 export async function updateFinding(findingId: string, formData: FormData) {
-  const { cycleId } = must(
-    await send<{ cycleId: string }>("POST", `/findings/${findingId}`, {
-      status: str(formData, "status") || "OPEN",
-      correction: str(formData, "correction"),
-      rootCause: str(formData, "rootCause"),
-      correctiveAction: str(formData, "correctiveAction"),
-    }),
-  );
+  const res = await send<{ cycleId: string }>("POST", `/findings/${findingId}`, {
+    status: str(formData, "status") || "OPEN",
+    correction: str(formData, "correction"),
+    rootCause: str(formData, "rootCause"),
+    correctiveAction: str(formData, "correctiveAction"),
+  });
+  if ("error" in res) return res;
+  const { cycleId } = res.data;
   refresh(cycleId);
 }
 
 export async function recordReview(cycleId: string, formData: FormData) {
-  must(
-    await send("POST", `/cycles/${cycleId}/reviews`, {
-      type: str(formData, "type") || "APPLICATION",
-      outcome: str(formData, "outcome") || "APPROVED",
-      comments: str(formData, "comments"),
-      auditEventId: str(formData, "auditEventId"),
-    }),
-  );
+  const res = await send("POST", `/cycles/${cycleId}/reviews`, {
+    type: str(formData, "type") || "APPLICATION",
+    outcome: str(formData, "outcome") || "APPROVED",
+    comments: str(formData, "comments"),
+    auditEventId: str(formData, "auditEventId"),
+  });
+  if ("error" in res) return res;
   refresh(cycleId);
 }
 
 export async function createCycle(formData: FormData) {
   if (!str(formData, "name").trim()) return;
-  const { id } = must(
-    await send<{ id: string }>("POST", "/cycles", {
-      name: str(formData, "name"),
-      country: str(formData, "country"),
-      sector: str(formData, "sector"),
-      contactName: str(formData, "contactName"),
-      contactEmail: str(formData, "contactEmail"),
-      contactPhone: str(formData, "contactPhone"),
-      employees: Number(formData.get("employees") ?? 1),
-      source: str(formData, "source"),
-      estimatedValue: Number(formData.get("estimatedValue") ?? 0),
-      standards: formData.getAll("standards").map(String),
-      nextAction: str(formData, "nextAction"),
-      nextActionAt: str(formData, "nextActionAt"),
-    }),
-  );
+  const res = await send<{ id: string }>("POST", "/cycles", {
+    name: str(formData, "name"),
+    country: str(formData, "country"),
+    sector: str(formData, "sector"),
+    contactName: str(formData, "contactName"),
+    contactEmail: str(formData, "contactEmail"),
+    contactPhone: str(formData, "contactPhone"),
+    employees: Number(formData.get("employees") ?? 1),
+    source: str(formData, "source"),
+    estimatedValue: Number(formData.get("estimatedValue") ?? 0),
+    standards: formData.getAll("standards").map(String),
+    nextAction: str(formData, "nextAction"),
+    nextActionAt: str(formData, "nextActionAt"),
+  });
+  if ("error" in res) return res;
+  const { id } = res.data;
   revalidatePath("/pipeline");
   revalidatePath("/clients");
   redirect(String(formData.get("returnTo") ?? `/cycles/${id}`));

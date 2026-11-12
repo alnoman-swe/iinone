@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActionForm, Submit } from "@/components/ActionForm";
 import { Bell, CheckCircle, Path } from "@/components/icons";
 
 import { byDay, isUnread, type Entry } from "@iinone/core/activity";
@@ -48,11 +49,9 @@ export function PortalBell({
             </p>
           </div>
           {unread > 0 && (
-            <form action={clientMarkNotificationsRead}>
-              <button type="submit" className="btn btn-quiet btn-sm">
-                Mark all as read
-              </button>
-            </form>
+            <ActionForm action={clientMarkNotificationsRead}>
+              <Submit className="btn btn-quiet btn-sm">Mark all as read</Submit>
+            </ActionForm>
           )}
         </div>
 

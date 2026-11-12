@@ -281,7 +281,8 @@ test("appointments: diary, booking links, the public doors, client self-service"
   const call = (method, path, body, cookie = staff) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
   const json = async (...a) => (await call(...a)).json();
-  const { slug: body } = await json("GET", "/appointments");
+  const { slug: body } = await json("GET", "/booking-links");
+  assert.ok((await json("GET", "/appointments")).appointments);
 
   // A link open every day, all day, from the founder's diary.
   const windows = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, from: "00:00", to: "23:59" }));

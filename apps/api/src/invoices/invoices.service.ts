@@ -35,6 +35,23 @@ import { InvoiceDoc } from "./pdf/InvoiceDoc.js";
 const WITH_MONEY = { lines: { orderBy: { order: "asc" } }, payments: true } as const;
 const linesOf = (inv: { lines: LineInput[] }) => inv.lines as LineInput[];
 
+const shapeOf = (
+  invoice: { number: string | null; kind: string; currency: string; dueDate: Date | null; cycle: { reference: string; organization: { name: string } } },
+  t: { total: number; balance: number },
+  issuer: { name: string; footer: string },
+) => ({
+  number: invoice.number,
+  kind: invoice.kind,
+  currency: invoice.currency,
+  total: t.total,
+  balance: t.balance,
+  dueDate: invoice.dueDate,
+  organizationName: invoice.cycle.organization.name,
+  cycleReference: invoice.cycle.reference,
+  issuerName: issuer.name,
+  issuerFooter: issuer.footer,
+});
+
 export type InvoiceEdit = {
   title?: string;
   notes?: string;
@@ -80,8 +97,6 @@ export class InvoicesService {
     const used = await db.invoice.count({ where: { kind, number: { not: null, startsWith: `${head}/${tag}/${year}/` } } });
     return `${head}/${tag}/${year}/${String(used + 1).padStart(4, "0")}`;
   }
-
-  // ------------------------------------------------------------------ reads
 
   /** The decorated shape every invoice screen renders: totals and status computed once. */
   async rows(db: ScopedPrisma, where: Prisma.InvoiceWhereInput = {}) {
@@ -184,8 +199,6 @@ export class InvoicesService {
       content: await renderToBuffer(doc as never),
     };
   }
-
-  // --------------------------------------------------------------- creating
 
   /**
    * The accepted proposal's fee schedule as draft invoices, one per year row.
@@ -364,8 +377,6 @@ export class InvoicesService {
     return { cycleId: invoice.cycleId };
   }
 
-  // --------------------------------------------------------------- payments
-
   async recordPayment(actor: Actor, invoiceId: string, p: { amount: number; method?: string; reference?: string; receivedAt?: string }) {
     const db = this.billing(actor);
     const invoice = await this.load(db, invoiceId);
@@ -397,29 +408,11 @@ export class InvoicesService {
     return { cycleId: payment.invoice.cycleId };
   }
 
-  // ------------------------------------------------------------------ email
-
   /** Shared by the issue email, the reminders and the receipt. */
   private async emailShape(db: ScopedPrisma, invoiceId: string) {
     const [invoice, issuer] = await Promise.all([this.load(db, invoiceId), this.settings.issuer(db)]);
-    const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
     const org = invoice.cycle.organization;
-    return {
-      invoice,
-      to: org.billingEmail || org.contactEmail,
-      shape: {
-        number: invoice.number,
-        kind: invoice.kind,
-        currency: invoice.currency,
-        total: t.total,
-        balance: t.balance,
-        dueDate: invoice.dueDate,
-        organizationName: org.name,
-        cycleReference: invoice.cycle.reference,
-        issuerName: issuer.name,
-        issuerFooter: issuer.footer,
-      },
-    };
+    return { invoice, to: org.billingEmail || org.contactEmail, shape: shapeOf(invoice, totals(linesOf(invoice), invoice.payments, invoice.fxRate), issuer) };
   }
 
   async emailInvoice(actor: Actor, invoiceId: string) {
@@ -488,22 +481,7 @@ export class InvoicesService {
         continue;
       }
       const intent = await this.ensureIntent(db, invoice.id);
-      const message = renderReminderEmail(
-        {
-          number: invoice.number,
-          kind: invoice.kind,
-          currency: invoice.currency,
-          total: t.total,
-          balance: t.balance,
-          dueDate: invoice.dueDate,
-          organizationName: org.name,
-          cycleReference: invoice.cycle.reference,
-          issuerName: issuer.name,
-          issuerFooter: issuer.footer,
-        },
-        step,
-        intent?.url,
-      );
+      const message = renderReminderEmail(shapeOf(invoice, t, issuer), step, intent?.url);
       const result = await this.email.send(actor.bodyId, { to, invoiceId: invoice.id, kind: "REMINDER", message });
       // The claim stands even when the transport failed: a broken mailbox must
       // not be re-chased on every run. The attempt is in the outbox.
@@ -513,8 +491,6 @@ export class InvoicesService {
     }
     return { sent };
   }
-
-  // ---------------------------------------------------------------- gateway
 
   /**
    * A live pay link, reusing an unexpired one rather than minting a fresh token

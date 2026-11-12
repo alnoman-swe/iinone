@@ -90,7 +90,7 @@ export async function clientRemoveSite(siteId: string) {
 /** The portal bell's "Mark all as read". Same stamp the staff feed page writes. */
 export async function clientMarkNotificationsRead() {
   const res = await send("POST", "/activity/seen");
-  if ("error" in res) throw new Error(res.error);
+  if ("error" in res) return res;
   revalidatePath("/portal", "layout");
 }
 

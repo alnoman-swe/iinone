@@ -68,8 +68,6 @@ export class SettingsAdminService {
     await db.certificationBody.update({ where: { id }, data });
   }
 
-  // ---------------------------------------------------------------- reads
-
   body(actor: Actor) {
     return this.settings.body(this.prisma.scoped(actor.bodyId));
   }
@@ -148,8 +146,6 @@ export class SettingsAdminService {
     return { template, inUse };
   }
 
-  // -------------------------------------------------------------- the body
-
   async saveIdentity(actor: Actor, f: Record<string, string | undefined>) {
     const db = this.admin(actor);
     await this.saveBody(db, {
@@ -205,8 +201,6 @@ export class SettingsAdminService {
     await this.log(db, actor, "Fee book changed", `Day rate ${rate}`);
   }
 
-  // ------------------------------------------------------- duration tables
-
   private assertScheme(scheme: string) {
     if (!(scheme in TABLES)) throw new BadRequestException("Unknown scheme.");
   }
@@ -257,8 +251,6 @@ export class SettingsAdminService {
     await db.schemeTableConfig.update({ where: { id: existing.id }, data: { verifiedById: null, verifiedAt: null, controlledCopy: "" } });
     await this.log(db, actor, "Duration table sign-off withdrawn", scheme);
   }
-
-  // ---------------------------------------------------------------- people
 
   /**
    * A CLIENT without an organisation sees nothing; staff with one would be
@@ -364,8 +356,6 @@ export class SettingsAdminService {
     await db.impartialityDeclaration.delete({ where: { id } });
     await this.log(db, actor, "Impartiality declaration removed");
   }
-
-  // -------------------------------------------------------- form templates
 
   /** The builder lints as you type; this is the same check at the trust boundary. */
   async saveTemplate(actor: Actor, key: string, schema: FormSchema, name: string) {

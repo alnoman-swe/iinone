@@ -130,3 +130,40 @@ test("the audit plan email names the team and the right to object", async () => 
   assert.match(m.bodyHtml, /Kamal — Team leader/);
   assert.match(m.bodyHtml, /object to any member/);
 });
+
+test("each certification body's emails carry only its own name, footer and links", async () => {
+  const { renderAuthEmail } = await import("./email-render.ts");
+  const { issuerOf } = await import("./issuer.ts");
+  const { payUrl, signInUrl } = await import("./routes.ts");
+  const base = { legalName: "", accreditationNo: "", address: "", country: "", phone: "", website: "", companyRegNo: "", taxRegNo: "", remitTo: "", baseCurrency: "USD", dayRate: 0, travelDaysPerVisit: 0, travelDayRate: 0, expensesPerVisit: 0, annualFee: 0, applicationFee: 0, certificateFee: 0, annualIncreasePercent: 0 };
+  const bodies = [
+    { slug: "acme", b: issuerOf({ ...base, tradingName: "Acme Cert", accreditationBody: "UKAS", email: "hello@acme.test" }) },
+    { slug: "zeta", b: issuerOf({ ...base, tradingName: "Zeta Assurance", accreditationBody: "", email: "desk@zeta.test" }) },
+  ];
+  for (const [i, { slug, b }] of bodies.entries()) {
+    const other = bodies[1 - i].b;
+    const sender = { issuerName: b.name, issuerFooter: b.footer };
+    const mails = [
+      renderInvoiceEmail({ ...inv, ...sender }, payUrl(slug, "tok")),
+      renderAuthEmail({ recipientName: "Ann", kind: "INVITE", ...sender }, "https://x.test/set-password/t"),
+      renderAuthEmail({ recipientName: "Ann", kind: "RESET", ...sender }, "https://x.test/set-password/t"),
+    ];
+    for (const m of mails) {
+      assert.match(m.bodyHtml, new RegExp(b.name));
+      assert.ok(m.bodyHtml.includes(b.footer.split(" · ").at(-1)!), "footer has the body's contact");
+      assert.doesNotMatch(m.subject + m.bodyHtml, new RegExp(other.name));
+      assert.doesNotMatch(m.subject + m.bodyHtml, /IINONE\b(?!\/|-)/);
+    }
+    assert.match(mails[0].bodyHtml, new RegExp(`/${slug}/pay/tok`));
+  }
+  assert.match(signInUrl("/portal/c1/audits"), /\/login\?next=%2Fportal%2Fc1%2Faudits$/);
+});
+
+test("names people typed cannot inject HTML into the shell", async () => {
+  const { renderAuthEmail } = await import("./email-render.ts");
+  const evil = { ...inv, organizationName: "<img src=x onerror=1>", issuerName: "A&B <script>", issuerFooter: "<b>f</b>" };
+  for (const m of [renderInvoiceEmail(evil), renderReceiptEmail(evil, 1), renderAuthEmail({ recipientName: "<i>x</i>", kind: "INVITE", issuerName: evil.issuerName, issuerFooter: evil.issuerFooter }, "https://x.test/\"onclick=1")]) {
+    assert.doesNotMatch(m.bodyHtml, /<img|<script|<b>|<i>|"onclick/);
+    assert.match(m.bodyHtml, /A&amp;B &lt;script&gt;/);
+  }
+});

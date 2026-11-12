@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import { Plus, X } from "@/components/icons";
 import { saveInvoice } from "@/app/invoice-actions";
 import { totals, type LineInput } from "@iinone/core/invoice";
-import { fmtMoneyExact } from "@/components/ui";
+import { fmtMoneyExact, Spinner } from "@/components/ui";
+import { useAction } from "@/components/ActionForm";
+import { useToast } from "@/components/Toast";
 
 /**
  * Line editing for a draft. The totals under the table are computed with the
@@ -42,7 +44,8 @@ export function InvoiceEditor({
   const [cur, setCur] = useState(currency);
   const [fx, setFx] = useState(fxRate);
   const [pending, start] = useTransition();
-  const [note, setNote] = useState<string | null>(null);
+  const run = useAction();
+  const { notify } = useToast();
 
   const set = (key: number, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -56,14 +59,17 @@ export function InvoiceEditor({
   const t = totals(rows, [], fx);
   const foreign = fxBase && cur !== fxBase;
 
-  const submit = (formData: FormData) =>
+  // onSubmit, not `action=`: React clears a form after an action, which would lose a refused edit.
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     start(async () => {
-      const result = await saveInvoice(invoiceId, formData);
-      setNote("error" in result ? (result.error ?? null) : "Saved");
+      if (await run(() => saveInvoice(invoiceId, formData))) notify("Draft saved");
     });
+  };
 
   return (
-    <form action={submit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="label">Description</span>
@@ -230,10 +236,10 @@ export function InvoiceEditor({
       </label>
 
       <div className="flex items-center gap-3">
-        <button className="btn" disabled={pending}>
+        <button className="btn" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           {pending ? "Saving…" : "Save draft"}
         </button>
-        <span role="status" className="stamp">{note}</span>
       </div>
     </form>
   );

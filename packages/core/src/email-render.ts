@@ -31,6 +31,10 @@ export type RenderInvoice = {
 
 export type Rendered = { subject: string; bodyHtml: string };
 
+/** Anything a person typed (org names, body names, footers) is escaped before it meets HTML. */
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 /** Who the email is from, once, at the top and the foot. */
 type Sender = { name: string; footer: string };
 
@@ -44,16 +48,16 @@ const shell = (
   from: Sender,
 ) => `
 <div style="font-family:ui-sans-serif,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1c1b1f">
-  <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">${from.name}</div>
-  <h1 style="font-size:18px;margin:24px 0 12px">${title}</h1>
+  <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">${esc(from.name)}</div>
+  <h1 style="font-size:18px;margin:24px 0 12px">${esc(title)}</h1>
   ${body}
   ${
     cta
-      ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#1c1b1f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${cta.label}</a></p>`
+      ? `<p style="margin:28px 0"><a href="${esc(cta.url)}" style="background:#1c1b1f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${esc(cta.label)}</a></p>`
       : ""
   }
   <p style="font-size:12px;color:#6b6b6b;margin-top:32px;border-top:1px solid #e0e0e0;padding-top:16px">
-    ${from.footer}
+    ${esc(from.footer)}
   </p>
 </div>`.trim();
 
@@ -77,17 +81,17 @@ export function renderInvoiceEmail(inv: RenderInvoice, payUrl?: string): Rendere
     : `Invoice ${ref} from ${inv.issuerName} — ${fmtMoney(inv.total, inv.currency)}`;
 
   const body = `
-    <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(inv.organizationName)},</p>
     <p style="font-size:14px;line-height:1.6">
       ${
         credit
-          ? `Please find attached credit note <strong>${ref}</strong>, raised against your certification file ${inv.cycleReference}.`
-          : `Please find attached invoice <strong>${ref}</strong> for certification services under file ${inv.cycleReference}.`
+          ? `Please find attached credit note <strong>${ref}</strong>, raised against your certification file ${esc(inv.cycleReference)}.`
+          : `Please find attached invoice <strong>${ref}</strong> for certification services under file ${esc(inv.cycleReference)}.`
       }
     </p>
     ${table([
       [credit ? "Credit note" : "Invoice", ref],
-      ["File", inv.cycleReference],
+      ["File", esc(inv.cycleReference)],
       [credit ? "Credited" : "Amount", fmtMoney(Math.abs(inv.total), inv.currency)],
       ...(credit ? [] : ([["Due", fmtDate(inv.dueDate)]] as [string, string][])),
     ])}`;
@@ -119,11 +123,11 @@ export function renderReminderEmail(
     .replace("{dueDate}", fmtDate(inv.dueDate));
 
   const body = `
-    <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(inv.organizationName)},</p>
     <p style="font-size:14px;line-height:1.6">${TONE_COPY[step.tone](inv)}</p>
     ${table([
       ["Invoice", inv.number ?? ""],
-      ["File", inv.cycleReference],
+      ["File", esc(inv.cycleReference)],
       ["Invoice total", fmtMoney(inv.total, inv.currency)],
       ["Outstanding", fmtMoney(inv.balance, inv.currency)],
       ["Due", fmtDate(inv.dueDate)],
@@ -143,7 +147,7 @@ export function renderReminderEmail(
 /** Sent when money lands, so the client has something to file. */
 export function renderReceiptEmail(inv: RenderInvoice, amount: number): Rendered {
   const body = `
-    <p style="font-size:14px;line-height:1.6">Dear ${inv.organizationName},</p>
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(inv.organizationName)},</p>
     <p style="font-size:14px;line-height:1.6">
       Thank you — we have received ${fmtMoney(amount, inv.currency)} against invoice
       <strong>${inv.number}</strong>.
@@ -186,7 +190,7 @@ export function renderAppointmentEmail(
   cancelled = false,
 ): Rendered {
   const body = `
-    <p style="font-size:14px;line-height:1.6">Dear ${appt.contactName || "colleague"},</p>
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(appt.contactName || "colleague")},</p>
     <p style="font-size:14px;line-height:1.6">
       ${
         cancelled
@@ -195,12 +199,12 @@ export function renderAppointmentEmail(
       }
     </p>
     ${table([
-      ["What", appt.title || appt.kindLabel],
+      ["What", esc(appt.title || appt.kindLabel)],
       ["When", appt.when],
-      ["Timezone", appt.zone],
+      ["Timezone", esc(appt.zone)],
       ["Lasting", `${appt.durationMins} minutes`],
-      ...(appt.location ? ([["Where", appt.location]] as [string, string][]) : []),
-      ...(appt.withWhom ? ([["With", appt.withWhom]] as [string, string][]) : []),
+      ...(appt.location ? ([["Where", esc(appt.location)]] as [string, string][]) : []),
+      ...(appt.withWhom ? ([["With", esc(appt.withWhom)]] as [string, string][]) : []),
     ])}`;
 
   return {
@@ -228,8 +232,6 @@ export type RenderAuditNotice = {
   issuerFooter: string;
 };
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const fmtDay = (d: Date) =>
   d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
@@ -438,5 +440,38 @@ export function renderCaseEmail(c: RenderCase, step: CaseStep, portalUrl?: strin
       name: c.issuerName,
       footer: c.issuerFooter,
     }),
+  };
+}
+
+// ------------------------------------------------------------ sign-in links
+
+export type RenderAuthLink = {
+  recipientName: string;
+  /** INVITE: a new staff member or portal client. RESET: a forgotten password. */
+  kind: "INVITE" | "RESET";
+  issuerName: string;
+  issuerFooter: string;
+};
+
+/**
+ * Invite and password-reset letters. Sent under the body's own name, like
+ * every other email: a body's client should never learn which platform it runs on.
+ */
+export function renderAuthEmail(a: RenderAuthLink, url: string): Rendered {
+  const invite = a.kind === "INVITE";
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(a.recipientName || "colleague")},</p>
+    <p style="font-size:14px;line-height:1.6">${
+      invite
+        ? `${esc(a.issuerName)} has set up an account for you. Choose a password to sign in.`
+        : `We received a request to reset your password. If it was not you, ignore this email and nothing will change.`
+    }</p>
+    <p style="font-size:13px;line-height:1.6;color:#6b6b6b">The link works once and expires ${invite ? "in 7 days" : "in an hour"}.</p>`;
+  return {
+    subject: invite ? `${a.issuerName} has invited you to sign in` : `Reset your ${a.issuerName} password`,
+    bodyHtml: shell(invite ? "Your account is ready" : "Reset your password", body, {
+      label: invite ? "Set your password" : "Choose a new password",
+      url,
+    }, { name: a.issuerName, footer: a.issuerFooter }),
   };
 }

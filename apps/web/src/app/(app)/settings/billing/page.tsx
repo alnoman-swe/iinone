@@ -7,7 +7,7 @@ import { STEPS } from "@iinone/core/dunning";
 import { PAYMENT_TERMS_DAYS } from "@iinone/core/invoice";
 import { Area, Group, Text } from "@/components/SettingsUI";
 import { SaveBar, SettingsForm } from "@/components/SettingsForm";
-import { Tag } from "@/components/ui";
+import { Tag, Req } from "@/components/ui";
 
 export const metadata = { title: "Billing settings" };
 
@@ -49,6 +49,7 @@ export default async function BillingPage() {
           <div>
             <label className="label" htmlFor="baseCurrency">
               Base currency
+              <Req />
             </label>
             <input
               id="baseCurrency"

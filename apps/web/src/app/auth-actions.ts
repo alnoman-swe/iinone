@@ -16,10 +16,13 @@ export async function logout() {
   redirect("/login");
 }
 
-/** Signed-in people have no business on the auth screens. */
-export async function bounceIfSignedIn() {
+/**
+ * Signed-in people have no business on the auth screens. An email link goes
+ * through /login?next=…, so a signed-in reader is sent straight on to it.
+ */
+export async function bounceIfSignedIn(next = "") {
   const a = await sessionActor();
-  if (a) redirect(homeFor(a.roles.join(",")));
+  if (a) redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(a.roles.join(",")));
 }
 
 /**
@@ -27,9 +30,9 @@ export async function bounceIfSignedIn() {
  * session too, so this lands on the login page rather than a dead cookie.
  */
 export async function resetPrototype() {
-  if (process.env.NODE_ENV !== "development") throw new Error("Not available.");
+  if (process.env.NODE_ENV !== "development") return { error: "Not available." };
   const res = await send("POST", "/auth/dev/reset");
-  if ("error" in res) throw new Error(res.error);
+  if ("error" in res) return res;
   (await cookies()).delete("session");
   redirect("/login");
 }

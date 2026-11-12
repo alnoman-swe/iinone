@@ -11,7 +11,9 @@ import type { FormData } from "@iinone/core/forms";
 import { suggestApr } from "@iinone/core/bridge";
 import { saveApr } from "@/app/actions";
 import { Derivation } from "@/components/Derivation";
-import { fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
+import { fmtMoney, Spinner, STATUS_PEN, Tag } from "@/components/ui";
+import { FAILED } from "@/components/ActionForm";
+import { useToast } from "@/components/Toast";
 
 const SCHEME_IDS = Object.keys(TABLES) as SchemeId[];
 const OVERRIDE_TARGETS: { value: Override["target"]; label: string }[] = [
@@ -58,6 +60,7 @@ export function AprWorkbench({
   const [pending, start] = useTransition();
   const [state, setState] = useState<"clean" | "dirty" | "saved">("clean");
   const [error, setError] = useState<string | null>(null);
+  const { notify } = useToast();
   const [dismissed, setDismissed] = useState<string[]>([]);
 
   const derivation = useMemo(() => computeAudit(input, tables), [input, tables]);
@@ -97,11 +100,14 @@ export function AprWorkbench({
   const save = () =>
     start(async () => {
       try {
-        await saveApr(cycleId, input, fees);
+        const refused = await saveApr(cycleId, input, fees);
+        if (refused) return setError(refused.error);
         setState("saved");
         setError(null);
+        notify("Programme saved");
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Saving was refused.");
+        console.error(e);
+        setError(FAILED);
       }
     });
 
@@ -159,7 +165,8 @@ export function AprWorkbench({
             {state === "saved" && <span role="status" className="text-xs text-pen-green">Saved</span>}
             {!canEdit && <span className="stamp">Read only — {status === "APPROVED" ? "an approved programme is fixed" : "scheme managers edit the programme"}</span>}
             {canEdit && (
-              <button className="btn btn-sm" onClick={save} disabled={pending}>
+              <button className="btn btn-sm" onClick={save} disabled={pending} aria-busy={pending}>
+                {pending && <Spinner />}
                 {saveLabel}
               </button>
             )}

@@ -2,6 +2,8 @@
 
 import { useRef, type ReactNode } from "react";
 import { useToast } from "@/components/Toast";
+import { useBusy } from "@/components/ActionForm";
+import { Spinner } from "@/components/ui";
 
 /**
  * A submit button for a server-action form that asks before it fires. Server
@@ -23,11 +25,14 @@ export function ConfirmSubmit({
 }) {
   const { confirm } = useToast();
   const bypass = useRef(false);
+  const busy = useBusy();
 
   return (
     <button
       type="submit"
       className={`btn ${className}`}
+      disabled={busy}
+      aria-busy={busy}
       onClick={(e) => {
         if (bypass.current) {
           bypass.current = false;
@@ -42,6 +47,7 @@ export function ConfirmSubmit({
         });
       }}
     >
+      {busy && <Spinner />}
       {children}
     </button>
   );

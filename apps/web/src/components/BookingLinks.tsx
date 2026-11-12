@@ -6,11 +6,11 @@ import { LinkSimple, Plus, Power, Trash, X } from "@/components/icons";
 import { deleteBookingLink, saveBookingLink, toggleBookingLink } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@iinone/core/booking";
-import { zoneOffsetLabel, zoneOptions } from "@iinone/core/timezone";
 import { CopyLink } from "@/components/CopyLink";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
-import { Callout, Empty, Tag } from "@/components/ui";
+import { Callout, Empty, Spinner, Tag, Req, Hint } from "@/components/ui";
+import { useAction } from "@/components/ActionForm";
 
 export type LinkRow = {
   id: string;
@@ -57,7 +57,8 @@ export function BookingLinks({
   const [editing, setEditing] = useState<LinkRow | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
-  const { confirm } = useToast();
+  const { confirm, notify } = useToast();
+  const run = useAction();
 
   return (
     <section className="panel">
@@ -125,7 +126,10 @@ export function BookingLinks({
                         ))
                       )
                         return;
-                      start(() => void toggleBookingLink(l.id));
+                      start(async () => {
+                        if (await run(() => toggleBookingLink(l.id)))
+                          notify(l.active ? `“${l.name}” stopped taking bookings` : `“${l.name}” is taking bookings`);
+                      });
                     }}
                   >
                     <Power size={14} aria-hidden />
@@ -144,7 +148,9 @@ export function BookingLinks({
                         return;
                       start(async () => {
                         const res = await deleteBookingLink(l.id);
-                        setError(res && "error" in res ? (res.error ?? null) : null);
+                        const refused = res && "error" in res ? (res.error ?? null) : null;
+                        setError(refused);
+                        if (!refused) notify(`“${l.name}” deleted`);
                       });
                     }}
                   >
@@ -186,6 +192,7 @@ function LinkEditor({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { notify } = useToast();
   const [windows, setWindows] = useState<Window[]>(
     link ? parseWindows(link.availability) : BLANK,
   );
@@ -195,7 +202,10 @@ function LinkEditor({
   const [state, action, pending] = useActionState(
     async (prev: ActionResult | null, formData: FormData) => {
       const result = await saveBookingLink(link?.id ?? null, prev, formData);
-      if (!result.error) onClose();
+      if (!result.error) {
+        onClose();
+        notify(link ? "Booking link saved" : "Booking link created");
+      }
       return result;
     },
     null as ActionResult | null,
@@ -243,6 +253,7 @@ function LinkEditor({
           <div>
             <label className="label" htmlFor="name">
               Name
+              <Req />
             </label>
             <input
               id="name"
@@ -327,33 +338,11 @@ function LinkEditor({
             <legend className="eyebrow px-1">Hours you will take bookings</legend>
             <p className="help mb-3">
               A weekly pattern, not a calendar. Slots are cut from these windows and anything already
-              booked disappears from them. Whoever books sees these hours converted into their own
-              timezone.
+              booked disappears from them. Hours are in {(link?.timeZone || bodyZone).replace(/_/g, " ")};
+              whoever books sees them in their own timezone.
             </p>
 
-            <div className="mb-4">
-              <label className="label" htmlFor="timeZone">
-                These hours are kept in
-              </label>
-              <select
-                id="timeZone"
-                name="timeZone"
-                className="input input-dense"
-                defaultValue={link?.timeZone ?? ""}
-              >
-                <option value="">
-                  {`The certification body's timezone — ${bodyZone.replace(/_/g, " ")}`}
-                </option>
-                {zoneOptions().map((z) => (
-                  <option key={z} value={z}>
-                    {`${z.replace(/_/g, " ")} (${zoneOffsetLabel(z)})`}
-                  </option>
-                ))}
-              </select>
-              <p className="help mt-1">
-                Set this only for a link run out of another office.
-              </p>
-            </div>
+            <input type="hidden" name="timeZone" value={link?.timeZone ?? ""} />
 
             <div className="space-y-2">
               {windows.map((w, i) => (
@@ -413,6 +402,7 @@ function LinkEditor({
             <div>
               <label className="label" htmlFor="noticeHours">
                 Least notice (hours)
+                <Hint text="How far ahead a slot must be booked. At 24, nobody can book a slot that starts within the next day." />
               </label>
               <input
                 id="noticeHours"
@@ -455,19 +445,12 @@ function LinkEditor({
             </span>
           </label>
 
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="active"
-              defaultChecked={link?.active ?? true}
-              className="accent-primary"
-            />
-            Taking bookings
-          </label>
+          {(link?.active ?? true) && <input type="hidden" name="active" value="on" />}
         </div>
 
         <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-          <button className="btn" type="submit" disabled={pending}>
+          <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+            {pending && <Spinner />}
             {pending ? "Saving…" : link ? "Save link" : "Create link"}
           </button>
           <button className="btn btn-quiet" type="button" onClick={onClose}>

@@ -12,6 +12,10 @@ const parse = (key: string) => {
 };
 const keyOf = (d: Date) => d.toISOString().slice(0, 10);
 
+/** A real `YYYY-MM-DD` date — what a `?date=` in the URL must be before the grid trusts it. */
+export const isDayKey = (s: unknown): s is string =>
+  typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(parse(s).getTime()) && keyOf(parse(s)) === s;
+
 export const addDays = (key: string, n: number) => {
   const d = parse(key);
   d.setUTCDate(d.getUTCDate() + n);
@@ -74,4 +78,15 @@ export function layoutDay<T extends { start: number; end: number }>(events: T[])
   }
   if (cluster.length) close();
   return out;
+}
+
+const VIEWS = ["DAY", "WEEK", "MONTH", "LIST"] as const;
+
+/** `?view=week&date=2026-11-12` → what the diary opens on. Anything unrecognised is ignored, not trusted. */
+export function diaryParams(sp: Record<string, string | string[] | undefined>) {
+  const view = String(sp.view ?? "").toUpperCase();
+  return {
+    initialView: (VIEWS as readonly string[]).includes(view) ? (view as (typeof VIEWS)[number]) : undefined,
+    initialDate: isDayKey(sp.date) ? sp.date : undefined,
+  };
 }

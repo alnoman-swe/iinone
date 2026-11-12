@@ -1,31 +1,29 @@
 import { api, type Data } from "@/lib/api";
 import type { AppointmentsService } from "api/appointments/appointments.service";
-import { bookingUrl, enquiryUrl } from "@iinone/core/routes";
+import Link from "next/link";
 import { diaryLabels, editValues, tomorrowIn } from "@iinone/core/diary";
-import { dayKeyIn, zoneLabel } from "@iinone/core/timezone";
+import { zoneLabel } from "@iinone/core/timezone";
+import { diaryParams } from "@iinone/core/calendar";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
-import { BookingLinks, type LinkRow } from "@/components/BookingLinks";
-import { CopyLink } from "@/components/CopyLink";
-import { PageHeader, Stat, StatRow } from "@/components/ui";
+import { LinkSimple } from "@/components/icons";
+import { Callout, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Diary" };
 
 /**
- * The diary, and the links that fill it.
- *
- * Two ways in, on one screen on purpose: what the team booked by hand and what
- * clients booked themselves are the same diary, and a certification body that
- * cannot see both in one place ends up double-booking an auditor.
+ * The diary. What the team booked by hand and what clients booked themselves
+ * are one calendar: a certification body that cannot see both in one place
+ * ends up double-booking an auditor. The links that fill it live one click away.
  */
-export default async function AppointmentsPage() {
-  const { appointments, links, users, slug, zone, officeZone, organizations, cycles } = await api<Data<AppointmentsService["diary"]>>(
+export default async function AppointmentsPage({ searchParams }: PageProps<"/appointments">) {
+  const { appointments, users, zone, organizations, cycles } = await api<Data<AppointmentsService["diary"]>>(
     "/appointments",
   );
 
   const now = new Date();
   const rows: DiaryRow[] = appointments.map((a) => ({
-    ...diaryLabels(a.start, now, zone),
+    ...diaryLabels(a.start, now, zone, a.durationMins),
     ...editValues(a.start, zone),
     id: a.id,
     kind: a.kind,
@@ -48,93 +46,46 @@ export default async function AppointmentsPage() {
     cancelReason: a.cancelReason,
   }));
 
-  const live = rows.filter((r) => ["REQUESTED", "CONFIRMED"].includes(r.status));
-  const upcoming = live.filter((r) => new Date(r.start) >= now);
-  const today = upcoming.filter((r) => new Date(r.start).toDateString() === now.toDateString());
   const awaiting = rows.filter((r) => r.status === "REQUESTED").length;
-  const week = upcoming.filter(
-    (r) => new Date(r.start).getTime() < now.getTime() + 7 * 86_400_000,
-  ).length;
-
-  const linkRows: LinkRow[] = links.map((l) => ({
-    id: l.id,
-    slug: l.slug,
-    name: l.name,
-    purpose: l.purpose,
-    kind: l.kind,
-    durationMins: l.durationMins,
-    ownerId: l.ownerId,
-    ownerName: l.owner?.name ?? null,
-    availability: l.availability,
-    noticeHours: l.noticeHours,
-    horizonDays: l.horizonDays,
-    location: l.location,
-    timeZone: l.timeZone,
-    createsLead: l.createsLead,
-    active: l.active,
-    booked: l._count.appointments,
-    url: bookingUrl(slug, l.slug),
-  }));
 
   // The diary is kept by the people who hold audits and sell them.
   const owners = users
     .filter((u) => !u.roles.split(",").every((r) => r.trim() === "CLIENT"))
     .map((u) => ({ id: u.id, name: u.name }));
-
+  const booking = {
+    organizations,
+    cycles: cycles.map((c) => ({ id: c.id, name: c.reference, organizationId: c.organizationId })),
+    owners,
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Diary"
-        title={`${upcoming.length} appointment${upcoming.length === 1 ? "" : "s"} ahead`}
-        lead={`Everything the team booked and everything clients booked themselves, on one diary, in ${zoneLabel(zone)}. Cancelled appointments stay on the record rather than disappearing from it.`}
+        title="Diary"
+        lead={`Team and client bookings in one place, shown in ${zoneLabel(zone)}.`}
         actions={
+          <>
+          <Link href="/appointments/links" className="btn btn-quiet">
+            <LinkSimple size={16} aria-hidden />
+            Booking links
+          </Link>
           <AppointmentSheet
-            organizations={organizations}
-            cycles={cycles.map((c) => ({ id: c.id, name: c.reference, organizationId: c.organizationId }))}
-            owners={owners}
+            {...booking}
             defaultDate={tomorrowIn(zone, now)}
             zone={zone}
           />
+          </>
         }
       />
 
-      <StatRow>
-        <Stat label="Today" value={String(today.length)} note="Still to hold" />
-        <Stat label="Next seven days" value={String(week)} note="Confirmed and requested" />
-        <Stat
-          label="Awaiting confirmation"
-          value={String(awaiting)}
-          note="Requested by a client"
-          tone={awaiting > 0 ? "alert" : undefined}
-        />
-        <Stat
-          label="Live links"
-          value={String(linkRows.filter((l) => l.active).length)}
-          note={`${linkRows.reduce((n, l) => n + l.booked, 0)} bookings taken`}
-        />
-      </StatRow>
+      {awaiting > 0 && (
+        <Callout tone="warn">
+          {awaiting} appointment{awaiting === 1 ? "" : "s"} requested by a client and awaiting confirmation.
+        </Callout>
+      )}
 
-      <BookingLinks links={linkRows} owners={owners} bodyZone={officeZone} />
-
-      <section className="panel">
-        <div className="panel-head">
-          <h2 className="panel-title">Your new-lead link</h2>
-          <span className="stamp">Public enquiry form</span>
-        </div>
-        <div className="space-y-3 px-6 pb-6 pt-1">
-          <p className="max-w-prose text-sm leading-relaxed text-muted">
-            One stable address for every channel. An enquiry opens a lead in the first column of the
-            sales board, so nothing waits in a mailbox. Add <code className="num">?src=</code> to say
-            where you shared it — the tag lands on the lead as its source.
-          </p>
-          <CopyLink url={enquiryUrl(slug)} label="On your website" />
-          <CopyLink url={enquiryUrl(slug, "email signature")} label="In an email signature" />
-          <CopyLink url={enquiryUrl(slug, "linkedin")} label="On LinkedIn" />
-        </div>
-      </section>
-
-      <Diary rows={rows} owners={owners} now={now} todayKey={dayKeyIn(zone, now)} zone={zone} />
+      <Diary rows={rows} owners={owners} now={now} zone={zone} booking={booking} {...diaryParams(await searchParams)} />
     </div>
   );
 }

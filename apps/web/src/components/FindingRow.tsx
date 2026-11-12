@@ -4,6 +4,7 @@ import { useState } from "react";
 import { updateFinding } from "@/app/actions";
 import { FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { fmtDate, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
 
 export type FindingView = {
   id: string;
@@ -51,7 +52,7 @@ export function FindingRow({ finding: f }: { finding: FindingView }) {
       </div>
 
       {open && (
-        <form action={updateFinding.bind(null, f.id)} className="mt-3 grid gap-3 border-l-2 border-outline-variant pl-4">
+        <ActionForm action={updateFinding.bind(null, f.id)} success={`${f.reference} updated`} keep className="mt-3 grid gap-3 border-l-2 border-outline-variant pl-4">
           {f.evidence && (
             <p className="text-sm text-muted">
               <span className="eyebrow mr-2">Evidence</span>
@@ -94,11 +95,9 @@ export function FindingRow({ finding: f }: { finding: FindingView }) {
                 ))}
               </select>
             </div>
-            <button className="btn" type="submit">
-              Save
-            </button>
+            <Submit busyText="Saving…">Save</Submit>
           </div>
-        </form>
+        </ActionForm>
       )}
     </li>
   );

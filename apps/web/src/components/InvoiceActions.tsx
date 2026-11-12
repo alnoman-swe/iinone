@@ -2,6 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Copy, Envelope, LinkSimple, PaperPlaneTilt, Printer, Trash } from "@/components/icons";
+import { useAction } from "@/components/ActionForm";
+import { useToast } from "@/components/Toast";
+import { Req, Spinner } from "@/components/ui";
 import {
   createCreditNote,
   createPaymentIntent,
@@ -31,16 +34,25 @@ export function InvoiceActions({
   balance: number;
 }) {
   const [pending, start] = useTransition();
-  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const [payUrl, setPayUrl] = useState<string | null>(null);
   const [voiding, setVoiding] = useState(false);
+  const act = useAction();
+  const { notify } = useToast();
 
-  const run = (fn: () => Promise<Result | void>, onOk?: (r: Result) => void) =>
+  /** Runs one button's action: a spinner on that button, a toast either way. */
+  const run = (key: string, fn: () => Promise<Result | void>, onOk?: (r: Result) => void, done?: string) => {
+    setBusy(key);
     start(async () => {
-      const r = (await fn()) ?? {};
-      setMessage(r.error ?? null);
-      if (!r.error) onOk?.(r);
+      let result: Result = {};
+      const ok = await act(async () => (result = (await fn()) ?? {}));
+      setBusy(null);
+      if (!ok) return;
+      onOk?.(result);
+      if (done) notify(done);
     });
+  };
+  const icon = (key: string, glyph: React.ReactNode) => (busy === key ? <Spinner /> : glyph);
 
   const draft = status === "DRAFT";
   const live = status !== "DRAFT" && status !== "VOID";
@@ -53,9 +65,9 @@ export function InvoiceActions({
           <button
             className="btn"
             disabled={pending}
-            onClick={() => run(() => issueInvoice(invoiceId))}
+            onClick={() => run("issue", () => issueInvoice(invoiceId), undefined, `${credit ? "Credit note" : "Invoice"} issued`)}
           >
-            <PaperPlaneTilt size={14} aria-hidden /> Issue {credit ? "credit note" : "invoice"}
+            {icon("issue", <PaperPlaneTilt size={14} aria-hidden />)} Issue {credit ? "credit note" : "invoice"}
           </button>
         )}
 
@@ -65,17 +77,16 @@ export function InvoiceActions({
             disabled={pending}
             onClick={() =>
               run(
+                "email",
                 () => emailInvoice(invoiceId),
                 (r) =>
-                  setMessage(
-                    r.status === "PENDING"
-                      ? "Recorded in the outbox — no email transport is configured."
-                      : "Sent.",
-                  ),
+                  r.status === "PENDING"
+                    ? notify("Recorded in the outbox — no email transport is configured.", "info")
+                    : notify("Emailed to the client"),
               )
             }
           >
-            <Envelope size={14} aria-hidden /> Email to client
+            {icon("email", <Envelope size={14} aria-hidden />)} Email to client
           </button>
         )}
 
@@ -83,9 +94,9 @@ export function InvoiceActions({
           <button
             className="btn btn-quiet"
             disabled={pending}
-            onClick={() => run(() => createPaymentIntent(invoiceId), (r) => setPayUrl(r.url ?? null))}
+            onClick={() => run("link", () => createPaymentIntent(invoiceId), (r) => setPayUrl(r.url ?? null), "Payment link created")}
           >
-            <LinkSimple size={14} aria-hidden /> Payment link
+            {icon("link", <LinkSimple size={14} aria-hidden />)} Payment link
           </button>
         )}
 
@@ -93,9 +104,9 @@ export function InvoiceActions({
           <button
             className="btn btn-quiet"
             disabled={pending}
-            onClick={() => run(() => createCreditNote(invoiceId))}
+            onClick={() => run("credit", () => createCreditNote(invoiceId), undefined, "Credit note raised")}
           >
-            <Copy size={14} aria-hidden /> Raise credit note
+            {icon("credit", <Copy size={14} aria-hidden />)} Raise credit note
           </button>
         )}
 
@@ -119,16 +130,22 @@ export function InvoiceActions({
           className="flex flex-wrap items-end gap-2 rounded-xl border border-error/30 bg-error-container/40 px-4 py-3"
           action={(fd) =>
             run(
+              "void",
               () => voidInvoice(invoiceId, String(fd.get("reason") ?? "")),
               () => setVoiding(false),
+              `${credit ? "Credit note" : "Invoice"} voided`,
             )
           }
         >
           <label className="min-w-56 flex-1">
-            <span className="label">Reason for voiding</span>
+            <span className="label">
+              Reason for voiding
+              <Req />
+            </span>
             <input name="reason" required className="input" placeholder="Raised against the wrong cycle" />
           </label>
           <button className="btn btn-danger" disabled={pending}>
+            {busy === "void" && <Spinner />}
             Confirm void
           </button>
           <button type="button" className="btn btn-quiet" onClick={() => setVoiding(false)}>
@@ -146,7 +163,6 @@ export function InvoiceActions({
         </p>
       )}
 
-      {message && <p role="alert" className="text-xs text-pen-red">{message}</p>}
     </div>
   );
 }

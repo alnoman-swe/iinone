@@ -9,6 +9,8 @@ import {
   sitesLocked,
   type SignatureInput,
 } from "@iinone/core/portal";
+import { issuerOf } from "@iinone/core/issuer";
+import { verifyUrl } from "@iinone/core/routes";
 import type { Actor } from "../auth/auth.guard.js";
 import { AppointmentsService } from "../appointments/appointments.service.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
@@ -86,8 +88,6 @@ export class PortalService {
     return cycles.map((c) => c.id);
   }
 
-  // ------------------------------------------------------------------ reads
-
   home(actor: Actor) {
     if (!actor.organizationId) return [];
     return this.db(actor).certificationCycle.findMany({
@@ -125,15 +125,16 @@ export class PortalService {
 
   async certificate(actor: Actor, cycleId: string) {
     const db = await this.own(actor, cycleId);
-    const [issuer, decision] = await Promise.all([
-      this.settings.issuer(db),
+    const [body, decision, cert] = await Promise.all([
+      this.settings.body(db),
       db.review.findFirst({
         where: { cycleId, type: "DECISION" },
         include: { reviewer: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
       }),
+      db.certificate.findUnique({ where: { cycleId }, select: { number: true } }),
     ]);
-    return { issuer, decision };
+    return { issuer: issuerOf(body), decision, verifyUrl: cert ? verifyUrl(body.slug, cert.number) : "" };
   }
 
   async files(actor: Actor, cycleId: string) {
@@ -188,8 +189,6 @@ export class PortalService {
     ]);
     return { appointments, offered, link, officeZone, offer, moves: Object.fromEntries(moves), slug: body.slug };
   }
-
-  // ----------------------------------------------------------------- writes
 
   async respondToFinding(actor: Actor, findingId: string, f: { correction?: string; rootCause?: string; correctiveAction?: string }) {
     const finding = await this.db(actor).finding.findUniqueOrThrow({ where: { id: findingId }, include: { auditEvent: true } });

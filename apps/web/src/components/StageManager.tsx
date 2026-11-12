@@ -6,7 +6,8 @@ import { archiveStage, createStage, reorderStage, updateStage } from "@/app/acti
 import { STAGE_KINDS } from "@iinone/core/pipeline";
 import { STATES, type State } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
-import { Callout } from "@/components/ui";
+import { Callout, Req, Spinner } from "@/components/ui";
+import { useAction } from "@/components/ActionForm";
 
 export type StageRow = {
   id: string;
@@ -52,6 +53,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const { confirm } = useToast();
+  const run = useAction();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -140,7 +142,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                         <button
                           type="button"
                           disabled={i === 0 || pending}
-                          onClick={() => start(() => reorderStage(s.id, "up"))}
+                          onClick={() => start(async () => void (await run(() => reorderStage(s.id, "up"))))}
                           className="rounded-xs px-1 text-muted hover:bg-charcoal-200 hover:text-ink disabled:opacity-25"
                         >
                           <CaretUp size={13} aria-hidden />
@@ -149,7 +151,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
                         <button
                           type="button"
                           disabled={i === stages.length - 1 || pending}
-                          onClick={() => start(() => reorderStage(s.id, "down"))}
+                          onClick={() => start(async () => void (await run(() => reorderStage(s.id, "down"))))}
                           className="rounded-xs px-1 text-muted hover:bg-charcoal-200 hover:text-ink disabled:opacity-25"
                         >
                           <CaretDown size={13} aria-hidden />
@@ -207,7 +209,7 @@ export function StageManager({ stages }: { stages: StageRow[] }) {
   );
 }
 
-type StageState = { created: string } | { saved: string } | null;
+type StageState = { created: string } | { saved: string } | { error: string } | null;
 type StageAction = (prev: StageState, formData: FormData) => Promise<StageState>;
 
 function StageForm({
@@ -224,10 +226,16 @@ function StageForm({
   const action: StageAction = stage ? updateStage.bind(null, stage.id) : createStage;
   const [state, formAction, pending] = useActionState<StageState, FormData>(action, null);
 
+  const { notify } = useToast();
   // A column you just made is the one you want to keep configuring.
   useEffect(() => {
-    if (state && "created" in state) onCreated(state.created);
-  }, [state, onCreated]);
+    if (!state) return;
+    if ("created" in state) {
+      notify("Column added");
+      onCreated(state.created);
+    } else if ("saved" in state) notify("Column saved");
+    else notify(state.error, "danger");
+  }, [state, onCreated, notify]);
 
   return (
     <form action={formAction} className="flex min-h-full flex-col">
@@ -235,6 +243,7 @@ function StageForm({
         <div>
           <label className="label" htmlFor="stage-name">
             Column name
+            <Req />
           </label>
           <input
             id="stage-name"
@@ -372,10 +381,10 @@ function StageForm({
       </div>
 
       <footer className="sticky bottom-0 flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-        <button className="btn" type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           {pending ? "Saving…" : stage ? "Save column" : "Add column"}
         </button>
-        {state && "saved" in state && <span role="status" className="text-xs text-pen-green">Saved.</span>}
 
         {stage && (
           <button

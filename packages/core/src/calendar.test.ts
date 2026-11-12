@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { addDays, addMonthsKey, layoutDay, monthGrid, weekStart } from "./calendar.ts";
+import { addDays, addMonthsKey, diaryParams, isDayKey, layoutDay, monthGrid, weekStart } from "./calendar.ts";
 
 test("day arithmetic crosses months, years and leap days", () => {
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
@@ -35,4 +35,20 @@ test("overlapping events share the width; separate ones do not", () => {
   assert.deepEqual([by.a.col, by.b.col, by.c.col], [0, 1, 0]);
   assert.deepEqual([by.a.cols, by.b.cols, by.c.cols], [2, 2, 2]);
   assert.deepEqual([by.d.col, by.d.cols], [0, 1]);
+});
+
+test("only real dates pass as a day key", () => {
+  assert.equal(isDayKey("2026-11-12"), true);
+  assert.equal(isDayKey("2028-02-29"), true);
+  assert.equal(isDayKey("2026-02-30"), false);
+  assert.equal(isDayKey("2026-1-2"), false);
+  assert.equal(isDayKey("<script>"), false);
+  assert.equal(isDayKey(undefined), false);
+});
+
+test("the diary reads its view and day from the URL, and ignores junk", () => {
+  assert.deepEqual(diaryParams({ view: "month", date: "2026-11-12" }), { initialView: "MONTH", initialDate: "2026-11-12" });
+  assert.deepEqual(diaryParams({ view: "year", date: "2026-13-01" }), { initialView: undefined, initialDate: undefined });
+  assert.deepEqual(diaryParams({ view: ["week", "day"], date: ["2026-11-12"] }), { initialView: undefined, initialDate: undefined });
+  assert.deepEqual(diaryParams({}), { initialView: undefined, initialDate: undefined });
 });

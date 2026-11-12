@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { settleByToken } from "@/app/invoice-actions";
+import { FAILED } from "@/components/ActionForm";
+import { Spinner } from "@/components/ui";
 
 /**
  * The payer's one control. With the manual adapter this settles directly and
@@ -19,11 +22,18 @@ export function PayButton({ slug, token, label, demo }: { slug: string; token: s
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const r = await settleByToken(slug, token);
-            setError("error" in r ? (r.error ?? null) : null);
+            try {
+              const r = await settleByToken(slug, token);
+              setError("error" in r ? (r.error ?? null) : null);
+            } catch (e) {
+              unstable_rethrow(e);
+              console.error(e);
+              setError(FAILED);
+            }
           })
         }
       >
+        {pending && <Spinner />}
         {pending ? "Processing…" : label}
       </button>
 

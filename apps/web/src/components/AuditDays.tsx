@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { CalendarPlus, MapPin, Trash } from "@/components/icons";
 import { addAuditDay, removeAuditDay } from "@/app/actions";
 import type { ActionResult } from "@/lib/action-result";
-import { fmtDay, Tag } from "@/components/ui";
+import { fmtDay, Hint, Spinner, Tag } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
+import { useToast } from "@/components/Toast";
 
 export type LoggedDay = { id: string; date: string; days: number; site: string; note: string };
 
@@ -31,6 +33,10 @@ export function AuditDays({
   locked: boolean;
 }) {
   const [state, action, pending] = useActionState(addAuditDay.bind(null, eventId), null as ActionResult | null);
+  const { notify } = useToast();
+  useEffect(() => {
+    if (state?.saved) notify("Audit day logged");
+  }, [state?.saved, notify]);
 
   const total = days.reduce((n, d) => n + d.days, 0);
   const first = days[0]?.date;
@@ -41,7 +47,10 @@ export function AuditDays({
   return (
     <div className="border-b border-outline-variant">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2">
-        <span className="eyebrow">Audit days</span>
+        <span className="eyebrow">
+          Audit days
+          <Hint text="Days actually spent auditing. They need not be consecutive; travel is not logged. Checked against the mandays in the approved programme." />
+        </span>
         <Tag pen={pen}>
           {total} of {planned || "—"} mandays scheduled
         </Tag>
@@ -70,11 +79,12 @@ export function AuditDays({
               </span>
               <span className="num shrink-0">{plural(d.days, "manday")}</span>
               {!locked && (
-                <form action={removeAuditDay.bind(null, d.id)}>
-                  <button type="submit" className="btn-text btn-sm" aria-label={`Remove ${fmtDay(d.date)}`}>
+                <ActionForm action={removeAuditDay.bind(null, d.id)} success="Audit day removed">
+                  <Submit className="btn-text btn-sm">
                     <Trash size={14} aria-hidden />
-                  </button>
-                </form>
+                    <span className="sr-only">Remove {fmtDay(d.date)}</span>
+                  </Submit>
+                </ActionForm>
               )}
             </li>
           ))}
@@ -107,8 +117,8 @@ export function AuditDays({
             aria-label="Mandays"
           />
           <input name="note" className="input" placeholder="Note (optional)" aria-label="Note" maxLength={200} />
-          <button className="btn btn-quiet" type="submit" disabled={pending}>
-            <CalendarPlus size={14} aria-hidden /> {pending ? "Adding…" : "Add day"}
+          <button className="btn btn-quiet" type="submit" disabled={pending} aria-busy={pending}>
+            {pending ? <Spinner /> : <CalendarPlus size={14} aria-hidden />} {pending ? "Adding…" : "Add day"}
           </button>
           {state?.error && (
             <p role="alert" className="text-xs font-medium text-pen-red sm:col-span-5">

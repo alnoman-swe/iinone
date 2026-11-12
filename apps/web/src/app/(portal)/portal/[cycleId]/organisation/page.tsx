@@ -15,7 +15,7 @@ export default async function PortalOrganisation({
   const { cycle } = loaded;
 
   const locked = sitesLocked(cycle.aprs)
-    ? "Sites are locked because your audit programme is approved: these figures set your audit days. To add or change a site, contact us and we will update the programme."
+    ? "Sites are locked because your audit programme is approved. Contact us to change them."
     : null;
 
   return (
@@ -24,14 +24,10 @@ export default async function PortalOrganisation({
         <div className="panel-head">
           <h2 className="panel-title">Sites</h2>
           <span className="stamp">
-            {cycle.organization.sites.reduce((n, s) => n + s.employees, 0)} employees across{" "}
-            {cycle.organization.sites.length}
+            {cycle.organization.sites.reduce((n, s) => n + s.employees, 0)} employees
           </span>
         </div>
-        <p className="px-6 pt-4 text-sm text-muted">
-          Headcount and site count set how many audit days your certification needs, so keeping
-          them accurate keeps your quote accurate.
-        </p>
+        <p className="px-5 pb-1 text-sm text-muted sm:px-6">Headcount sets your audit days, so keep it accurate.</p>
         <SiteEditor
           locked={locked}
           sites={cycle.organization.sites.map((s) => ({
@@ -48,7 +44,6 @@ export default async function PortalOrganisation({
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Contact details</h2>
-          <span className="stamp">Who we contact about this certification</span>
         </div>
         <ContactForm organization={cycle.organization} />
       </section>

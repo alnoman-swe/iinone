@@ -3,6 +3,9 @@ import type { Response } from "express";
 import { hashPassword, hashToken, isLive, MIN_PASSWORD, mintToken, tokenExpiry } from "@iinone/core/auth";
 import { BOOTSTRAP_STAGES, BOOTSTRAP_TEMPLATES } from "@iinone/core/bootstrap";
 import { ROLES } from "@iinone/core/domain";
+import { renderAuthEmail } from "@iinone/core/email-render";
+import { issuerOf } from "@iinone/core/issuer";
+import { appUrl } from "@iinone/core/routes";
 import { EmailService } from "../email/email.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { SESSION_COOKIE } from "./auth.guard.js";
@@ -28,8 +31,6 @@ export const RESERVED_SLUGS = new Set(
 );
 
 export const homeFor = (roles: string) => (roles.includes("CLIENT") ? "/portal" : "/work");
-
-const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export type SignupInput = {
   bodyName: string;
@@ -105,22 +106,18 @@ export class AuthService {
   /** Mints a single-use link and puts it in the outbox. Returns the URL. */
   async sendAuthLink(userId: string, kind: "INVITE" | "RESET") {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { body: true } });
-    const bodyName = user.body.tradingName || user.body.legalName;
+    const issuer = issuerOf(user.body);
     const { token, hash } = mintToken();
     await this.prisma.authToken.create({ data: { tokenHash: hash, userId, kind, expiresAt: tokenExpiry(kind) } });
 
     const url = `${appUrl()}/set-password/${token}`;
-    const invite = kind === "INVITE";
     await this.email.send(user.bodyId, {
       to: user.email,
       kind: "AUTH",
-      message: {
-        subject: invite ? `${bodyName} has invited you to IINONE` : "Reset your IINONE password",
-        bodyHtml:
-          `<p>Hello ${user.name},</p>` +
-          `<p><a href="${url}">${invite ? "Set your password" : "Choose a new password"}</a>. ` +
-          `The link works once and expires ${invite ? "in 7 days" : "in an hour"}.</p>`,
-      },
+      message: renderAuthEmail(
+        { recipientName: user.name, kind, issuerName: issuer.name, issuerFooter: issuer.footer },
+        url,
+      ),
     });
     return url;
   }

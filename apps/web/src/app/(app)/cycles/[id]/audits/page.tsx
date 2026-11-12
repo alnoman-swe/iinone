@@ -10,7 +10,8 @@ import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@
 import { AuditActions } from "@/components/AuditActions";
 import { AuditDays } from "@/components/AuditDays";
 import { FindingRow } from "@/components/FindingRow";
-import { Callout, Empty, fmtDate, fmtDay, STATUS_PEN, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDate, fmtDay, Hint, STATUS_PEN, Tag } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "Audits" };
@@ -69,7 +70,10 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
 
           {multiSite && (
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-outline-variant px-4 py-2">
-              <span className="eyebrow">Sites sampled</span>
+              <span className="eyebrow">
+                Sites sampled
+                <Hint text="A multi-site visit audits a sample of the sites rather than every one, under IAF MD 1. These are the sites this visit covers." />
+              </span>
               <span className="text-sm">
                 {event.sampledSiteIds
                   .split(",")
@@ -147,21 +151,22 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                           {TEAM_ROLES[m.role as keyof typeof TEAM_ROLES] ?? m.role}
                         </span>
                       </span>
-                      <form action={removeTeamMember.bind(null, m.id)}>
+                      <ActionForm action={removeTeamMember.bind(null, m.id)} success="Removed from the team">
                         <ConfirmSubmit
                           message={`Remove ${m.user.name} from this audit team?`}
                           className="btn-text btn-sm"
                         >
                           Remove
                         </ConfirmSubmit>
-                      </form>
+                      </ActionForm>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <form
+              <ActionForm
                 action={assignTeamMember.bind(null, event.id)}
+                success="Appointed to the team"
                 className="mt-3 flex flex-wrap items-end gap-2"
               >
                 <select name="userId" className="input w-auto flex-1" aria-label="Auditor">
@@ -178,10 +183,10 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                     </option>
                   ))}
                 </select>
-                <button className="btn btn-quiet" type="submit">
+                <Submit className="btn btn-quiet" busyText="Appointing…">
                   Appoint
-                </button>
-              </form>
+                </Submit>
+              </ActionForm>
             </div>
 
             <div className="bg-panel p-4">
@@ -198,7 +203,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               ) : planBlock(event) ? (
                 <p className="help">{planBlock(event)}</p>
               ) : (
-                <form action={completeAudit.bind(null, event.id)} className="space-y-2">
+                <ActionForm action={completeAudit.bind(null, event.id)} success="Audit reported complete" className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <input name="actualStart" type="date" className="input" aria-label="First day" />
                     <input name="actualEnd" type="date" className="input" aria-label="Last day" />
@@ -218,17 +223,23 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                     placeholder="Recommendation"
                     aria-label="Recommendation"
                   />
-                  <button className="btn" type="submit">
+                  <ConfirmSubmit
+                    message="Report this audit complete? Its conclusion is then fixed on the record."
+                    className=""
+                  >
                     Report audit complete
-                  </button>
-                </form>
+                  </ConfirmSubmit>
+                </ActionForm>
               )}
             </div>
           </div>
 
           <div className="border-t border-outline-variant">
             <div className="flex items-baseline justify-between px-6 py-3">
-              <span className="eyebrow">Findings</span>
+              <span className="eyebrow">
+                Findings
+                <Hint text="A major nonconformity blocks the certification decision until it is corrected and verified. A minor one needs an accepted corrective action plan." />
+              </span>
               <span className="stamp">{event.findings.length} raised</span>
             </div>
 
@@ -257,8 +268,9 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               </ul>
             )}
 
-            <form
+            <ActionForm
               action={addFinding.bind(null, event.id)}
+              success="Finding raised"
               className="grid gap-2 bg-ground p-6 sm:grid-cols-[120px_160px_1fr_auto]"
             >
               <select name="type" className="input" aria-label="Finding type">
@@ -276,10 +288,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                 aria-label="Description"
                 required
               />
-              <button className="btn" type="submit">
-                Raise
-              </button>
-            </form>
+              <Submit busyText="Raising…">Raise</Submit>
+            </ActionForm>
           </div>
         </section>
       ))}

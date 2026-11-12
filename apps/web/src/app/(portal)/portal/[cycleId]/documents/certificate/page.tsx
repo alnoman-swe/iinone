@@ -2,11 +2,10 @@ import { notFound } from "next/navigation";
 import { api, type Data } from "@/lib/api";
 import type { PortalService } from "api/portal/portal.service";
 
-import { CERTIFICATE_STATUSES } from "@iinone/core/domain";
 import { requireClientCycle } from "@/lib/portal-server";
 import { CertificateDoc } from "@/components/CertificateDoc";
-import { PrintButton } from "@/components/PrintButton";
-import { BackLink, Empty, STATUS_PEN, Tag } from "@/components/ui";
+import { CertificateSummary } from "@/components/CertificateSummary";
+import { BackLink, Empty } from "@/components/ui";
 
 export const metadata = { title: "Certificate" };
 
@@ -37,30 +36,17 @@ export default async function PortalCertificate({ params }: PageProps<"/portal/[
     );
   }
 
-  const { issuer, decision } = await api<Data<PortalService["certificate"]>>(`/portal/cycles/${cycleId}/certificate`);
+  const { issuer, decision, verifyUrl } = await api<Data<PortalService["certificate"]>>(
+    `/portal/cycles/${cycleId}/certificate`,
+  );
 
   return (
     <div className="rise space-y-4">
       <div className="no-print">
         <BackLink href={`/portal/${cycle.id}/documents`}>All documents</BackLink>
       </div>
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Tag pen={STATUS_PEN[cert.status] ?? "muted"}>
-            {CERTIFICATE_STATUSES[cert.status as keyof typeof CERTIFICATE_STATUSES] ?? cert.status}
-          </Tag>
-          <span className="stamp">
-            {cert.number} · issue {cert.version}
-          </span>
-        </div>
-        <PrintButton label="Download PDF" />
-      </div>
 
-      {cert.status !== "ACTIVE" && (
-        <p className="no-print rounded-xl border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
-          This certificate is not currently in force. Contact us about reinstating it.
-        </p>
-      )}
+      <CertificateSummary cert={cert} verifyUrl={verifyUrl} printLabel="Download PDF" />
 
       <CertificateDoc
         issuer={issuer}
@@ -68,6 +54,7 @@ export default async function PortalCertificate({ params }: PageProps<"/portal/[
         organization={cycle.organization}
         sites={cycle.organization.sites.filter((s) => !s.temporary)}
         signatory={decision?.reviewer.name}
+        verifyUrl={verifyUrl}
       />
     </div>
   );

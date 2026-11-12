@@ -7,7 +7,7 @@ import { bookSlot } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@iinone/core/domain";
 import { dayKeyIn, detectZone, formatIn, timeIn, zoneLabel, zoneOptions } from "@iinone/core/timezone";
 import type { ActionResult } from "@/lib/action-result";
-import { Callout } from "@/components/ui";
+import { Callout, Spinner, Req } from "@/components/ui";
 
 export type BookingLinkView = {
   body: string;
@@ -105,7 +105,7 @@ export function BookingFlow({
     );
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[18rem_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
       {/* What you are booking. Stays put while the right-hand side changes. */}
       <aside className="panel h-fit px-6 py-5">
         <p className="eyebrow">{link.kindLabel}</p>
@@ -241,6 +241,7 @@ export function BookingFlow({
                 <div>
                   <label className="label" htmlFor="contactName">
                     Your name
+                    <Req />
                   </label>
                   <input
                     id="contactName"
@@ -254,6 +255,7 @@ export function BookingFlow({
                 <div>
                   <label className="label" htmlFor="contactEmail">
                     Email
+                    <Req />
                   </label>
                   <input
                     id="contactEmail"
@@ -324,7 +326,8 @@ export function BookingFlow({
                 />
               </div>
 
-              <button className="btn btn-lg" type="submit" disabled={pending}>
+              <button className="btn btn-lg" type="submit" disabled={pending} aria-busy={pending}>
+                {pending && <Spinner />}
                 {pending ? "Booking…" : `Confirm ${pickedLabel}`}
               </button>
               <p className="help">

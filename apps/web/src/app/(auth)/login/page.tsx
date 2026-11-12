@@ -7,8 +7,8 @@ import { DevLogin } from "@/components/DevLogin";
 export const metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  await bounceIfSignedIn();
   const { next } = await searchParams;
+  await bounceIfSignedIn(typeof next === "string" ? next : "");
 
   return (
     <div>

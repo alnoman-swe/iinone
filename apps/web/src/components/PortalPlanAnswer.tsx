@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { clientAnswerPlan } from "@/app/portal-actions";
 import type { ActionResult } from "@/lib/action-result";
+import { useToast } from "@/components/Toast";
+import { Req, Spinner } from "@/components/ui";
 
 /**
  * The client's answer to an audit plan. Agreeing is one press; objecting asks
@@ -11,12 +13,19 @@ import type { ActionResult } from "@/lib/action-result";
 export function PortalPlanAnswer({ eventId, objected }: { eventId: string; objected: boolean }) {
   const [state, action, pending] = useActionState(clientAnswerPlan.bind(null, eventId), null as ActionResult | null);
   const [objecting, setObjecting] = useState(false);
+  const { notify } = useToast();
+  useEffect(() => {
+    if (state?.ok) notify("Thank you — your answer has been sent");
+  }, [state, notify]);
   return (
     <form action={action} className="mt-3 space-y-2">
       {objecting ? (
         <>
           <label className="block">
-            <span className="eyebrow mb-1 block">What do you object to, and why?</span>
+            <span className="eyebrow mb-1 block">
+              What do you object to, and why?
+              <Req />
+            </span>
             <textarea
               name="note"
               required
@@ -26,7 +35,8 @@ export function PortalPlanAnswer({ eventId, objected }: { eventId: string; objec
             />
           </label>
           <div className="flex flex-wrap gap-2">
-            <button className="btn" type="submit" name="answer" value="OBJECT" disabled={pending}>
+            <button className="btn" type="submit" name="answer" value="OBJECT" disabled={pending} aria-busy={pending}>
+              {pending && <Spinner />}
               Send objection
             </button>
             <button className="btn btn-quiet" type="button" onClick={() => setObjecting(false)}>
@@ -36,7 +46,8 @@ export function PortalPlanAnswer({ eventId, objected }: { eventId: string; objec
         </>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button className="btn" type="submit" name="answer" value="AGREE" disabled={pending}>
+          <button className="btn" type="submit" name="answer" value="AGREE" disabled={pending} aria-busy={pending}>
+            {pending && <Spinner />}
             {objected ? "Agree the plan as it stands" : "Agree the plan"}
           </button>
           <button className="btn btn-quiet" type="button" onClick={() => setObjecting(true)}>

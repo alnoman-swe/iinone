@@ -256,7 +256,6 @@ async function seedDemo(bodyId: string) {
     ),
   );
 
-  // ---------------------------------------------------------------- Lead only
   const meghna = await prisma.organization.create({
     data: {
       name: "Meghna Textiles Ltd",
@@ -297,7 +296,6 @@ async function seedDemo(bodyId: string) {
     },
   });
 
-  // -------------------------------------------- Mid Stage 2 with an open major
   const bengal = await prisma.organization.create({
     data: {
       name: "Bengal Agro Foods Ltd",
@@ -669,7 +667,6 @@ async function seedDemo(bodyId: string) {
     ],
   });
 
-  // ------------------------------------------ Certified, surveillance overdue
   const delta = await prisma.organization.create({
     data: {
       name: "Delta Systems Ltd",
@@ -853,7 +850,6 @@ async function seedDemo(bodyId: string) {
     { issuedDaysAgo: 38, paidFraction: 0 },
   ]);
 
-  // ------------------------------------------------------- the diary
   // Two links: one public, which opens a lead for a stranger, and one only ever
   // sent to existing clients. The diary underneath holds one of each state a
   // registrar has to be able to act on.

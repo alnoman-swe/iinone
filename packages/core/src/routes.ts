@@ -48,3 +48,14 @@ export const payUrl = (body: string, token: string) => `${appUrl()}${publicPath(
  */
 export const enquiryUrl = (body: string, source = "") =>
   `${appUrl()}${publicPath(body, "/enquire")}${source ? `?src=${encodeURIComponent(source)}` : ""}`;
+
+/** The public check for one certificate: printed on it, shareable by the holder. */
+export const verifyUrl = (body: string, number: string) =>
+  `${appUrl()}${publicPath(body, "/verify")}?number=${encodeURIComponent(number)}`;
+
+/**
+ * A signed-in page linked from an email. Goes through the login screen with
+ * `next`, so a signed-out reader lands on the page after signing in and a
+ * signed-in one is sent straight on.
+ */
+export const signInUrl = (path: string) => `${appUrl()}/login?next=${encodeURIComponent(path)}`;

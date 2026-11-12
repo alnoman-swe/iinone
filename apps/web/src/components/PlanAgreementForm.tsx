@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { recordPlanAgreement } from "@/app/actions";
 import type { ActionResult } from "@/lib/action-result";
+import { useToast } from "@/components/Toast";
+import { Spinner } from "@/components/ui";
 
 /**
  * Agreement obtained outside the portal — a reply email, a call. The "how" is
@@ -10,6 +12,10 @@ import type { ActionResult } from "@/lib/action-result";
  */
 export function PlanAgreementForm({ eventId }: { eventId: string }) {
   const [state, action, pending] = useActionState(recordPlanAgreement.bind(null, eventId), null as ActionResult | null);
+  const { notify } = useToast();
+  useEffect(() => {
+    if (state?.ok) notify("Plan agreement recorded");
+  }, [state, notify]);
   return (
     <form action={action} className="flex flex-wrap items-end gap-2">
       <label className="min-w-64 flex-1">
@@ -21,7 +27,8 @@ export function PlanAgreementForm({ eventId }: { eventId: string }) {
           placeholder="Agreed outside the portal? Say how, e.g. by email from the MD, 3 November"
         />
       </label>
-      <button className="btn btn-quiet btn-sm" type="submit" disabled={pending}>
+      <button className="btn btn-quiet btn-sm" type="submit" disabled={pending} aria-busy={pending}>
+        {pending && <Spinner />}
         Record agreement
       </button>
       {state?.error && (

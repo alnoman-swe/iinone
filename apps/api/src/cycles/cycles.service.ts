@@ -2,17 +2,18 @@ import { createHash } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
-import { AUDIT_TYPES, SCHEME_NAMES, TEAM_ROLES, type Role, type State } from "@iinone/core/domain";
+import { AUDIT_TYPES, SCHEME_NAMES, TEAM_ROLES, type State } from "@iinone/core/domain";
 import { renderAuditNoticeEmail, renderAuditPlanEmail, renderExpiryEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
 import { computeAudit, siteSample } from "@iinone/core/manday";
 import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput, AuditStage } from "@iinone/core/manday/types";
 import { clientMayEditForm, isStaff, ownsCycle } from "@iinone/core/portal";
-import { appUrl } from "@iinone/core/routes";
+import { issuerOf } from "@iinone/core/issuer";
+import { signInUrl, verifyUrl } from "@iinone/core/routes";
 import { addMonths, expiryOf, renewedExpiry } from "@iinone/core/schedule";
 import { APPLICATION_KEY, AUDIT_PLAN_KEY, check, findingCloseBlock, planBlock, reviewBlock } from "@iinone/core/workflow";
-import type { Actor } from "../auth/auth.guard.js";
+import { need, type Actor } from "../auth/auth.guard.js";
 import { ClientsService, type SiteInput } from "../clients/clients.service.js";
 import { EmailService } from "../email/email.service.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
@@ -51,11 +52,6 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 /** Which proposal statuses may follow which. Anything else is a mistake, not a correction. */
 const PROPOSAL_MOVES: Record<string, string[]> = { DRAFT: ["SENT"], SENT: ["ACCEPTED", "DECLINED"] };
 
-const need = (actor: Actor, roles: Role[], what: string) => {
-  if (!roles.some((r) => actor.roles.includes(r)))
-    throw new ForbiddenException(`${what} requires the ${roles.join(" or ")} role.`);
-};
-
 const formKey = (cycleId: string, templateKey: string, scope: string) => ({
   cycleId_templateKey_scope: { cycleId, templateKey, scope },
 });
@@ -89,8 +85,6 @@ export class CyclesService {
     const version = (await db.document.count({ where: { cycleId, type } })) + 1;
     await db.document.create({ data: { cycleId, type, title, version, snapshot, hash: sha256(snapshot) } });
   }
-
-  // ------------------------------------------------------------------ reads
 
   /** The record header: the cycle with everything the workflow guards read. */
   header(actor: Actor, id: string) {
@@ -176,8 +170,8 @@ export class CyclesService {
 
   async certificate(actor: Actor, id: string) {
     const db = this.db(actor);
-    const [issuer, cycle] = await Promise.all([
-      this.settings.issuer(db),
+    const [body, cycle] = await Promise.all([
+      this.settings.body(db),
       db.certificationCycle.findUniqueOrThrow({
         where: { id },
         include: {
@@ -188,7 +182,8 @@ export class CyclesService {
         },
       }),
     ]);
-    return { issuer, cycle };
+    const link = cycle.certificate ? verifyUrl(body.slug, cycle.certificate.number) : "";
+    return { issuer: issuerOf(body), cycle, verifyUrl: link };
   }
 
   async proposal(actor: Actor, id: string) {
@@ -257,8 +252,6 @@ export class CyclesService {
     return { ...doc, snapshot: JSON.parse(doc.snapshot) as unknown, verified: sha256(doc.snapshot) === doc.hash };
   }
 
-  // -------------------------------------------------------------- lifecycle
-
   async create(actor: Actor, input: Omit<LeadInput, "ownerId" | "actorId">) {
     const name = input.name.trim();
     if (!name) throw new BadRequestException("A lead needs an organisation name.");
@@ -274,19 +267,31 @@ export class CyclesService {
     const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
     const abbrev = SCHEME_ABBREV[schemes[0]?.scheme] ?? "MS";
     const issueDate = new Date();
-    const seq = (await db.certificate.count()) + 1;
     // The same stem as the invoice series: one prefix in settings, both registers.
     const head = numberHead(billing.prefix, "CERT");
-    const certificate = await db.certificate.create({
-      data: {
-        cycleId,
-        number: `${head}/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
-        schemes: schemes.map((s) => s.scheme).join(","),
-        scope: cycle.scopeStatement,
-        issueDate,
-        expiryDate: expiryOf(issueDate),
-      },
-    });
+    let certificate;
+    for (let attempt = 1; ; attempt++) {
+      // From the highest number issued, not a row count, which collides once anything is deleted or imported.
+      // ponytail: scans every certificate number; keep a counter column if the register grows to tens of thousands.
+      const issued = await db.certificate.findMany({ select: { number: true } });
+      const seq = Math.max(0, ...issued.map((c) => Number(c.number.split("/").pop()) || 0)) + 1;
+      try {
+        certificate = await db.certificate.create({
+          data: {
+            cycleId,
+            number: `${head}/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
+            schemes: schemes.map((s) => s.scheme).join(","),
+            scope: cycle.scopeStatement,
+            issueDate,
+            expiryDate: expiryOf(issueDate),
+          },
+        });
+        break;
+      } catch (e) {
+        // Two decisions in the same instant read the same highest number; the loser takes the next one.
+        if ((e as { code?: string }).code !== "P2002" || attempt === 3) throw e;
+      }
+    }
     await db.certificationCycle.update({
       where: { id: cycleId },
       data: { decisionDate: issueDate, expiryDate: expiryOf(issueDate) },
@@ -305,19 +310,45 @@ export class CyclesService {
     // cannot both move the cycle, and the certificate is issued once.
     const { count } = await db.certificationCycle.updateMany({ where: { id: cycleId, state: cycle.state }, data: { state: to } });
     if (count === 0) throw new BadRequestException("This cycle has just been moved by someone else. Refresh to see where it stands.");
-    await this.log(db, actor, cycleId, `Moved to ${to}`, cycle.state, to);
 
+    try {
+      await this.certificateFollows(db, cycle, to);
+    } catch (e) {
+      // Put the cycle back: a failed issue must read as a failed click, never as a certified client with no certificate.
+      await db.certificationCycle.updateMany({ where: { id: cycleId, state: to }, data: { state: cycle.state } });
+      throw e;
+    }
+    await this.log(db, actor, cycleId, `Moved to ${to}`, cycle.state, to);
+  }
+
+  /** What a transition does to the certificate: issue, reissue, reinstate, suspend or withdraw. */
+  private async certificateFollows(
+    db: ScopedPrisma,
+    cycle: { id: string; state: string; schemes: string; scopeStatement: string; certificate: { expiryDate: Date } | null },
+    to: State,
+  ) {
+    const cycleId = cycle.id;
     if (to === "CERTIFIED") {
       if (!cycle.certificate) {
         await this.issueCertificate(db, cycleId);
       } else if (cycle.state === "RECERTIFICATION") {
         // Granting recertification starts a fresh three-year period: new decision
-        // date, certificate reissued as the next version, expiry carried on.
+        // date, certificate reissued as the next version, expiry carried on. Scope
+        // and standards are re-read, since recertification is where they change.
         const decisionDate = new Date();
         const expiryDate = renewedExpiry(cycle.certificate.expiryDate, decisionDate);
+        const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
         await db.certificate.updateMany({
           where: { cycleId },
-          data: { status: "ACTIVE", issueDate: decisionDate, expiryDate, version: { increment: 1 } },
+          data: {
+            status: "ACTIVE",
+            issueDate: decisionDate,
+            expiryDate,
+            version: { increment: 1 },
+            // A blank on the cycle never blanks the certificate: undefined leaves the field as it was.
+            schemes: schemes.map((s) => s.scheme).join(",") || undefined,
+            scope: cycle.scopeStatement.trim() || undefined,
+          },
         });
         await db.certificationCycle.update({ where: { id: cycleId }, data: { decisionDate, expiryDate } });
         const certificate = await db.certificate.findUniqueOrThrow({ where: { cycleId } });
@@ -329,8 +360,6 @@ export class CyclesService {
     if (to === "SUSPENDED" || to === "WITHDRAWN")
       await db.certificate.updateMany({ where: { cycleId }, data: { status: to } });
   }
-
-  // -------------------------------------------------------------- documents
 
   /**
    * Staff, or the owning client on the application form alone, and only while
@@ -426,8 +455,6 @@ export class CyclesService {
     });
     await this.log(db, actor, cycleId, `${templateKey} reopened for editing`);
   }
-
-  // --------------------------------------------------- programme & proposal
 
   async saveApr(actor: Actor, cycleId: string, clientInput: AuditInput, feeInput: FeeInput) {
     need(actor, ["APP_REVIEWER", "SCHEME_MANAGER"], "Drafting the audit programme");
@@ -560,8 +587,6 @@ export class CyclesService {
     await this.log(db, actor, cycleId, "Impartiality risk recorded");
   }
 
-  // ----------------------------------------------------------------- audits
-
   async planAudit(actor: Actor, cycleId: string, type: string) {
     need(actor, ["SCHEME_MANAGER", "ADMIN"], "Planning an audit");
     const db = this.db(actor);
@@ -645,8 +670,6 @@ export class CyclesService {
     await db.auditEvent.update({ where: { id: auditEventId }, data: { plannedStart: span?.first ?? null, plannedEnd: span?.last ?? null } });
   }
 
-  // ---------------------------------------------------------- audit notices
-
   /**
    * Sweeps every certified cycle and sends at most one advance notice each —
    * six months, three, one and one week before a surveillance or
@@ -693,7 +716,7 @@ export class CyclesService {
           issuerFooter: issuer.footer,
         },
         notice.step.key,
-        `${appUrl()}/portal/${cycle.id}`,
+        signInUrl(`/portal/${cycle.id}`),
       );
       const result = await this.email.send(actor.bodyId, { to, kind: "AUDIT_REMINDER", message });
       // The claim stands even if the transport failed: the attempt is in the outbox.
@@ -716,6 +739,7 @@ export class CyclesService {
       select: { id: true, cycleId: true, number: true, status: true, expiryDate: true, cycle: { select: { organization: true } } },
     });
     let expired = 0;
+    const issuer = lapsed.length ? await this.settings.issuer(db) : null;
     for (const c of lapsed) {
       // Conditional, so two sweeps at once log the expiry once.
       const { count } = await db.certificate.updateMany({ where: { id: c.id, status: c.status }, data: { status: "EXPIRED" } });
@@ -725,8 +749,7 @@ export class CyclesService {
       // ISO 17021-1 §9.6.3.2.4: the client is told, and the consequences explained.
       const org = c.cycle.organization;
       const to = org.contactEmail || org.billingEmail;
-      if (!to) continue;
-      const issuer = await this.settings.issuer(db);
+      if (!to || !issuer) continue;
       const message = renderExpiryEmail(
         {
           organizationName: org.name,
@@ -736,7 +759,7 @@ export class CyclesService {
           issuerName: issuer.name,
           issuerFooter: issuer.footer,
         },
-        `${appUrl()}/portal/${c.cycleId}`,
+        signInUrl(`/portal/${c.cycleId}`),
       );
       await this.email.send(actor.bodyId, { to, kind: "CERTIFICATE_EXPIRED", message });
       await this.log(db, actor, c.cycleId, "Client told the certificate has expired", "", "", `to ${to}`);
@@ -831,8 +854,6 @@ export class CyclesService {
     return { cycleId: event.cycleId };
   }
 
-  // ------------------------------------------------------------- audit plan
-
   /**
    * The team named in a sent plan is the team the client was told about and
    * may object to (§9.2.3.5). Changing it means reopening the plan, so the
@@ -873,7 +894,7 @@ export class CyclesService {
           issuerName: issuer.name,
           issuerFooter: issuer.footer,
         },
-        `${appUrl()}/portal/${cycleId}/audits`,
+        signInUrl(`/portal/${cycleId}/audits`),
       );
       await this.email.send(actor.bodyId, { to, kind: "AUDIT_PLAN", message });
     }

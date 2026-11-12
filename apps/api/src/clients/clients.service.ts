@@ -45,8 +45,6 @@ export class ClientsService {
     private readonly auth: AuthService,
   ) {}
 
-  // ------------------------------------------------------------------ reads
-
   /** The client register: every organisation, with its position and money owed. */
   async list(bodyId: string) {
     const db = this.prisma.scoped(bodyId);
@@ -216,8 +214,6 @@ export class ClientsService {
       include: { actor: { select: { name: true } }, cycle: { select: { id: true, reference: true } } },
     });
   }
-
-  // ----------------------------------------------------------------- writes
 
   /** Recorded against every cycle the client holds, so no file is missing it. */
   private async logForClient(db: ScopedPrisma, actor: Actor, organizationId: string, action: string) {

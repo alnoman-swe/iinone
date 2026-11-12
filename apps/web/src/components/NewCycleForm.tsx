@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "@/components/icons";
 import { createCycle } from "@/app/actions";
 import { SCHEME_NAMES } from "@iinone/core/domain";
+import { Req } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
 
 /**
  * Adding a lead is a modal errand: you are not reading the board while you do
@@ -29,7 +31,7 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
       </button>
 
       <dialog ref={ref} onClose={() => setOpen(false)} className="sheet" aria-labelledby="new-lead-title">
-        <form action={createCycle} className="flex h-full flex-col">
+        <ActionForm action={createCycle} className="flex h-full flex-col">
           {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
 
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
@@ -54,6 +56,7 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
             <div>
               <label className="label" htmlFor="name">
                 Registered name
+                <Req />
               </label>
               <input id="name" name="name" className="input" required autoFocus />
             </div>
@@ -170,14 +173,12 @@ export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string;
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit">
-              Create lead
-            </button>
+            <Submit busyText="Creating…">Create lead</Submit>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>
               Cancel
             </button>
           </footer>
-        </form>
+        </ActionForm>
       </dialog>
     </>
   );

@@ -6,6 +6,7 @@ import { isPerVisit } from "@iinone/core/bridge";
 import { AUDIT_STATUSES, AUDIT_TYPES } from "@iinone/core/domain";
 import { startForm } from "@/app/actions";
 import { Empty, fmtDate, fmtSize, STATUS_PEN, Tag } from "@/components/ui";
+import { ActionForm, Submit } from "@/components/ActionForm";
 
 export const metadata = { title: "Documents" };
 
@@ -79,11 +80,9 @@ function DocumentRow({
           </Link>
         </div>
       ) : (
-        <form action={startForm.bind(null, cycleId, t.key, scope)}>
-          <button className="btn" type="submit">
-            Start
-          </button>
-        </form>
+        <ActionForm action={startForm.bind(null, cycleId, t.key, scope)}>
+          <Submit busyText="Starting…">Start</Submit>
+        </ActionForm>
       )}
     </li>
   );

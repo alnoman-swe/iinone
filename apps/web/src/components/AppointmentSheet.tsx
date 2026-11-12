@@ -6,7 +6,8 @@ import { CalendarPlus, PencilSimple, X } from "@/components/icons";
 import { createAppointment, updateAppointment } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import type { ActionResult } from "@/lib/action-result";
-import { Callout } from "@/components/ui";
+import { Callout, Spinner, Req } from "@/components/ui";
+import { useToast } from "@/components/Toast";
 
 export type ApptDraft = {
   id: string;
@@ -45,8 +46,10 @@ export function AppointmentSheet({
   defaultOrganizationId,
   defaultCycleId,
   defaultDate,
+  defaultTime,
   zone,
   trigger,
+  openedFrom,
 }: {
   appointment?: ApptDraft;
   organizations?: Option[];
@@ -56,15 +59,20 @@ export function AppointmentSheet({
   defaultCycleId?: string;
   /** Tomorrow, in the zone this member of staff keeps. */
   defaultDate?: string;
+  /** `HH:MM` in `zone` — the slot clicked on the calendar. */
+  defaultTime?: string;
   /** Named on the form, because "14:30" is meaningless without it. */
   zone: string;
   trigger?: "btn" | "btn btn-quiet" | "btn btn-quiet btn-sm";
+  /** Opened by the calendar rather than a button: no trigger, open at once, and told when it shuts. */
+  openedFrom?: { onClose: () => void };
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(openedFrom));
   // Several sheets can sit on one page (one per diary row), so ids are prefixed.
   const uid = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const editing = Boolean(appointment);
+  const { notify } = useToast();
 
   // Closing happens inside the action rather than in an effect watching its
   // result: an effect would re-render the sheet once more just to hide it.
@@ -73,7 +81,10 @@ export function AppointmentSheet({
       const result = appointment
         ? await updateAppointment(appointment.id, prev, formData)
         : await createAppointment(prev, formData);
-      if (!result.error) setOpen(false);
+      if (!result.error) {
+        setOpen(false);
+        notify(appointment ? "Appointment updated" : "Appointment booked");
+      }
       return result;
     },
     null as ActionResult | null,
@@ -89,17 +100,27 @@ export function AppointmentSheet({
   const [orgId, setOrgId] = useState(defaultOrganizationId ?? "");
   const when = {
     date: appointment?.dateValue ?? defaultDate ?? "",
-    time: appointment?.timeValue ?? "10:00",
+    time: appointment?.timeValue ?? defaultTime ?? "10:00",
   };
 
   return (
     <>
-      <button className={trigger ?? "btn"} type="button" onClick={() => setOpen(true)}>
-        {editing ? <PencilSimple size={14} aria-hidden /> : <CalendarPlus size={16} aria-hidden />}
-        {editing ? "Edit" : "Book an appointment"}
-      </button>
+      {!openedFrom && (
+        <button className={trigger ?? "btn"} type="button" onClick={() => setOpen(true)}>
+          {editing ? <PencilSimple size={14} aria-hidden /> : <CalendarPlus size={16} aria-hidden />}
+          {editing ? "Edit" : "Book an appointment"}
+        </button>
+      )}
 
-      <dialog ref={ref} onClose={() => setOpen(false)} className="sheet" aria-labelledby={`${uid}-title-h`}>
+      <dialog
+        ref={ref}
+        onClose={() => {
+          setOpen(false);
+          openedFrom?.onClose();
+        }}
+        className="sheet"
+        aria-labelledby={`${uid}-title-h`}
+      >
         <form action={action} className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-outline-variant px-6 py-5">
             <div className="min-w-0 flex-1">
@@ -107,10 +128,6 @@ export function AppointmentSheet({
               <h2 id={`${uid}-title-h`} className="mt-0.5 text-xl font-semibold tracking-tight">
                 {editing ? "Amend this appointment" : "New appointment"}
               </h2>
-              <p className="mt-0.5 text-xs text-muted">
-                Booked by hand, in {zone.replace(/_/g, " ")}. Clients book themselves through a
-                shared link, in their own timezone.
-              </p>
             </div>
             <button
               type="button"
@@ -156,12 +173,14 @@ export function AppointmentSheet({
               <div>
                 <label className="label" htmlFor={`${uid}-date`}>
                   Date
+                  <Req />
                 </label>
                 <input id={`${uid}-date`} name="date" type="date" className="input" defaultValue={when.date} required />
               </div>
               <div>
                 <label className="label" htmlFor={`${uid}-time`}>
                   Start ({zone.split("/").pop()?.replace(/_/g, " ")})
+                  <Req />
                 </label>
                 <input id={`${uid}-time`} name="time" type="time" className="input" defaultValue={when.time} required />
               </div>
@@ -314,7 +333,8 @@ export function AppointmentSheet({
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit" disabled={pending}>
+            <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+              {pending && <Spinner />}
               {pending ? "Saving…" : editing ? "Save changes" : "Book it"}
             </button>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>

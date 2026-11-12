@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { X } from "@/components/icons";
 import { deletePayment, recordPayment } from "@/app/invoice-actions";
 import { PAYMENT_METHODS } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
-import { fmtDate, fmtMoneyExact } from "@/components/ui";
+import { fmtDate, fmtMoneyExact, Req, Spinner } from "@/components/ui";
+import { useAction } from "@/components/ActionForm";
 
 /**
  * Recording money by hand, and the history of what has already landed.
@@ -27,14 +28,17 @@ export function PaymentForm({
   editable: boolean;
 }) {
   const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const { confirm } = useToast();
+  const { confirm, notify } = useToast();
+  const run = useAction();
 
-  const submit = (formData: FormData) =>
+  // onSubmit, not `action=`: React clears a form after an action, which would lose a refused entry.
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     start(async () => {
-      const r = await recordPayment(invoiceId, formData);
-      setError("error" in r ? (r.error ?? null) : null);
+      if (await run(() => recordPayment(invoiceId, formData))) notify("Payment recorded");
     });
+  };
 
   return (
     <div className="space-y-4">
@@ -72,7 +76,9 @@ export function PaymentForm({
                           ))
                         )
                           return;
-                        start(async () => void (await deletePayment(p.id)));
+                        start(async () => {
+                          if (await run(() => deletePayment(p.id))) notify("Payment removed");
+                        });
                       }}
                     >
                       <X size={14} aria-hidden />
@@ -86,9 +92,12 @@ export function PaymentForm({
       )}
 
       {editable && balance > 0 && (
-        <form action={submit} className="no-print flex flex-wrap items-end gap-2">
+        <form onSubmit={submit} className="no-print flex flex-wrap items-end gap-2">
           <label className="w-32">
-            <span className="label">Amount</span>
+            <span className="label">
+              Amount
+              <Req />
+            </span>
             <input
               name="amount"
               type="number"
@@ -122,17 +131,13 @@ export function PaymentForm({
               className="input num"
             />
           </label>
-          <button className="btn" disabled={pending}>
+          <button className="btn" disabled={pending} aria-busy={pending}>
+            {pending && <Spinner />}
             {pending ? "Recording…" : "Record payment"}
           </button>
         </form>
       )}
 
-      {error && (
-        <p role="alert" className="text-xs text-pen-red">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

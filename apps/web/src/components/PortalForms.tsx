@@ -15,7 +15,7 @@ import {
 } from "@/app/portal-actions";
 import { FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
-import { fmtDate, fmtMoney, FINDING_PEN, STATUS_PEN, Tag } from "@/components/ui";
+import { fmtDate, fmtMoney, FINDING_PEN, STATUS_PEN, Tag, Spinner, Req } from "@/components/ui";
 
 /** A portal action refuses by returning `{ error }` rather than throwing. */
 const failure = (result: unknown): string | null =>
@@ -183,7 +183,8 @@ export function FindingResponse({
 
           {f.status !== "CLOSED" && (
             <div className="flex items-center gap-3">
-              <button type="submit" className="btn btn-sm" disabled={pending}>
+              <button type="submit" className="btn btn-sm" disabled={pending} aria-busy={pending}>
+                {pending && <Spinner />}
                 {pending ? "Sending…" : answered ? "Update response" : "Submit response"}
               </button>
               <span className="help">
@@ -327,6 +328,7 @@ function SignProposal({
             <div>
               <label className="label" htmlFor="signerName">
                 Full name
+                <Req />
               </label>
               <input
                 id="signerName"
@@ -432,15 +434,15 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
         </div>
       )}
 
-      <ul className="divide-y divide-outline-variant">
+      <ul className="space-y-3">
         {sites.map((site) => (
-          <li key={site.id} className="py-4 first:pt-0">
+          <li key={site.id} className="rounded-xl border border-outline-variant p-4">
             <form onSubmit={save(site.id)} className="space-y-3">
               <SiteFields site={site} disabled={!!locked} />
               {!locked && (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-row-reverse items-center gap-3">
                   <button type="submit" className="btn btn-quiet btn-sm" disabled={pending}>
-                    Save {site.isHeadOffice ? "head office" : "site"}
+                    Save
                   </button>
                   {!site.isHeadOffice && (
                     <button
@@ -519,7 +521,7 @@ function SiteFields({ site, disabled }: { site: PortalSite | null; disabled: boo
   );
 
   return (
-    <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
       {field("name", site?.isHeadOffice ? "Head office" : "Site name", {
         defaultValue: site?.name ?? "",
         required: true,
@@ -531,10 +533,8 @@ function SiteFields({ site, disabled }: { site: PortalSite | null; disabled: boo
         inputMode: "numeric",
         defaultValue: site?.employees ?? 0,
       })}
-      <div className="sm:col-span-2">
+      <div className="col-span-2 grid gap-3 md:grid-cols-2">
         {field("address", "Address", { defaultValue: site?.address ?? "", autoComplete: "street-address" })}
-      </div>
-      <div className="sm:col-span-2">
         {field("processes", "Processes carried out here", { defaultValue: site?.processes ?? "" })}
       </div>
     </div>
@@ -572,15 +572,15 @@ export function ContactForm({
     { name: "contactName", label: "Contact name", value: o.contactName, type: "text", auto: "name" },
     { name: "contactEmail", label: "Contact email", value: o.contactEmail, type: "email", auto: "email" },
     { name: "contactPhone", label: "Contact phone", value: o.contactPhone, type: "tel", auto: "tel" },
-    { name: "address", label: "Registered address", value: o.address, type: "text", auto: "street-address" },
     // Plain text, not type="url": people type "acme.com" and a URL field rejects it.
     { name: "website", label: "Website", value: o.website, type: "text", auto: "url" },
+    { name: "address", label: "Registered address", value: o.address, type: "text", auto: "street-address" },
   ];
 
   return (
-    <form onSubmit={submit} className="panel-body space-y-3">
+    <form onSubmit={submit} className="panel-body grid gap-3 sm:grid-cols-2">
       {fields.map((f) => (
-        <div key={f.name}>
+        <div key={f.name} className={f.name === "address" ? "sm:col-span-2" : undefined}>
           <label className="label" htmlFor={f.name}>
             {f.label}
           </label>
@@ -595,15 +595,18 @@ export function ContactForm({
           />
         </div>
       ))}
-      <div className="flex items-center gap-3">
-        <button type="submit" className="btn btn-sm" disabled={pending}>
+      <div className="flex items-center gap-3 pt-1 sm:col-span-2">
+        <button type="submit" className="btn btn-sm" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           {pending ? "Saving…" : "Save details"}
         </button>
         <span role="status" className="text-xs text-pen-green">
           {saved ? "Saved." : ""}
         </span>
       </div>
-      <Error>{error}</Error>
+      <div className="sm:col-span-2">
+        <Error>{error}</Error>
+      </div>
     </form>
   );
 }
@@ -695,7 +698,8 @@ export function FileUpload({
       </div>
 
       <div className="flex items-center gap-3">
-        <button className="btn" type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           {pending ? "Uploading…" : "Upload"}
         </button>
       </div>

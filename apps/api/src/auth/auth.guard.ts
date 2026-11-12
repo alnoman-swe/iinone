@@ -45,6 +45,11 @@ export const ClientsAllowed = () => SetMetadata("clients", true);
 /** Platform operators only. Reads across every body, so it is refused to everyone else. */
 export const PlatformOnly = () => SetMetadata("platform", true);
 
+export const need = (actor: Actor, roles: Role[], what: string) => {
+  if (!roles.some((r) => actor.roles.includes(r)))
+    throw new ForbiddenException(`${what} requires the ${roles.join(" or ")} role.`);
+};
+
 /** The signed-in person; only on routes the guard let through. */
 export const CurrentActor = createParamDecorator(
   (_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<AuthedRequest>().actor!,

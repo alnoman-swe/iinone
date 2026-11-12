@@ -47,9 +47,14 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
             {issuer.registrations && ` · ${issuer.registrations}`}
           </p>
           {issuer.contact && <p className="stamp whitespace-normal">{issuer.contact}</p>}
-          <Link href={`/${body}/feedback`} className="stamp hover:text-ink">
-            Appeals and complaints
-          </Link>
+          <span className="flex gap-4">
+            <Link href={`/${body}/verify`} className="stamp hover:text-ink">
+              Verify a certificate
+            </Link>
+            <Link href={`/${body}/feedback`} className="stamp hover:text-ink">
+              Appeals and complaints
+            </Link>
+          </span>
         </div>
       </footer>
     </div>

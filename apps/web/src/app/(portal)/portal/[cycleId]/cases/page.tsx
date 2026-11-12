@@ -24,12 +24,10 @@ export default async function PortalCases({ params }: { params: Promise<{ cycleI
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Appeals and complaints</h2>
-          <span className="stamp">Handled by people not involved in the matter</span>
         </div>
-        <p className="px-6 pt-4 text-sm leading-relaxed text-muted">
-          You may appeal any decision we make about your certification, or complain about our work. We acknowledge
-          every one, keep you informed, and give you a decision with its reasons. It is handled by someone who was not
-          involved, and raising it will never count against you.
+        <p className="px-5 text-sm leading-relaxed text-muted sm:px-6">
+          Appeal a decision or complain about our work. Someone not involved handles it, and raising one never counts
+          against you.
         </p>
         <PortalCaseForm cycleId={cycleId} />
       </section>

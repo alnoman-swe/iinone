@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { Req, Spinner } from "@/components/ui";
 
 type Action = (prev: unknown, formData: FormData) => Promise<ActionResult>;
 
@@ -39,7 +40,8 @@ export function CaseStepForm({
       </div>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn" type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           {submit}
         </button>
         {state?.ok && done && <span className="text-xs text-pen-green">{done}</span>}
@@ -81,7 +83,10 @@ export function NewCaseForm({
         <input className="input" disabled value={cycle ? cycle.label : "Not linked yet: link it on the case once known"} />
       </label>
       <label className="block">
-        <span className="eyebrow mb-1 block">Raised by</span>
+        <span className="eyebrow mb-1 block">
+          Raised by
+          <Req />
+        </span>
         <input name="raisedByName" className="input" required placeholder="Name of the person or organisation" />
       </label>
       <label className="block">
@@ -89,15 +94,22 @@ export function NewCaseForm({
         <input name="raisedByEmail" type="email" className="input" placeholder="For the acknowledgement and every update" />
       </label>
       <label className="block sm:col-span-2">
-        <span className="eyebrow mb-1 block">Subject</span>
+        <span className="eyebrow mb-1 block">
+          Subject
+          <Req />
+        </span>
         <input name="subject" className="input" required maxLength={200} />
       </label>
       <label className="block sm:col-span-2">
-        <span className="eyebrow mb-1 block">What happened</span>
+        <span className="eyebrow mb-1 block">
+          What happened
+          <Req />
+        </span>
         <textarea name="description" className="input" rows={4} required />
       </label>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button className="btn" type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner />}
           Record it
         </button>
         <span className="help">An acknowledgement is emailed with its reference when an address is given.</span>

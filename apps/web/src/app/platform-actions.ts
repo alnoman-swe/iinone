@@ -21,7 +21,7 @@ export async function suspendBody(_: Result, fd: FormData): Promise<Result> {
 
 export async function reactivateBody(fd: FormData) {
   const r = await send("POST", `/platform/bodies/${fd.get("id")}/reactivate`);
-  if ("error" in r) throw new Error(r.error);
+  if ("error" in r) return { error: r.error };
   refresh();
 }
 

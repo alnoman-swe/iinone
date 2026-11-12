@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowRight,
   Buildings,
+  CaretDown,
   CalendarDots,
   Certificate,
   ClipboardText,
@@ -77,10 +78,20 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
   ];
 
   return (
-    <div className="rise space-y-6">
+    <div className="rise space-y-5">
       <section className="panel">
-        <div className="px-6 pb-7 pt-6 sm:px-8">
+        <div className="px-5 pb-5 pt-6 sm:px-8">
           <JourneyMeter state={cycle.state} />
+          <details className="group mt-4">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+              <span className="group-open:hidden">See every stage</span>
+              <span className="hidden group-open:inline">Hide stages</span>
+              <CaretDown size={14} aria-hidden className="transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="mt-4 border-t border-outline-variant pt-5">
+              <Journey state={cycle.state} reached={reached} />
+            </div>
+          </details>
         </div>
         {/* Hairline grid: the 1px gap shows the rule colour behind the cells. */}
         <dl className="grid grid-cols-2 gap-px border-t border-outline-variant bg-outline-variant lg:grid-cols-4">
@@ -174,42 +185,32 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
 
       <WhatsComing items={coming} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">Every stage, step by step</h2>
-          </div>
-          <div className="panel-body">
-            <Journey state={cycle.state} reached={reached} />
-          </div>
-        </section>
-
-        <section className="panel h-fit">
-          <div className="panel-head">
-            <h2 className="panel-title">Scope</h2>
-            <span className="stamp">As it appears on the certificate</span>
-          </div>
-          <div className="panel-body space-y-5">
-            <p className="text-sm leading-relaxed">
-              {cycle.scopeStatement || (
-                <span className="text-faint">
-                  Your scope statement is drafted with you during application review.
-                </span>
+      <section className="panel">
+        <div className="panel-head">
+          <h2 className="panel-title">Scope</h2>
+        </div>
+        <div className="panel-body space-y-4">
+          <p className="text-sm leading-relaxed">
+            {cycle.scopeStatement || (
+              <span className="text-faint">Your scope statement is drafted with you during application review.</span>
+            )}
+          </p>
+          {cycle.decisionDate && (
+            <dl className="flex flex-wrap gap-x-10 gap-y-3 border-t border-outline-variant pt-4 text-sm">
+              <div>
+                <dt className="text-xs text-muted">Certified since</dt>
+                <dd className="mt-0.5 font-medium">{fmtDate(cycle.decisionDate)}</dd>
+              </div>
+              {cycle.expiryDate && (
+                <div>
+                  <dt className="text-xs text-muted">Valid until</dt>
+                  <dd className="mt-0.5 font-medium">{fmtDate(cycle.expiryDate)}</dd>
+                </div>
               )}
-            </p>
-            <dl className="grid grid-cols-2 gap-4 border-t border-outline-variant pt-4 text-sm">
-              <div>
-                <dt className="eyebrow mb-1">Certified since</dt>
-                <dd>{cycle.decisionDate ? fmtDate(cycle.decisionDate) : "—"}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow mb-1">Valid until</dt>
-                <dd>{cycle.expiryDate ? fmtDate(cycle.expiryDate) : "—"}</dd>
-              </div>
             </dl>
-          </div>
-        </section>
-      </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

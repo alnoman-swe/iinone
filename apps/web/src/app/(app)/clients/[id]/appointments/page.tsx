@@ -3,7 +3,7 @@ import type { ClientsService } from "api/clients/clients.service";
 import { diaryLabels, editValues, tomorrowIn } from "@iinone/core/diary";
 import { currentActor } from "@/lib/session";
 import { DEFAULT_ZONE, safeZone } from "@iinone/core/timezone";
-import { dayKeyIn } from "@iinone/core/timezone";
+import { diaryParams } from "@iinone/core/calendar";
 import { Diary, type DiaryRow } from "@/components/Diary";
 import { AppointmentSheet } from "@/components/AppointmentSheet";
 
@@ -12,6 +12,7 @@ export const metadata = { title: "Client appointments" };
 /** This client's diary — the same component the whole-register diary uses. */
 export default async function ClientAppointments({
   params,
+  searchParams,
 }: PageProps<"/clients/[id]/appointments">) {
   const { id } = await params;
 
@@ -25,7 +26,7 @@ export default async function ClientAppointments({
   const now = new Date();
   const zone = safeZone(actor.timeZone, safeZone(bodyZone, DEFAULT_ZONE));
   const rows: DiaryRow[] = appointments.map((a) => ({
-    ...diaryLabels(a.start, now, zone),
+    ...diaryLabels(a.start, now, zone, a.durationMins),
     ...editValues(a.start, zone),
     id: a.id,
     kind: a.kind,
@@ -48,15 +49,18 @@ export default async function ClientAppointments({
     cancelReason: a.cancelReason,
   }));
 
+  const booking = {
+    organizations: client ? [client] : [],
+    cycles: cycles.map((c) => ({ id: c.id, name: c.reference, organizationId: c.organizationId })),
+    owners,
+    defaultOrganizationId: id,
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
         <AppointmentSheet
-          organizations={client ? [client] : []}
-          cycles={cycles.map((c) => ({ id: c.id, name: c.reference, organizationId: c.organizationId }))}
-          owners={owners}
-          defaultOrganizationId={id}
+          {...booking}
           defaultDate={tomorrowIn(zone, now)}
           zone={zone}
         />
@@ -66,9 +70,10 @@ export default async function ClientAppointments({
         rows={rows}
         owners={owners}
         now={now}
-        todayKey={dayKeyIn(zone, now)}
         zone={zone}
         showClient={false}
+        booking={booking}
+        {...diaryParams(await searchParams)}
       />
     </div>
   );

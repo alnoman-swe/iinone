@@ -106,6 +106,11 @@ export class AppointmentsController {
     return this.appts.setStatus(a, id, dto.status, dto.reason);
   }
 
+  @Get("booking-links")
+  links(@CurrentActor() a: Actor) {
+    return this.appts.links(a);
+  }
+
   @Post("booking-links")
   createLink(@CurrentActor() a: Actor, @Body() dto: LinkDto) {
     return this.appts.saveLink(a, null, dto);

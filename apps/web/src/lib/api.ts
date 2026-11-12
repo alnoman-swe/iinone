@@ -45,38 +45,74 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return parse(res);
 }
 
+/** For lookups where "no such record" is an answer to show, not a not-found page. */
+export async function lookup<T>(path: string): Promise<T | null> {
+  const res = await call(path, {});
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GET ${path} → ${res.status}: ${await res.text()}`);
+  return parse(res);
+}
+
+/** The API's own words for a refusal, else a plain sentence for the status. */
+async function refusal(res: Response): Promise<string> {
+  const body = await res.text().catch(() => "");
+  let message: unknown;
+  try {
+    message = JSON.parse(body).message;
+  } catch {
+    /* not JSON: an HTML error page from a proxy, say */
+  }
+  if (Array.isArray(message)) message = message.join(". ");
+  // A 5xx message is the server's business, not the user's.
+  if (typeof message === "string" && message && res.status < 500) return message;
+  if (res.status === 403) return "You don't have permission to do that.";
+  if (res.status === 404) return "That record no longer exists. Refresh the page and try again.";
+  if (res.status === 409) return "Someone else changed this just now. Refresh the page and try again.";
+  if (res.status === 413) return "That file is over 10 MB. Split it or compress it first.";
+  if (res.status === 429) return "Too many requests. Wait a moment and try again.";
+  console.error(`API ${res.status}: ${body.slice(0, 500)}`);
+  return "Something went wrong on our side. Try again in a moment.";
+}
+
+const OFFLINE = "Couldn't reach the server. Check your connection and try again.";
+
 /**
- * For server actions: a 400 refusal comes back as `{ error }` for the form to
- * show beside its button, as the actions always have; anything else throws.
+ * For server actions: every refusal or failure comes back as `{ error }` for
+ * the form to show — never a throw, so one bad request cannot take down the
+ * page. Only an expired session leaves, to the login page.
  */
 export async function send<T = void>(
   method: "POST" | "PATCH" | "PUT" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<{ data: T } | { error: string }> {
-  const res = await call(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
-  if (res.status === 400) {
-    const { message } = await res.json();
-    return { error: Array.isArray(message) ? message.join(". ") : String(message) };
+  let res: Response;
+  try {
+    res = await call(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) {
+    console.error(`${method} ${path} unreachable`, e);
+    return { error: OFFLINE };
   }
   if (res.status === 401) redirect("/login");
-  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}: ${await res.text()}`);
+  if (!res.ok) return { error: await refusal(res) };
   return { data: await parse(res) };
 }
 
 /** For an upload: the form goes on to the API as the same multipart body. */
 export async function sendForm<T = void>(path: string, form: FormData): Promise<{ data: T } | { error: string }> {
-  const res = await fetch(`${process.env.API_URL}/api${path}`, {
-    method: "POST",
-    body: form,
-    cache: "no-store",
-    headers: { cookie: (await cookies()).toString() },
-  });
-  if (res.status === 400 || res.status === 413) {
-    const { message } = await res.json().catch(() => ({ message: "That upload was refused." }));
-    return { error: res.status === 413 ? "That file is over 10 MB. Split it or compress it first." : String(message) };
+  let res: Response;
+  try {
+    res = await fetch(`${process.env.API_URL}/api${path}`, {
+      method: "POST",
+      body: form,
+      cache: "no-store",
+      headers: { cookie: (await cookies()).toString() },
+    });
+  } catch (e) {
+    console.error(`POST ${path} unreachable`, e);
+    return { error: OFFLINE };
   }
   if (res.status === 401) redirect("/login");
-  if (!res.ok) throw new Error(`POST ${path} → ${res.status}: ${await res.text()}`);
+  if (!res.ok) return { error: await refusal(res) };
   return { data: await parse(res) };
 }

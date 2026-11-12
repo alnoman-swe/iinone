@@ -143,6 +143,7 @@ export function CertificateDoc({
   organization,
   sites,
   signatory,
+  verifyUrl,
 }: {
   issuer: Issuer;
   cert: CertificateData;
@@ -150,6 +151,8 @@ export function CertificateDoc({
   sites: { id: string; name: string; address: string; employees: number; isHeadOffice: boolean }[];
   /** Whoever recorded the certification decision. */
   signatory?: string;
+  /** The public check; its address is printed in the small print. */
+  verifyUrl?: string;
 }) {
   const schemes = cert.schemes.split(",").filter(Boolean);
   // IAF MD 1 §9.5.3 — a multi-site certificate must name the sites it covers,
@@ -260,7 +263,8 @@ export function CertificateDoc({
           <p className="mt-[1.2cqw] max-w-[85%] font-sans text-[0.68cqw] leading-relaxed" style={{ color: MUTED }}>
             This certificate remains the property of {issuer.name} and is valid only while the holder maintains the
             certified system and completes the surveillance programme. Its status can be verified against the public
-            register using the certificate number above.
+            register using the certificate number above
+            {verifyUrl ? <> at <span className="font-mono">{verifyUrl.split("?")[0].replace(/^https?:\/\//, "")}</span></> : ""}.
           </p>
         </div>
       </article>

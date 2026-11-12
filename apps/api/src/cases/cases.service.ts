@@ -9,11 +9,10 @@ import {
   independenceBlock,
   involvedIn,
 } from "@iinone/core/cases";
-import type { Role } from "@iinone/core/domain";
 import { renderCaseEmail, type CaseStep } from "@iinone/core/email-render";
 import { isClient, isStaff, ownsCycle } from "@iinone/core/portal";
-import { appUrl } from "@iinone/core/routes";
-import type { Actor } from "../auth/auth.guard.js";
+import { signInUrl } from "@iinone/core/routes";
+import { need, type Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
 import { SettingsService } from "../settings/settings.service.js";
@@ -37,11 +36,6 @@ export type NewCase = {
 };
 
 const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
-
-const need = (actor: Actor, roles: Role[], what: string) => {
-  if (!roles.some((r) => actor.roles.includes(r)))
-    throw new ForbiddenException(`${what} requires the ${roles.join(" or ")} role.`);
-};
 
 /** The parts of a case and its certification that independence and closing read. */
 const CASE_INCLUDE = {
@@ -99,7 +93,7 @@ export class CasesService {
       return;
     }
     const issuer = await this.settings.issuer(db);
-    const portal = c.cycleId && (step === "REFERRAL" || c.raisedByUserId) ? `${appUrl()}/portal/${c.cycleId}/cases` : undefined;
+    const portal = c.cycleId && (step === "REFERRAL" || c.raisedByUserId) ? signInUrl(`/portal/${c.cycleId}/cases`) : undefined;
     const message = renderCaseEmail(
       { reference: c.reference, kind: c.kind, subject: c.subject, recipientName: to.name, issuerName: issuer.name, issuerFooter: issuer.footer, ...extra },
       step,
@@ -160,8 +154,6 @@ export class CasesService {
     }
     throw new BadRequestException("Could not number the case. Please try again.");
   }
-
-  // ---------------------------------------------------------------- staff
 
   list(actor: Actor, filter: { status?: string; kind?: string } = {}) {
     return this.db(actor).case.findMany({
@@ -349,8 +341,6 @@ export class CasesService {
     return { id };
   }
 
-  // --------------------------------------------------------------- portal
-
   private async ownCycle(actor: Actor, cycleId: string) {
     const db = this.db(actor);
     const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { id: true, organizationId: true } });
@@ -386,8 +376,6 @@ export class CasesService {
     });
     return { id: row.id, reference: row.reference };
   }
-
-  // --------------------------------------------------------------- public
 
   /**
    * Anyone may complain or appeal without an account: a customer of a

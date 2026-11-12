@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 
 import type { ActionResult } from "@/lib/action-result";
-import { Callout } from "@/components/ui";
+import { Callout, Spinner } from "@/components/ui";
 
 type Result = ActionResult | null;
 
@@ -84,7 +84,8 @@ function Field({
 
 function Submit({ pending, children }: { pending: boolean; children: React.ReactNode }) {
   return (
-    <button className="btn btn-lg w-full" type="submit" disabled={pending}>
+    <button className="btn btn-lg w-full" type="submit" disabled={pending} aria-busy={pending}>
+      {pending && <Spinner />}
       {pending ? "Please wait…" : children}
     </button>
   );

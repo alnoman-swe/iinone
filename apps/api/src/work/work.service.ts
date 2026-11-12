@@ -73,8 +73,6 @@ export class WorkService {
     return this.prisma.scoped(actor.bodyId);
   }
 
-  // -------------------------------------------------------------- work board
-
   async openCycles(db: ScopedPrisma): Promise<WorkCycle[]> {
   const rows = await db.certificationCycle.findMany({
     where: { state: { in: LIVE_STATES } },
@@ -319,8 +317,6 @@ export class WorkService {
     return { ...triage(cycles, actor, now), tasks: taskList, week };
   }
 
-  // --------------------------------------------------------------- registers
-
   register(actor: Actor) {
     return this.db(actor).certificationCycle.findMany({
       orderBy: { createdAt: "desc" },
@@ -370,8 +366,6 @@ export class WorkService {
       orderBy: { decisionDate: "asc" },
     });
   }
-
-  // ---------------------------------------------------------------- activity
 
   async feed(actor: Actor, limit = FEED_LIMIT): Promise<Entry[]> {
     const db = this.db(actor);
@@ -429,8 +423,6 @@ export class WorkService {
   async markSeen(actor: Actor) {
     await this.db(actor).user.update({ where: { id: actor.id }, data: { activitySeenAt: new Date() } });
   }
-
-  // ------------------------------------------------------------------ search
 
   /**
    * Candidates fetched broadly and ranked in memory by one tested function.

@@ -100,8 +100,6 @@ export class AppointmentsService {
     private readonly leads: LeadsService,
   ) {}
 
-  // ---------------------------------------------------------------- clocks
-
   /** Where the office is: what office hours mean. */
   async bodyZone(db: ScopedPrisma) {
     const body = await db.certificationBody.findFirst({ select: { timeZone: true } });
@@ -171,11 +169,9 @@ export class AppointmentsService {
     return db.auditLog.create({ data: { cycleId, actorId, action, detail } });
   }
 
-  // ------------------------------------------------------------ the diary
-
   async diary(actor: Actor) {
     const db = this.prisma.scoped(actor.bodyId);
-    const [appointments, links, users, body, zones, organizations, cycles] = await Promise.all([
+    const [appointments, users, zones, organizations, cycles] = await Promise.all([
       db.appointment.findMany({
         orderBy: { start: "asc" },
         take: 300,
@@ -186,6 +182,18 @@ export class AppointmentsService {
           link: { select: { name: true } },
         },
       }),
+      db.user.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, roles: true } }),
+      this.zones(actor),
+      // What the new-appointment sheet can attach a meeting to.
+      db.organization.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+      db.certificationCycle.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, reference: true, organizationId: true } }),
+    ]);
+    return { appointments, users, ...zones, organizations, cycles };
+  }
+
+  async links(actor: Actor) {
+    const db = this.prisma.scoped(actor.bodyId);
+    const [links, users, body, { officeZone }] = await Promise.all([
       db.bookingLink.findMany({
         orderBy: { createdAt: "asc" },
         include: { owner: { select: { name: true } }, _count: { select: { appointments: true } } },
@@ -193,11 +201,8 @@ export class AppointmentsService {
       db.user.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, roles: true } }),
       db.certificationBody.findFirstOrThrow({ select: { slug: true } }),
       this.zones(actor),
-      // What the new-appointment sheet can attach a meeting to.
-      db.organization.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-      db.certificationCycle.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, reference: true, organizationId: true } }),
     ]);
-    return { appointments, links, users, slug: body.slug, ...zones, organizations, cycles };
+    return { links, users, slug: body.slug, officeZone };
   }
 
   /**
@@ -260,8 +265,6 @@ export class AppointmentsService {
     if (status === "CANCELLED") await this.confirmByEmail(db, actor.bodyId, appt.id, true);
     return { cycleId: appt.cycleId };
   }
-
-  // ------------------------------------------------------- booking links
 
   private linkData(f: LinkInput) {
     const zone = (f.timeZone ?? "").trim();
@@ -327,8 +330,6 @@ export class AppointmentsService {
     await db.bookingLink.delete({ where: { id } });
   }
 
-  // ------------------------------------------------------------ the public
-
   /** The tenant a public URL belongs to; a slug nobody owns is a 404, not a guess. */
   private async bySlug(slug: string) {
     const body = await this.prisma.certificationBody.findUnique({ where: { slug } });
@@ -354,7 +355,8 @@ export class AppointmentsService {
   async verifyCertificate(slug: string, number: string) {
     const { body, db } = await this.bySlug(slug);
     const cert = await db.certificate.findFirst({
-      where: { number: number.trim() },
+      // Typed in by hand off a framed copy, so case is forgiven.
+      where: { number: { equals: number.trim(), mode: "insensitive" } },
       select: {
         number: true, schemes: true, scope: true, issueDate: true, expiryDate: true, status: true, version: true,
         cycle: { select: { organization: { select: { name: true } } } },
@@ -524,8 +526,6 @@ export class AppointmentsService {
       via: "via the public enquiry form",
     });
   }
-
-  // ------------------------------------------------------------ the portal
 
   /** The signed-in client's own appointment, or a refusal. */
   private async own(actor: Actor, id: string) {

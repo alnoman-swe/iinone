@@ -7,7 +7,7 @@ import { dayKeyIn, DAY_MS, formatIn, timeIn, timeValueIn } from "./timezone.ts";
  * reader keeps. Formatting a Date in the browser instead would print whichever
  * clock that machine happens to be set to and trip hydration doing it.
  */
-export function diaryLabels(at: Date, now: Date, zone: string) {
+export function diaryLabels(at: Date, now: Date, zone: string, durationMins = 0) {
   const key = dayKeyIn(zone, at);
   const tomorrow = dayKeyIn(zone, new Date(now.getTime() + 86_400_000));
 
@@ -18,7 +18,14 @@ export function diaryLabels(at: Date, now: Date, zone: string) {
         ? "Tomorrow"
         : formatIn(zone, at, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
 
-  return { dayKey: key, dayLabel: label, timeLabel: timeIn(zone, at) };
+  return {
+    dayKey: key,
+    dayLabel: label,
+    timeLabel: timeIn(zone, at),
+    // Read off the clock at the real end instant, so a meeting across a
+    // daylight-saving change ends at the wall-clock time people will see.
+    endLabel: timeIn(zone, new Date(at.getTime() + durationMins * 60_000)),
+  };
 }
 
 /**

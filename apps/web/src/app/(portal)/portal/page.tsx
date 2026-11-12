@@ -41,9 +41,9 @@ export default async function PortalHome() {
         <ul className="rise space-y-3">
           {cycles.map((cycle) => {
             const todos = clientTodos(cycle);
-            const schemes = (JSON.parse(cycle.schemes || "[]") as { standard: string }[])
-              .map((s) => SCHEME_NAMES[s.standard] ?? s.standard)
-              .join(" · ");
+            const schemes = (JSON.parse(cycle.schemes || "[]") as { scheme?: string }[])
+              .flatMap((s) => (s.scheme ? [SCHEME_NAMES[s.scheme] ?? s.scheme] : []))
+              .join(", ");
 
             return (
               <li key={cycle.id}>

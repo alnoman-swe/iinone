@@ -7,7 +7,7 @@ import { clientCancelAppointment, clientRescheduleAppointment } from "@/app/book
 import { dayKeyIn, detectZone, formatIn, timeIn } from "@iinone/core/timezone";
 import { LocalTime } from "@/components/LocalTime";
 import { useToast } from "@/components/Toast";
-import { STATUS_PEN, Tag } from "@/components/ui";
+import { STATUS_PEN, Tag, Spinner } from "@/components/ui";
 
 export type PortalAppointment = {
   id: string;
@@ -160,7 +160,8 @@ export function AppointmentCard({ appt: a }: { appt: PortalAppointment }) {
               </label>
               <input id={`reason-${a.id}`} name="reason" className="input" maxLength={500} />
               <div className="flex gap-2">
-                <button type="submit" className="btn btn-danger btn-sm" disabled={pending}>
+                <button type="submit" className="btn btn-danger btn-sm" disabled={pending} aria-busy={pending}>
+                  {pending && <Spinner />}
                   {pending ? "Cancelling…" : "Cancel appointment"}
                 </button>
                 <button type="button" className="btn btn-quiet btn-sm" onClick={() => setMode("idle")}>

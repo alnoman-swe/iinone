@@ -13,7 +13,8 @@ import {
 import { SCHEME_NAMES } from "@iinone/core/domain";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
-import { Callout } from "@/components/ui";
+import { Callout, Spinner, Req, Hint } from "@/components/ui";
+import { SettingsForm, Submit } from "@/components/SettingsForm";
 
 type Result = ActionResult | null;
 
@@ -24,6 +25,7 @@ function IdentityFields({ client }: { client?: ClientRecord }) {
       <div>
         <label className="label" htmlFor="name">
           Registered name
+          <Req />
         </label>
         <input id="name" name="name" className="input" defaultValue={client?.name} required />
       </div>
@@ -210,7 +212,8 @@ export function ClientSheet() {
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit" disabled={pending}>
+            <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+              {pending && <Spinner />}
               {pending ? "Adding…" : "Add client"}
             </button>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>
@@ -240,14 +243,9 @@ export type ClientRecord = {
 
 /** The record's own details, edited in place. */
 export function ClientDetails({ client }: { client: ClientRecord }) {
-  const [state, action, pending] = useActionState(
-    updateClient.bind(null, client.id),
-    null as Result,
-  );
-
+  // SettingsForm: a save toasts, a refusal toasts, and the typed values survive it.
   return (
-    <form action={action} className="space-y-5 px-6 pb-6 pt-2">
-      {state?.error && <Callout tone="danger">{state.error}</Callout>}
+    <SettingsForm action={updateClient.bind(null, client.id)} success="Client details saved" className="space-y-5 px-6 pb-6 pt-2">
       <IdentityFields client={client} />
 
       <div className="w-40">
@@ -263,12 +261,9 @@ export function ClientDetails({ client }: { client: ClientRecord }) {
       </div>
 
       <div className="flex items-center gap-3">
-        <button className="btn" type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save details"}
-        </button>
-        {state?.saved && <span className="stamp">Saved</span>}
+        <Submit busyText="Saving…">Save details</Submit>
       </div>
-    </form>
+    </SettingsForm>
   );
 }
 
@@ -302,8 +297,11 @@ export function ClientSites({
   );
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
-  const { confirm } = useToast();
+  const { confirm, notify } = useToast();
   const total = sites.reduce((n, s) => n + s.employees, 0);
+  useEffect(() => {
+    if (state?.created) notify("Site added");
+  }, [state, notify]);
 
   return (
     <div>
@@ -354,7 +352,9 @@ export function ClientSites({
                         return;
                       start(async () => {
                         const res = await removeClientSite(organizationId, s.id);
-                        setError(res && "error" in res ? (res.error ?? null) : null);
+                        const refused = res && "error" in res ? (res.error ?? null) : null;
+                        setError(refused);
+                        if (!refused) notify(`${s.name} removed`);
                       });
                     }}
                   >
@@ -418,8 +418,8 @@ export function ClientSites({
             />
           </div>
           <div className="flex items-end">
-            <button className="btn btn-quiet" type="submit" disabled={pending}>
-              <Plus size={14} aria-hidden />
+            <button className="btn btn-quiet" type="submit" disabled={pending} aria-busy={pending}>
+              {pending ? <Spinner /> : <Plus size={14} aria-hidden />}
               Add
             </button>
           </div>
@@ -493,6 +493,7 @@ export function OpenCycle({ organizationId }: { organizationId: string }) {
             <div>
               <label className="label" htmlFor="scopeStatement">
                 Scope
+                <Hint text="The activities, products or services the certificate will cover. It is printed on the proposal and the certificate." />
               </label>
               <textarea id="scopeStatement" name="scopeStatement" className="input" />
             </div>
@@ -520,7 +521,8 @@ export function OpenCycle({ organizationId }: { organizationId: string }) {
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit" disabled={pending}>
+            <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
+              {pending && <Spinner />}
               {pending ? "Opening…" : "Open it"}
             </button>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>

@@ -85,11 +85,13 @@ export class SettingsAdminService {
     const [users, organizations] = await Promise.all([
       db.user.findMany({
         orderBy: { name: "asc" },
+        omit: { passwordHash: false },
         include: { organization: true, _count: { select: { teamRoles: true, reviews: true } } },
       }),
       db.organization.findMany({ orderBy: { name: "asc" } }),
     ]);
-    return { users, organizations };
+    // The hash never leaves this method; the list only needs to know an invite is still open.
+    return { users: users.map(({ passwordHash, ...u }) => ({ ...u, active: Boolean(passwordHash) })), organizations };
   }
 
   async person(actor: Actor, id: string) {

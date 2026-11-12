@@ -11,6 +11,7 @@ import { revokeSignOff, saveSchemeBands, signOffTable } from "@/app/settings-act
 import { Area, Text } from "@/components/SettingsUI";
 import { Breadcrumb, Callout, fmtDate, Tag } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import { SaveBar, SettingsForm, Submit } from "@/components/SettingsForm";
 
 export const metadata = { title: "Scheme" };
 
@@ -29,128 +30,127 @@ export default async function SchemeTablePage({
   const rows = bandDiff(base, resolved);
   const editable = canSignOffTables(actor.roles);
   const malformed = Boolean(cfg?.bandOverrides) && parseBands(cfg!.bandOverrides) === null;
+  const changed = rows.filter((r) => r.changed).length;
 
   return (
-    <div className="space-y-6">
-      <Breadcrumb
-        items={[{ href: "/settings/schemes", label: "Duration tables" }, { label: base.name }]}
-      />
+    <div className="space-y-5">
+      <Breadcrumb items={[{ href: "/settings/schemes", label: "Duration tables" }, { label: base.name }]} />
 
       {malformed && (
-        <Callout tone="danger" title="The stored override could not be read">
-          The calculation has fallen back to the published baseline. Correct the table below or
-          clear it.
+        <Callout tone="danger" title="The saved table could not be read">
+          The published baseline is in use until it is saved again.
         </Callout>
       )}
 
       <section className="panel">
-        <div className="panel-head">
+        <div className="panel-head flex-wrap">
           <h2 className="panel-title">{base.name}</h2>
-          <Tag pen={resolved.verified ? "green" : "amber"}>
-            {resolved.verified ? "Verified" : "Unverified"}
-          </Tag>
+          <Tag pen={resolved.verified ? "green" : "amber"}>{resolved.verified ? "Verified" : "Unverified"}</Tag>
         </div>
 
-        <div className="panel-body space-y-5">
+        <div className="panel-body space-y-4">
           <p className="text-sm text-on-surface-variant">
-            {base.rule}. Beyond {base.bands[base.bands.length - 1].upTo} effective employees, one
-            further day is added per {base.beyondCeiling.per}.
+            {base.rule}. Above {base.bands[base.bands.length - 1].upTo} employees, add one day per{" "}
+            {base.beyondCeiling.per}.
           </p>
 
-          {editable ? (
-            resolved.verified && cfg ? (
-              <form action={revokeSignOff} className="flex flex-wrap items-center gap-3 rounded-xl border border-outline-variant px-4 py-3">
-                <input type="hidden" name="scheme" value={scheme} />
-                <p className="min-w-0 flex-1 text-sm">
-                  Verified by <strong>{cfg.verifiedBy?.name ?? "—"}</strong> on{" "}
-                  {fmtDate(cfg.verifiedAt)} against <strong>{cfg.controlledCopy}</strong>.
-                </p>
+          {resolved.verified && cfg ? (
+            <SettingsForm
+              action={revokeSignOff}
+              success="Sign-off withdrawn"
+              className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3 sm:flex-row sm:items-center"
+            >
+              <input type="hidden" name="scheme" value={scheme} />
+              <p className="min-w-0 flex-1 text-sm">
+                Verified by <strong>{cfg.verifiedBy?.name ?? "—"}</strong> on {fmtDate(cfg.verifiedAt)} against{" "}
+                <strong>{cfg.controlledCopy}</strong>.
+              </p>
+              {editable && (
                 <ConfirmSubmit
-                  message="Withdraw this verification? Durations for the scheme are unverified until someone signs off again."
-                  className="btn-quiet"
+                  message="Withdraw this sign-off? The table stays unverified until someone signs it off again."
+                  className="btn-quiet btn-sm self-start sm:self-auto"
                 >
                   Withdraw sign-off
                 </ConfirmSubmit>
-              </form>
-            ) : (
-              <form action={signOffTable} className="flex flex-wrap items-end gap-3 rounded-xl border border-outline-variant px-4 py-4">
+              )}
+            </SettingsForm>
+          ) : (
+            editable && (
+              <SettingsForm
+                action={signOffTable}
+                success="Table signed off"
+                className="flex flex-col gap-3 rounded-xl border border-outline-variant px-4 py-4 sm:flex-row sm:items-end"
+              >
                 <input type="hidden" name="scheme" value={scheme} />
-                <div className="min-w-56 flex-1">
+                <div className="min-w-0 flex-1">
                   <Text
                     name="controlledCopy"
-                    label="Controlled copy checked"
-                    help="The issue and revision you held while checking, e.g. “IAF MD 5:2019 iss.4 rev.2”."
-                    placeholder="IAF MD 5:2019 iss.4"
+                    label="Checked against"
+                    placeholder="IAF MD 5:2019 iss.4 rev.2"
                     required
                   />
                 </div>
-                <button className="btn" type="submit">
-                  Sign off as verified
-                </button>
-              </form>
+                <Submit>Sign off as verified</Submit>
+              </SettingsForm>
             )
-          ) : null}
-        </div>
-
-        <div className="overflow-x-auto border-t border-outline-variant">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-outline-variant text-left">
-                <th scope="col" className="px-6 py-2.5 font-medium text-muted">Up to employees</th>
-                <th scope="col" className="px-6 py-2.5 font-medium text-muted">Published baseline</th>
-                <th scope="col" className="px-6 py-2.5 font-medium text-muted">In use</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant">
-              {rows.map((r) => (
-                <tr key={r.upTo} className={r.changed ? "bg-wash-amber" : undefined}>
-                  <td className="num px-6 py-2">{r.upTo}</td>
-                  <td className="num px-6 py-2 text-muted">{r.baseline ?? "—"}</td>
-                  <td className="num px-6 py-2 font-medium">
-                    {r.inUse ?? "band removed"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          )}
         </div>
       </section>
 
-      {editable && (
-        <form action={saveSchemeBands} className="panel">
-          <input type="hidden" name="scheme" value={scheme} />
-          <div className="panel-head">
-            <h2 className="panel-title">Deviate from the published table</h2>
+      <SettingsForm action={saveSchemeBands} success="Table saved" className="panel">
+        <input type="hidden" name="scheme" value={scheme} />
+        <input type="hidden" name="current" value={cfg?.bandOverrides ?? ""} />
+        <div className="panel-head flex-wrap">
+          <h2 className="panel-title">Audit days by employee count</h2>
+          {changed > 0 && <Tag pen="amber">{changed} changed from published</Tag>}
+        </div>
+
+        <fieldset disabled={!editable} className="min-w-0">
+          <div className="overflow-x-auto border-t border-outline-variant">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-outline-variant text-left">
+                  <th scope="col" className="px-5 py-2.5 font-medium text-muted sm:px-6">Up to employees</th>
+                  <th scope="col" className="px-5 py-2.5 font-medium text-muted sm:px-6">Published</th>
+                  <th scope="col" className="px-5 py-2.5 text-right font-medium text-muted sm:px-6">Audit days</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {rows.map((r) => (
+                  <tr key={r.upTo} className={r.changed ? "bg-wash-amber" : undefined}>
+                    <td className="num px-5 py-1.5 sm:px-6">{r.upTo.toLocaleString()}</td>
+                    <td className="num px-5 py-1.5 text-muted sm:px-6">{r.baseline ?? "—"}</td>
+                    <td className="px-5 py-1.5 text-right sm:px-6">
+                      <input
+                        name={`band:${r.upTo}`}
+                        type="number"
+                        min="0"
+                        step="any"
+                        defaultValue={r.inUse ?? ""}
+                        placeholder="—"
+                        aria-label={`Audit days for up to ${r.upTo} employees`}
+                        className="input input-dense num w-20 text-right sm:w-24"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
-          <div className="panel-body space-y-5">
-            <Callout tone="warn" title="Changing these numbers withdraws the sign-off">
-              What was checked against the controlled copy would no longer be what the calculation
-              uses, so verification has to be given again.
-            </Callout>
-
-            <Area
-              name="bandOverrides"
-              label="Band table"
-              help='A JSON array, ascending by "upTo", e.g. [{"upTo":25,"days":3},{"upTo":45,"days":4}]. Leave empty to use the published baseline.'
-              defaultValue={cfg?.bandOverrides}
-              rows={10}
-            />
+          <div className="space-y-2 border-t border-outline-variant px-5 py-5 sm:px-6">
             <Area
               name="notes"
-              label="Justification"
-              help="Why this certification body departs from the published table. Read by the accreditation assessor."
+              label="Reason for changes"
+              help="Read by your accreditation assessor. Leave blank if you use the published table."
               defaultValue={cfg?.notes}
+              rows={2}
             />
           </div>
+        </fieldset>
 
-          <div className="flex justify-end border-t border-outline-variant px-6 py-4">
-            <button className="btn" type="submit">
-              Save table
-            </button>
-          </div>
-        </form>
-      )}
+        {editable && <SaveBar label="Save table" note="Changing any audit days withdraws the sign-off." />}
+      </SettingsForm>
     </div>
   );
 }

@@ -11,6 +11,7 @@ export default async function SignupPage() {
   return (
     <div>
       <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight">Create your register</h1>
+      <p className="mt-2 text-sm text-muted">Set up your certification body now. You can invite auditors and staff once you are in.</p>
       <div className="mt-8">
         <SignupForm />
       </div>

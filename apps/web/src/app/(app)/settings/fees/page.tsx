@@ -5,8 +5,9 @@ import { currentActor } from "@/lib/session";
 import { canEditSettings } from "@iinone/core/settings-access";
 import { saveFees } from "@/app/settings-actions";
 import { computeFees } from "@iinone/core/manday/fees";
-import { Group, SaveBar, Text } from "@/components/SettingsUI";
-import { Callout, fmtMoney } from "@/components/ui";
+import { Group, Text } from "@/components/SettingsUI";
+import { SaveBar, SettingsForm } from "@/components/SettingsForm";
+import { fmtMoney } from "@/components/ui";
 
 export const metadata = { title: "Fees" };
 
@@ -21,25 +22,21 @@ export default async function FeesPage() {
 
   return (
     <div className="space-y-6">
-      <form action={saveFees} className="panel">
+      <SettingsForm action={saveFees} className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Fee book</h2>
           <span className="stamp">{fmtMoney(body.dayRate, body.baseCurrency)} / audit day</span>
         </div>
 
         <fieldset disabled={!editable} className="panel-body space-y-8">
-          <Callout tone="info">
-            These figures seed every new APR. An approved APR freezes its own copy, so changing
-            them here never moves a price that has already been quoted.
-          </Callout>
-
-          <Group title="Audit time" hint={`Charged against the duration the IAF tables derive. Amounts in ${body.baseCurrency}.`}>
-            <Text name="dayRate" label="Audit day rate" type="number" step="0.01" defaultValue={body.dayRate} required />
-            <Text name="travelDayRate" label="Travel day rate" type="number" step="0.01" defaultValue={body.travelDayRate} />
+          <Group title="Audit time" hint={`Per audit day, in ${body.baseCurrency}.`}>
+            <Text name="dayRate" label="Audit day rate" type="number" min="0" step="0.01" defaultValue={body.dayRate} required />
+            <Text name="travelDayRate" label="Travel day rate" type="number" min="0" step="0.01" defaultValue={body.travelDayRate} />
             <Text
               name="travelDaysPerVisit"
               label="Travel days per visit"
               type="number"
+              min="0"
               step="0.5"
               defaultValue={body.travelDaysPerVisit}
             />
@@ -47,21 +44,23 @@ export default async function FeesPage() {
               name="expensesPerVisit"
               label="Expenses per visit"
               type="number"
+              min="0"
               step="0.01"
-              help="Flights, accommodation and subsistence, as a single figure per visit."
+              help="Travel, hotel and meals, as one figure."
               defaultValue={body.expensesPerVisit}
             />
           </Group>
 
-          <Group title="Fixed charges" hint="Applied irrespective of audit duration.">
-            <Text name="applicationFee" label="Application fee" type="number" step="0.01" defaultValue={body.applicationFee} />
-            <Text name="certificateFee" label="Certificate issue fee" type="number" step="0.01" defaultValue={body.certificateFee} />
+          <Group title="Fixed charges">
+            <Text name="applicationFee" label="Application fee" type="number" min="0" step="0.01" defaultValue={body.applicationFee} />
+            <Text name="certificateFee" label="Certificate issue fee" type="number" min="0" step="0.01" defaultValue={body.certificateFee} />
             <Text
               name="annualFee"
               label="Annual maintenance fee"
               type="number"
+              min="0"
               step="0.01"
-              help="Charged once in each year of the cycle, including years holding two audits."
+              help="Charged once per year of the cycle."
               defaultValue={body.annualFee}
             />
             <Text
@@ -69,14 +68,14 @@ export default async function FeesPage() {
               label="Annual indexation (%)"
               type="number"
               step="0.1"
-              help="Compounded onto each subsequent year of the schedule."
+              help="Added to each following year."
               defaultValue={body.annualIncreasePercent}
             />
           </Group>
         </fieldset>
 
-        {editable && <SaveBar note="The worked example below is priced with the figures currently saved." />}
-      </form>
+        {editable && <SaveBar note="New proposals use these rates. Approved ones keep their own." />}
+      </SettingsForm>
 
       <section className="panel">
         <div className="panel-head">
@@ -84,10 +83,10 @@ export default async function FeesPage() {
           <span className="stamp">{fmtMoney(fees.total, fees.currency)} over three years</span>
         </div>
 
-        <div className="px-6 pb-2 pt-4">
+        <div className="px-5 pb-2 sm:px-6">
           <p className="text-sm text-on-surface-variant">
-            One ISO 9001 site, {employees} employees, no adjustments — {derivation.initial} audit
-            days from the table.{" "}
+            One ISO 9001 site with {employees} employees ({derivation.initial} audit days), priced
+            with the saved rates.{" "}
             {derivation.warnings.length > 0 && (
               <span className="text-pen-amber">
                 This table is not yet verified, so the figure carries a warning.
@@ -98,7 +97,7 @@ export default async function FeesPage() {
 
         <ul className="divide-y divide-outline-variant">
           {fees.years.map((y, i) => (
-            <li key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-6 py-3.5">
+            <li key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3.5 sm:px-6">
               <span className="stamp shrink-0">Year {y.year}</span>
               <span className="min-w-0 flex-1 text-sm">{y.label}</span>
               <span className="text-xs text-muted">{y.mandays} days</span>

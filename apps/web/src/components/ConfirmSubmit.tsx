@@ -13,7 +13,8 @@ import { useToast } from "@/components/Toast";
  */
 export function ConfirmSubmit({
   message,
-  className = "btn btn-danger",
+  /** Variant classes; the base `btn` is always applied. */
+  className = "btn-danger",
   children,
 }: {
   message: string;
@@ -26,7 +27,7 @@ export function ConfirmSubmit({
   return (
     <button
       type="submit"
-      className={className}
+      className={`btn ${className}`}
       onClick={(e) => {
         if (bypass.current) {
           bypass.current = false;

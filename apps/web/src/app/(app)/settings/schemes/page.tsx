@@ -19,10 +19,9 @@ export default async function SchemesPage() {
   return (
     <div className="space-y-6">
       {unverified > 0 && (
-        <Callout tone="warn" title={`${unverified} of ${ids.length} tables are unverified`}>
-          Every derivation using an unverified table carries a warning through to the proposal.
-          Check the table against your controlled copy of the standard, then sign it off.
-          {!canSignOffTables(actor.roles) && " Sign-off is held by scheme managers and administrators."}
+        <Callout tone="warn" title={`${unverified} of ${ids.length} tables need sign-off`}>
+          Proposals using an unverified table carry a warning.
+          {!canSignOffTables(actor.roles) && " Scheme managers and administrators can sign off."}
         </Callout>
       )}
 
@@ -44,24 +43,21 @@ export default async function SchemesPage() {
               <li key={id}>
                 <Link
                   href={`/settings/schemes/${id}`}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4 transition-colors duration-150 hover:bg-cream-200"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors duration-150 hover:bg-cream-200 sm:px-6"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-2.5">
-                      <span className="text-sm font-medium">{base.name}</span>
-                      <span className="text-xs text-muted">{base.rule}</span>
-                    </div>
+                    <span className="text-sm font-medium">{base.name}</span>
                     <p className="help mt-0.5">
                       {resolved.verified && cfg?.verifiedAt
-                        ? `Verified by ${cfg.verifiedBy?.name ?? "—"} on ${fmtDate(cfg.verifiedAt)} against ${cfg.controlledCopy}.`
-                        : "Not verified against a controlled copy."}
+                        ? `Signed off by ${cfg.verifiedBy?.name ?? "—"}, ${fmtDate(cfg.verifiedAt)}`
+                        : base.rule}
                     </p>
                   </div>
 
-                  {malformed && <Tag pen="red">Override unreadable — baseline in use</Tag>}
+                  {malformed && <Tag pen="red">Unreadable</Tag>}
                   {overridden > 0 && !malformed && (
                     <Tag pen="amber">
-                      {overridden} band{overridden === 1 ? "" : "s"} deviate
+                      {overridden} changed
                     </Tag>
                   )}
                   <Tag pen={resolved.verified ? "green" : "amber"}>

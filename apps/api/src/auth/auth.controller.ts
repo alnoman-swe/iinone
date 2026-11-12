@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   NotFoundException,
+  Param,
   Post,
   Req,
   Res,
@@ -15,7 +16,7 @@ import { hashToken, verifyPassword } from "@iinone/core/auth";
 import { isSuperAdmin } from "@iinone/core/platform";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { ClientsAllowed, CurrentActor, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
-import { AuthService, homeFor } from "./auth.service.js";
+import { AuthService, homeFor, RESERVED_SLUGS, slugify } from "./auth.service.js";
 
 class LoginDto {
   @IsEmail() email!: string;
@@ -82,6 +83,18 @@ export class AuthController {
     const user = await this.auth.signup(dto);
     await this.auth.startSession(res, user.id);
     return { home: "/work" };
+  }
+
+  /** Signup asks as the person types. Slugs are public addresses, so saying one is taken leaks nothing. */
+  @Public()
+  @Get("slug/:slug")
+  async slugAvailable(@Param("slug") raw: string) {
+    const slug = slugify(raw);
+    const taken =
+      !slug ||
+      RESERVED_SLUGS.has(slug) ||
+      !!(await this.prisma.certificationBody.findUnique({ where: { slug }, select: { id: true } }));
+    return { slug, available: !taken };
   }
 
   @Public()

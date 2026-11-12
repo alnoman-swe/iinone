@@ -3104,6 +3104,149 @@ html {
   90%, 100% { box-shadow: 0 0 0 10px transparent; }
 }
 
+/* Pointer spotlight: the grid redrawn in mint, visible only in a circle under the pointer. */
+.cert-spot {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-mint-300) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-mint-300) 45%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 40%), #000, transparent 70%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-standard);
+}
+.cert-scene[data-lit] .cert-spot {
+  opacity: 0.6;
+}
+
+/* Register entry: "Under audit" until the seal lands at 75% of the beat, then "Issued". */
+.cert-status-done {
+  opacity: 1;
+}
+.cert-status-wip {
+  opacity: 0;
+}
+.cert-entry-scan {
+  display: none;
+}
+/* Live 3D: the scene leans toward the pointer; the work tiles float above the seal's plane. */
+.cert-tilt {
+  perspective: 1100px;
+}
+.cert-tilt > * {
+  transform: rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg));
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Tiles sit "above" the seal: they drift further with the pointer than the plane does. */
+.cert-float {
+  translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 12px);
+  transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cert-node {
+  color: var(--color-spine-muted);
+  background:
+    radial-gradient(120% 90% at 30% 0%, color-mix(in oklab, #fff 10%, transparent), transparent 60%),
+    linear-gradient(160deg, #202a40, #121827 70%);
+  border: 1px solid color-mix(in oklab, #fff 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 14%, transparent),
+    inset 0 -3px 0 rgb(0 0 0 / 0.35),
+    0 22px 32px -14px rgb(0 0 0 / 0.8);
+}
+.cert-node-shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent);
+  filter: blur(3px);
+  opacity: 0.55;
+}
+.cert-ripple {
+  opacity: 0;
+  transform-origin: 120px 120px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cert-status-wip {
+    animation: cert-wip 8s var(--ease-standard) infinite;
+  }
+  .cert-status-done {
+    animation: cert-done 8s var(--ease-standard) infinite;
+  }
+  .cert-entry-scan {
+    display: block;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-mint-300) 14%, transparent), transparent);
+    animation: cert-scan 8s var(--ease-standard) infinite;
+  }
+  .cert-orbit {
+    animation: cert-spin 160s linear infinite;
+  }
+  .cert-orbit-counter {
+    animation: cert-spin 160s linear infinite reverse;
+  }
+  .cert-node {
+    animation: cert-node 8s var(--ease-standard) infinite both;
+  }
+  .cert-float {
+    animation: cert-float 5.6s ease-in-out infinite;
+  }
+  .cert-node-shadow {
+    animation: cert-float-shadow 5.6s ease-in-out infinite;
+  }
+  .cert-ripple {
+    animation: cert-ripple 8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .cert-rise {
+    animation: cert-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .auth-enter {
+    animation: cert-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  }
+}
+
+@keyframes cert-wip {
+  0%, 74% { opacity: 1; transform: none; }
+  78%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes cert-done {
+  0%, 76% { opacity: 0; transform: translateY(6px); }
+  80%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes cert-scan {
+  0%, 72% { left: -6rem; opacity: 0; }
+  74% { opacity: 1; }
+  84%, 100% { left: 100%; opacity: 0; }
+}
+/* Lit for ~1.5s of each beat, at the moment its delay puts it. */
+@keyframes cert-node {
+  0%, 30%, 100% { color: var(--color-spine-muted); border-color: color-mix(in oklab, #fff 9%, transparent); }
+  6%, 18% {
+    color: var(--color-mint-300);
+    border-color: color-mix(in oklab, var(--color-mint-300) 60%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, #fff 18%, transparent),
+      inset 0 -3px 0 rgb(0 0 0 / 0.35),
+      0 0 0 6px color-mix(in oklab, var(--color-mint-300) 8%, transparent),
+      0 0 36px -2px color-mix(in oklab, var(--color-mint-300) 55%, transparent),
+      0 22px 32px -14px rgb(0 0 0 / 0.8);
+    scale: 1.1;
+  }
+}
+@keyframes cert-float {
+  0%, 100% { transform: perspective(420px) translateY(0) rotateX(10deg) rotateY(-6deg); }
+  50% { transform: perspective(420px) translateY(-10px) rotateX(-6deg) rotateY(6deg); }
+}
+@keyframes cert-float-shadow {
+  0%, 100% { scale: 1; opacity: 0.55; }
+  50% { scale: 0.75; opacity: 0.3; }
+}
+/* One slow ring breathes out of the seal as it stamps. */
+@keyframes cert-ripple {
+  0%, 76% { opacity: 0; transform: scale(1); }
+  78% { opacity: 0.5; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@keyframes cert-rise {
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
 /*
   ============================================================================
   Platform console — the operator's view across every certification body

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * The settings screens are forty inputs wearing the same clothes. These three
+ * The settings screens are forty inputs wearing the same clothes. These
  * exist so a field is declared once rather than four lines of label/input/help
  * copied down every page; nothing here is a new visual idea, they compose the
  * `.label`, `.input` and `.help` classes the rest of the product already uses.
@@ -16,6 +16,7 @@ export function Text({
   required,
   placeholder,
   step,
+  min,
   className = "",
 }: {
   name: string;
@@ -26,6 +27,7 @@ export function Text({
   required?: boolean;
   placeholder?: string;
   step?: string;
+  min?: string;
   className?: string;
 }) {
   return (
@@ -38,6 +40,7 @@ export function Text({
         name={name}
         type={type}
         step={step}
+        min={min}
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue ?? ""}
@@ -126,7 +129,7 @@ export function Group({
 }) {
   const grid = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" }[cols];
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 border-t border-outline-variant pt-6 first-of-type:border-t-0 first-of-type:pt-0">
       <div>
         <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
         {hint && <p className="help mt-0.5">{hint}</p>}
@@ -136,18 +139,35 @@ export function Group({
   );
 }
 
-/**
- * Save always sits at the foot of the panel, on the right, on every settings
- * screen — so the button never moves as you go between them.
- */
-export function SaveBar({ children, note }: { children?: ReactNode; note?: string }) {
+/** A grid of checkboxes posting one value per tick under `name`. */
+export function Checks({
+  name,
+  legend,
+  options,
+  checked = [],
+  help,
+}: {
+  name: string;
+  legend: string;
+  options: [string, string][];
+  checked?: string[];
+  help?: string;
+}) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant px-6 py-4">
-      {note && <p className="mr-auto max-w-prose text-xs text-muted">{note}</p>}
-      {children}
-      <button type="submit" className="btn">
-        Save changes
-      </button>
-    </div>
+    <fieldset>
+      <legend className="label">{legend}</legend>
+      <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {options.map(([value, text]) => (
+          <label
+            key={value}
+            className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-outline-variant px-3 py-2.5 text-sm transition-colors hover:bg-surface-container-low has-[:checked]:border-primary/40 has-[:checked]:bg-secondary-container/50"
+          >
+            <input type="checkbox" name={name} value={value} defaultChecked={checked.includes(value)} className="accent-primary" />
+            {text}
+          </label>
+        ))}
+      </div>
+      {help && <p className="help mt-1.5">{help}</p>}
+    </fieldset>
   );
 }

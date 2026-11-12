@@ -5,7 +5,8 @@ import { canEditSettings } from "@iinone/core/settings-access";
 import { saveBilling } from "@/app/settings-actions";
 import { STEPS } from "@iinone/core/dunning";
 import { PAYMENT_TERMS_DAYS } from "@iinone/core/invoice";
-import { Area, Group, SaveBar, Text } from "@/components/SettingsUI";
+import { Area, Group, Text } from "@/components/SettingsUI";
+import { SaveBar, SettingsForm } from "@/components/SettingsForm";
 import { Tag } from "@/components/ui";
 
 export const metadata = { title: "Billing settings" };
@@ -19,6 +20,9 @@ const when = (offset: number) =>
     : offset === 0
       ? "on the due date"
       : `${offset} days overdue`;
+
+/** Subjects are templates; show them as a client would read them. */
+const sample = (subject: string) => subject.replace("{number}", "INV-1042").replace("{dueDate}", "15 March").replace(/\{\w+\}/g, "…");
 
 export default async function BillingPage() {
   const [body, actor] = await Promise.all([api<Data<SettingsAdminService["body"]>>("/settings/body"), currentActor()]);
@@ -35,27 +39,34 @@ export default async function BillingPage() {
   }
 
   return (
-    <form action={saveBilling} className="panel">
+    <SettingsForm action={saveBilling} className="panel">
       <div className="panel-head">
         <h2 className="panel-title">Billing</h2>
-        <span className="stamp">
-          {body.baseCurrency} · {body.paymentTermsDays} day terms
-        </span>
       </div>
 
       <fieldset disabled={!editable} className="panel-body space-y-8">
-        <Group title="Invoicing" hint="Applied when an invoice is raised. An issued invoice keeps the terms it was issued on.">
-          <Text
-            name="baseCurrency"
-            label="Base currency"
-            help="Three-letter ISO code. Invoices may be raised in another currency and carry the rate they were converted at."
-            defaultValue={body.baseCurrency}
-            placeholder="USD"
-          />
+        <Group title="Invoicing" hint="Issued invoices keep the terms they were issued on.">
+          <div>
+            <label className="label" htmlFor="baseCurrency">
+              Base currency
+            </label>
+            <input
+              id="baseCurrency"
+              name="baseCurrency"
+              defaultValue={body.baseCurrency}
+              placeholder="USD"
+              required
+              maxLength={3}
+              pattern="[A-Za-z]{3}"
+              title="A three-letter currency code, e.g. USD"
+              className="input uppercase"
+            />
+            <p className="help">Three-letter code, e.g. USD, EUR, BDT.</p>
+          </div>
           <Text
             name="invoicePrefix"
             label="Document number prefix"
-            help="The stem of every invoice, credit note and certificate number — GRS gives GRS/INV/2026/0001 and GRS/QM/2026/0001. Changing it restarts the sequence; numbers already issued keep theirs."
+            help="Starts every invoice and certificate number. Changing it restarts numbering."
             defaultValue={body.invoicePrefix}
           />
           <Text
@@ -63,7 +74,8 @@ export default async function BillingPage() {
             label="Payment terms (days)"
             type="number"
             step="1"
-            help={`Due date is the issue date plus this. The built-in default is ${PAYMENT_TERMS_DAYS}.`}
+            min="0"
+            help={`Days from issue to due date. Default ${PAYMENT_TERMS_DAYS}.`}
             defaultValue={body.paymentTermsDays}
             required
           />
@@ -71,7 +83,7 @@ export default async function BillingPage() {
             <Area
               name="remitTo"
               label="Remittance details"
-              help="Bank name, account and reference, printed on the invoice. Free text, because it differs by jurisdiction."
+              help="Bank details printed on every invoice."
               defaultValue={body.remitTo}
               rows={4}
             />
@@ -80,25 +92,28 @@ export default async function BillingPage() {
 
         <Group
           title="Payment reminders"
-          hint="Days relative to the due date. Negative is before it. Each reminder is sent once per invoice; the order must ascend, or a final demand could precede its own first notice."
+          hint="Days from the due date. Use a negative number to send before it."
           cols={1}
         >
           <ul className="divide-y divide-outline-variant rounded-xl border border-outline-variant">
             {STEPS.map((step, i) => (
-              <li key={step.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <Tag pen={TONE_PEN[step.tone]}>{TONE_LABEL[step.tone]}</Tag>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{step.subject}</p>
-                  <p className="help mt-0.5">Currently sent {when(offsets[i])}.</p>
+              <li key={step.key} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3">
+                <div className="min-w-0">
+                  <Tag pen={TONE_PEN[step.tone]}>{TONE_LABEL[step.tone]}</Tag>
+                  <p className="mt-1.5 text-sm leading-snug">{sample(step.subject)}</p>
+                  <p className="help mt-0.5">Sent {when(offsets[i])}</p>
                 </div>
-                <input
-                  aria-label={`Offset in days for ${step.key}`}
-                  name={`offset_${i}`}
-                  type="number"
-                  step="1"
-                  defaultValue={offsets[i]}
-                  className="input input-dense num w-24"
-                />
+                <label className="flex items-center gap-2 text-xs text-muted">
+                  <input
+                    aria-label={`Days from due date for ${TONE_LABEL[step.tone].toLowerCase()}: ${step.subject}`}
+                    name={`offset_${i}`}
+                    type="number"
+                    step="1"
+                    defaultValue={offsets[i]}
+                    className="input input-dense num w-20 text-right"
+                  />
+                  days
+                </label>
               </li>
             ))}
           </ul>
@@ -106,8 +121,8 @@ export default async function BillingPage() {
       </fieldset>
 
       {editable && (
-        <SaveBar note="Reminders already sent are recorded per invoice and are never re-sent, whatever these offsets become." />
+        <SaveBar note="A reminder is never sent twice for the same invoice." />
       )}
-    </form>
+    </SettingsForm>
   );
 }

@@ -25,32 +25,23 @@ export default async function SettingsLayout({ children }: { children: ReactNode
   const readOnly = !canEditSettings(actor.roles);
 
   return (
-    <div className="space-y-6">
-      <header className="border-b border-outline-variant pb-5">
-        <p className="eyebrow">Configuration</p>
-        <h1 className="page-title mt-0.5">Settings</h1>
-        <p className="mt-1.5 max-w-2xl text-sm text-on-surface-variant">
-          Who this certification body is, what it charges, which duration tables it has verified,
-          and who works here. Every field on these screens is printed on a document a client
-          receives, or is used to derive one.
-        </p>
-      </header>
-
+    <div className="space-y-5 lg:space-y-6">
+      <h1 className="page-title">Settings</h1>
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <SettingsNav />
         <div className="min-w-0 flex-1 space-y-6">
           {readOnly &&
             (canSignOffTables(actor.roles) ? (
-              <Callout tone="info" title="Read only, except the tables">
-                You can verify{" "}
+              <Callout tone="info" title="Read only">
+                You can sign off{" "}
                 <Link href="/settings/schemes" className="underline">
                   duration tables
                 </Link>
-                . Everything else here is administered by a Certification Administrator.
+                . Everything else is managed by a Certification Administrator.
               </Callout>
             ) : (
               <Callout tone="info" title="Read only">
-                Changing configuration is restricted to Certification Administrators.
+                Only a Certification Administrator can change settings.
               </Callout>
             ))}
           {children}

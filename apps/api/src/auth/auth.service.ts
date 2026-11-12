@@ -19,8 +19,13 @@ const STAFF_ROLES = Object.keys(ROLES)
   .filter((r) => r !== "CLIENT")
   .join(",");
 
-const slugify = (s: string) =>
+export const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+
+/** The web app's top-level routes: a body at one of these would never be reached at /<slug>. */
+export const RESERVED_SLUGS = new Set(
+  "api activity appointments audits cases clients cycles findings forms invoices pipeline register reviews schedule settings work forgot login set-password signup platform portal pay book".split(" "),
+);
 
 export const homeFor = (roles: string) => (roles.includes("CLIENT") ? "/portal" : "/work");
 
@@ -65,6 +70,7 @@ export class AuthService {
     if (!bodyName || !name || !email.includes("@"))
       throw new BadRequestException("The certification body's name, your name and an email address are required.");
     if (!slug) throw new BadRequestException("Choose a web address using letters and numbers.");
+    if (RESERVED_SLUGS.has(slug)) throw new BadRequestException("That web address is reserved. Choose another.");
     if (input.password.length < MIN_PASSWORD)
       throw new BadRequestException(`Use a password of at least ${MIN_PASSWORD} characters.`);
     if (await this.prisma.user.findUnique({ where: { email } }))

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 
 import type { ActionResult } from "@/lib/action-result";
@@ -132,31 +132,153 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const slugify = (v: string) =>
+  v
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+
+/** Typing is forgiving: spaces and stray characters become hyphens as you go, so the pattern never bites. */
+const tidySlug = (v: string) => v.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-/, "").slice(0, 40);
+
+type SlugCheck = { slug: string; available: boolean };
+
+function SlugField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [check, setCheck] = useState<SlugCheck | null>(null);
+  const slug = slugify(value);
+
+  useEffect(() => {
+    if (!slug) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/auth/slug/${encodeURIComponent(slug)}`, { signal: ctl.signal })
+        .then((r) => (r.ok ? (r.json() as Promise<SlugCheck>) : null))
+        .then((c) => c && setCheck(c))
+        .catch(() => {});
+    }, 350);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [slug]);
+
+  const status = !slug ? "empty" : check?.slug !== slug ? "checking" : check.available ? "ok" : "taken";
+  const suggestion = `${slug.slice(0, 37)}-${new Date().getFullYear() % 100}`;
+  const ring =
+    status === "taken"
+      ? "border-error focus-within:border-error"
+      : status === "ok"
+        ? "border-success/60 focus-within:border-primary"
+        : "focus-within:border-primary";
+
+  return (
+    <div>
+      <label className="label" htmlFor="slug">
+        Public page address
+      </label>
+      <div
+        className={`input flex items-stretch gap-0 overflow-hidden p-0 transition-colors focus-within:shadow-[0_0_0_2px_var(--color-surface-container),0_0_0_4px_var(--color-iris-400)] ${ring}`}
+      >
+        <input
+          id="slug"
+          name="slug"
+          placeholder="your-company"
+          value={value}
+          onChange={(e) => onChange(tidySlug(e.target.value))}
+          onBlur={() => onChange(slug)}
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby="slug-status"
+          aria-invalid={status === "taken"}
+          className="min-w-0 flex-1 bg-transparent px-3 py-2.5 font-medium shadow-none! outline-none placeholder:font-normal placeholder:text-charcoal-500"
+        />
+        <span className="flex w-10 items-center justify-center" aria-hidden>
+          {status === "checking" && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-charcoal-300 border-t-primary" />
+          )}
+          {status === "ok" && (
+            <svg viewBox="0 0 16 16" className="h-4 w-4 text-success">
+              <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+          {status === "taken" && (
+            <svg viewBox="0 0 16 16" className="h-4 w-4 text-error">
+              <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
+            </svg>
+          )}
+        </span>
+      </div>
+      <p id="slug-status" className="help mt-1.5 min-h-5" aria-live="polite">
+        {status === "taken" ? (
+          <span className="text-error">
+            Already taken.{" "}
+            <button type="button" className="font-semibold underline underline-offset-2" onClick={() => onChange(suggestion)}>
+              Use {suggestion}
+            </button>
+          </span>
+        ) : status === "ok" ? (
+          <span className="text-success">Available</span>
+        ) : (
+          "Where clients send enquiries and book audits. Filled in from your name."
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** Length and variety, scored 0–4. A nudge, not a rule: the API only enforces 8+. */
+function strength(pw: string) {
+  if (pw.length < 8) return 0;
+  return Math.min(4, 1 + Number(pw.length >= 12) + Number(/[a-z]/.test(pw) && /[A-Z]/.test(pw) && /\d/.test(pw)) + Number(/[^A-Za-z0-9]/.test(pw)));
+}
+const STRENGTH = ["Too short", "Weak", "Fair", "Good", "Strong"];
+const STRENGTH_TONE = ["bg-error", "bg-error", "bg-warning", "bg-success", "bg-success"];
+
+function PasswordMeter({ value }: { value: string }) {
+  const score = strength(value);
+  if (!value) return null;
+  return (
+    <div className="mt-2 flex items-center gap-3" aria-live="polite">
+      <div className="flex flex-1 gap-1">
+        {[1, 2, 3, 4].map((i) => (
+          <span
+            key={i}
+            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= Math.max(score, 1) ? STRENGTH_TONE[score] : "bg-charcoal-200"}`}
+          />
+        ))}
+      </div>
+      <span className="w-16 text-right text-xs font-medium text-muted">{STRENGTH[score]}</span>
+    </div>
+  );
+}
+
 export function SignupForm() {
   const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/signup", form(fd)), null as Result);
+  const [slug, setSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [password, setPassword] = useState("");
   return (
     <form action={action} className="space-y-7">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
 
       <Section title="Your certification body">
-        <Field id="bodyName" label="Name" required autoComplete="organization" placeholder="GRS Certification" autoFocus />
-        <div>
-          <label className="label" htmlFor="slug">
-            Web address <span className="font-normal text-muted">(optional)</span>
-          </label>
-          <div className="input flex items-center gap-0 p-0 focus-within:border-primary focus-within:shadow-[0_0_0_2px_var(--color-surface-container),0_0_0_4px_var(--color-iris-400)]">
-            <span className="pl-3.5 text-muted select-none">/</span>
-            <input
-              id="slug"
-              name="slug"
-              placeholder="grs"
-              pattern="[A-Za-z0-9-]*"
-              title="Letters, numbers and hyphens"
-              className="min-w-0 flex-1 bg-transparent py-2.5 pr-1 pl-0.5 outline-none placeholder:text-charcoal-500"
-            />
-            <span className="pr-3.5 text-sm text-muted select-none">/enquire</span>
-          </div>
-        </div>
+        <Field
+          id="bodyName"
+          label="Name"
+          required
+          autoComplete="organization"
+          placeholder="GRS Certification"
+          autoFocus
+          onChange={(e) => !slugEdited && setSlug(slugify(e.target.value.replace(/\bcertification\b/i, "")))}
+        />
+        <SlugField
+          value={slug}
+          onChange={(v) => {
+            setSlugEdited(true);
+            setSlug(v);
+          }}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="country" label="Country" autoComplete="country-name" placeholder="Bangladesh" />
           <div>
@@ -194,7 +316,9 @@ export function SignupForm() {
           minLength={8}
           autoComplete="new-password"
           placeholder="8+ characters"
+          onChange={(e) => setPassword(e.target.value)}
         />
+        <PasswordMeter value={password} />
       </Section>
 
       <Submit pending={pending}>Create account</Submit>

@@ -13,6 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div>
       <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight">Welcome back</h1>
+      <p className="mt-2 text-sm text-muted">Sign in to pick up where your team left off.</p>
       <div className="mt-8">
         <LoginForm next={typeof next === "string" ? next : ""} />
       </div>

@@ -32,6 +32,7 @@ async function reset() {
   await prisma.session.deleteMany();
   await prisma.authToken.deleteMany();
   await prisma.auditLog.deleteMany();
+  await prisma.case.deleteMany();
   await prisma.document.deleteMany();
   await prisma.risk.deleteMany();
   await prisma.certificate.deleteMany();
@@ -549,6 +550,10 @@ async function seedDemo(bodyId: string) {
       actualStart: d("2026-08-10"),
       actualEnd: d("2026-08-13"),
       sampledSiteIds: bengalSites.map((s) => s.id).join(","),
+      planSentAt: d("2026-07-27"),
+      planAgreedAt: d("2026-07-29"),
+      planAgreedBy: "Shirin Akter",
+      planAgreement: "Agreed in the client portal",
       conclusion:
         "System broadly effective. One major raised on monitoring records at the freezing CCP.",
       recommendation: "Certification recommended once the major is closed",
@@ -772,6 +777,10 @@ async function seedDemo(bodyId: string) {
       mandays: deltaDerivation.stages.STAGE2,
       actualStart: d("2025-05-19"),
       actualEnd: d("2025-05-21"),
+      planSentAt: d("2025-05-05"),
+      planAgreedAt: d("2025-05-06"),
+      planAgreedBy: "Rifat Zaman",
+      planAgreement: "Agreed in the client portal",
       conclusion: "ISMS effective. All Annex A exclusions justified in the SoA.",
       recommendation: "Certification recommended",
       team: {
@@ -975,6 +984,46 @@ async function seedDemo(bodyId: string) {
       prisma.appointment.create({ data: { ...data, token: `seed-appointment-${i + 1}` } }),
     ),
   );
+
+  // One complaint about a certified client, taken through the whole §9.8
+  // process, so the register is not empty in the demo.
+  const complaint = await prisma.case.create({
+    data: {
+      reference: "CMP-2026-001",
+      kind: "COMPLAINT",
+      status: "CLOSED",
+      channel: "PUBLIC",
+      organizationId: delta.id,
+      cycleId: deltaCycle.id,
+      subject: "Certificate shown for a site outside scope",
+      description:
+        "Delta Systems' website shows the ISO/IEC 27001 mark on the page for its Chattogram data centre, which I understand is not certified.",
+      raisedByName: "Tahmid Rahman",
+      raisedByEmail: "tahmid@example.com",
+      aboutClient: true,
+      handlerId: farhana.id,
+      investigation: "Website checked 12 Sep: mark shown on the Chattogram page. The certificate scope covers Dhaka only.",
+      outcome: "UPHELD",
+      decision: "The mark was used on a page for a site outside the certified scope, contrary to the certification agreement.",
+      correctiveAction: "Client removed the mark from the page on 18 Sep. Use of marks to be checked at the next surveillance.",
+      decidedById: rashed.id,
+      decidedAt: d("2026-09-16"),
+      referredToClientAt: d("2026-09-13"),
+      publicDisclosure: "NOT_AGREED",
+      receivedAt: d("2026-09-10"),
+      acknowledgedAt: d("2026-09-10"),
+      closedAt: d("2026-09-20"),
+    },
+  });
+  await prisma.auditLog.createMany({
+    data: [
+      { at: d("2026-09-10"), action: "Complaint CMP-2026-001 received", detail: complaint.subject },
+      { at: d("2026-09-11"), actorId: farhana.id, action: "Validated; assigned to Farhana Rahman" },
+      { at: d("2026-09-13"), actorId: farhana.id, action: "Referred to Delta Systems Ltd" },
+      { at: d("2026-09-16"), actorId: rashed.id, action: "Decided: Upheld", detail: complaint.decision },
+      { at: d("2026-09-20"), actorId: farhana.id, action: "Closed; formal notice sent" },
+    ].map((l) => ({ ...l, caseId: complaint.id, cycleId: deltaCycle.id, organizationId: delta.id })),
+  });
 
   const counts = {
     users: users.length + clients.length,

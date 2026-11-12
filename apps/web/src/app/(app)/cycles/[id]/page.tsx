@@ -4,6 +4,8 @@ import { currentActor } from "@/lib/session";
 import { REVIEW_OUTCOMES, REVIEW_TYPES, RISK_CATEGORIES, RISK_STATUSES, ROLES } from "@iinone/core/domain";
 import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
 import { sampleSize } from "@iinone/core/manday";
+import Link from "next/link";
+import { CASE_KINDS, CASE_OUTCOMES, CASE_STATES } from "@iinone/core/cases";
 import { Callout, Empty, fmtDate, fmtMoneyExact, STATUS_PEN, Tag } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
@@ -227,6 +229,38 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
       </div>
 
       <div className="space-y-6">
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Appeals and complaints</h2>
+            <Link href={`/cases?cycle=${cycle.id}`} className="btn btn-quiet btn-sm">
+              Record one
+            </Link>
+          </div>
+          {cycle.cases.some((k) => k.kind === "APPEAL" && k.status !== "CLOSED") && (
+            <div className="px-4 pt-3">
+              <Callout tone="warn">An appeal is open. No certification decision can be taken until it is decided and closed (ISO 17021-1 §9.7).</Callout>
+            </div>
+          )}
+          {cycle.cases.length === 0 ? (
+            <Empty>None raised. Complaints received count towards the recertification decision (ISO 17021-1 §9.5.4).</Empty>
+          ) : (
+            <ul className="divide-y divide-outline-variant">
+              {cycle.cases.map((k) => (
+                <li key={k.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
+                  <Link href={`/cases/${k.id}`} className="num font-medium hover:underline">
+                    {k.reference}
+                  </Link>
+                  <span className="text-muted">{CASE_KINDS[k.kind as keyof typeof CASE_KINDS]}</span>
+                  <span className="min-w-0 flex-1 truncate">{k.subject}</span>
+                  <Tag pen={k.status === "CLOSED" ? "muted" : "amber"}>
+                    {k.outcome ? CASE_OUTCOMES[k.outcome as keyof typeof CASE_OUTCOMES] : CASE_STATES[k.status as keyof typeof CASE_STATES]}
+                  </Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Reviews and decisions</h2>

@@ -69,6 +69,13 @@ test("an auditor cannot record the technical review, nor leave the team once it 
   assert.match((await review.json()).message, /member of the audit team/);
   assert.equal((await call("POST", `/cycles/${id}/reviews`, { type: "NOT_A_TYPE" })).status, 400);
 
+  // §9.2.3: a Stage 2 is reported only on a plan the client agreed.
+  const unplanned = await call("POST", `/audits/${visit.id}/complete`, {});
+  assert.equal(unplanned.status, 400);
+  assert.match((await unplanned.json()).message, /audit plan/);
+  await db.auditEvent.update({ where: { id: visit.id }, data: { planSentAt: new Date() } });
+  assert.equal((await call("POST", `/audits/${visit.id}/plan-agreement`, { how: "By email from the MD" })).status, 201);
+
   assert.equal((await call("POST", `/audits/${visit.id}/complete`, {})).status, 201);
   assert.equal((await call("POST", `/audits/${visit.id}/complete`, {})).status, 400, "reported once");
   const drop = await call("DELETE", `/team-members/${member.id}`);

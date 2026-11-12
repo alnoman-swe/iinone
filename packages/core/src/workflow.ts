@@ -1,8 +1,11 @@
 import type { Role, State } from "./domain.ts";
+import { addMonths } from "./schedule.ts";
 
 /** The two template keys the workflow itself knows about. */
 export const APPLICATION_KEY = "application";
 export const AUDIT_REPORT_KEY = "audit-report";
+/** The per-visit plan agreed with the client before the audit (ISO 17021-1 §9.2.3). */
+export const AUDIT_PLAN_KEY = "audit-plan";
 
 /**
  * Structural view of a cycle. Any Prisma query that includes these relations
@@ -20,11 +23,13 @@ export type WorkflowCycle = {
     status: string;
     actualEnd?: Date | null;
     team: { userId: string; role: string }[];
-    findings: { type: string; status: string }[];
+    findings: { type: string; status: string; closedAt?: Date | null }[];
   }[];
   reviews: { type: string; outcome: string; reviewerId: string; auditEventId: string | null; createdAt?: Date }[];
   risks: { status: string }[];
-  certificate: { status: string } | null;
+  certificate: { status: string; expiryDate?: Date | null } | null;
+  /** Appeals and complaints on this cycle. Optional so pure callers can leave it out. */
+  cases?: { kind: string; status: string }[];
 };
 
 export type Actor = { id: string; roles: Role[] };
@@ -153,6 +158,81 @@ const lastEnded = (type: string) => (c: Ctx) =>
     .filter((d): d is Date => !!d)
     .sort((a, b) => a.getTime() - b.getTime())
     .at(-1);
+
+/**
+ * ISO 17021-1 §9.5.1.1 covers every decision on a certificate — refusing,
+ * suspending, restoring, withdrawing — not only granting it. The same people
+ * are kept out of all of them.
+ */
+const decidedImpartially: Guard = (c) => impartialityBlock(c, "DECISION");
+
+/**
+ * ISO 17021-1 §9.5.2 c): a minor may stay open at the decision, but only once
+ * the client's plan for correction and corrective action is in and accepted.
+ */
+const minorsHavePlan: Guard = (c) => {
+  const n = c.cycle.auditEvents
+    .flatMap((a) => a.findings)
+    .filter((f) => f.type === "MINOR" && f.status === "OPEN").length;
+  return n === 0
+    ? null
+    : { reason: `${n} minor non-conformity(ies) have no correction plan from the client yet (ISO 17021-1 §9.5.2).`, where: TAB.audits };
+};
+
+/**
+ * ISO 17021-1 §9.5.3.2: a Stage 2 major not verified within six months of the
+ * last Stage 2 day means another Stage 2 before certification is recommended.
+ */
+export function sixMonthBlock(c: Ctx, now = new Date()): Blocked | null {
+  const end = lastEnded("STAGE2")(c);
+  if (!end) return null;
+  const limit = addMonths(end, 6);
+  const late = auditsOf(c, "STAGE2")
+    .flatMap((a) => a.findings)
+    .some((f) => f.type === "MAJOR" && (f.closedAt ?? now) > limit);
+  return late
+    ? {
+        reason: "A Stage 2 major was not verified within six months of the audit. Plan and complete a new Stage 2 audit before certifying (ISO 17021-1 §9.5.3.2).",
+        where: TAB.audits,
+      }
+    : null;
+}
+
+/**
+ * ISO 17021-1 §9.6.3.2.5: a lapsed certificate can be restored by completing
+ * recertification within six months of expiry; after that the client starts
+ * again from at least a Stage 2.
+ */
+export function restoreWindowBlock(c: Ctx, now = new Date()): string | null {
+  const expiry = c.cycle.certificate?.expiryDate;
+  if (!expiry || now <= addMonths(expiry, 6)) return null;
+  return "The certificate expired more than six months ago and can no longer be restored (ISO 17021-1 §9.6.3.2.5). Withdraw it and start a new application, which begins at Stage 1 and Stage 2.";
+}
+
+/** ISO 17021-1 §9.7: no decision is taken over the head of an appeal still being heard. */
+const noOpenAppeal: Guard = (c) =>
+  (c.cycle.cases ?? []).some((k) => k.kind === "APPEAL" && k.status !== "CLOSED")
+    ? { reason: "An appeal on this certification is still open. Decide and close it first (ISO 17021-1 §9.7).", where: TAB.overview }
+    : null;
+
+/**
+ * ISO 17021-1 §9.6.1: a surveillance may be closed on the team leader's word,
+ * unless it raised a major. Then someone who did not audit reviews it and the
+ * decision is recorded after the visit.
+ */
+const surveillanceMajorReviewed: Guard = (c) => {
+  const latest = auditsOf(c, "SURVEILLANCE")
+    .filter((a) => a.actualEnd)
+    .sort((a, b) => a.actualEnd!.getTime() - b.actualEnd!.getTime())
+    .at(-1);
+  if (!latest?.findings.some((f) => f.type === "MAJOR")) return null;
+  return reviewDone(c, "DECISION", latest.actualEnd)
+    ? null
+    : {
+        reason: "This surveillance raised a major non-conformity. A decision maker who was not on the audit team must record a decision before it is closed (ISO 17021-1 §9.6.1).",
+        where: TAB.overview,
+      };
+};
 
 export const TRANSITIONS: Record<State, Transition[]> = {
   LEAD: [
@@ -286,19 +366,22 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       where: TAB.overview,
       guard: (c) =>
         impartialityBlock(c, "DECISION") ??
+        noOpenAppeal(c) ??
         noOpenMajors(c) ??
+        minorsHavePlan(c) ??
+        sixMonthBlock(c) ??
         (reviewDone(c, "TECHNICAL") ? null : "Technical review is not recorded as approved.") ??
         // ISO 17021-1 §9.5.2: the decision itself is a documented act.
         reviewRecorded("DECISION", "certification decision")(c),
     },
-    { to: "REFUSED", action: "Refuse certification", roles: ["DECISION_MAKER"], destructive: true },
+    { to: "REFUSED", action: "Refuse certification", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
   ],
 
   CERTIFIED: [
     { to: "SURVEILLANCE", action: "Open surveillance audit", roles: ["SCHEME_MANAGER", "ADMIN"] },
     { to: "RECERTIFICATION", action: "Open recertification", roles: ["SCHEME_MANAGER", "ADMIN"] },
-    { to: "SUSPENDED", action: "Suspend certificate", roles: ["DECISION_MAKER"], destructive: true },
-    { to: "WITHDRAWN", action: "Withdraw certificate", roles: ["DECISION_MAKER"], destructive: true },
+    { to: "SUSPENDED", action: "Suspend certificate", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
+    { to: "WITHDRAWN", action: "Withdraw certificate", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
   ],
 
   SURVEILLANCE: [
@@ -307,9 +390,9 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       action: "Close surveillance",
       roles: ["DECISION_MAKER", "SCHEME_MANAGER"],
       where: TAB.audits,
-      guard: (c) => reported(c, "SURVEILLANCE") ?? noOpenMajors(c),
+      guard: (c) => reported(c, "SURVEILLANCE") ?? noOpenMajors(c) ?? surveillanceMajorReviewed(c),
     },
-    { to: "SUSPENDED", action: "Suspend certificate", roles: ["DECISION_MAKER"], destructive: true },
+    { to: "SUSPENDED", action: "Suspend certificate", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
   ],
 
   RECERTIFICATION: [
@@ -320,12 +403,15 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       where: TAB.audits,
       guard: (c) =>
         impartialityBlock(c, "DECISION") ??
+        restoreWindowBlock(c) ??
+        noOpenAppeal(c) ??
         reported(c, "RECERTIFICATION") ??
         noOpenMajors(c) ??
+        minorsHavePlan(c) ??
         // ISO 17021-1 §9.6.3.2.2: recertification is decided on its own audit's results.
         reviewRecorded("DECISION", "recertification decision", lastEnded("RECERTIFICATION"))(c),
     },
-    { to: "WITHDRAWN", action: "Do not recertify", roles: ["DECISION_MAKER"], destructive: true },
+    { to: "WITHDRAWN", action: "Do not recertify", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
   ],
 
   SUSPENDED: [
@@ -334,11 +420,12 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       action: "Lift suspension",
       roles: ["DECISION_MAKER"],
       guard: (c) =>
-        c.cycle.certificate?.status === "EXPIRED"
+        impartialityBlock(c, "DECISION") ??
+        (c.cycle.certificate?.status === "EXPIRED"
           ? "The certificate expired while suspended. It cannot be reinstated; withdraw it and start a new application."
-          : noOpenMajors(c),
+          : noOpenMajors(c)),
     },
-    { to: "WITHDRAWN", action: "Withdraw certificate", roles: ["DECISION_MAKER"], destructive: true },
+    { to: "WITHDRAWN", action: "Withdraw certificate", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
   ],
 
   WITHDRAWN: [],
@@ -423,4 +510,29 @@ export function reachedAt(
     if (!prev || l.at > prev) out[l.toState as State] = l.at;
   }
   return out;
+}
+
+/**
+ * ISO 17021-1 §9.2.3: before each audit there is a plan, communicated to the
+ * client, with the dates agreed in advance. Stage 1 is the exception the
+ * standard itself makes (§9.3.1.2.1, Note). Null when the visit may be reported.
+ */
+export function planBlock(visit: { type: string; planSentAt: Date | null; planAgreedAt: Date | null }): string | null {
+  if (visit.type === "STAGE1") return null;
+  if (!visit.planSentAt) return "Submit the audit plan for this visit and send it to the client first (ISO 17021-1 §9.2.3).";
+  if (!visit.planAgreedAt) return "The client has not agreed the audit plan yet. Ask them to agree it in the portal, or record how they agreed it (ISO 17021-1 §9.2.3.4).";
+  return null;
+}
+
+/** Where a visit's plan stands, in the words both sides read. */
+export function planStatus(visit: {
+  type: string;
+  planSentAt: Date | null;
+  planAgreedAt: Date | null;
+  planObjectedAt: Date | null;
+}): "NOT_NEEDED" | "NOT_SENT" | "AWAITING_CLIENT" | "OBJECTED" | "AGREED" {
+  if (visit.planAgreedAt) return "AGREED";
+  if (visit.planObjectedAt) return "OBJECTED";
+  if (visit.planSentAt) return "AWAITING_CLIENT";
+  return visit.type === "STAGE1" ? "NOT_NEEDED" : "NOT_SENT";
 }

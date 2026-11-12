@@ -260,6 +260,14 @@ export async function completeAudit(auditEventId: string, formData: FormData) {
   refresh(cycleId);
 }
 
+/** The client agreed the audit plan outside the portal: by reply email, on a call. */
+export async function recordPlanAgreement(auditEventId: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
+  const res = await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/plan-agreement`, { how: str(formData, "how") });
+  if ("error" in res) return res;
+  refresh(res.data.cycleId);
+  return { ok: true };
+}
+
 /** One day of auditing on a visit. Days need not be consecutive; travel is never logged. */
 export async function addAuditDay(auditEventId: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
   const res = await send<{ cycleId: string }>("POST", `/audits/${auditEventId}/days`, {

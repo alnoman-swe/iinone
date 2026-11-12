@@ -102,3 +102,26 @@ export async function clientUploadFile(cycleId: string, formData: FormData): Pro
 export async function clientDeleteFile(fileId: string): Promise<ActionResult> {
   return cycleDone(await send<{ cycleId: string }>("DELETE", `/portal/files/${fileId}`));
 }
+
+/** Agree the audit plan, or object to it with a reason (ISO 17021-1 §9.2.3.4–5). */
+export async function clientAnswerPlan(auditEventId: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
+  return cycleDone(
+    await send<{ cycleId: string }>("POST", `/portal/audits/${auditEventId}/plan`, {
+      answer: str(formData, "answer"),
+      note: str(formData, "note"),
+    }),
+  );
+}
+
+/** Raise an appeal or a complaint on this certification (ISO 17021-1 §9.7, §9.8). */
+export async function clientRaiseCase(cycleId: string, _prev: unknown, formData: FormData): Promise<ActionResult> {
+  const res = await send<{ id: string; reference: string }>("POST", `/portal/cycles/${cycleId}/cases`, {
+    kind: str(formData, "kind"),
+    subject: str(formData, "subject"),
+    description: str(formData, "description"),
+  });
+  if ("error" in res) return res;
+  revalidatePath(`/portal/${cycleId}/cases`);
+  refreshCycle(cycleId);
+  return { ok: true, created: res.data.reference };
+}

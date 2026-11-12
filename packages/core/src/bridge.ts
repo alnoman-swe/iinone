@@ -40,6 +40,11 @@ export const KNOWN_FIELDS: Record<string, string> = {
   team: "Prefilled from the audit team",
   leadAuditor: "Prefilled from the audit team",
   reportDate: "Prefilled with today's date",
+  objectives: "Prefilled with the four objectives ISO 17021-1 §9.2.1.2 requires",
+  scope: "Prefilled from the certification scope and the visit's sites",
+  criteria: "Prefilled from the standards in scope",
+  schedule: "Prefilled from the visit's logged audit days",
+  planner: "Prefilled from the audit team",
 };
 
 // ---------------------------------------------------------------- prefill
@@ -134,6 +139,50 @@ export function prefillAuditReport(
     })),
     leadAuditor: leader?.user.name ?? "",
     reportDate: iso(today),
+  };
+}
+
+/** ISO 17021-1 §9.2.1.2 a)–d), worded for the client who reads the plan. */
+export const AUDIT_OBJECTIVES = [
+  "Determine the conformity of the management system, or parts of it, with the audit criteria.",
+  "Determine the ability of the management system to ensure the organisation meets applicable statutory, regulatory and contractual requirements. (This is not a legal compliance audit.)",
+  "Determine the effectiveness of the management system in ensuring the organisation can reasonably expect to achieve its specified objectives.",
+  "As applicable, identify areas for potential improvement of the management system.",
+];
+
+/** A blank audit plan starts from the visit it plans: days, sites, team, scope. */
+export function prefillAuditPlan(
+  visit: VisitLike & { days?: { date: Date; siteId: string | null }[] },
+  schemeNames: string[],
+  sites: { id: string; name: string; employees: number }[],
+  scopeStatement: string,
+): FormData {
+  const base = prefillAuditReport(visit, schemeNames, sites);
+  const siteName = new Map(sites.map((s) => [s.id, s.name]));
+  const visited = (base.sitesVisited as { site: string }[]).map((s) => s.site);
+  const leader = visit.team.find((t) => t.role === "TEAM_LEADER");
+  return {
+    auditType: base.auditType,
+    auditDates: base.auditDates,
+    standards: base.standards,
+    auditMode: schemeNames.length > 1 ? "Combined" : "Single standard",
+    language: "English",
+    objectives: AUDIT_OBJECTIVES.map((o, i) => `${String.fromCharCode(97 + i)}) ${o}`).join("\n"),
+    scope: [scopeStatement, visited.length ? `Sites: ${visited.join(", ")}.` : ""].filter(Boolean).join("\n"),
+    criteria: [
+      ...schemeNames.map((n) => `${n} requirements.`),
+      "The organisation's own documented management system processes and procedures.",
+    ].join("\n"),
+    schedule: (visit.days ?? []).map((d) => ({
+      date: iso(d.date),
+      time: "",
+      site: d.siteId ? (siteName.get(d.siteId) ?? "") : "Remote",
+      process: "",
+      auditor: "",
+      auditee: "",
+    })),
+    team: base.team,
+    planner: leader?.user.name ?? "",
   };
 }
 

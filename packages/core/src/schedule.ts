@@ -133,9 +133,11 @@ export function nextDue(c: CycleDates, now = new Date()): DueItem | null {
 }
 
 /**
- * The expiry of a recertified certificate. Granted before the old one lapses,
- * the new three years run on from the old expiry (ISO 17021-1 §9.6.3.2.3), so
- * a client recertified early loses nothing; granted after, from the decision.
+ * The expiry of a recertified certificate. It always runs on from the old
+ * expiry: granted early, the client loses nothing (ISO 17021-1 §9.6.3.2.3);
+ * restored after a lapse, the lapse is not rewarded with extra time
+ * (§9.6.3.2.5, "based on prior certification cycle"). Only a certificate with
+ * no expiry on record starts its three years from the decision.
  */
 export const renewedExpiry = (oldExpiry: Date | null, decided: Date) =>
-  oldExpiry && decided < oldExpiry ? addMonths(oldExpiry, 36) : expiryOf(decided);
+  oldExpiry ? addMonths(oldExpiry, 36) : expiryOf(decided);

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { check, findingCloseBlock, offers, reachedAt, reviewBlock, type Ctx, type WorkflowCycle } from "./workflow.ts";
+import { check, findingCloseBlock, offers, planBlock, reachedAt, reviewBlock, type Ctx, type WorkflowCycle } from "./workflow.ts";
 import type { Role } from "./domain.ts";
 
 const cycle = (o: Partial<WorkflowCycle> = {}): WorkflowCycle => ({
@@ -102,11 +102,11 @@ test("closing the major unblocks the decision", () => {
   assert.equal(check(c, "CERTIFIED"), null);
 });
 
-test("an open minor does not block the decision", () => {
+test("a minor with the client's plan in does not block the decision", () => {
   const c = ctx(
     {
       state: "DECISION",
-      auditEvents: [audit("STAGE2", ["alice"], [{ type: "MINOR", status: "OPEN" }])],
+      auditEvents: [audit("STAGE2", ["alice"], [{ type: "MINOR", status: "RESPONDED" }])],
       reviews: [
         { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null },
         { type: "DECISION", outcome: "APPROVED", reviewerId: "carol", auditEventId: null },
@@ -316,4 +316,99 @@ test("a non-conformity closes only on a full response", () => {
   assert.equal(findingCloseBlock(f), "Record the root cause, corrective action before closing this non-conformity.");
   assert.equal(findingCloseBlock({ ...f, rootCause: "x", correctiveAction: "y" }), null);
   assert.equal(findingCloseBlock({ type: "OFI", correction: "", rootCause: "", correctiveAction: "" }), null);
+});
+
+// ------------------------------------------- clause 9 decisions beyond granting
+
+test("every decision on a certificate keeps out the people who audited it (§9.5.1.1)", () => {
+  const audited = { auditEvents: [audit("STAGE2", ["kamal"])], certificate: { status: "ACTIVE" } };
+  for (const [state, to] of [
+    ["CERTIFIED", "SUSPENDED"],
+    ["CERTIFIED", "WITHDRAWN"],
+    ["SURVEILLANCE", "SUSPENDED"],
+    ["SUSPENDED", "CERTIFIED"],
+    ["SUSPENDED", "WITHDRAWN"],
+    ["RECERTIFICATION", "WITHDRAWN"],
+    ["DECISION", "REFUSED"],
+  ] as const) {
+    assert.match(check(ctx({ ...audited, state }, "kamal", ["DECISION_MAKER"]), to) ?? "", /audit team/, `${state} → ${to}`);
+    assert.equal(check(ctx({ ...audited, state }, "rashed", ["DECISION_MAKER"]), to), null, `${state} → ${to} by an outsider`);
+  }
+});
+
+const decidable = (o: Partial<WorkflowCycle>) =>
+  ctx(
+    {
+      state: "DECISION",
+      reviews: [
+        { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "tanvir", auditEventId: null },
+        { type: "DECISION", outcome: "APPROVED", reviewerId: "rashed", auditEventId: null },
+      ],
+      ...o,
+    },
+    "rashed",
+    ["DECISION_MAKER"],
+  );
+
+test("a minor without the client's correction plan blocks the decision (§9.5.2 c)", () => {
+  const visit = audit("STAGE2", ["kamal"], [{ type: "MINOR", status: "OPEN" }]);
+  assert.match(check(decidable({ auditEvents: [visit] }), "CERTIFIED") ?? "", /no correction plan/);
+  const answered = audit("STAGE2", ["kamal"], [{ type: "MINOR", status: "RESPONDED" }]);
+  assert.equal(check(decidable({ auditEvents: [answered] }), "CERTIFIED"), null);
+});
+
+test("a Stage 2 major verified more than six months after the audit means a new Stage 2 (§9.5.3.2)", () => {
+  const stage2 = (closedAt: string) => ({
+    ...audit("STAGE2", ["kamal"], [{ type: "MAJOR", status: "CLOSED", closedAt: new Date(closedAt) }]),
+    actualEnd: new Date("2026-02-01"),
+  });
+  assert.equal(check(decidable({ auditEvents: [stage2("2026-07-15")] }), "CERTIFIED"), null);
+  assert.match(check(decidable({ auditEvents: [stage2("2026-09-20")] }), "CERTIFIED") ?? "", /new Stage 2/);
+});
+
+test("an open appeal holds the decision; a closed one does not", () => {
+  assert.match(check(decidable({ cases: [{ kind: "APPEAL", status: "INVESTIGATING" }] }), "CERTIFIED") ?? "", /appeal/);
+  assert.equal(check(decidable({ cases: [{ kind: "APPEAL", status: "CLOSED" }, { kind: "COMPLAINT", status: "RECEIVED" }] }), "CERTIFIED"), null);
+});
+
+test("a lapsed certificate can be restored within six months of expiry, not after (§9.6.3.2.5)", () => {
+  const recert = (expiry: Date) =>
+    ctx(
+      {
+        state: "RECERTIFICATION",
+        certificate: { status: "EXPIRED", expiryDate: expiry },
+        auditEvents: [{ ...audit("RECERTIFICATION", ["kamal"]), actualEnd: new Date() }],
+        forms: [{ templateKey: "audit-report", scope: "RECERTIFICATION", submittedAt: new Date() }],
+        reviews: [{ type: "DECISION", outcome: "APPROVED", reviewerId: "rashed", auditEventId: null, createdAt: new Date(Date.now() + 1000) }],
+      },
+      "rashed",
+      ["DECISION_MAKER"],
+    );
+  const DAY = 86_400_000;
+  assert.equal(check(recert(new Date(Date.now() - 40 * DAY)), "CERTIFIED"), null);
+  assert.match(check(recert(new Date(Date.now() - 200 * DAY)), "CERTIFIED") ?? "", /more than six months/);
+});
+
+test("a surveillance that raised a major closes only after an independent decision (§9.6.1)", () => {
+  const end = new Date("2027-03-01");
+  const visit = { ...audit("SURVEILLANCE", ["kamal"], [{ type: "MAJOR", status: "CLOSED" }]), actualEnd: end };
+  const base = { state: "SURVEILLANCE" as const, auditEvents: [visit], forms: [{ templateKey: "audit-report", scope: "SURVEILLANCE", submittedAt: end }] };
+  assert.match(check(ctx(base, "farhana", ["SCHEME_MANAGER"]), "CERTIFIED") ?? "", /decision maker who was not on the audit team/);
+  const decided = { ...base, reviews: [{ type: "DECISION", outcome: "APPROVED", reviewerId: "rashed", auditEventId: null, createdAt: new Date("2027-03-05") }] };
+  assert.equal(check(ctx(decided, "farhana", ["SCHEME_MANAGER"]), "CERTIFIED"), null);
+  // A clean surveillance needs no such review.
+  const clean = { ...base, auditEvents: [{ ...visit, findings: [] }] };
+  assert.equal(check(ctx(clean, "farhana", ["SCHEME_MANAGER"]), "CERTIFIED"), null);
+});
+
+test("an audit after Stage 1 needs a plan the client agreed (§9.2.3)", () => {
+  const v = (type: string, sent: boolean, agreed: boolean) => ({
+    type,
+    planSentAt: sent ? new Date() : null,
+    planAgreedAt: agreed ? new Date() : null,
+  });
+  assert.equal(planBlock(v("STAGE1", false, false)), null);
+  assert.match(planBlock(v("STAGE2", false, false)) ?? "", /Submit the audit plan/);
+  assert.match(planBlock(v("SURVEILLANCE", true, false)) ?? "", /not agreed/);
+  assert.equal(planBlock(v("RECERTIFICATION", true, true)), null);
 });

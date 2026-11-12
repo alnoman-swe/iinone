@@ -3,8 +3,9 @@ import { api, type Data } from "@/lib/api";
 import type { CyclesService } from "api/cycles/cycles.service";
 import { completeness, type FormSchema } from "@iinone/core/forms";
 import { currentActor } from "@/lib/session";
-import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, TEAM_ROLES } from "@iinone/core/domain";
-import { impartialityBlock } from "@iinone/core/workflow";
+import { AUDIT_STATUSES, AUDIT_TYPES, FINDING_TYPES, PLAN_STATUSES, TEAM_ROLES } from "@iinone/core/domain";
+import { AUDIT_PLAN_KEY, impartialityBlock, planBlock, planStatus } from "@iinone/core/workflow";
+import { PlanAgreementForm } from "@/components/PlanAgreementForm";
 import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@/app/actions";
 import { AuditActions } from "@/components/AuditActions";
 import { AuditDays } from "@/components/AuditDays";
@@ -120,7 +121,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                         </Link>
                       )}
                       <Link href={href} className="btn btn-quiet btn-sm">
-                        {r?.submittedAt ? "Open" : r ? "Continue" : "Write report"}
+                        {r?.submittedAt ? "Open" : r ? "Continue" : t.key === AUDIT_PLAN_KEY ? "Write plan" : "Write report"}
                       </Link>
                     </span>
                   </li>
@@ -128,6 +129,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
               })}
             </ul>
           )}
+
+          <PlanPanel event={event} />
 
           <div className="grid gap-px bg-hairline md:grid-cols-2">
             <div className="bg-panel p-4">
@@ -192,6 +195,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                     </p>
                   )}
                 </>
+              ) : planBlock(event) ? (
+                <p className="help">{planBlock(event)}</p>
               ) : (
                 <form action={completeAudit.bind(null, event.id)} className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -278,6 +283,65 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
           </div>
         </section>
       ))}
+    </div>
+  );
+}
+
+const PLAN_PEN = { NOT_NEEDED: "muted", NOT_SENT: "amber", AWAITING_CLIENT: "amber", OBJECTED: "red", AGREED: "green" } as const;
+
+/**
+ * Where this visit's audit plan stands with the client (ISO 17021-1 §9.2.3):
+ * sent, agreed — or objected to, with the client's own words, which someone
+ * has to act on before the audit can be reported.
+ */
+function PlanPanel({
+  event,
+}: {
+  event: {
+    id: string;
+    type: string;
+    status: string;
+    planSentAt: Date | null;
+    planAgreedAt: Date | null;
+    planAgreedBy: string;
+    planAgreement: string;
+    planObjection: string;
+    planObjectedAt: Date | null;
+  };
+}) {
+  const status = planStatus(event);
+  if (status === "NOT_NEEDED") return null;
+  const open = event.status !== "COMPLETE";
+  return (
+    <div className="space-y-2 border-b border-outline-variant px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="eyebrow">Audit plan with the client</span>
+        <Tag pen={PLAN_PEN[status]}>{PLAN_STATUSES[status]}</Tag>
+        {event.planSentAt && <span className="stamp">Sent {fmtDate(event.planSentAt)}</span>}
+        {event.planAgreedAt && (
+          <span className="stamp">
+            Agreed {fmtDate(event.planAgreedAt)} · {event.planAgreedBy}
+            {event.planAgreement ? ` · ${event.planAgreement}` : ""}
+          </span>
+        )}
+        <span className="stamp ml-auto">ISO 17021-1 §9.2.3</span>
+      </div>
+      {status === "NOT_SENT" && open && (
+        <p className="help">
+          Write the audit plan above and submit it. It goes to the client to agree before the audit, with the team named.
+        </p>
+      )}
+      {status === "OBJECTED" && (
+        <Callout tone="warn">
+          The client objected on {fmtDate(event.planObjectedAt)}: &ldquo;{event.planObjection}&rdquo;. If the objection is
+          valid, reopen the plan, change the team or dates, and submit it again. If, having considered it, you keep the
+          plan, record how the client then agreed.
+        </Callout>
+      )}
+      {event.planSentAt && open && status !== "AGREED" && <PlanAgreementForm eventId={event.id} />}
+      {event.planSentAt && open && (
+        <p className="help">The team is fixed while the plan is with the client. Reopen the plan to change it.</p>
+      )}
     </div>
   );
 }

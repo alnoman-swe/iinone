@@ -202,3 +202,23 @@ export async function submitEnquiry(body: string, fd: FormData): Promise<void> {
   revalidatePath("/clients");
   redirect(thanks);
 }
+
+/**
+ * The public appeals and complaints form (ISO 17021-1 §9.7, §9.8): anyone may
+ * raise one without an account. The reference comes back on screen and by email.
+ */
+export async function submitPublicCase(body: string, _prev: unknown, fd: FormData): Promise<{ error?: string; reference?: string }> {
+  if (trapped(fd)) return { reference: "received" };
+  const res = await send<{ reference: string }>("POST", `/public/${body}/cases`, {
+    kind: str(fd, "kind"),
+    subject: str(fd, "subject"),
+    description: str(fd, "description"),
+    raisedByName: str(fd, "raisedByName"),
+    raisedByEmail: str(fd, "raisedByEmail"),
+    organizationName: str(fd, "organizationName"),
+    certificateNumber: str(fd, "certificateNumber"),
+  });
+  if ("error" in res) return { error: res.error };
+  revalidatePath("/cases");
+  return { reference: res.data.reference };
+}

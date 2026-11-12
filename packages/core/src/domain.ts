@@ -61,6 +61,15 @@ export const AUDIT_STATUSES = {
   COMPLETE: "Complete",
 } as const;
 
+/** Where a visit's audit plan stands with the client (ISO 17021-1 §9.2.3). */
+export const PLAN_STATUSES = {
+  NOT_NEEDED: "No formal plan for Stage 1",
+  NOT_SENT: "Plan not sent",
+  AWAITING_CLIENT: "Awaiting client agreement",
+  OBJECTED: "Client objected",
+  AGREED: "Plan agreed",
+} as const;
+
 export const CERTIFICATE_STATUSES = {
   ACTIVE: "Active",
   SUSPENDED: "Suspended",
@@ -185,6 +194,8 @@ export const EMAIL_KINDS = {
   REMINDER: "Payment reminder",
   RECEIPT: "Payment receipt",
   APPOINTMENT: "Appointment confirmation",
+  AUDIT_PLAN: "Audit plan",
+  CASE: "Appeal or complaint",
 } as const;
 
 /**

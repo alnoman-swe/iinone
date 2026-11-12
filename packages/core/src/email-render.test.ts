@@ -110,3 +110,23 @@ test("a booking confirmation names the certification body, never the platform", 
   assert.match(bodyHtml, /with Acme &amp; Co is confirmed/);
   assert.doesNotMatch(bodyHtml, /IINONE/);
 });
+
+test("appeal and complaint letters carry the reference, escape what people typed, and say who decides", async () => {
+  const { renderCaseEmail } = await import("./email-render.ts");
+  const c = { reference: "APL-2026-001", kind: "APPEAL", subject: "Major S2-01 <disputed>", recipientName: "Laila", issuerName: "GRS", issuerFooter: "GRS Ltd" };
+  const received = renderCaseEmail(c, "RECEIVED");
+  assert.match(received.subject, /APL-2026-001: we have received your appeal/);
+  assert.match(received.bodyHtml, /not involved in the matter/);
+  assert.ok(received.bodyHtml.includes("&lt;disputed&gt;") && !received.bodyHtml.includes("<disputed>"));
+  const decided = renderCaseEmail({ ...c, outcomeLabel: "Upheld", message: "The paper records were adequate." }, "DECIDED");
+  assert.match(decided.bodyHtml, /Upheld/);
+  assert.match(renderCaseEmail(c, "CLOSED").bodyHtml, /formal notice/);
+  assert.match(renderCaseEmail({ ...c, kind: "COMPLAINT" }, "REFERRAL").bodyHtml, /9\.8\.4/);
+});
+
+test("the audit plan email names the team and the right to object", async () => {
+  const { renderAuditPlanEmail } = await import("./email-render.ts");
+  const m = renderAuditPlanEmail({ organizationName: "Nile", cycleReference: "C-1", label: "Surveillance audit", dates: "1–2 March 2027", team: [{ name: "Kamal", role: "Team leader" }], issuerName: "GRS", issuerFooter: "" }, "https://x/portal");
+  assert.match(m.bodyHtml, /Kamal — Team leader/);
+  assert.match(m.bodyHtml, /object to any member/);
+});

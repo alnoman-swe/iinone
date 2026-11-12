@@ -50,6 +50,8 @@ model User {
   appointments   Appointment[]
   sessions       Session[]
   authTokens     AuthToken[]
+  handledCases   Case[]               @relation("CaseHandler")
+  decidedCases   Case[]               @relation("CaseDecider")
 }
 
 model Organization {
@@ -79,6 +81,7 @@ model Organization {
   declarations ImpartialityDeclaration[]
   appointments Appointment[]
   auditLogs    AuditLog[]
+  cases        Case[]
 }
 
 model Site {
@@ -138,6 +141,7 @@ model CertificationCycle {
   auditLogs    AuditLog[]
   appointments Appointment[]
   auditReminders AuditReminder[]
+  cases        Case[]
 
   @@unique([bodyId, reference])
 }
@@ -290,6 +294,19 @@ model AuditEvent {
   conclusion     String    @default("")
   recommendation String    @default("")
   createdAt      DateTime  @default(now())
+
+  // --- The audit plan with the client (ISO 17021-1 §9.2.3). The plan itself
+  // is the per-visit `audit-plan` form; these record what happened to it.
+  /// When the submitted plan was sent to the client. Cleared on reopening.
+  planSentAt     DateTime?
+  /// When the client agreed it, in the portal or as recorded by staff.
+  planAgreedAt   DateTime?
+  planAgreedBy   String    @default("")
+  /// How agreement was obtained when staff record it ("by email, 3 Nov").
+  planAgreement  String    @default("")
+  /// The client's objection to the plan or a team member (§9.2.3.5).
+  planObjection  String    @default("")
+  planObjectedAt DateTime?
 
   cycle    CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   team     AuditTeamMember[]
@@ -623,6 +640,9 @@ model AuditLog {
   /// files — a change of contact, a site added, a client created before any
   /// certification exists. Without it those rows would be unfindable.
   organizationId String?
+  /// Set for anything that happened to an appeal or complaint: its history.
+  /// A plain column, so the log never cascades away with the case.
+  caseId         String?
   actorId        String?
   action         String
   fromState      String            @default("")
@@ -700,6 +720,7 @@ model CertificationBody {
   emails        EmailMessage[]
   invoices      Invoice[]
   certificates  Certificate[]
+  cases         Case[]
 }
 
 /// Sign-off and deliberate deviation for one IAF duration table. A missing row
@@ -853,4 +874,62 @@ model AuthToken {
   usedAt    DateTime?
   createdAt DateTime  @default(now())
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// An appeal or a complaint (ISO 17021-1 §9.7, §9.8). One record and one
+/// lifecycle — RECEIVED, INVESTIGATING, DECIDED, CLOSED — with the rules in
+/// packages/core/src/cases.ts. Its history is the AuditLog rows carrying its id.
+model Case {
+  /// Tenant. Injected by the scoped client; never set by hand.
+  bodyId         String            @default("")
+  body           CertificationBody @relation(fields: [bodyId], references: [id])
+  id             String            @id @default(cuid())
+  /// APL-2026-003 / CMP-2026-014, unique within the body.
+  reference      String
+  /// APPEAL | COMPLAINT
+  kind           String
+  /// RECEIVED | INVESTIGATING | DECIDED | CLOSED
+  status         String            @default("RECEIVED")
+  /// STAFF | PORTAL | PUBLIC
+  channel        String            @default("STAFF")
+
+  organizationId String?
+  cycleId        String?
+  subject        String
+  description    String
+
+  // --- Who raised it. Plain columns: a member of the public has no account.
+  raisedByName   String
+  raisedByEmail  String            @default("")
+  raisedByUserId String?
+
+  /// A complaint about a client the body certifies (§9.8.3), as opposed to
+  /// one about the body's own work. Drives the referral in §9.8.4.
+  aboutClient    Boolean           @default(false)
+  /// A staff member the complaint names. Kept out of handling and deciding.
+  subjectUserId  String?
+
+  handlerId      String?
+  investigation  String            @default("")
+  /// UPHELD | PARTLY_UPHELD | NOT_UPHELD | NOT_VALID
+  outcome        String            @default("")
+  decision       String            @default("")
+  correctiveAction String          @default("")
+  decidedById    String?
+  decidedAt      DateTime?
+  referredToClientAt DateTime?
+  /// AGREED | NOT_AGREED (§9.8.11). Blank until decided.
+  publicDisclosure String          @default("")
+
+  receivedAt     DateTime          @default(now())
+  acknowledgedAt DateTime?
+  closedAt       DateTime?
+
+  organization Organization?       @relation(fields: [organizationId], references: [id])
+  cycle        CertificationCycle? @relation(fields: [cycleId], references: [id])
+  handler      User?               @relation("CaseHandler", fields: [handlerId], references: [id])
+  decidedBy    User?               @relation("CaseDecider", fields: [decidedById], references: [id])
+
+  @@unique([bodyId, reference])
+  @@index([cycleId])
 }

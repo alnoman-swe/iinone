@@ -204,6 +204,39 @@ export class PortalService {
   }
 
   /**
+   * The client's answer to an audit plan (ISO 17021-1 §9.2.3.4–5): agree it,
+   * or object — to a team member, the dates, anything — with a reason. An
+   * objection holds the audit until staff change the plan or, having
+   * considered it, record agreement another way.
+   */
+  async answerPlan(actor: Actor, auditEventId: string, answer: string, note = "") {
+    const visit = await this.db(actor).auditEvent.findUniqueOrThrow({ where: { id: auditEventId } });
+    const db = await this.own(actor, visit.cycleId);
+    if (!visit.planSentAt) throw new BadRequestException("There is no plan waiting for your agreement on this audit.");
+    if (visit.status === "COMPLETE") throw new BadRequestException("This audit has already taken place.");
+    const reason = note.trim().slice(0, 2000);
+    if (answer === "AGREE") {
+      await db.auditEvent.update({
+        where: { id: auditEventId },
+        data: { planAgreedAt: new Date(), planAgreedBy: actor.name, planAgreement: "Agreed in the client portal", planObjectedAt: null },
+      });
+      await this.log(db, actor, visit.cycleId, `Client agreed the ${visit.type} audit plan`);
+    } else if (answer === "OBJECT") {
+      if (!reason) throw new BadRequestException("Tell us what you object to and why, so we can put it right.");
+      await db.auditEvent.update({
+        where: { id: auditEventId },
+        data: { planObjection: reason, planObjectedAt: new Date(), planAgreedAt: null, planAgreedBy: "", planAgreement: "" },
+      });
+      await db.auditLog.create({
+        data: { cycleId: visit.cycleId, actorId: actor.id, action: `Client objected to the ${visit.type} audit plan`, detail: reason },
+      });
+    } else {
+      throw new BadRequestException("Agree the plan or object to it.");
+    }
+    return { cycleId: visit.cycleId };
+  }
+
+  /**
    * Accepting in the portal has the same consequence as staff recording it:
    * draft invoices. An acceptance is also an electronic signature — the
    * signer's name, position and drawn mark, the time, the address it came

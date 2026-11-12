@@ -30,12 +30,16 @@ export function deleteBlockedBy(counts: {
   teamRoles: number;
   reviews: number;
   approvedAprs: number;
+  handledCases?: number;
+  decidedCases?: number;
 }): string | null {
   const held: string[] = [];
   if (counts.ownedCycles) held.push(`owns ${counts.ownedCycles} cycle(s)`);
   if (counts.teamRoles) held.push(`sat on ${counts.teamRoles} audit team(s)`);
   if (counts.reviews) held.push(`recorded ${counts.reviews} review(s)`);
   if (counts.approvedAprs) held.push(`approved ${counts.approvedAprs} APR(s)`);
+  const cases = (counts.handledCases ?? 0) + (counts.decidedCases ?? 0);
+  if (cases) held.push(`handled or decided ${cases} appeal(s) or complaint(s)`);
 
   return held.length === 0
     ? null

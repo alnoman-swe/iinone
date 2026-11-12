@@ -1,10 +1,13 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClockCountdown, MapPin } from "@/components/icons";
 
 import { requireClientCycle } from "@/lib/portal-server";
-import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@iinone/core/domain";
+import { AUDIT_STATUSES, AUDIT_TYPES, PLAN_STATUSES, TEAM_ROLES } from "@iinone/core/domain";
+import { AUDIT_PLAN_KEY, planStatus } from "@iinone/core/workflow";
+import { PortalPlanAnswer } from "@/components/PortalPlanAnswer";
 import { daySpan } from "@iinone/core/audit-reminders";
-import { Empty, fmtDay, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDate, fmtDay, Tag } from "@/components/ui";
 
 export const metadata = { title: "Audits" };
 
@@ -96,6 +99,14 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
                 </div>
               )}
 
+              <PlanBlock
+                visit={a}
+                planHref={(() => {
+                  const plan = loaded.cycle.forms.find((f) => f.templateKey === AUDIT_PLAN_KEY && f.scope === a.id && f.submittedAt);
+                  return plan ? `/portal/${cycleId}/documents/${plan.id}` : null;
+                })()}
+              />
+
               {a.conclusion && (
                 <div className="mt-4 border-t border-outline-variant pt-3">
                   <p className="eyebrow mb-1">Conclusion</p>
@@ -107,5 +118,55 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
         </ul>
       )}
     </section>
+  );
+}
+
+const PEN = { NOT_NEEDED: "muted", NOT_SENT: "muted", AWAITING_CLIENT: "amber", OBJECTED: "red", AGREED: "green" } as const;
+
+/** The plan for one visit, and the client's answer to it (ISO 17021-1 §9.2.3). */
+function PlanBlock({
+  visit,
+  planHref,
+}: {
+  visit: {
+    id: string;
+    type: string;
+    status: string;
+    planSentAt: Date | null;
+    planAgreedAt: Date | null;
+    planObjectedAt: Date | null;
+    planObjection: string;
+  };
+  planHref: string | null;
+}) {
+  const status = planStatus(visit);
+  if (status === "NOT_NEEDED" || status === "NOT_SENT") return null;
+  const awaiting = visit.status !== "COMPLETE" && (status === "AWAITING_CLIENT" || status === "OBJECTED");
+  return (
+    <div className="mt-4 border-t border-outline-variant pt-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="eyebrow">Audit plan</p>
+        <Tag pen={PEN[status]}>{status === "AWAITING_CLIENT" ? "Waiting for your agreement" : PLAN_STATUSES[status]}</Tag>
+        {visit.planAgreedAt && <span className="stamp">Agreed {fmtDate(visit.planAgreedAt)}</span>}
+        {planHref && (
+          <Link href={planHref} className="btn btn-quiet btn-sm ml-auto">
+            Read the plan
+          </Link>
+        )}
+      </div>
+      {status === "AWAITING_CLIENT" && visit.status !== "COMPLETE" && (
+        <p className="help mt-2">
+          The plan sets out what the audit covers, the timetable and the team. Please agree it, or tell us what needs to
+          change. You may object to any member of the audit team.
+        </p>
+      )}
+      {status === "OBJECTED" && (
+        <Callout tone="warn">
+          You objected on {fmtDate(visit.planObjectedAt)}: &ldquo;{visit.planObjection}&rdquo;. We will consider it and
+          send you a revised plan, or explain why it stands.
+        </Callout>
+      )}
+      {awaiting && <PortalPlanAnswer eventId={visit.id} objected={status === "OBJECTED"} />}
+    </div>
   );
 }

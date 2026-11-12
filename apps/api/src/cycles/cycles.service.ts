@@ -2,16 +2,16 @@ import { createHash } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
-import { AUDIT_TYPES, SCHEME_NAMES, type Role, type State } from "@iinone/core/domain";
-import { renderAuditNoticeEmail } from "@iinone/core/email-render";
+import { AUDIT_TYPES, SCHEME_NAMES, TEAM_ROLES, type Role, type State } from "@iinone/core/domain";
+import { renderAuditNoticeEmail, renderAuditPlanEmail, renderExpiryEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
 import { computeAudit, siteSample } from "@iinone/core/manday";
 import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput, AuditStage } from "@iinone/core/manday/types";
 import { clientMayEditForm, isStaff, ownsCycle } from "@iinone/core/portal";
 import { appUrl } from "@iinone/core/routes";
-import { expiryOf, renewedExpiry } from "@iinone/core/schedule";
-import { APPLICATION_KEY, check, findingCloseBlock, reviewBlock } from "@iinone/core/workflow";
+import { addMonths, expiryOf, renewedExpiry } from "@iinone/core/schedule";
+import { APPLICATION_KEY, AUDIT_PLAN_KEY, check, findingCloseBlock, planBlock, reviewBlock } from "@iinone/core/workflow";
 import type { Actor } from "../auth/auth.guard.js";
 import { ClientsService, type SiteInput } from "../clients/clients.service.js";
 import { EmailService } from "../email/email.service.js";
@@ -34,6 +34,7 @@ const WORKFLOW_INCLUDE = {
   reviews: true,
   risks: true,
   certificate: true,
+  cases: { select: { kind: true, status: true } },
 } as const;
 
 const SCHEME_ABBREV: Record<string, string> = {
@@ -114,6 +115,10 @@ export class CyclesService {
           risks: { orderBy: { createdAt: "asc" } },
           reviews: { include: { reviewer: true }, orderBy: { createdAt: "asc" } },
           auditLogs: { include: { actor: true }, orderBy: { at: "desc" }, take: 25 },
+          cases: {
+            select: { id: true, reference: true, kind: true, status: true, subject: true, outcome: true, receivedAt: true },
+            orderBy: { receivedAt: "desc" },
+          },
         },
       }),
       this.invoicing.rows(db, { cycleId: id }),
@@ -234,7 +239,10 @@ export class CyclesService {
           organization: { include: { sites: true } },
           forms: { where: { templateKey: key, scope } },
           // An empty scope matches no visit, which is exactly right for a cycle document.
-          auditEvents: { where: { id: scope }, include: { team: { include: { user: true } } } },
+          auditEvents: {
+            where: { id: scope },
+            include: { team: { include: { user: true } }, days: { select: { date: true, siteId: true }, orderBy: { date: "asc" } } },
+          },
         },
       }),
       db.formTemplate.findFirstOrThrow({ where: { key } }),
@@ -387,6 +395,8 @@ export class CyclesService {
       submittedAt,
     });
 
+    if (templateKey === AUDIT_PLAN_KEY && scope) await this.sendPlan(db, actor, cycleId, scope);
+
     if (templateKey === APPLICATION_KEY) {
       const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
       const patch = applicationToCycle(JSON.parse(record.data), cycle);
@@ -401,6 +411,15 @@ export class CyclesService {
   /** Reopening unfreezes: the draft follows the live template again. */
   async reopenForm(actor: Actor, cycleId: string, templateKey: string, scope = "") {
     const db = this.db(actor);
+    if (templateKey === AUDIT_PLAN_KEY && scope) {
+      const visit = await db.auditEvent.findUniqueOrThrow({ where: { id: scope } });
+      if (visit.status === "COMPLETE") throw new BadRequestException("This audit is reported complete, so its plan is part of the record.");
+      // A reopened plan is no longer the one the client agreed: they agree again.
+      await db.auditEvent.update({
+        where: { id: scope },
+        data: { planSentAt: null, planAgreedAt: null, planAgreedBy: "", planAgreement: "", planObjectedAt: null },
+      });
+    }
     await db.formRecord.update({
       where: formKey(cycleId, templateKey, scope),
       data: { submittedAt: null, submittedBy: "", schemaSnapshot: "" },
@@ -694,14 +713,33 @@ export class CyclesService {
     const db = this.db(actor);
     const lapsed = await db.certificate.findMany({
       where: { status: { in: ["ACTIVE", "SUSPENDED"] }, expiryDate: { lt: new Date() } },
-      select: { id: true, cycleId: true, number: true, status: true },
+      select: { id: true, cycleId: true, number: true, status: true, expiryDate: true, cycle: { select: { organization: true } } },
     });
     let expired = 0;
     for (const c of lapsed) {
       // Conditional, so two sweeps at once log the expiry once.
       const { count } = await db.certificate.updateMany({ where: { id: c.id, status: c.status }, data: { status: "EXPIRED" } });
-      if (count) await this.log(db, actor, c.cycleId, `Certificate ${c.number} expired`);
+      if (!count) continue;
+      await this.log(db, actor, c.cycleId, `Certificate ${c.number} expired`);
       expired += count;
+      // ISO 17021-1 §9.6.3.2.4: the client is told, and the consequences explained.
+      const org = c.cycle.organization;
+      const to = org.contactEmail || org.billingEmail;
+      if (!to) continue;
+      const issuer = await this.settings.issuer(db);
+      const message = renderExpiryEmail(
+        {
+          organizationName: org.name,
+          certificateNumber: c.number,
+          expiredOn: c.expiryDate,
+          restoreBy: addMonths(c.expiryDate, 6),
+          issuerName: issuer.name,
+          issuerFooter: issuer.footer,
+        },
+        `${appUrl()}/portal/${c.cycleId}`,
+      );
+      await this.email.send(actor.bodyId, { to, kind: "CERTIFICATE_EXPIRED", message });
+      await this.log(db, actor, c.cycleId, "Client told the certificate has expired", "", "", `to ${to}`);
     }
     return { expired };
   }
@@ -728,6 +766,7 @@ export class CyclesService {
       where: { id: auditEventId },
       select: { cycleId: true, cycle: { select: { schemes: true } } },
     });
+    await this.assertTeamOpen(db, auditEventId);
     // A foreign user id fails here: the scoped read cannot see it.
     const user = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, competences: true } });
     // Impartiality first: it is the stronger bar, and the one that cannot be fixed by training.
@@ -757,6 +796,7 @@ export class CyclesService {
     const member = await db.auditTeamMember.findUniqueOrThrow({ where: { id: memberId }, include: { auditEvent: true, user: { select: { name: true } } } });
     if (member.auditEvent.status === "COMPLETE")
       throw new BadRequestException("This audit is reported complete, so its team is part of the record.");
+    await this.assertTeamOpen(db, member.auditEventId);
     await db.auditTeamMember.delete({ where: { id: memberId } });
     await this.log(db, actor, member.auditEvent.cycleId, `${member.user.name} removed from the audit team`);
     return { cycleId: member.auditEvent.cycleId };
@@ -773,6 +813,8 @@ export class CyclesService {
     if (visit.status === "COMPLETE") throw new BadRequestException("This audit is already reported complete.");
     // ISO 17021-1 §9.2.2: every audit has a named leader who answers for the report.
     if (!visit.team.some((t) => t.role === "TEAM_LEADER")) throw new BadRequestException("Appoint a team leader before reporting the audit complete.");
+    const noPlan = planBlock(visit);
+    if (noPlan) throw new BadRequestException(noPlan);
     // Left blank, the actual window is the logged days, not today.
     const span = daySpan(await db.auditDay.findMany({ where: { auditEventId }, select: { date: true, days: true } }));
     const event = await db.auditEvent.update({
@@ -787,6 +829,76 @@ export class CyclesService {
     });
     await this.log(db, actor, event.cycleId, `${event.type} audit reported complete`);
     return { cycleId: event.cycleId };
+  }
+
+  // ------------------------------------------------------------- audit plan
+
+  /**
+   * The team named in a sent plan is the team the client was told about and
+   * may object to (§9.2.3.5). Changing it means reopening the plan, so the
+   * client sees the new team and agrees again.
+   */
+  private async assertTeamOpen(db: ScopedPrisma, auditEventId: string) {
+    const visit = await db.auditEvent.findUniqueOrThrow({ where: { id: auditEventId }, select: { planSentAt: true } });
+    if (visit.planSentAt)
+      throw new BadRequestException(
+        "The audit plan naming this team has been sent to the client. Reopen the plan, change the team, and send it again (ISO 17021-1 §9.2.3.5).",
+      );
+  }
+
+  /** A submitted plan goes to the client to agree, and any earlier answer is void. */
+  private async sendPlan(db: ScopedPrisma, actor: Actor, cycleId: string, visitId: string) {
+    const visit = await db.auditEvent.update({
+      where: { id: visitId },
+      data: { planSentAt: new Date(), planAgreedAt: null, planAgreedBy: "", planAgreement: "", planObjectedAt: null },
+      include: {
+        team: { include: { user: { select: { name: true } } } },
+        cycle: { include: { organization: true } },
+      },
+    });
+    const label = `${AUDIT_TYPES[visit.type as keyof typeof AUDIT_TYPES] ?? visit.type} audit`;
+    const org = visit.cycle.organization;
+    const to = org.contactEmail || org.billingEmail;
+    if (to) {
+      const issuer = await this.settings.issuer(db);
+      const span = daySpan(await db.auditDay.findMany({ where: { auditEventId: visitId }, select: { date: true, days: true } }));
+      const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+      const message = renderAuditPlanEmail(
+        {
+          organizationName: org.name,
+          cycleReference: visit.cycle.reference,
+          label,
+          dates: span ? (span.first.getTime() === span.last.getTime() ? fmt(span.first) : `${fmt(span.first)} to ${fmt(span.last)}`) : "",
+          team: visit.team.map((t) => ({ name: t.user.name, role: TEAM_ROLES[t.role as keyof typeof TEAM_ROLES] ?? t.role })),
+          issuerName: issuer.name,
+          issuerFooter: issuer.footer,
+        },
+        `${appUrl()}/portal/${cycleId}/audits`,
+      );
+      await this.email.send(actor.bodyId, { to, kind: "AUDIT_PLAN", message });
+    }
+    await this.log(db, actor, cycleId, `Audit plan sent to the client: ${label}`, "", "", to ? `to ${to}` : "no client email on file");
+  }
+
+  /**
+   * Agreement obtained outside the portal — a reply email, a call — recorded
+   * with how it was obtained. Also how a considered objection is overruled:
+   * the objection stays on the visit and in the log.
+   */
+  async recordPlanAgreement(actor: Actor, auditEventId: string, how: string) {
+    need(actor, ["SCHEME_MANAGER", "ADMIN", "AUDITOR"], "Recording the client's agreement to the audit plan");
+    const db = this.db(actor);
+    const visit = await db.auditEvent.findUniqueOrThrow({ where: { id: auditEventId } });
+    if (!visit.planSentAt) throw new BadRequestException("Submit the audit plan first; there is nothing for the client to agree yet.");
+    if (visit.status === "COMPLETE") throw new BadRequestException("This audit is reported complete.");
+    const note = how.trim().slice(0, 500);
+    if (!note) throw new BadRequestException("Say how the client agreed the plan, e.g. \"by email from the MD, 3 November\".");
+    await db.auditEvent.update({
+      where: { id: auditEventId },
+      data: { planAgreedAt: new Date(), planAgreedBy: `${actor.name} (recorded)`, planAgreement: note },
+    });
+    await this.log(db, actor, visit.cycleId, `Client agreement to the ${visit.type} audit plan recorded`, "", "", note);
+    return { cycleId: visit.cycleId };
   }
 
   async addFinding(

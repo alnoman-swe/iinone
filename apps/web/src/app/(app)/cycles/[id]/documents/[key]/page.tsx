@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { api, type Data } from "@/lib/api";
 import type { CyclesService } from "api/cycles/cycles.service";
 import { currentActor } from "@/lib/session";
-import { APPLICATION_KEY } from "@iinone/core/workflow";
+import { APPLICATION_KEY, AUDIT_PLAN_KEY } from "@iinone/core/workflow";
 import type { FormSchema } from "@iinone/core/forms";
-import { isPerVisit, prefillApplication, prefillAuditReport } from "@iinone/core/bridge";
+import { isPerVisit, prefillApplication, prefillAuditPlan, prefillAuditReport } from "@iinone/core/bridge";
 import { AUDIT_TYPES, SCHEME_NAMES } from "@iinone/core/domain";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
@@ -50,9 +50,11 @@ export default async function DocumentPage({
     ? JSON.parse(record.data)
     : key === APPLICATION_KEY
       ? prefillApplication(cycle.organization, cycle.schemes)
-      : event
-        ? prefillAuditReport(event, schemeNames, cycle.organization.sites)
-        : {};
+      : event && key === AUDIT_PLAN_KEY
+        ? prefillAuditPlan(event, schemeNames, cycle.organization.sites, cycle.scopeStatement)
+        : event
+          ? prefillAuditReport(event, schemeNames, cycle.organization.sites)
+          : {};
 
   const isDocument = view === "document";
   const canEdit = !record?.submittedAt && actor.roles.length > 0;
@@ -90,7 +92,15 @@ export default async function DocumentPage({
         </div>
       </div>
 
-      {!record && event && (
+      {!record && event && key === AUDIT_PLAN_KEY && (
+        <Callout tone="info">
+          Started from the {visitLabel} visit: the four objectives ISO 17021-1 §9.2.1 requires, the
+          scope, criteria, logged audit days and team are filled in. Complete the timetable, then
+          submit: the plan goes to the client to agree in their portal, and the team is fixed until
+          it is reopened.
+        </Callout>
+      )}
+      {!record && event && key !== AUDIT_PLAN_KEY && (
         <Callout tone="info">
           Started from the {visitLabel} visit: dates, sites sampled and the audit team are filled
           in. Check them before you write.
@@ -130,7 +140,7 @@ export default async function DocumentPage({
           initialData={data}
           canEdit={canEdit}
           submittedAt={record?.submittedAt?.toISOString() ?? null}
-          submitLabel={key === APPLICATION_KEY ? "Submit application" : "Submit"}
+          submitLabel={key === APPLICATION_KEY ? "Submit application" : key === AUDIT_PLAN_KEY ? "Submit and send to client" : "Submit"}
         />
       )}
     </div>

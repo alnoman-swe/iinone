@@ -103,8 +103,9 @@ test("a recertification audit not yet decided does not open a new period", () =>
   assert.deepEqual(p.find((i) => i.type === "SURVEILLANCE")!.dueDate, d("2023-01-20"));
 });
 
-test("early recertification continues the old expiry; late starts from the decision", () => {
+test("recertification, early or restored after a lapse, continues the prior cycle", () => {
   assert.deepEqual(renewedExpiry(d("2025-02-01"), d("2024-12-01")), d("2028-02-01"));
-  assert.deepEqual(renewedExpiry(d("2025-02-01"), d("2025-03-01")), d("2028-03-01"));
+  // Restored after a lapse (§9.6.3.2.5): still the prior cycle's dates, not the decision's.
+  assert.deepEqual(renewedExpiry(d("2025-02-01"), d("2025-03-15")), d("2028-02-01"));
   assert.deepEqual(renewedExpiry(null, d("2025-03-01")), d("2028-03-01"));
 });

@@ -47,6 +47,9 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
             {issuer.registrations && ` · ${issuer.registrations}`}
           </p>
           {issuer.contact && <p className="stamp whitespace-normal">{issuer.contact}</p>}
+          <Link href={`/${body}/feedback`} className="stamp hover:text-ink">
+            Appeals and complaints
+          </Link>
         </div>
       </footer>
     </div>

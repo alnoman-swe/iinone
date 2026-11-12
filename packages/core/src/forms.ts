@@ -352,6 +352,133 @@ export const AUDIT_REPORT_FORM: FormSchema = {
   ],
 };
 
+/**
+ * The audit plan: written before each audit, sent to the client and agreed in
+ * advance (ISO 17021-1 §9.2.3). Not the audit programme — the APR says which
+ * audits happen across three years; this says what one visit will do.
+ */
+export const AUDIT_PLAN_FORM: FormSchema = {
+  version: "2026.1",
+  title: "Audit Plan",
+  sections: [
+    {
+      id: "details",
+      title: "1. The audit",
+      fields: [
+        {
+          id: "auditType",
+          label: "Audit type",
+          type: "select",
+          required: true,
+          options: ["Stage 1", "Stage 2", "Surveillance", "Recertification", "Special"],
+        },
+        { id: "auditDates", label: "Audit dates", type: "text", required: true },
+        { id: "standards", label: "Standards audited against", type: "text", required: true },
+        {
+          id: "auditMode",
+          label: "Combined, integrated or joint",
+          type: "select",
+          required: true,
+          options: ["Single standard", "Combined", "Integrated", "Joint"],
+        },
+        { id: "language", label: "Language of the audit", type: "text", required: true },
+      ],
+    },
+    {
+      id: "purpose",
+      title: "2. Objectives, scope and criteria",
+      intro: "§9.2.1: the objectives are set by the certification body; scope and criteria are agreed with the client.",
+      fields: [
+        {
+          id: "objectives",
+          label: "Audit objectives",
+          type: "textarea",
+          required: true,
+          help: "The four mandatory objectives are filled in. Add any specific to this visit.",
+        },
+        {
+          id: "scope",
+          label: "Audit scope",
+          type: "textarea",
+          required: true,
+          help: "Sites, organisational units, activities and processes this visit covers.",
+        },
+        {
+          id: "criteria",
+          label: "Audit criteria",
+          type: "textarea",
+          required: true,
+        },
+      ],
+    },
+    {
+      id: "schedule",
+      title: "3. Timetable",
+      fields: [
+        {
+          id: "schedule",
+          label: "When, where and what",
+          type: "table",
+          required: true,
+          columns: [
+            { id: "date", label: "Date", type: "date" },
+            { id: "time", label: "Time", type: "text" },
+            { id: "site", label: "Site or remote", type: "text" },
+            { id: "process", label: "Process or area", type: "text" },
+            { id: "auditor", label: "Auditor", type: "text" },
+            { id: "auditee", label: "Auditee", type: "text" },
+          ],
+        },
+        { id: "openingMeeting", label: "Opening meeting", type: "text", required: true, help: "Date, time and place." },
+        { id: "closingMeeting", label: "Closing meeting", type: "text", required: true, help: "Date, time and place." },
+      ],
+    },
+    {
+      id: "people",
+      title: "4. Audit team and accompanying persons",
+      fields: [
+        {
+          id: "team",
+          label: "Audit team",
+          type: "table",
+          required: true,
+          columns: [
+            { id: "name", label: "Name", type: "text" },
+            { id: "role", label: "Role", type: "text" },
+            { id: "areas", label: "Areas covered", type: "text" },
+          ],
+        },
+        {
+          id: "accompanying",
+          label: "Observers, guides, interpreters",
+          type: "table",
+          help: "§9.2.2.2: observers are agreed with the client before the audit; guides are named by the client.",
+          columns: [
+            { id: "name", label: "Name", type: "text" },
+            { id: "role", label: "Role", type: "text" },
+            { id: "reason", label: "Why they attend", type: "text" },
+          ],
+        },
+        {
+          id: "objectionNote",
+          label: "Your right to object",
+          type: "static",
+          body: "You may object to the appointment of any member of the audit team. Use the Object button in your portal before the audit, with your reason, and we will consider it and reconstitute the team where the objection is valid (ISO 17021-1 §9.2.3.5).",
+        },
+      ],
+    },
+    {
+      id: "arrangements",
+      title: "5. Arrangements",
+      fields: [
+        { id: "resources", label: "What we need from you", type: "textarea", help: "Rooms, people, records, access, safety equipment." },
+        { id: "safety", label: "Site safety and security rules for the team", type: "textarea" },
+        { id: "planner", label: "Plan prepared by (team leader)", type: "text", required: true },
+      ],
+    },
+  ],
+};
+
 export const APPLICATION_FORM: FormSchema = {
   version: "2026.1",
   title: "Application for Certification",

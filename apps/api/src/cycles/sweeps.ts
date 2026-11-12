@@ -1,4 +1,5 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from "@nestjs/common";
+import { BOOTSTRAP_TEMPLATES } from "@iinone/core/bootstrap";
 import type { Actor } from "../auth/auth.guard.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -25,6 +26,22 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
 
   onApplicationBootstrap() {
     this.timer = setInterval(() => void this.run(), HOUR).unref();
+    void this.ensureTemplates().catch((e) => this.logger.error(`templates: ${(e as Error).message}`));
+  }
+
+  /**
+   * A form the workflow now depends on (the audit plan, say) reaches bodies
+   * created before it shipped. Only missing keys are added: a template a body
+   * has edited or archived is never touched, because (bodyId, key) is unique.
+   */
+  async ensureTemplates() {
+    const bodies = await this.prisma.certificationBody.findMany({ select: { id: true } });
+    if (bodies.length === 0) return;
+    const { count } = await this.prisma.formTemplate.createMany({
+      data: bodies.flatMap(({ id }) => BOOTSTRAP_TEMPLATES.map((t) => ({ ...t, bodyId: id }))),
+      skipDuplicates: true,
+    });
+    if (count) this.logger.log(`Added ${count} missing standard form template(s)`);
   }
 
   onApplicationShutdown() {

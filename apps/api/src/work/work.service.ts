@@ -33,6 +33,11 @@ const scope = (actor: Actor) =>
             { organizationId: actor.organizationId },
             { cycle: { organizationId: actor.organizationId } },
           ],
+          // Appeal and complaint history stays out of a client's feed: it holds
+          // internal notes, and a third party's complaint about them is
+          // confidential until it is referred (ISO 17021-1 §9.8.5). Clients
+          // follow their own cases on the portal's cases page.
+          caseId: null,
         }
       : // A client account with no organisation attached sees nothing, which is
         // the safe reading of a half-configured user.

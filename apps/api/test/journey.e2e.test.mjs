@@ -77,12 +77,20 @@ async function claim(person, email) {
 const visitOf = async (type) =>
   db.auditEvent.findFirstOrThrow({ where: { cycleId, type }, orderBy: { createdAt: "desc" } });
 
-/** Plan → team → days → (findings) → report complete → submit report. The audit, as it happens. */
+/**
+ * Plan → team → days → audit plan sent and agreed by the client (after
+ * Stage 1, §9.2.3) → (findings) → report complete → submit report.
+ */
 async function runAudit(type, { days, findings = [] } = {}) {
   await ok("POST", `/cycles/${cycleId}/audits`, { type }, "farhana");
   const visit = await visitOf(type);
   await ok("POST", `/audits/${visit.id}/team`, { userId: ids.kamal, role: "TEAM_LEADER" }, "farhana");
   for (const d of days) await ok("POST", `/audits/${visit.id}/days`, { date: isoDay(d), days: 1 }, "farhana");
+  if (type !== "STAGE1") {
+    await ok("PUT", `/cycles/${cycleId}/forms/audit-plan`, { scope: visit.id, data: { objectives: "a) conformity", scope: "Whole site" } }, "kamal");
+    await ok("POST", `/cycles/${cycleId}/forms/audit-plan/submit`, { scope: visit.id }, "kamal");
+    await ok("POST", `/portal/audits/${visit.id}/plan`, { answer: "AGREE" }, "laila");
+  }
   for (const f of findings) await ok("POST", `/audits/${visit.id}/findings`, f, "kamal");
   return visit;
 }

@@ -11,6 +11,11 @@ class FindingResponseDto {
   @IsOptional() @IsString() correctiveAction?: string;
 }
 
+class PlanAnswerDto {
+  @IsString() answer!: string;
+  @IsOptional() @IsString() note?: string;
+}
+
 class DecisionDto {
   @IsString() decision!: string;
   @IsOptional() @IsString() signerName?: string;
@@ -98,6 +103,11 @@ export class PortalController {
   @Post("portal/findings/:id/respond")
   respond(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: FindingResponseDto) {
     return this.portal.respondToFinding(a, id, dto);
+  }
+
+  @Post("portal/audits/:id/plan")
+  answerPlan(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: PlanAnswerDto) {
+    return this.portal.answerPlan(a, id, dto.answer, dto.note);
   }
 
   @Post("portal/proposals/:id/decide")

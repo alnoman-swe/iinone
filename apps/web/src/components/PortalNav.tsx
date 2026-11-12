@@ -10,6 +10,7 @@ import {
   Flag,
   Path,
   Receipt,
+  Scales,
   ShieldCheck,
 } from "@/components/icons";
 
@@ -25,6 +26,7 @@ const SECTIONS = [
   { slug: "appointments", label: "Appointments", icon: CalendarDots },
   { slug: "documents", label: "Documents", icon: FileText },
   { slug: "invoices", label: "Invoices", icon: Receipt },
+  { slug: "cases", label: "Appeals & complaints", icon: Scales },
   { slug: "organisation", label: "Your organisation", icon: Buildings },
 ] as const;
 

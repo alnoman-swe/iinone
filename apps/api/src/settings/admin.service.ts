@@ -332,7 +332,7 @@ export class SettingsAdminService {
     if (id === actor.id) throw new BadRequestException("You cannot delete your own account.");
     const user = await db.user.findUniqueOrThrow({
       where: { id },
-      include: { _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true } } },
+      include: { _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, handledCases: true, decidedCases: true } } },
     });
     const blocked = deleteBlockedBy(user._count);
     if (blocked) throw new BadRequestException(blocked);

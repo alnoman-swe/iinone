@@ -11,6 +11,7 @@ import {
   Kanban,
   Layout,
   Receipt,
+  Scales,
   ShieldCheck,
   SlidersHorizontal,
   Tray,
@@ -39,6 +40,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     links: [
       { href: "/work", label: "My work", icon: Tray, also: [] },
       { href: "/reviews", label: "Reviews", icon: Gavel, also: [] },
+      { href: "/cases", label: "Appeals & complaints", icon: Scales, also: [] },
     ],
   },
   {

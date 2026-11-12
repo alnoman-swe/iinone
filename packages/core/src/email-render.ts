@@ -295,3 +295,148 @@ export function renderAuditNoticeEmail(a: RenderAuditNotice, step: NoticeKey, po
     ),
   };
 }
+
+// ------------------------------------------------------------- audit plan
+
+export type RenderAuditPlan = {
+  organizationName: string;
+  cycleReference: string;
+  /** "Surveillance audit", "Recertification audit". */
+  label: string;
+  dates: string;
+  team: { name: string; role: string }[];
+  issuerName: string;
+  issuerFooter: string;
+};
+
+/**
+ * The plan goes to the client before the audit, with the team named and the
+ * right to object stated (ISO 17021-1 §9.2.3.4, §9.2.3.5).
+ */
+export function renderAuditPlanEmail(p: RenderAuditPlan, portalUrl?: string): Rendered {
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(p.organizationName)},</p>
+    <p style="font-size:14px;line-height:1.6">The plan for your ${esc(p.label.toLowerCase())} is ready. It sets out the objectives, scope and criteria of the audit, the timetable, and the audit team. Please read it and agree it in your portal, or tell us what needs to change.</p>
+    ${table([
+      ["Audit", esc(p.label)],
+      ["File", esc(p.cycleReference)],
+      ["Dates", esc(p.dates || "As set out in the plan")],
+    ])}
+    <p style="font-size:14px;line-height:1.6;margin-bottom:4px"><strong>Audit team</strong></p>
+    <ul style="font-size:14px;line-height:1.6;margin-top:0">${p.team.map((t) => `<li>${esc(t.name)} — ${esc(t.role)}</li>`).join("")}</ul>
+    <p style="font-size:14px;line-height:1.6">You may object to any member of the audit team. If you do, give your reason in the portal before the audit and we will reconsider the team.</p>`;
+  return {
+    subject: `Audit plan for your ${p.label.toLowerCase()} — please review and agree`,
+    bodyHtml: shell("Audit plan", body, portalUrl ? { label: "Review and agree the plan", url: portalUrl } : undefined, {
+      name: p.issuerName,
+      footer: p.issuerFooter,
+    }),
+  };
+}
+
+// ---------------------------------------------------------- certificate expiry
+
+export type RenderExpiry = {
+  organizationName: string;
+  certificateNumber: string;
+  expiredOn: Date;
+  restoreBy: Date;
+  issuerName: string;
+  issuerFooter: string;
+};
+
+/**
+ * ISO 17021-1 §9.6.3.2.4: when recertification is not completed in time, the
+ * client is told and the consequences explained.
+ */
+export function renderExpiryEmail(e: RenderExpiry, portalUrl?: string): Rendered {
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(e.organizationName)},</p>
+    <p style="font-size:14px;line-height:1.6">Certificate <strong>${esc(e.certificateNumber)}</strong> expired on ${fmtDate(e.expiredOn)} because recertification was not completed before that date. From today it is not valid, and it must not be used or referred to in your marketing or documents.</p>
+    <p style="font-size:14px;line-height:1.6">If the outstanding recertification activities are completed by <strong>${fmtDate(e.restoreBy)}</strong>, we can restore the certificate, keeping its original cycle dates. After that date, certification starts again from at least a Stage 2 audit.</p>`;
+  return {
+    subject: `Certificate ${e.certificateNumber} has expired`,
+    bodyHtml: shell("Certificate expired", body, portalUrl ? { label: "View in your portal", url: portalUrl } : undefined, {
+      name: e.issuerName,
+      footer: e.issuerFooter,
+    }),
+  };
+}
+
+// ------------------------------------------------------ appeals and complaints
+
+export type CaseStep = "RECEIVED" | "UPDATE" | "DECIDED" | "CLOSED" | "REFERRAL";
+
+export type RenderCase = {
+  reference: string;
+  /** APPEAL | COMPLAINT */
+  kind: string;
+  subject: string;
+  /** Who the letter is to: the person who raised it, or the client it concerns. */
+  recipientName: string;
+  /** The update, the decision with its reasons, or the closing note. */
+  message?: string;
+  /** Upheld, not upheld… shown on the decision. */
+  outcomeLabel?: string;
+  issuerName: string;
+  issuerFooter: string;
+};
+
+const CASE_COPY: Record<CaseStep, { title: string; subject: (c: RenderCase) => string; lead: (c: RenderCase) => string }> = {
+  RECEIVED: {
+    title: "We have received it",
+    subject: (c) => `${c.reference}: we have received your ${noun(c)}`,
+    lead: (c) =>
+      `Thank you. Your ${noun(c)} has been recorded as <strong>${esc(c.reference)}</strong>. It will be handled by someone who was not involved in the matter it concerns, and we will keep you informed of progress and of the outcome. Please quote the reference if you write to us about it.`,
+  },
+  UPDATE: {
+    title: "Progress update",
+    subject: (c) => `${c.reference}: progress on your ${noun(c)}`,
+    lead: (c) => `Here is an update on your ${noun(c)} <strong>${esc(c.reference)}</strong>.`,
+  },
+  DECIDED: {
+    title: "Our decision",
+    subject: (c) => `${c.reference}: our decision`,
+    lead: (c) =>
+      `We have reached a decision on your ${noun(c)} <strong>${esc(c.reference)}</strong>. It was taken by someone not previously involved in the matter.`,
+  },
+  CLOSED: {
+    title: "This matter is now closed",
+    subject: (c) => `${c.reference}: closed`,
+    lead: (c) =>
+      `This is our formal notice that the handling of your ${noun(c)} <strong>${esc(c.reference)}</strong> has ended. Thank you for raising it with us.`,
+  },
+  REFERRAL: {
+    title: "A complaint about your certified system",
+    subject: (c) => `${c.reference}: a complaint concerning your certification`,
+    lead: () =>
+      `We have received a complaint that concerns your certified management system. As your certification body we are required to refer it to you (ISO/IEC 17021-1 §9.8.4). Please review it, consider whether your management system is working as intended, and tell us what you find and any action you take.`,
+  },
+};
+
+const noun = (c: RenderCase) => (c.kind === "APPEAL" ? "appeal" : "complaint");
+
+/** Every letter of the appeals and complaints process, one shape. */
+export function renderCaseEmail(c: RenderCase, step: CaseStep, portalUrl?: string): Rendered {
+  const copy = CASE_COPY[step];
+  const message = c.message?.trim()
+    ? `<div style="font-size:14px;line-height:1.6;border-left:3px solid #1c1b1f;padding:4px 0 4px 12px;margin:16px 0;white-space:pre-wrap">${esc(c.message.trim())}</div>`
+    : "";
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Dear ${esc(c.recipientName || "Sir or Madam")},</p>
+    <p style="font-size:14px;line-height:1.6">${copy.lead(c)}</p>
+    ${table([
+      ["Reference", esc(c.reference)],
+      ["Type", c.kind === "APPEAL" ? "Appeal" : "Complaint"],
+      ["Subject", esc(c.subject)],
+      ...(c.outcomeLabel ? ([["Outcome", esc(c.outcomeLabel)]] as [string, string][]) : []),
+    ])}
+    ${message}`;
+  return {
+    subject: copy.subject(c),
+    bodyHtml: shell(copy.title, body, portalUrl ? { label: "View in your portal", url: portalUrl } : undefined, {
+      name: c.issuerName,
+      footer: c.issuerFooter,
+    }),
+  };
+}

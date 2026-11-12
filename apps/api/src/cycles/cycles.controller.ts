@@ -71,6 +71,10 @@ class CompleteDto {
   @IsOptional() @IsString() recommendation?: string;
 }
 
+class PlanAgreementDto {
+  @IsString() how!: string;
+}
+
 class AuditDayDto {
   @IsString() date!: string;
   @IsOptional() @IsString() siteId?: string;
@@ -267,6 +271,11 @@ export class CycleRecordsController {
   @Post("audits/:id/complete")
   completeAudit(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: CompleteDto) {
     return this.cycles.completeAudit(a, id, dto);
+  }
+
+  @Post("audits/:id/plan-agreement")
+  recordPlanAgreement(@CurrentActor() a: Actor, @Param("id") id: string, @Body() dto: PlanAgreementDto) {
+    return this.cycles.recordPlanAgreement(a, id, dto.how);
   }
 
   @Post("audits/:id/findings")

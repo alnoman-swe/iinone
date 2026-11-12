@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { applicationToCycle, prefillApplication, prefillAuditReport, suggestApr } from "./bridge.ts";
+import { applicationToCycle, prefillApplication, prefillAuditPlan, prefillAuditReport, suggestApr } from "./bridge.ts";
+import { AUDIT_PLAN_FORM } from "./forms.ts";
 import { lintSchema, bumpVersion, hasErrors, type FormSchema } from "./forms.ts";
 import type { AuditInput } from "./manday/types.ts";
 
@@ -182,4 +183,35 @@ test("version bump raises the trailing number", () => {
   assert.equal(bumpVersion("3"), "4");
   assert.equal(bumpVersion("v1-draft"), "v1-draft.2");
   assert.equal(bumpVersion(""), "1.2");
+});
+
+test("a blank audit plan starts from the visit: objectives, scope, criteria, timetable, team", () => {
+  const data = prefillAuditPlan(
+    {
+      type: "SURVEILLANCE",
+      plannedStart: new Date("2027-03-01T00:00:00Z"),
+      plannedEnd: new Date("2027-03-02T00:00:00Z"),
+      actualStart: null,
+      actualEnd: null,
+      sampledSiteIds: "a",
+      team: [{ role: "TEAM_LEADER", user: { name: "Kamal" } }],
+      days: [
+        { date: new Date("2027-03-01T00:00:00Z"), siteId: "a" },
+        { date: new Date("2027-03-02T00:00:00Z"), siteId: null },
+      ],
+    },
+    ["ISO 9001", "ISO 14001"],
+    [{ id: "a", name: "Gazipur plant", employees: 120 }],
+    "Manufacture of corrugated packaging",
+  );
+  assert.equal(String(data.objectives).split("\n").length, 4, "the four §9.2.1.2 objectives");
+  assert.match(String(data.scope), /corrugated packaging[\s\S]*Gazipur plant/);
+  assert.match(String(data.criteria), /ISO 14001[\s\S]*documented management system/);
+  assert.equal(data.auditMode, "Combined");
+  assert.deepEqual((data.schedule as { site: string }[]).map((r) => r.site), ["Gazipur plant", "Remote"]);
+  assert.equal(data.planner, "Kamal");
+  // Every prefilled id is a real field in the shipped plan template.
+  const ids = new Set(AUDIT_PLAN_FORM.sections.flatMap((s) => s.fields.map((f) => f.id)));
+  for (const k of Object.keys(data)) assert.ok(ids.has(k), `${k} is a field of the plan`);
+  assert.equal(hasErrors(lintSchema(AUDIT_PLAN_FORM)), false);
 });

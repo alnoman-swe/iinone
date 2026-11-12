@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AppointmentsModule } from "./appointments/appointments.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { CasesModule } from "./cases/cases.module.js";
 import { ClientsModule } from "./clients/clients.module.js";
 import { CyclesModule } from "./cycles/cycles.module.js";
 import { EmailModule } from "./email/email.module.js";
@@ -13,6 +14,6 @@ import { SettingsModule } from "./settings/settings.module.js";
 import { WorkModule } from "./work/work.module.js";
 
 @Module({
-  imports: [PrismaModule, EmailModule, SettingsModule, AuthModule, LeadsModule, InvoicesModule, ClientsModule, CyclesModule, WorkModule, AppointmentsModule, PortalModule, PlatformModule],
+  imports: [PrismaModule, EmailModule, SettingsModule, AuthModule, LeadsModule, InvoicesModule, ClientsModule, CyclesModule, WorkModule, AppointmentsModule, PortalModule, PlatformModule, CasesModule],
 })
 export class AppModule {}

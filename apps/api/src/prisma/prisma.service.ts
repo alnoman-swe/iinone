@@ -39,3 +39,6 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
 }
 
 export type ScopedPrisma = ReturnType<PrismaService["scoped"]>;
+
+/** The scoped client inside an interactive transaction. A ScopedPrisma satisfies it too, so helpers take this. */
+export type ScopedTx = Omit<ScopedPrisma, "$transaction" | "$connect" | "$disconnect" | "$on" | "$extends">;

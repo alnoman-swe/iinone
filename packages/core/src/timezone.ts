@@ -111,6 +111,13 @@ export function instantOf(zone: string, year: number, month: number, day: number
 export const civilDate = (c: { year: number; month: number; day: number }) =>
   new Date(Date.UTC(c.year, c.month - 1, c.day));
 
+/**
+ * Today's date at the office in `zone`, as a calendar date (UTC midnight). What
+ * "today" means for every due date, issue date and overdue check — never the
+ * server's date, and never the current instant.
+ */
+export const todayIn = (zone: string, at: Date = new Date()) => civilDate(civilIn(zone, at));
+
 /** `YYYY-MM-DD` as read in `zone`. The key a diary groups its days by. */
 export function dayKeyIn(zone: string, at: Date): string {
   const c = civilIn(zone, at);

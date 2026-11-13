@@ -43,9 +43,20 @@ export function monthGrid(key: string): string[][] {
   return weeks;
 }
 
-/** Formats a day key in en-GB, the same locale the server labels are written in. */
+/**
+ * Formats a day key in en-GB, the same locale the server labels are written in.
+ *
+ * Only the words are kept and joined with spaces: Node and the browser ship
+ * different CLDR data ("Wednesday, 18 November" vs "Wednesday 18 November"),
+ * and text that differs between the server render and the browser's breaks
+ * hydration.
+ */
 export const fmtKey = (key: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(parse(key));
+  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" })
+    .formatToParts(parse(key))
+    .filter((p) => p.type !== "literal")
+    .map((p) => p.value)
+    .join(" ");
 
 export const minutesOf = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);

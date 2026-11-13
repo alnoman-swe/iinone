@@ -2,7 +2,7 @@ import { visible, type Field, type FormData, type FormSchema } from "@iinone/cor
 import type { Issuer } from "@iinone/core/issuer";
 import { Letterhead } from "@/components/Letterhead";
 import { Prose } from "@/components/Prose";
-import { fmtDate } from "@/components/ui";
+import { fmtDate, fmtDateIn } from "@/components/ui";
 
 /**
  * Renders any filled template as a document. There is no per-document layout
@@ -27,7 +27,8 @@ export function DocumentView({
    * Who signed it off and under which template version. Present only on a
    * submitted record: a draft is not a document yet and says so instead.
    */
-  signature?: { by: string; at: Date | string | null; version: string };
+  /** `zone` is the reader's (actor.zone): `at` is the instant it was signed. */
+  signature?: { by: string; at: Date | string | null; version: string; zone: string };
 }) {
   const labelOf = (id: string) =>
     schema.sections.flatMap((s) => s.fields).find((f) => f.id === id)?.label ?? id;
@@ -84,7 +85,7 @@ export function DocumentView({
               </div>
               <div className="text-right">
                 <div className="eyebrow">On</div>
-                <div className="num mt-0.5 text-sm">{fmtDate(signature.at)}</div>
+                <div className="num mt-0.5 text-sm">{fmtDateIn(signature.at, signature.zone)}</div>
               </div>
               <div className="stamp w-full">
                 Completed under template v{signature.version}. Rendered from the wording in force at

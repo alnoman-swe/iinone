@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { safeZone, todayIn } from "@iinone/core/timezone";
 import type { ScopedPrisma } from "../prisma/prisma.service.js";
 
 /**
@@ -45,8 +46,8 @@ export class LeadsService {
    */
   async nextReference(db: ScopedPrisma): Promise<string> {
     // Each body numbers its own register, under its own name.
-    const { slug } = await db.certificationBody.findFirstOrThrow({ select: { slug: true } });
-    const prefix = `${slug.toUpperCase()}-${new Date().getFullYear()}-`;
+    const { slug, timeZone } = await db.certificationBody.findFirstOrThrow({ select: { slug: true, timeZone: true } });
+    const prefix = `${slug.toUpperCase()}-${todayIn(safeZone(timeZone)).getUTCFullYear()}-`;
     const last = await db.certificationCycle.findFirst({
       where: { reference: { startsWith: prefix } },
       orderBy: { reference: "desc" },

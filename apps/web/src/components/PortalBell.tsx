@@ -18,6 +18,7 @@ export function PortalBell({
   unread,
   seenAt,
   actorId,
+  zone,
 }: {
   /** Unique per instance: the spine and the mobile strip each render one. */
   id: string;
@@ -25,8 +26,10 @@ export function PortalBell({
   unread: number;
   seenAt: Date | null;
   actorId: string;
+  /** The reader's zone: days are cut, and times read, where the client is. */
+  zone: string;
 }) {
-  const days = byDay(entries, new Date());
+  const days = byDay(entries, new Date(), zone);
 
   return (
     <>
@@ -82,7 +85,7 @@ export function PortalBell({
                             {e.toState ? `Moved to ${e.toState}` : e.action}
                           </span>
                           <span className="mt-0.5 block text-xs text-muted">
-                            {e.actorName ?? "Automatic"}, {fmtTime(e.at)}
+                            {e.actorName ?? "Automatic"}, {fmtTime(e.at, zone)}
                           </span>
                         </span>
                         {fresh && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden />}

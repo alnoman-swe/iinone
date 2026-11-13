@@ -33,12 +33,13 @@ export function CertificateSummary({
   cert,
   verifyUrl,
   printLabel,
-  now = new Date(),
+  now,
 }: {
   cert: { number: string; version: number; status: string; issueDate: Date; expiryDate: Date };
   verifyUrl: string;
   printLabel?: string;
-  now?: Date;
+  /** The office's calendar date, todayIn(actor.bodyZone): days left count whole office days. */
+  now: Date;
 }) {
   const today = now.getTime();
   const issued = cert.issueDate.getTime();

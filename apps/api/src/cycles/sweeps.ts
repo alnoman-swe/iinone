@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from "@nestjs/common";
 import { BOOTSTRAP_TEMPLATES } from "@iinone/core/bootstrap";
+import { safeZone } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -49,10 +50,11 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   async run() {
-    const bodies = await this.prisma.certificationBody.findMany({ where: { suspendedAt: null }, select: { id: true } });
-    for (const { id } of bodies) {
+    const bodies = await this.prisma.certificationBody.findMany({ where: { suspendedAt: null }, select: { id: true, timeZone: true } });
+    for (const { id, timeZone } of bodies) {
+      const zone = safeZone(timeZone);
       // An empty id logs as "the system" (actorId null), never as a person.
-      const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "UTC", activitySeenAt: null, superAdmin: false };
+      const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "", zone, bodyZone: zone, activitySeenAt: null, superAdmin: false };
       try {
         await this.invoices.runDunning(actor);
         await this.cycles.runAuditNotices(actor);

@@ -11,6 +11,15 @@ test("addMonths clamps to the end of a shorter month", () => {
   assert.equal(iso(addMonths(new Date("2025-03-15T00:00:00Z"), 12)), "2026-03-15");
 });
 
+test("addMonths keeps a UTC-midnight date on its day whatever the server zone", () => {
+  // Run under TZ=America/Los_Angeles this crosses the March DST change; the
+  // local-time version returned 2026-03-14T23:00 PDT and slipped a day in UTC.
+  assert.equal(addMonths(new Date("2026-01-15T00:00:00Z"), 2).toISOString(), "2026-03-15T00:00:00.000Z");
+  assert.equal(addMonths(new Date("2026-03-01T00:00:00Z"), 8).toISOString(), "2026-11-01T00:00:00.000Z");
+  assert.equal(addMonths(new Date("2026-01-31T00:00:00Z"), 1).toISOString(), "2026-02-28T00:00:00.000Z");
+  assert.equal(expiryOf(new Date("2026-11-01T00:00:00Z")).toISOString(), "2029-11-01T00:00:00.000Z");
+});
+
 test("a certificate runs three years from the decision", () => {
   assert.equal(iso(expiryOf(new Date("2025-06-01T00:00:00Z"))), "2028-06-01");
 });

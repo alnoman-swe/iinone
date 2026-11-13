@@ -15,6 +15,8 @@ import {
   STATUS_PEN,
   Tag,
 } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Receivables" };
 
@@ -26,6 +28,7 @@ export const metadata = { title: "Receivables" };
  * currencies — that is what `baseTotal` is for.
  */
 export default async function ReceivablesPage() {
+  const { bodyZone } = await currentActor();
   // Drafts are intent, not money owed. Every figure below counts issued
   // documents only, or the register would report unbilled work as receivable.
   const rows = (await api<Data<InvoicesService["register"]>>("/invoices")).filter((r) => isLive(r.status));
@@ -45,6 +48,7 @@ export default async function ReceivablesPage() {
 
   const buckets = ageing(
     open.map((r) => ({ balance: r.totals.balance, dueDate: r.invoice.dueDate })),
+    todayIn(bodyZone),
   );
 
   const cur = rows[0]?.invoice.currency ?? "USD";
@@ -53,12 +57,8 @@ export default async function ReceivablesPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Receivables"
-        title={
-          money.outstanding > 0
-            ? `${fmtMoneyExact(money.outstanding, cur)} outstanding`
-            : "Nothing outstanding"
-        }
-        lead="Every invoice raised against a certification cycle. Overdue accounts are chased here and never block a certification decision — ISO 17021-1 §5.2 keeps the two apart."
+        title="Receivables"
+        lead={money.outstanding > 0 ? `${fmtMoneyExact(money.outstanding, cur)} outstanding` : "Nothing outstanding"}
         actions={
           <>
             <Link href="/invoices/outbox" className="btn btn-quiet">

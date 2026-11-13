@@ -5,8 +5,9 @@ import { completeness, type FormSchema } from "@iinone/core/forms";
 import { isPerVisit } from "@iinone/core/bridge";
 import { AUDIT_STATUSES, AUDIT_TYPES } from "@iinone/core/domain";
 import { startForm } from "@/app/actions";
-import { Empty, fmtDate, fmtSize, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, fmtSize, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ActionForm";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Documents" };
 
@@ -30,7 +31,9 @@ function DocumentRow({
   template: t,
   record,
   scope,
+  zone,
 }: {
+  zone: string;
   cycleId: string;
   template: Template;
   record?: Record_;
@@ -63,8 +66,8 @@ function DocumentRow({
             <span className="num text-xs text-muted">{percent}%</span>
             <span className="stamp">
               {record.submittedAt
-                ? `Submitted ${fmtDate(record.submittedAt)}${record.submittedBy ? ` by ${record.submittedBy}` : ""}`
-                : `Updated ${fmtDate(record.updatedAt)}`}
+                ? `Submitted ${fmtDateIn(record.submittedAt, zone)}${record.submittedBy ? ` by ${record.submittedBy}` : ""}`
+                : `Updated ${fmtDateIn(record.updatedAt, zone)}`}
             </span>
           </div>
         )}
@@ -90,6 +93,7 @@ function DocumentRow({
 
 export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
+  const { zone } = await currentActor();
   const { cycle, templates } = await api<Data<CyclesService["documents"]>>(`/cycles/${id}/documents`);
 
   const cycleTemplates = templates.filter((t) => !isPerVisit(t.category));
@@ -126,7 +130,7 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
         ) : (
           <ul className="divide-y divide-outline-variant">
             {cycleTemplates.map((t) => (
-              <DocumentRow key={t.key} cycleId={cycle.id} template={t} record={record(t.key, "")} scope="" />
+              <DocumentRow key={t.key} cycleId={cycle.id} template={t} record={record(t.key, "")} scope="" zone={zone} />
             ))}
           </ul>
         )}
@@ -169,6 +173,7 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
                     template={t}
                     record={record(t.key, event.id)}
                     scope={event.id}
+                    zone={zone}
                   />
                 ))}
               </ul>
@@ -180,7 +185,6 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">From the client</h2>
-          <span className="stamp">Uploaded through the client portal</span>
         </div>
         {cycle.files.length === 0 ? (
           <Empty>Nothing uploaded yet. Stage 1 documentation and finding evidence land here.</Empty>
@@ -198,7 +202,7 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
                         : "Other"}
                     {" · "}
                     {fmtSize(f.size)} ·{" "}
-                    {f.uploadedByName} · {fmtDate(f.createdAt)}
+                    {f.uploadedByName} · {fmtDateIn(f.createdAt, zone)}
                   </span>
                   {f.note && <p className="mt-0.5 text-xs">{f.note}</p>}
                 </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -87,18 +89,24 @@ function useActiveHref() {
 /** The spine's nav. `horizontal` is the compact mobile strip. */
 export function MainNav({ horizontal = false }: { horizontal?: boolean }) {
   const active = useActiveHref();
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  // The strip scrolls sideways; keep the current section in view.
+  useEffect(() => {
+    if (horizontal) activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [active, horizontal]);
 
   if (horizontal)
     return (
-      <nav className="flex items-center gap-1 overflow-x-auto">
+      <nav className="flex items-center gap-1 overflow-x-auto px-3 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-24px),transparent)] [scrollbar-width:none]">
         {GROUPS.flatMap((g) => g.links).map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
+            ref={active === href ? activeRef : undefined}
             aria-current={active === href ? "page" : undefined}
-            className="spine-link shrink-0"
+            className="spine-link shrink-0 whitespace-nowrap"
           >
-            <Icon size={20} aria-hidden />
+            <Icon size={18} aria-hidden />
             {label}
           </Link>
         ))}

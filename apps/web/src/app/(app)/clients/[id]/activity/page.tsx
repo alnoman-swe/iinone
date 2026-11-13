@@ -4,6 +4,7 @@ import { api, type Data } from "@/lib/api";
 import type { ClientsService } from "api/clients/clients.service";
 import { STATES, type State } from "@iinone/core/domain";
 import { Empty, fmtDateTime, Tag } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Client activity" };
 
@@ -17,6 +18,7 @@ export const metadata = { title: "Client activity" };
  */
 export default async function ClientActivity({ params }: PageProps<"/clients/[id]/activity">) {
   const { id } = await params;
+  const { zone } = await currentActor();
 
   const entries = await api<Data<ClientsService["activity"]>>(`/clients/${id}/activity`);
 
@@ -24,7 +26,6 @@ export default async function ClientActivity({ params }: PageProps<"/clients/[id
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">Activity</h2>
-        <span className="stamp">Append-only · ISO 17021-1 §8.5</span>
       </div>
 
       {entries.length === 0 ? (
@@ -36,7 +37,7 @@ export default async function ClientActivity({ params }: PageProps<"/clients/[id
               key={e.id}
               className="grid grid-cols-[11rem_1fr] gap-4 border-b border-outline-variant px-6 py-3.5 last:border-b-0"
             >
-              <span className="num text-xs text-muted">{fmtDateTime(e.at)}</span>
+              <span className="num text-xs text-muted">{fmtDateTime(e.at, zone)}</span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm">{e.action}</span>

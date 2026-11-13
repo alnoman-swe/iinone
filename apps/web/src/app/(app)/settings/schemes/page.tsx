@@ -6,7 +6,7 @@ import { canSignOffTables } from "@iinone/core/settings-access";
 import { TABLES } from "@iinone/core/manday/tables";
 import { bandDiff, parseBands, resolveTable } from "@iinone/core/manday/resolve";
 import type { SchemeId } from "@iinone/core/manday/types";
-import { Callout, fmtDate, Tag } from "@/components/ui";
+import { Callout, Tag, fmtDateIn } from "@/components/ui";
 
 export const metadata = { title: "Schemes" };
 
@@ -49,7 +49,7 @@ export default async function SchemesPage() {
                     <span className="text-sm font-medium">{base.name}</span>
                     <p className="help mt-0.5">
                       {resolved.verified && cfg?.verifiedAt
-                        ? `Signed off by ${cfg.verifiedBy?.name ?? "—"}, ${fmtDate(cfg.verifiedAt)}`
+                        ? `Signed off by ${cfg.verifiedBy?.name ?? "—"}, ${fmtDateIn(cfg.verifiedAt, actor.zone)}`
                         : base.rule}
                     </p>
                   </div>

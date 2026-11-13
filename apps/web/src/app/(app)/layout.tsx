@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     api<{ count: number }>("/activity/unread").then((r) => r.count),
     api<Entry[]>("/activity?limit=8"),
   ]);
-  const bell = { entries: recent, unread, seenAt: actor.activitySeenAt, actorId: actor.id };
+  const bell = { entries: recent, unread, seenAt: actor.activitySeenAt, actorId: actor.id, zone: actor.zone };
 
   return (
     <div className="min-h-dvh bg-surface text-on-surface">
@@ -103,20 +103,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               IINONE
             </span>
           </Link>
-          <form action={logout} className="ml-auto">
-            <button className="btn btn-sm btn-quiet" type="submit">
-              Sign out
-            </button>
-          </form>
-          <NotificationBell id="notif-strip" {...bell} />
-          <ThemeToggle />
+          <div className="ml-auto flex items-center gap-2">
+            <NotificationBell id="notif-strip" {...bell} />
+            <ThemeToggle />
+            <form action={logout}>
+              <button className="btn btn-sm btn-quiet" type="submit">
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
-        <div className="border-t border-spine-line px-3 py-2">
+        <div className="border-t border-spine-line py-2">
           <MainNav horizontal />
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="min-h-dvh px-6 py-8 outline-none lg:pl-66 lg:pr-10 xl:pl-70">
+      <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-6 outline-none sm:px-6 sm:py-8 lg:pl-66 lg:pr-10 xl:pl-70">
         <div className="mx-auto max-w-7xl">{children}</div>
       </main>
     </div>

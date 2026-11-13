@@ -12,11 +12,12 @@ import {
 } from "@/components/icons";
 
 import { currentActor } from "@/lib/session";
-import { ROLES, STATES, type State } from "@iinone/core/domain";
+import { STATES, type State } from "@iinone/core/domain";
 import { forRoles, type Task, type TaskKind } from "@iinone/core/worklist";
 import { api, type Data } from "@/lib/api";
 import type { WorkService } from "api/work/work.service";
-import { Empty, Tag, fmtDate, fmtTime } from "@/components/ui";
+import { Empty, PageHeader, Tag, fmtDate, fmtTime } from "@/components/ui";
+import { civilIn, formatIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "My work" };
 
@@ -87,66 +88,36 @@ export default async function WorkPage() {
   const total = actionable.length + mine.length;
 
   return (
-    <div className="space-y-6">
-      {/* ---- the readout: who you are, and the four numbers that decide the day ---- */}
-      <section className="desk">
-        <div className="desk-head">
-          <p className="desk-role">{actor.roles.map((r) => ROLES[r]).join(" · ") || "No role"}</p>
-          <h1 className="desk-title">
-            {greeting(now.getHours())}, {actor.name.split(" ")[0]}
-          </h1>
-          <p className="desk-lead">
-            {total === 0
-              ? "Nothing is waiting on you. Anything blocked or coming up is below."
-              : `${total} thing${total === 1 ? "" : "s"} are waiting on you.`}
-          </p>
-        </div>
+    <div className="space-y-5">
+      <PageHeader
+        title={`${greeting(civilIn(actor.zone, now).hour)}, ${actor.name.split(" ")[0]}`}
+        lead={
+          total === 0 ? (
+            "Nothing is waiting on you."
+          ) : (
+            <>
+              <span className="font-semibold text-ink">{total}</span> waiting on you
+              {overdue.length > 0 && (
+                <>
+                  , <span className="font-semibold text-error">{overdue.length} overdue</span>
+                </>
+              )}
+            </>
+          )
+        }
+      />
 
-        <dl className="desk-row">
-          <div className="desk-stat desk-lead-stat">
-            <dt className="desk-label">Waiting on you</dt>
-            <dd>
-              <span className="desk-value">{total}</span>
-              <span className="desk-note">Moves and tasks you can take</span>
-            </dd>
-          </div>
-          <div className="desk-stat" data-alert={overdue.length > 0}>
-            <dt className="desk-label">Overdue</dt>
-            <dd>
-              <span className="desk-value">{overdue.length}</span>
-              <span className="desk-note">Past a date already</span>
-            </dd>
-          </div>
-          <div className="desk-stat" data-alert={blocked.length > 0}>
-            <dt className="desk-label">Blocked</dt>
-            <dd>
-              <span className="desk-value">{blocked.length}</span>
-              <span className="desk-note">Nobody can move these</span>
-            </dd>
-          </div>
-          <div className="desk-stat">
-            <dt className="desk-label">This week</dt>
-            <dd>
-              <span className="desk-value">{week.length}</span>
-              <span className="desk-note">Visits and appointments</span>
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {/* ---- the moves this actor can make right now ---- */}
           <section className="reveal panel work-panel" style={LANE.move}>
             <div className="panel-head">
               <h2 className="panel-title">Ready to move</h2>
-              <span className="stamp">Cycles you can advance</span>
             </div>
 
             {actionable.length === 0 ? (
               <Empty>
-                No cycle is waiting on a decision from you. That is either a quiet day or somebody
-                else&rsquo;s queue — check Blocked below.
+                No cycle is waiting on a decision from you.
               </Empty>
             ) : (
               <ul className="divide-y divide-outline-variant">
@@ -182,7 +153,6 @@ export default async function WorkPage() {
           <section className="reveal panel work-panel" style={LANE.tasks}>
             <div className="panel-head">
               <h2 className="panel-title">Your tasks</h2>
-              <span className="stamp">Filtered to your roles</span>
             </div>
 
             {mine.length === 0 ? (
@@ -223,7 +193,6 @@ export default async function WorkPage() {
           <section className="reveal panel work-panel" style={LANE.week}>
             <div className="panel-head">
               <h2 className="panel-title">This week</h2>
-              <span className="stamp">Next 7 days</span>
             </div>
             {week.length === 0 ? (
               <Empty>Nothing in the diary for the next seven days.</Empty>
@@ -234,9 +203,10 @@ export default async function WorkPage() {
                     <Link href={d.href} className="work-row items-start">
                       <span className="work-when">
                         <span className="work-day">
-                          {d.at.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit" })}
+                          {/* An audit day is a calendar date (UTC midnight, no hour); an appointment is an instant in the reader's zone. */}
+                          {formatIn(d.kind === "AUDIT" ? "UTC" : actor.zone, d.at, { weekday: "short", day: "2-digit" })}
                         </span>
-                        <span className="stamp">{fmtTime(d.at)}</span>
+                        {d.kind !== "AUDIT" && <span className="stamp">{fmtTime(d.at, actor.zone)}</span>}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="work-row-name">{d.title}</span>
@@ -254,10 +224,9 @@ export default async function WorkPage() {
           <section className="reveal panel work-panel" style={blocked.length ? LANE.blocked : LANE.move}>
             <div className="panel-head">
               <h2 className="panel-title">Blocked</h2>
-              <span className="stamp">Refusals, verbatim</span>
             </div>
             {blocked.length === 0 ? (
-              <Empty>Nothing is stuck. Every open cycle has a move available to somebody.</Empty>
+              <Empty>Nothing is stuck.</Empty>
             ) : (
               <ul className="divide-y divide-outline-variant">
                 {blocked.slice(0, 10).map((b) => (

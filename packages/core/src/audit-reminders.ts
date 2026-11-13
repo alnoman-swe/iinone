@@ -81,7 +81,8 @@ export function daySpan(days: VisitDay[]) {
  */
 export function whatsComing(
   cycle: { decisionDate: Date | null; expiryDate?: Date | null; auditEvents: Visit[] },
-  now: Date = new Date(),
+  /** The office's calendar date (`todayIn(bodyZone)`). */
+  now: Date,
 ): Upcoming[] {
   const open = cycle.auditEvents.filter((v) => v.status !== "COMPLETE");
   const used = new Set<string>();
@@ -149,7 +150,8 @@ export function whatsComing(
 export function dueNotice(
   items: Upcoming[],
   sent: string[],
-  now: Date = new Date(),
+  /** The office's calendar date (`todayIn(bodyZone)`). */
+  now: Date,
 ): { item: Upcoming; step: NoticeStep; key: string } | null {
   for (const item of items) {
     if (!item.dueDate || item.dueDate <= now) continue;

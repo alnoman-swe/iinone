@@ -41,14 +41,14 @@ export default async function ActivityPage() {
   });
 
   const unread = entries.filter((e) => isUnread(e, seenAt, actor.id)).length;
-  const days = byDay(entries, new Date());
+  const days = byDay(entries, new Date(), actor.zone);
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Activity"
-        title={unread === 0 ? "Nothing new since you last looked" : `${unread} new since you last looked`}
-        lead="Every state change, decision, invoice and form submission across the register, newest first. Your own actions are never counted as news."
+        title="Activity"
+        lead={unread === 0 ? "Nothing new since you last looked" : `${unread} new since you last looked`}
       />
 
       <StatRow>
@@ -76,7 +76,7 @@ export default async function ActivityPage() {
                     key={e.id}
                     className="grid grid-cols-[3.5rem_1fr] gap-3 px-6 py-3 md:grid-cols-[3.5rem_1fr_10rem]"
                   >
-                    <span className="num text-xs text-muted">{fmtTime(e.at)}</span>
+                    <span className="num text-xs text-muted">{fmtTime(e.at, actor.zone)}</span>
                     <div className="min-w-0">
                       <div className="flex items-baseline gap-2">
                         {fresh && (

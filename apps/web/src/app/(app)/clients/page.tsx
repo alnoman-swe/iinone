@@ -4,7 +4,8 @@ import { STATES, type State } from "@iinone/core/domain";
 import { api, type Data } from "@/lib/api";
 import type { ClientsService } from "api/clients/clients.service";
 import { ClientSheet } from "@/components/ClientForms";
-import { Empty, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
+import { Empty, fmtMoney, PageHeader, Stat, StatRow, Tag, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Clients" };
 
@@ -17,6 +18,7 @@ export const metadata = { title: "Clients" };
  * a client with no live cycle still has contacts, sites, invoices and a history.
  */
 export default async function ClientsPage() {
+  const { zone } = await currentActor();
   const rows = await api<Data<ClientsService["list"]>>("/clients");
   const certified = rows.filter((r) => r.certified).length;
   const owing = rows.filter((r) => r.balance > 0.005).length;
@@ -25,8 +27,8 @@ export default async function ClientsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Client register"
-        title={`${rows.length} client${rows.length === 1 ? "" : "s"} on the books`}
-        lead="Every organisation this certification body deals with, whether or not they hold a live certificate. Contacts, sites, certifications, money and appointments all hang off one record."
+        title="Clients"
+        lead={`${rows.length} organisation${rows.length === 1 ? "" : "s"}`}
         actions={<ClientSheet />}
       />
 
@@ -49,7 +51,6 @@ export default async function ClientsPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">All clients</h2>
-          <span className="stamp">Alphabetical</span>
         </div>
 
         {rows.length === 0 ? (
@@ -101,7 +102,7 @@ export default async function ClientsPage() {
                     <td className="text-on-surface-variant">
                       {c.next ? (
                         <>
-                          {fmtDate(c.next.start)}
+                          {fmtDateIn(c.next.start, zone)}
                           <div className="stamp">{c.next.title}</div>
                         </>
                       ) : (

@@ -14,6 +14,10 @@ export type Actor = {
   organizationId: string | null;
   /** IANA zone this person reads times in. Blank inherits the body's. */
   timeZone: string;
+  /** The zone this person reads clock times in, resolved: their own, else the body's. Pass to fmtDateTime/fmtTime. */
+  zone: string;
+  /** The office's zone. "Today" for every calendar date is todayIn(bodyZone). */
+  bodyZone: string;
   /** When this person last opened the activity feed. Unread is derived from it. */
   activitySeenAt: Date | null;
   /** A platform operator. Opens /platform, which sees every body. */

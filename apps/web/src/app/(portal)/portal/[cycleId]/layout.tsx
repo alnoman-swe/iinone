@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CycleSwitcher, PortalNav, type NavBadges } from "@/components/PortalNav";
 import { PortalBell } from "@/components/PortalBell";
 import type { Entry } from "@iinone/core/activity";
+import { todayIn } from "@iinone/core/timezone";
 
 const SPINE_SELECT =
   "input min-h-0 h-9 w-full cursor-pointer border-spine-line bg-spine-raised py-0 text-[0.8125rem] font-semibold text-spine-ink";
@@ -47,7 +48,7 @@ export default async function PortalCycleLayout({
   const application = cycle.forms.find((f) => f.templateKey === APPLICATION_KEY);
   const owing = invoices.filter((inv) => {
     const t = totals(inv.lines, inv.payments, inv.fxRate);
-    const status = statusOf(inv, t, new Date());
+    const status = statusOf(inv, t, todayIn(actor.bodyZone));
     return status === "ISSUED" || status === "OVERDUE" || status === "PART_PAID";
   }).length;
 
@@ -63,7 +64,7 @@ export default async function PortalCycleLayout({
     .slice(0, 2)
     .join("")
     .toUpperCase();
-  const bell = { entries: recent, unread, seenAt: actor.activitySeenAt, actorId: actor.id };
+  const bell = { entries: recent, unread, seenAt: actor.activitySeenAt, actorId: actor.id, zone: actor.zone };
   const state = STATES[cycle.state as keyof typeof STATES] ?? cycle.state;
   const brand = (
     <Link href="/portal" className="flex shrink-0 items-center gap-2.5 rounded-lg outline-offset-4">

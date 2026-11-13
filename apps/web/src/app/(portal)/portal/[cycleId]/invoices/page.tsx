@@ -6,6 +6,7 @@ import { DownloadSimple } from "@/components/icons";
 import { requireClientCycle } from "@/lib/portal-server";
 import { daysOverdue, isLive, statusOf, totals } from "@iinone/core/invoice";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Invoices" };
 
@@ -37,13 +38,15 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
   const { rows, slug } = await api<Data<PortalService["invoiceList"]>>(`/portal/cycles/${cycleId}/invoices`);
 
   const now = new Date();
+  // Overdue is a calendar question, settled at the office's midnight.
+  const today = todayIn(loaded.actor.bodyZone);
   const documents = rows
     .map((inv) => {
       const t = totals(inv.lines, inv.payments, inv.fxRate);
       const intent = inv.intents[0];
       const payToken =
         intent && (!intent.expiresAt || intent.expiresAt > now) && t.balance > 0 ? intent.token : null;
-      return { inv, t, status: statusOf(inv, t, now), payToken };
+      return { inv, t, status: statusOf(inv, t, today), payToken };
     })
     .filter((d) => isLive(d.status));
   const payable = documents.some((d) => d.payToken);
@@ -68,7 +71,7 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
           tone={overdue.length > 0 ? "alert" : undefined}
           note={
             overdue.length
-              ? `Oldest ${Math.max(...overdue.map((d) => daysOverdue(d.inv.dueDate, now)))} days`
+              ? `Oldest ${Math.max(...overdue.map((d) => daysOverdue(d.inv.dueDate, today)))} days`
               : "Nothing past its due date"
           }
         />
@@ -120,7 +123,7 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
                     }
                   >
                     Due {fmtDate(inv.dueDate)}
-                    {status === "OVERDUE" && ` — ${daysOverdue(inv.dueDate, now)} days late`}
+                    {status === "OVERDUE" && ` — ${daysOverdue(inv.dueDate, today)} days late`}
                   </span>
                   <span className="num ml-auto text-sm text-ink">
                     {fmtMoneyExact(t.total, inv.currency)}

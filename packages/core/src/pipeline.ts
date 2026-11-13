@@ -39,8 +39,16 @@ const DAY = 86_400_000;
 /** Won and lost cards drop off the board once they stop being news. */
 export const CLOSED_VISIBLE_DAYS = 60;
 
-export const ageInDays = (from: Date | null, now = new Date()) =>
-  from ? Math.floor((now.getTime() - from.getTime()) / DAY) : 0;
+/**
+ * Whole days from `from` to `today`. Every `today` in this module is the
+ * office's calendar date (`todayIn(bodyZone)`, UTC midnight) — nextActionAt is a
+ * calendar date, so comparing it with the current instant would call it
+ * overdue mid-morning on its own day.
+ */
+export const ageInDays = (from: Date | null, today: Date) =>
+  // ceil, not floor: exact for calendar dates, and an instant earlier today
+  // (a card moved this morning) is 0 days old rather than -1.
+  from ? Math.ceil((today.getTime() - from.getTime()) / DAY) + 0 : 0;
 
 /** Money still expected from this lead, discounted by how likely it is. */
 export const weightedValue = (lead: BoardLead, stage: BoardStage) =>
@@ -53,7 +61,7 @@ export const weightedValue = (lead: BoardLead, stage: BoardStage) =>
 export function staleReason(
   lead: BoardLead,
   stage: BoardStage,
-  now = new Date(),
+  now: Date,
 ): string | null {
   if (stage.kind !== "OPEN") return null;
 
@@ -83,7 +91,7 @@ export type ColumnSummary<T extends BoardLead = BoardLead> = {
 export function summarise<T extends BoardLead>(
   stage: BoardStage,
   leads: T[],
-  now = new Date(),
+  now: Date,
 ): ColumnSummary<T> {
   const mine = leads.filter((l) => l.stageId === stage.id);
   return {
@@ -97,7 +105,7 @@ export function summarise<T extends BoardLead>(
   };
 }
 
-export function board(stages: BoardStage[], leads: BoardLead[], now = new Date()) {
+export function board(stages: BoardStage[], leads: BoardLead[], now: Date) {
   const columns = [...stages]
     .sort((a, b) => a.order - b.order)
     .map((s) => summarise(s, leads, now));
@@ -118,7 +126,7 @@ export function board(stages: BoardStage[], leads: BoardLead[], now = new Date()
 }
 
 /** Keeps the board from silting up with last year's closed deals. */
-export function visibleOnBoard(lead: BoardLead, stage: BoardStage, now = new Date()) {
+export function visibleOnBoard(lead: BoardLead, stage: BoardStage, now: Date) {
   if (stage.kind === "OPEN") return true;
   return ageInDays(lead.stageEnteredAt, now) <= CLOSED_VISIBLE_DAYS;
 }
@@ -197,5 +205,5 @@ export function sortLeads<T extends BoardLead>(leads: T[], key: SortKey): T[] {
 }
 
 /** Whole days until the next action. Negative is overdue; null when nothing is promised. */
-export const dueIn = (lead: BoardLead, now = new Date()) =>
+export const dueIn = (lead: BoardLead, now: Date) =>
   lead.nextActionAt ? -ageInDays(lead.nextActionAt, now) : null;

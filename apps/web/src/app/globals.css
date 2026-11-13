@@ -850,6 +850,21 @@ html {
   /* ==========================================================================
      Data
      ========================================================================== */
+  /*
+    A scroll box must also be the containing block, or an absolutely
+    positioned child (an sr-only label in a table head) escapes the clip and
+    widens the whole page on a phone. Zero specificity: any explicit
+    position still wins.
+  */
+  :where(.overflow-x-auto, .overflow-auto) {
+    position: relative;
+  }
+  /* Safety net: nothing stray (a hidden tooltip near the edge) can make a phone scroll sideways.
+     clip, not hidden: no scroll container, so sticky headers keep working. */
+  :where(#main) {
+    position: relative;
+    overflow-x: clip;
+  }
   table.data {
     width: 100%;
     border-collapse: collapse;

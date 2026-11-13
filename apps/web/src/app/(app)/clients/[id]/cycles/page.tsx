@@ -5,13 +5,17 @@ import type { ClientsService } from "api/clients/clients.service";
 import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { nextDue } from "@iinone/core/schedule";
 import { Empty, fmtDate, fmtMoney, Tag } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Client certifications" };
 
 /** Every file this client has ever had, live or closed. */
 export default async function ClientCycles({ params }: PageProps<"/clients/[id]/cycles">) {
   const { id } = await params;
+  const { bodyZone } = await currentActor();
 
+  const today = todayIn(bodyZone);
   const cycles = await api<Data<ClientsService["cycles"]>>(`/clients/${id}/cycles`);
 
   return (
@@ -44,7 +48,7 @@ export default async function ClientCycles({ params }: PageProps<"/clients/[id]/
             <tbody>
               {cycles.map((c) => {
                 const schemes: { scheme: string }[] = JSON.parse(c.schemes || "[]");
-                const due = nextDue(c);
+                const due = nextDue(c, today);
                 const majors = c.auditEvents
                   .flatMap((a) => a.findings)
                   .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length;

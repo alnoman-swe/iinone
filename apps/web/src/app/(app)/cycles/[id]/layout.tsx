@@ -74,7 +74,7 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
 
         {/* Position on the lifecycle: every stage named, dated where reached. */}
         <div className="mt-7">
-          <Stepper state={cycle.state} reached={reached} />
+          <Stepper state={cycle.state} reached={reached} zone={actor.zone} />
         </div>
 
         <div className="mt-6 rounded-xl border border-outline-variant bg-surface px-5 py-4">

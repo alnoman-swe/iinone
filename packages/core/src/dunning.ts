@@ -93,7 +93,8 @@ export function dueSteps(
   invoice: { dueDate: Date | null },
   status: InvoiceStatus,
   alreadySent: string[],
-  now: Date = new Date(),
+  /** The office's calendar date (`todayIn(bodyZone)`), not the current instant. */
+  now: Date,
   steps: Step[] = STEPS,
 ): Step[] {
   if (!invoice.dueDate) return [];
@@ -125,7 +126,8 @@ export function nextStep(
   invoice: { dueDate: Date | null },
   status: InvoiceStatus,
   alreadySent: string[],
-  now: Date = new Date(),
+  /** The office's calendar date (`todayIn(bodyZone)`), not the current instant. */
+  now: Date,
   steps: Step[] = STEPS,
 ): Step | null {
   const due = dueSteps(invoice, status, alreadySent, now, steps);

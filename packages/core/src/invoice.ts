@@ -130,7 +130,8 @@ export type StatusInput = {
  * one screen that exists to find it. A credit note (negative total) is never
  * overdue — nobody chases a refund they owe.
  */
-export function statusOf(inv: StatusInput, t: Totals, now: Date = new Date()): InvoiceStatus {
+/** `today` is the office's calendar date (`todayIn(bodyZone)`): due today is not yet overdue. */
+export function statusOf(inv: StatusInput, t: Totals, today: Date): InvoiceStatus {
   if (inv.status === "VOID") return "VOID";
   if (inv.status === "DRAFT" || !inv.issueDate) return "DRAFT";
   // Before the PAID check, not after: a credit note's total is negative, so its
@@ -138,7 +139,7 @@ export function statusOf(inv: StatusInput, t: Totals, now: Date = new Date()): I
   // moment it was issued. Nothing is owed on a credit note in either direction.
   if (t.total < 0) return "ISSUED";
   if (t.balance <= SETTLED_TOLERANCE) return "PAID";
-  if (inv.dueDate && inv.dueDate.getTime() < now.getTime()) return "OVERDUE";
+  if (inv.dueDate && inv.dueDate.getTime() < today.getTime()) return "OVERDUE";
   if (t.paid > 0) return "PART_PAID";
   return "ISSUED";
 }
@@ -151,9 +152,9 @@ export function statusOf(inv: StatusInput, t: Totals, now: Date = new Date()): I
 export const isLive = (status: InvoiceStatus) => status !== "DRAFT" && status !== "VOID";
 
 /** Whole days a document is past its due date. 0 when not yet due. */
-export function daysOverdue(dueDate: Date | null, now: Date = new Date()): number {
+export function daysOverdue(dueDate: Date | null, today: Date): number {
   if (!dueDate) return 0;
-  return Math.max(0, Math.floor((now.getTime() - dueDate.getTime()) / DAY));
+  return Math.max(0, Math.floor((today.getTime() - dueDate.getTime()) / DAY));
 }
 
 export const dueDateFrom = (issueDate: Date, terms = PAYMENT_TERMS_DAYS) =>
@@ -236,12 +237,12 @@ const BUCKETS: { key: string; label: string; upTo: number }[] = [
  * Standard receivables ageing. `upTo` is inclusive, so an invoice exactly 30
  * days late lands in 1–30 and exactly 31 lands in 31–60.
  */
-export function ageing(rows: AgeingRow[], now: Date = new Date()): AgeingBucket[] {
+export function ageing(rows: AgeingRow[], today: Date): AgeingBucket[] {
   const out = BUCKETS.map((b) => ({ key: b.key, label: b.label, count: 0, amount: 0 }));
 
   for (const row of rows) {
     if (row.balance <= SETTLED_TOLERANCE) continue;
-    const days = daysOverdue(row.dueDate, now);
+    const days = daysOverdue(row.dueDate, today);
     const i = BUCKETS.findIndex((b) => days <= b.upTo);
     out[i].count += 1;
     out[i].amount = money(out[i].amount + row.balance);

@@ -8,7 +8,7 @@ import { AUDIT_TYPES } from "@iinone/core/domain";
 import type { FormSchema } from "@iinone/core/forms";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
-import { BackLink, fmtDate } from "@/components/ui";
+import { BackLink, fmtDateIn } from "@/components/ui";
 
 export const metadata = { title: "Audit report" };
 
@@ -17,7 +17,7 @@ export default async function PortalReport({ params }: PageProps<"/portal/[cycle
   const { cycleId, recordId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
-  const { cycle } = loaded;
+  const { cycle, actor } = loaded;
 
   // Same rule as the list: submitted, tied to one of this cycle's audits, never the application.
   const record = cycle.forms.find((f) => f.id === recordId && f.submittedAt && f.templateKey !== APPLICATION_KEY);
@@ -43,9 +43,9 @@ export default async function PortalReport({ params }: PageProps<"/portal/[cycle
           title: `${template.name} — ${visit}`,
           reference: cycle.reference,
           client: cycle.organization.name,
-          meta: `Submitted ${fmtDate(record.submittedAt)}`,
+          meta: `Submitted ${fmtDateIn(record.submittedAt, actor.zone)}`,
         }}
-        signature={{ by: record.submittedBy, at: record.submittedAt, version: record.templateVersion }}
+        signature={{ by: record.submittedBy, at: record.submittedAt, version: record.templateVersion, zone: actor.zone }}
       />
     </div>
   );

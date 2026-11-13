@@ -1,6 +1,6 @@
 import { Check } from "@/components/icons";
 import { MAIN_PATH, STATES, type State } from "@iinone/core/domain";
-import { fmtDate } from "@/components/ui";
+import { fmtDateIn } from "@/components/ui";
 
 /**
  * The certification journey, in the client's own words.
@@ -58,7 +58,8 @@ function position(state: string) {
   return { here, aside, reached };
 }
 
-export function Journey({ state, reached: dates = {} }: { state: string; reached?: Reached }) {
+/** `zone` is the reader's (actor.zone): a stage's date is the instant it was reached. */
+export function Journey({ state, reached: dates = {}, zone }: { state: string; reached?: Reached; zone: string }) {
   const { here, aside, reached } = position(state);
 
   return (
@@ -116,7 +117,7 @@ export function Journey({ state, reached: dates = {} }: { state: string; reached
                     </span>
                   )}
                   {when && (done || current) && (
-                    <span className="num ml-auto text-xs font-normal text-muted">{fmtDate(when)}</span>
+                    <span className="num ml-auto text-xs font-normal text-muted">{fmtDateIn(when, zone)}</span>
                   )}
                 </p>
                 {(current || (!done && i === here + 1)) && (
@@ -220,7 +221,7 @@ export function JourneyMeter({ state }: { state: string }) {
  * stage named, the date it was reached under it. Replaces a bar of anonymous
  * segments whose meaning lived in a tooltip.
  */
-export function Stepper({ state, reached: dates = {} }: { state: string; reached?: Reached }) {
+export function Stepper({ state, reached: dates = {}, zone }: { state: string; reached?: Reached; zone: string }) {
   const { here, aside, reached } = position(state);
 
   return (
@@ -250,7 +251,7 @@ export function Stepper({ state, reached: dates = {} }: { state: string; reached
                 {STATES[stage]}
               </div>
               <div className="num text-[0.6875rem] text-faint">
-                {when && (done || current) ? fmtDate(when) : " "}
+                {when && (done || current) ? fmtDateIn(when, zone) : " "}
               </div>
             </li>
           );

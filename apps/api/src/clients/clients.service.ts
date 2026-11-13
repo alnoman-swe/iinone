@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { statusOf, totals } from "@iinone/core/invoice";
+import { safeZone, todayIn } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
 import { LeadsService } from "../leads/leads.service.js";
@@ -48,7 +49,8 @@ export class ClientsService {
   /** The client register: every organisation, with its position and money owed. */
   async list(bodyId: string) {
     const db = this.prisma.scoped(bodyId);
-    const now = new Date();
+    const body = await db.certificationBody.findFirst({ select: { timeZone: true } });
+    const now = todayIn(safeZone(body?.timeZone));
     const [clients, invoices] = await Promise.all([
       db.organization.findMany({
         orderBy: { name: "asc" },

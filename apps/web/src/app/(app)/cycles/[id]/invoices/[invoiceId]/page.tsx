@@ -8,14 +8,9 @@ import { InvoiceActions } from "@/components/InvoiceActions";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { PaymentForm } from "@/components/PaymentForm";
 import { Letterhead, RemitBlock } from "@/components/Letterhead";
-import {
-  BackLink,
-  Callout,
-  fmtDate,
-  fmtMoneyExact,
-  STATUS_PEN,
-  Tag,
-} from "@/components/ui";
+import { BackLink, Callout, fmtDate, fmtMoneyExact, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Invoice" };
 
@@ -30,12 +25,13 @@ export default async function InvoicePage({
   params,
 }: PageProps<"/cycles/[id]/invoices/[invoiceId]">) {
   const { id, invoiceId } = await params;
+  const { zone, bodyZone } = await currentActor();
 
   const { issuer, invoice } = await api<Data<InvoicesService["detail"]>>(`/invoices/${invoiceId}`);
   if (invoice.cycleId !== id) notFound();
 
   const t = totals(invoice.lines, invoice.payments, invoice.fxRate);
-  const status = statusOf(invoice, t);
+  const status = statusOf(invoice, t, todayIn(bodyZone));
   const credit = invoice.kind === "CREDIT_NOTE";
   const org = invoice.cycle.organization;
   const c = invoice.currency;
@@ -248,6 +244,7 @@ export default async function InvoicePage({
               balance={t.balance}
               payments={invoice.payments}
               editable={status !== "VOID"}
+              todayKey={todayIn(bodyZone).toISOString().slice(0, 10)}
             />
           </div>
         </section>
@@ -275,7 +272,7 @@ export default async function InvoicePage({
               <tbody>
                 {invoice.emails.map((e) => (
                   <tr key={e.id}>
-                    <td className="num">{fmtDate(e.sentAt ?? e.createdAt)}</td>
+                    <td className="num">{fmtDateIn(e.sentAt ?? e.createdAt, zone)}</td>
                     <td className="font-sans">{e.subject}</td>
                     <td className="text-muted">{e.to}</td>
                     <td>

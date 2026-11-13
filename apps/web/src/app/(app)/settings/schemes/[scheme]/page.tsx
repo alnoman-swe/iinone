@@ -9,7 +9,7 @@ import { bandDiff, parseBands, resolveTable } from "@iinone/core/manday/resolve"
 import type { SchemeId } from "@iinone/core/manday/types";
 import { revokeSignOff, saveSchemeBands, signOffTable } from "@/app/settings-actions";
 import { Area, Text } from "@/components/SettingsUI";
-import { Breadcrumb, Callout, fmtDate, Tag } from "@/components/ui";
+import { Breadcrumb, Callout, Tag, fmtDateIn } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { SaveBar, SettingsForm, Submit } from "@/components/SettingsForm";
 
@@ -62,7 +62,7 @@ export default async function SchemeTablePage({
             >
               <input type="hidden" name="scheme" value={scheme} />
               <p className="min-w-0 flex-1 text-sm">
-                Verified by <strong>{cfg.verifiedBy?.name ?? "—"}</strong> on {fmtDate(cfg.verifiedAt)} against{" "}
+                Verified by <strong>{cfg.verifiedBy?.name ?? "—"}</strong> on {fmtDateIn(cfg.verifiedAt, actor.zone)} against{" "}
                 <strong>{cfg.controlledCopy}</strong>.
               </p>
               {editable && (

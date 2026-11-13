@@ -4,7 +4,8 @@ import { Prohibit } from "@/components/icons";
 import { api, type Data } from "@/lib/api";
 import type { WorkService } from "api/work/work.service";
 import { REVIEW_OUTCOMES, REVIEW_TYPES } from "@iinone/core/domain";
-import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, PageHeader, Stat, StatRow, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Reviews" };
 
@@ -18,6 +19,7 @@ export const metadata = { title: "Reviews" };
  * somebody tries to sign.
  */
 export default async function ReviewsPage() {
+  const { zone } = await currentActor();
   const { queue, recent } = await api<Data<WorkService["reviews"]>>("/reviews");
 
   const mine = queue.filter((r) => r.blockedFor === null);
@@ -27,8 +29,8 @@ export default async function ReviewsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Reviews and decisions"
-        title={`${queue.length} file${queue.length === 1 ? "" : "s"} awaiting sign-off`}
-        lead="Application review, technical review and the certification decision, in one queue. A file you audited is refused here rather than at the moment you sign it — ISO 17021-1 §9.5."
+        title="Reviews"
+        lead={`${queue.length} file${queue.length === 1 ? "" : "s"} awaiting sign-off`}
       />
 
       <StatRow>
@@ -50,7 +52,6 @@ export default async function ReviewsPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">Awaiting sign-off</h2>
-          <span className="stamp">Longest waiting first</span>
         </div>
 
         {queue.length === 0 ? (
@@ -94,7 +95,6 @@ export default async function ReviewsPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">Recently recorded</h2>
-          <span className="stamp">Who signed, and what they concluded</span>
         </div>
 
         {recent.length === 0 ? (
@@ -131,7 +131,7 @@ export default async function ReviewsPage() {
                       <Tag pen={STATUS_PEN[r.outcome] ?? "muted"}>{REVIEW_OUTCOMES[r.outcome as keyof typeof REVIEW_OUTCOMES] ?? r.outcome}</Tag>
                     </td>
                     <td className="font-sans">{r.reviewer.name}</td>
-                    <td>{fmtDate(r.completedAt ?? r.createdAt)}</td>
+                    <td>{fmtDateIn(r.completedAt ?? r.createdAt, zone)}</td>
                   </tr>
                 ))}
               </tbody>

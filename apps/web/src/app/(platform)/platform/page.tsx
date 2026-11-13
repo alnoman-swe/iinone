@@ -6,12 +6,14 @@ import { trend } from "@iinone/core/platform";
 import { AreaChart, ColumnChart, CountUp } from "@/components/platform/Charts";
 import { fmtValue } from "@/components/platform/format";
 import { ShareBars, Trend } from "@/components/platform/Figures";
-import { Empty, Tag, fmtDate } from "@/components/ui";
+import { Empty, Tag, fmtDateIn } from "@/components/ui";
 import { ArrowRight } from "@/components/icons";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Overview" };
 
 export default async function PlatformOverview() {
+  const { zone } = await currentActor();
   const o = await api<Data<PlatformService["overview"]>>("/platform/overview");
   const t = o.totals;
   const events = o.activity.reduce((s, b) => s + b.value, 0);
@@ -186,7 +188,7 @@ export default async function PlatformOverview() {
                     </span>
                   </span>
                   {b.suspendedAt && <Tag pen="red">Suspended</Tag>}
-                  <span className="num stamp">{fmtDate(b.createdAt)}</span>
+                  <span className="num stamp">{fmtDateIn(b.createdAt, zone)}</span>
                   <ArrowRight size={16} className="work-arrow shrink-0 text-primary" aria-hidden />
                 </Link>
               </li>

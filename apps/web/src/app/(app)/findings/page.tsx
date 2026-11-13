@@ -3,21 +3,26 @@ import { api, type Data } from "@/lib/api";
 import type { WorkService } from "api/work/work.service";
 import { AUDIT_TYPES, FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { Empty, fmtDate, FINDING_PEN, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Findings" };
 
 export default async function FindingsPage() {
+  const { bodyZone } = await currentActor();
   const findings = await api<Data<WorkService["findings"]>>("/findings");
 
   const majors = findings.filter((f) => f.type === "MAJOR");
-  const overdue = findings.filter((f) => f.dueDate && f.dueDate < new Date());
+  // Due dates are calendar dates: late from the day after, at the office's midnight.
+  const today = todayIn(bodyZone);
+  const overdue = findings.filter((f) => f.dueDate && f.dueDate < today);
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Corrective action register"
-        title={`${findings.length} finding${findings.length === 1 ? "" : "s"} still open`}
-        lead="Raised at audit and tracked to closure. A major left open blocks the certification decision for that cycle."
+        title="Findings"
+        lead={`${findings.length} open. A major left open blocks the certification decision.`}
       />
 
       <StatRow>
@@ -44,7 +49,6 @@ export default async function FindingsPage() {
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Open across all clients</h2>
-          <span className="stamp">Majors block the certification decision</span>
         </div>
         {findings.length === 0 ? (
           <Empty>Nothing open. Every finding raised has been closed out.</Empty>
@@ -64,7 +68,7 @@ export default async function FindingsPage() {
               </thead>
               <tbody>
                 {findings.map((f) => {
-                  const late = f.dueDate && f.dueDate < new Date();
+                  const late = f.dueDate && f.dueDate < today;
                   return (
                     <tr key={f.id}>
                       <td className="whitespace-nowrap">

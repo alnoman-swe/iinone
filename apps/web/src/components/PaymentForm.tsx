@@ -20,12 +20,15 @@ export function PaymentForm({
   balance,
   payments,
   editable,
+  todayKey,
 }: {
   invoiceId: string;
   currency: string;
   balance: number;
   payments: { id: string; amount: number; method: string; reference: string; receivedAt: Date }[];
   editable: boolean;
+  /** `YYYY-MM-DD`, the office's date (todayIn(bodyZone)): the default received date, never the browser's UTC date. */
+  todayKey: string;
 }) {
   const [pending, start] = useTransition();
   const { confirm, notify } = useToast();
@@ -127,7 +130,7 @@ export function PaymentForm({
             <input
               name="receivedAt"
               type="date"
-              defaultValue={new Date().toISOString().slice(0, 10)}
+              defaultValue={todayKey}
               className="input num"
             />
           </label>

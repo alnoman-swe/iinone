@@ -1,4 +1,4 @@
-import type { Role, State } from "./domain.ts";
+import { ROLES, type Role, type State } from "./domain.ts";
 import { addMonths } from "./schedule.ts";
 
 /** The two template keys the workflow itself knows about. */
@@ -448,7 +448,7 @@ export const REVIEWERS: Record<string, Role[]> = {
 export function reviewBlock(ctx: Ctx, type: string): string | null {
   const roles = REVIEWERS[type];
   if (!roles) return `Unknown review type ${type}.`;
-  if (!roles.some((r) => ctx.actor.roles.includes(r))) return `Requires the ${roles.join(" or ")} role.`;
+  if (!roles.some((r) => ctx.actor.roles.includes(r))) return `Requires the ${roles.map((r) => ROLES[r]).join(" or ")} role.`;
   if (type === "TECHNICAL" || type === "DECISION") return impartialityBlock(ctx, type);
   return null;
 }
@@ -479,7 +479,7 @@ export function offers(ctx: Ctx): Offer[] {
   const list = TRANSITIONS[ctx.cycle.state as State] ?? [];
   return list.map((transition) => {
     if (!transition.roles.some((r) => ctx.actor.roles.includes(r))) {
-      return { transition, blockedBy: `Requires the ${transition.roles.join(" or ")} role.` };
+      return { transition, blockedBy: `Requires the ${transition.roles.map((r) => ROLES[r]).join(" or ")} role.` };
     }
     const result = transition.guard?.(ctx) ?? null;
     if (result === null) return { transition, blockedBy: null };

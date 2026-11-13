@@ -546,7 +546,7 @@ export function TemplateBuilder({
 
       <div
         hidden={view === "document"}
-        className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
+        className="grid grid-cols-1 gap-4 xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
       >
         {/* Sections */}
         <aside className={`panel self-start ${view === "preview" ? "hidden xl:block" : ""}`}>

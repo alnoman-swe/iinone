@@ -22,11 +22,12 @@ const DUE_SOON_DAYS = 60;
 const RECERT_BUFFER_MONTHS = 3;
 
 export function addMonths(d: Date, n: number): Date {
+  // UTC throughout: a calendar date is stored as UTC midnight, so the server's zone must not move it.
   const r = new Date(d.getTime());
-  const day = r.getDate();
-  r.setDate(1);
-  r.setMonth(r.getMonth() + n);
-  r.setDate(Math.min(day, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+  const day = r.getUTCDate();
+  r.setUTCDate(1);
+  r.setUTCMonth(r.getUTCMonth() + n);
+  r.setUTCDate(Math.min(day, new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate()));
   return r;
 }
 
@@ -44,9 +45,9 @@ const statusFor = (dueDate: Date, now: Date): DueStatus => {
  */
 export function programme(
   decisionDate: Date,
-  opts: { anchor?: Date; completed?: Date[]; now?: Date; expiry?: Date } = {},
+  opts: { anchor?: Date; completed?: Date[]; now: Date; expiry?: Date },
 ): DueItem[] {
-  const now = opts.now ?? new Date();
+  const now = opts.now;
   const anchor = opts.anchor ?? decisionDate;
   const expiry = opts.expiry ?? expiryOf(decisionDate);
 
@@ -123,11 +124,12 @@ export function period(c: CycleDates & { decisionDate: Date }) {
 }
 
 /** The programme of a cycle's current period; empty until certified. */
-export const programmeOf = (c: CycleDates, now = new Date()): DueItem[] =>
+/** `now` is the office's calendar date (`todayIn(bodyZone)`), so "overdue" turns at the office's midnight. */
+export const programmeOf = (c: CycleDates, now: Date): DueItem[] =>
   c.decisionDate ? programme(c.decisionDate, { ...period({ ...c, decisionDate: c.decisionDate }), now }) : [];
 
 /** The item that needs attention first: anything overdue or due soon, else the next one. */
-export function nextDue(c: CycleDates, now = new Date()): DueItem | null {
+export function nextDue(c: CycleDates, now: Date): DueItem | null {
   const list = programmeOf(c, now);
   return list.find((i) => i.status !== "SCHEDULED") ?? list[0] ?? null;
 }

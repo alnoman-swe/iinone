@@ -3,13 +3,15 @@ import { api, type Data } from "@/lib/api";
 import type { SettingsAdminService } from "api/settings/admin.service";
 import type { FormSchema } from "@iinone/core/forms";
 import { createTemplate } from "@/app/actions";
-import { Empty, fmtDate, PageHeader, Req, Tag } from "@/components/ui";
+import { Empty, PageHeader, Req, Tag, fmtDateIn } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { TEMPLATE_CATEGORIES } from "@iinone/core/domain";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Templates" };
 
 export default async function TemplatesPage() {
+  const { zone } = await currentActor();
   const { templates, used: usedBy } = await api<Data<SettingsAdminService["templates"]>>("/settings/templates");
   const used = new Map(Object.entries(usedBy));
 
@@ -17,8 +19,8 @@ export default async function TemplatesPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Document templates"
-        title="Every form in this system, editable here"
-        lead="Questions, sections, answer types and the rules that reveal follow-up questions all live in the template. Change one and every future record follows — no Word file to reissue, no release to wait for."
+        title="Templates"
+        lead="Change a template and every future record follows."
       />
 
       <section className="panel">
@@ -50,7 +52,7 @@ export default async function TemplatesPage() {
                     <div className="stamp mt-1">
                       {schema.sections.length} sections · {fields.length} questions ·{" "}
                       {conditional} conditional · used by {used.get(t.key) ?? 0} record(s) · updated{" "}
-                      {fmtDate(t.updatedAt)}
+                      {fmtDateIn(t.updatedAt, zone)}
                     </div>
                   </div>
                   <Link href={`/forms/${t.key}`} className="btn btn-quiet">

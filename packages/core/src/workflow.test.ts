@@ -31,7 +31,7 @@ const audit = (type: string, team: string[], findings: { type: string; status: s
 
 test("a role that owns no transition is refused with a reason", () => {
   const reason = check(ctx({ state: "DECISION" }, "u1", ["SALES"]), "CERTIFIED");
-  assert.match(reason ?? "", /Requires the DECISION_MAKER role/);
+  assert.match(reason ?? "", /Requires the Certification Decision Maker role/);
 });
 
 test("the auditor cannot technically review their own audit", () => {
@@ -303,7 +303,7 @@ test("an expired certificate cannot be reinstated from suspension", () => {
 test("only an independent person may record the technical review or decision", () => {
   const audited = { auditEvents: [audit("STAGE2", ["alice"])] };
   assert.match(reviewBlock(ctx(audited, "alice", ["TECHNICAL_REVIEWER"]), "TECHNICAL") ?? "", /member of the audit team/);
-  assert.match(reviewBlock(ctx(audited, "bob", ["SALES"]), "TECHNICAL") ?? "", /Requires the TECHNICAL_REVIEWER role/);
+  assert.match(reviewBlock(ctx(audited, "bob", ["SALES"]), "TECHNICAL") ?? "", /Requires the Technical Reviewer role/);
   assert.equal(reviewBlock(ctx(audited, "bob", ["TECHNICAL_REVIEWER"]), "TECHNICAL"), null);
   const reviewed = { ...audited, reviews: [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null }] };
   assert.match(reviewBlock(ctx(reviewed, "bob", ["DECISION_MAKER"]), "DECISION") ?? "", /other than the technical reviewer/);

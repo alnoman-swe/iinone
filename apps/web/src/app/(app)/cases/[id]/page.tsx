@@ -11,7 +11,8 @@ import {
 } from "@iinone/core/cases";
 import { closeCase, decideCase, linkCase, referCase, updateCase, validateCase } from "@/app/case-actions";
 import { CaseStepForm } from "@/components/CaseForms";
-import { BackLink, Callout, fmtDate, fmtDateTime, Tag, type Pen, Req } from "@/components/ui";
+import { BackLink, Callout, fmtDateTime, Tag, type Pen, Req, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Appeal or complaint" };
 
@@ -20,6 +21,7 @@ const STEPS = ["RECEIVED", "INVESTIGATING", "DECIDED", "CLOSED"] as const;
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const { zone } = await currentActor();
   const { case: c, history, staff, involved, cycles } = await api<Data<CasesService["one"]>>(`/cases/${id}`);
   const steps = nextSteps(c);
   const complaint = c.kind === "COMPLAINT";
@@ -53,7 +55,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
         ))}
       </ol>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-4">
           <section className="panel">
             <div className="panel-head">
@@ -71,7 +73,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               <div>
                 <dt className="eyebrow">Received</dt>
                 <dd>
-                  {fmtDateTime(c.receivedAt)}
+                  {fmtDateTime(c.receivedAt, zone)}
                   {c.acknowledgedAt ? <span className="text-muted"> · acknowledged</span> : <span className="text-pen-amber"> · no email to acknowledge</span>}
                 </dd>
               </div>
@@ -109,7 +111,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               <div className="panel-head">
                 <h2 className="panel-title">Decision</h2>
                 <span className="stamp">
-                  {c.decidedBy?.name} · {fmtDate(c.decidedAt)}
+                  {c.decidedBy?.name} · {fmtDateIn(c.decidedAt, zone)}
                 </span>
               </div>
               <dl className="space-y-3 p-4 text-sm">
@@ -126,7 +128,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 {c.referredToClientAt && (
                   <div>
                     <dt className="eyebrow">Referred to the client</dt>
-                    <dd>{fmtDate(c.referredToClientAt)}</dd>
+                    <dd>{fmtDateIn(c.referredToClientAt, zone)}</dd>
                   </div>
                 )}
                 {c.publicDisclosure && (
@@ -138,7 +140,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 {c.closedAt && (
                   <div>
                     <dt className="eyebrow">Formally closed</dt>
-                    <dd>{fmtDate(c.closedAt)}</dd>
+                    <dd>{fmtDateIn(c.closedAt, zone)}</dd>
                   </div>
                 )}
               </dl>
@@ -148,7 +150,6 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           <section className="panel">
             <div className="panel-head">
               <h2 className="panel-title">History</h2>
-              <span className="stamp">Every step, who took it, and every letter sent</span>
             </div>
             <ol className="divide-y divide-outline-variant">
               {history.map((h) => (
@@ -156,7 +157,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                   <div className="flex flex-wrap items-baseline gap-x-3">
                     <span className="font-medium">{h.action}</span>
                     <span className="stamp">
-                      {fmtDateTime(h.at)} · {h.actor?.name ?? "the system"}
+                      {fmtDateTime(h.at, zone)} · {h.actor?.name ?? "the system"}
                     </span>
                   </div>
                   {h.detail && <p className="mt-0.5 whitespace-pre-wrap text-muted">{h.detail}</p>}

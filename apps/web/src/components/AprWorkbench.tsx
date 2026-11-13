@@ -124,7 +124,7 @@ export function AprWorkbench({
       : "Save draft";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       {/*
         The readout. Inputs run for two screens, so what the page is currently
         saying — scope, days, money, and whether it is saved — rides along at
@@ -228,7 +228,6 @@ export function AprWorkbench({
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Standards in scope</h2>
-            <span className="stamp">IAF MD 5 · MD 11 · MD 22</span>
           </div>
           <div className="grid gap-px bg-hairline sm:grid-cols-2">
             {SCHEME_IDS.map((id) => {
@@ -495,7 +494,6 @@ export function AprWorkbench({
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Manual overrides</h2>
-            <span className="stamp">Every one is printed in the derivation</span>
           </div>
           {(input.overrides ?? []).length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted">

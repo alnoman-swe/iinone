@@ -12,13 +12,14 @@ import { clientMayEditForm, isStaff, ownsCycle } from "@iinone/core/portal";
 import { issuerOf } from "@iinone/core/issuer";
 import { signInUrl, verifyUrl } from "@iinone/core/routes";
 import { addMonths, expiryOf, renewedExpiry } from "@iinone/core/schedule";
+import { todayIn } from "@iinone/core/timezone";
 import { APPLICATION_KEY, AUDIT_PLAN_KEY, check, findingCloseBlock, planBlock, reviewBlock } from "@iinone/core/workflow";
 import { need, type Actor } from "../auth/auth.guard.js";
 import { ClientsService, type SiteInput } from "../clients/clients.service.js";
 import { EmailService } from "../email/email.service.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
 import { LeadsService, type LeadInput } from "../leads/leads.service.js";
-import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
+import { PrismaService, type ScopedPrisma, type ScopedTx } from "../prisma/prisma.service.js";
 import { SettingsService } from "../settings/settings.service.js";
 
 /**
@@ -71,7 +72,7 @@ export class CyclesService {
     return this.prisma.scoped(actor.bodyId);
   }
 
-  private log(db: ScopedPrisma, actor: Actor, cycleId: string | null, action: string, fromState = "", toState = "", detail = "") {
+  private log(db: ScopedTx, actor: Actor, cycleId: string | null, action: string, fromState = "", toState = "", detail = "") {
     return db.auditLog.create({ data: { cycleId, actorId: actor.id || null, action, fromState, toState, detail } });
   }
 
@@ -80,7 +81,7 @@ export class CyclesService {
    * may be reopened and edited later; this one never is, so "what did the
    * client actually receive" always has an answer. Versioned per cycle + type.
    */
-  private async snapshot(db: ScopedPrisma, cycleId: string, type: string, title: string, payload: unknown) {
+  private async snapshot(db: ScopedTx, cycleId: string, type: string, title: string, payload: unknown) {
     const snapshot = JSON.stringify(payload);
     const version = (await db.document.count({ where: { cycleId, type } })) + 1;
     await db.document.create({ data: { cycleId, type, title, version, snapshot, hash: sha256(snapshot) } });
@@ -259,39 +260,31 @@ export class CyclesService {
     return { id: cycle.id };
   }
 
-  private async issueCertificate(db: ScopedPrisma, cycleId: string) {
+  private async issueCertificate(db: ScopedTx, cycleId: string, today: Date) {
     const [cycle, billing] = await Promise.all([
       db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } }),
       this.settings.billing(db),
     ]);
     const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
     const abbrev = SCHEME_ABBREV[schemes[0]?.scheme] ?? "MS";
-    const issueDate = new Date();
+    // A calendar date: the office's today, so a decision at 01:00 in Dhaka is not dated yesterday.
+    const issueDate = today;
     // The same stem as the invoice series: one prefix in settings, both registers.
     const head = numberHead(billing.prefix, "CERT");
-    let certificate;
-    for (let attempt = 1; ; attempt++) {
-      // From the highest number issued, not a row count, which collides once anything is deleted or imported.
-      // ponytail: scans every certificate number; keep a counter column if the register grows to tens of thousands.
-      const issued = await db.certificate.findMany({ select: { number: true } });
-      const seq = Math.max(0, ...issued.map((c) => Number(c.number.split("/").pop()) || 0)) + 1;
-      try {
-        certificate = await db.certificate.create({
-          data: {
-            cycleId,
-            number: `${head}/${abbrev}/${issueDate.getFullYear()}/${String(seq).padStart(4, "0")}`,
-            schemes: schemes.map((s) => s.scheme).join(","),
-            scope: cycle.scopeStatement,
-            issueDate,
-            expiryDate: expiryOf(issueDate),
-          },
-        });
-        break;
-      } catch (e) {
-        // Two decisions in the same instant read the same highest number; the loser takes the next one.
-        if ((e as { code?: string }).code !== "P2002" || attempt === 3) throw e;
-      }
-    }
+    // From the highest number issued, not a row count, which collides once anything is deleted or imported.
+    // ponytail: scans every certificate number; keep a counter column if the register grows to tens of thousands.
+    const issued = await db.certificate.findMany({ select: { number: true } });
+    const seq = Math.max(0, ...issued.map((c) => Number(c.number.split("/").pop()) || 0)) + 1;
+    const certificate = await db.certificate.create({
+      data: {
+        cycleId,
+        number: `${head}/${abbrev}/${issueDate.getUTCFullYear()}/${String(seq).padStart(4, "0")}`,
+        schemes: schemes.map((s) => s.scheme).join(","),
+        scope: cycle.scopeStatement,
+        issueDate,
+        expiryDate: expiryOf(issueDate),
+      },
+    });
     await db.certificationCycle.update({
       where: { id: cycleId },
       data: { decisionDate: issueDate, expiryDate: expiryOf(issueDate) },
@@ -306,36 +299,44 @@ export class CyclesService {
     const blocked = check({ cycle, actor }, to);
     if (blocked) throw new BadRequestException(blocked);
 
-    // Claimed against the state the guards read, so two clicks (or two people)
-    // cannot both move the cycle, and the certificate is issued once.
-    const { count } = await db.certificationCycle.updateMany({ where: { id: cycleId, state: cycle.state }, data: { state: to } });
-    if (count === 0) throw new BadRequestException("This cycle has just been moved by someone else. Refresh to see where it stands.");
-
-    try {
-      await this.certificateFollows(db, cycle, to);
-    } catch (e) {
-      // Put the cycle back: a failed issue must read as a failed click, never as a certified client with no certificate.
-      await db.certificationCycle.updateMany({ where: { id: cycleId, state: to }, data: { state: cycle.state } });
-      throw e;
+    // One transaction: the state, the certificate and the log land together or not
+    // at all, so a failure can never leave a certified client with no certificate.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await db.$transaction(async (tx) => {
+          // Claimed against the state the guards read, so two clicks (or two people)
+          // cannot both move the cycle, and the certificate is issued once.
+          const { count } = await tx.certificationCycle.updateMany({ where: { id: cycleId, state: cycle.state }, data: { state: to } });
+          if (count === 0)
+            throw new BadRequestException("This cycle has just been moved by someone else. Refresh to see where it stands.");
+          await this.certificateFollows(tx, cycle, to, todayIn(actor.bodyZone));
+          await this.log(tx, actor, cycleId, `Moved to ${to}`, cycle.state, to);
+        });
+        return;
+      } catch (e) {
+        // Two decisions in the same instant read the same highest certificate number.
+        // The loser's transaction rolled back whole; run it again and it takes the next one.
+        if ((e as { code?: string }).code !== "P2002" || attempt === 3) throw e;
+      }
     }
-    await this.log(db, actor, cycleId, `Moved to ${to}`, cycle.state, to);
   }
 
   /** What a transition does to the certificate: issue, reissue, reinstate, suspend or withdraw. */
   private async certificateFollows(
-    db: ScopedPrisma,
+    db: ScopedTx,
     cycle: { id: string; state: string; schemes: string; scopeStatement: string; certificate: { expiryDate: Date } | null },
     to: State,
+    today: Date,
   ) {
     const cycleId = cycle.id;
     if (to === "CERTIFIED") {
       if (!cycle.certificate) {
-        await this.issueCertificate(db, cycleId);
+        await this.issueCertificate(db, cycleId, today);
       } else if (cycle.state === "RECERTIFICATION") {
         // Granting recertification starts a fresh three-year period: new decision
         // date, certificate reissued as the next version, expiry carried on. Scope
         // and standards are re-read, since recertification is where they change.
-        const decisionDate = new Date();
+        const decisionDate = today;
         const expiryDate = renewedExpiry(cycle.certificate.expiryDate, decisionDate);
         const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
         await db.certificate.updateMany({
@@ -523,7 +524,7 @@ export class CyclesService {
         version: (last?.version ?? 0) + 1,
         currency: fees.currency,
         total: fees.total,
-        validUntil: new Date(Date.now() + 60 * 86_400_000),
+        validUntil: new Date(todayIn(actor.bodyZone).getTime() + 60 * 86_400_000),
       },
     });
     await this.log(db, actor, cycleId, `Proposal v${proposal.version} drafted`);
@@ -535,7 +536,7 @@ export class CyclesService {
     const current = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
     if (!PROPOSAL_MOVES[current.status]?.includes(status))
       throw new BadRequestException(`A ${current.status.toLowerCase()} proposal cannot be marked ${status.toLowerCase()}.`);
-    if (status === "ACCEPTED" && current.validUntil && current.validUntil < new Date())
+    if (status === "ACCEPTED" && current.validUntil && current.validUntil < todayIn(actor.bodyZone))
       throw new BadRequestException("This proposal has passed its validity date. Issue a new version for the client to accept.");
     const proposal = await db.proposal.update({
       where: { id: proposalId },
@@ -690,7 +691,7 @@ export class CyclesService {
       }),
       this.settings.issuer(db),
     ]);
-    const now = new Date();
+    const now = todayIn(actor.bodyZone);
     let sent = 0;
 
     for (const cycle of cycles) {
@@ -735,7 +736,8 @@ export class CyclesService {
   async expireCertificates(actor: Actor) {
     const db = this.db(actor);
     const lapsed = await db.certificate.findMany({
-      where: { status: { in: ["ACTIVE", "SUSPENDED"] }, expiryDate: { lt: new Date() } },
+      // Lapses at the start of its expiry date in the office, as it always did in UTC.
+      where: { status: { in: ["ACTIVE", "SUSPENDED"] }, expiryDate: { lte: todayIn(actor.bodyZone) } },
       select: { id: true, cycleId: true, number: true, status: true, expiryDate: true, cycle: { select: { organization: true } } },
     });
     let expired = 0;
@@ -844,8 +846,8 @@ export class CyclesService {
       where: { id: auditEventId },
       data: {
         status: "COMPLETE",
-        actualStart: input.actualStart ? new Date(input.actualStart) : (span?.first ?? new Date()),
-        actualEnd: input.actualEnd ? new Date(input.actualEnd) : (span?.last ?? new Date()),
+        actualStart: input.actualStart ? new Date(input.actualStart) : (span?.first ?? todayIn(actor.bodyZone)),
+        actualEnd: input.actualEnd ? new Date(input.actualEnd) : (span?.last ?? todayIn(actor.bodyZone)),
         conclusion: input.conclusion ?? "",
         recommendation: input.recommendation ?? "",
       },
@@ -943,7 +945,7 @@ export class CyclesService {
         type,
         description: input.description ?? "",
         evidence: input.evidence ?? "",
-        dueDate: type === "OFI" ? null : new Date(Date.now() + (type === "MAJOR" ? 60 : 90) * 86_400_000),
+        dueDate: type === "OFI" ? null : new Date(todayIn(actor.bodyZone).getTime() + (type === "MAJOR" ? 60 : 90) * 86_400_000),
       },
     });
     await this.log(db, actor, event.cycleId, `${type} finding raised on ${event.type}`);

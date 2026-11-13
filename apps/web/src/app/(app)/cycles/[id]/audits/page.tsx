@@ -10,9 +10,10 @@ import { addFinding, assignTeamMember, completeAudit, removeTeamMember } from "@
 import { AuditActions } from "@/components/AuditActions";
 import { AuditDays } from "@/components/AuditDays";
 import { FindingRow } from "@/components/FindingRow";
-import { Callout, Empty, fmtDate, fmtDay, Hint, STATUS_PEN, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDay, Hint, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
+import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Audits" };
 
@@ -22,6 +23,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
     api<Data<CyclesService["audits"]>>(`/cycles/${id}/audits`),
     currentActor(),
   ]);
+  const today = todayIn(actor.bodyZone);
   const reportOf = (templateKey: string, eventId: string) =>
     cycle.forms.find((f) => f.templateKey === templateKey && f.scope === eventId);
 
@@ -109,7 +111,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                   <li key={t.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
                     <span className="eyebrow">{t.name}</span>
                     {r?.submittedAt ? (
-                      <Tag pen="green">Submitted {fmtDate(r.submittedAt)}</Tag>
+                      <Tag pen="green">Submitted {fmtDateIn(r.submittedAt, actor.zone)}</Tag>
                     ) : r ? (
                       <Tag pen="amber">{percent}% drafted</Tag>
                     ) : (
@@ -134,7 +136,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
             </ul>
           )}
 
-          <PlanPanel event={event} />
+          <PlanPanel event={event} zone={actor.zone} />
 
           <div className="grid gap-px bg-hairline md:grid-cols-2">
             <div className="bg-panel p-4">
@@ -262,6 +264,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                       rootCause: f.rootCause,
                       correctiveAction: f.correctiveAction,
                       dueDate: f.dueDate?.toISOString() ?? null,
+                      // Decided here, against the office's date, so the browser's clock never disagrees.
+                      overdue: Boolean(f.dueDate && f.status !== "CLOSED" && f.dueDate < today),
                     }}
                   />
                 ))}
@@ -306,7 +310,9 @@ const PLAN_PEN = { NOT_NEEDED: "muted", NOT_SENT: "amber", AWAITING_CLIENT: "amb
  */
 function PlanPanel({
   event,
+  zone,
 }: {
+  zone: string;
   event: {
     id: string;
     type: string;
@@ -327,10 +333,10 @@ function PlanPanel({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="eyebrow">Audit plan with the client</span>
         <Tag pen={PLAN_PEN[status]}>{PLAN_STATUSES[status]}</Tag>
-        {event.planSentAt && <span className="stamp">Sent {fmtDate(event.planSentAt)}</span>}
+        {event.planSentAt && <span className="stamp">Sent {fmtDateIn(event.planSentAt, zone)}</span>}
         {event.planAgreedAt && (
           <span className="stamp">
-            Agreed {fmtDate(event.planAgreedAt)} · {event.planAgreedBy}
+            Agreed {fmtDateIn(event.planAgreedAt, zone)} · {event.planAgreedBy}
             {event.planAgreement ? ` · ${event.planAgreement}` : ""}
           </span>
         )}
@@ -343,7 +349,7 @@ function PlanPanel({
       )}
       {status === "OBJECTED" && (
         <Callout tone="warn">
-          The client objected on {fmtDate(event.planObjectedAt)}: &ldquo;{event.planObjection}&rdquo;. If the objection is
+          The client objected on {fmtDateIn(event.planObjectedAt, zone)}: &ldquo;{event.planObjection}&rdquo;. If the objection is
           valid, reopen the plan, change the team or dates, and submit it again. If, having considered it, you keep the
           plan, record how the client then agreed.
         </Callout>

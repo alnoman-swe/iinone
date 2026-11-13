@@ -64,6 +64,7 @@ test("the feed groups into days, newest first, and names the recent ones", () =>
       entry({ id: "today-earlier", at: hoursAgo(6) }),
     ],
     NOW,
+    "UTC",
   );
 
   assert.deepEqual(
@@ -75,6 +76,23 @@ test("the feed groups into days, newest first, and names the recent ones", () =>
 
 test("grouping does not mutate the list it was given", () => {
   const rows = [entry({ id: "a", at: hoursAgo(9) }), entry({ id: "b", at: hoursAgo(1) })];
-  byDay(rows, NOW);
+  byDay(rows, NOW, "UTC");
   assert.deepEqual(rows.map((r) => r.id), ["a", "b"]);
+});
+
+test("days are cut at the reader's midnight, not the server's or UTC's", () => {
+  // 20:00 UTC on 1 Sep is 02:00 on 2 Sep in Dhaka (UTC+6): today for a Dhaka reader.
+  const late = entry({ id: "late", at: new Date("2026-09-01T20:00:00Z") });
+  const early = entry({ id: "early", at: new Date("2026-09-01T17:00:00Z") });
+  const dhaka = byDay([late, early], NOW, "Asia/Dhaka");
+  assert.deepEqual(dhaka.map((d) => [d.label, d.entries.map((e) => e.id)]), [
+    ["Today", ["late"]],
+    ["Yesterday", ["early"]],
+  ]);
+  // Same rows for a Los Angeles reader: both on 1 Sep, which is yesterday there.
+  const la = byDay([late, early], NOW, "America/Los_Angeles");
+  assert.deepEqual(la.map((d) => d.label), ["Yesterday"]);
+  // An older day is labelled with the reader's date.
+  const old = byDay([entry({ at: new Date("2026-08-19T19:00:00Z") })], NOW, "Pacific/Auckland");
+  assert.deepEqual(old.map((d) => d.label), ["20 Aug 2026"]);
 });

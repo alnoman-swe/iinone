@@ -18,11 +18,13 @@ export type FindingView = {
   rootCause: string;
   correctiveAction: string;
   dueDate: string | null;
+  /** Computed on the server against the office's date (todayIn(bodyZone)). */
+  overdue: boolean;
 };
 
 export function FindingRow({ finding: f }: { finding: FindingView }) {
   const [open, setOpen] = useState(false);
-  const overdue = f.dueDate && f.status !== "CLOSED" && new Date(f.dueDate) < new Date();
+  const overdue = f.overdue;
 
   return (
     <li className="px-6 py-4">

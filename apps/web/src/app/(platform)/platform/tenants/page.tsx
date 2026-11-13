@@ -2,13 +2,15 @@ import Link from "next/link";
 import { api, type Data } from "@/lib/api";
 import type { PlatformService } from "api/platform/platform.service";
 import { Sparkline } from "@/components/platform/Charts";
-import { Empty, PageHeader, Tag, fmtDate } from "@/components/ui";
+import { Empty, PageHeader, Tag, fmtDateIn } from "@/components/ui";
 import { MagnifyingGlass } from "@/components/icons";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Tenants" };
 
 export default async function TenantsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
+  const { zone } = await currentActor();
   const rows = await api<Data<PlatformService["bodies"]>>(`/platform/bodies?q=${encodeURIComponent(q)}`);
   const suspended = rows.filter((r) => r.suspendedAt).length;
 
@@ -72,8 +74,8 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
                     <td>
                       <Sparkline values={b.spark} />
                     </td>
-                    <td className="num whitespace-nowrap text-muted">{fmtDate(b.lastActive)}</td>
-                    <td className="num whitespace-nowrap text-muted">{fmtDate(b.createdAt)}</td>
+                    <td className="num whitespace-nowrap text-muted">{fmtDateIn(b.lastActive, zone)}</td>
+                    <td className="num whitespace-nowrap text-muted">{fmtDateIn(b.createdAt, zone)}</td>
                   </tr>
                 ))}
               </tbody>

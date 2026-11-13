@@ -9,6 +9,8 @@
  * Pure. The queries live in the pages that use it.
  */
 
+import { civilDate, civilIn, dayKeyIn, DAY_MS } from "./timezone.ts";
+
 export type Entry = {
   id: string;
   at: Date;
@@ -42,19 +44,19 @@ export function describe(e: Entry): string {
 
 export type Day = { key: string; label: string; entries: Entry[] };
 
-const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
  * The feed, cut into days. A flat list of forty timestamps is unreadable;
  * "Today / Yesterday / a date" is how anybody actually scans one.
  */
-export function byDay(entries: Entry[], now: Date): Day[] {
-  const today = dayKey(now);
-  const yesterday = dayKey(new Date(now.getTime() - 86_400_000));
+export function byDay(entries: Entry[], now: Date, zone: string): Day[] {
+  const todayDate = civilDate(civilIn(zone, now));
+  const today = todayDate.toISOString().slice(0, 10);
+  const yesterday = new Date(todayDate.getTime() - DAY_MS).toISOString().slice(0, 10);
 
   const days = new Map<string, Entry[]>();
   for (const e of [...entries].sort((a, b) => b.at.getTime() - a.at.getTime())) {
-    const key = dayKey(e.at);
+    const key = dayKeyIn(zone, e.at);
     const bucket = days.get(key);
     if (bucket) bucket.push(e);
     else days.set(key, [e]);
@@ -71,6 +73,7 @@ export function byDay(entries: Entry[], now: Date): Day[] {
               day: "2-digit",
               month: "short",
               year: "numeric",
+              timeZone: "UTC",
             }),
     entries: list,
   }));

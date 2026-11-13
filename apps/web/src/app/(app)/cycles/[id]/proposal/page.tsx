@@ -6,12 +6,14 @@ import { PROPOSAL_STATUSES, SCHEME_NAMES } from "@iinone/core/domain";
 import { Derivation } from "@/components/Derivation";
 import { Letterhead } from "@/components/Letterhead";
 import { ProposalActions } from "@/components/ProposalActions";
-import { Empty, fmtDate, fmtDateTime, fmtMoney, STATUS_PEN, Tag } from "@/components/ui";
+import { Empty, fmtDate, fmtDateTime, fmtMoney, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Proposal" };
 
 export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
+  const { zone } = await currentActor();
   const { issuer, cycle } = await api<Data<CyclesService["proposal"]>>(`/cycles/${id}/proposal`);
 
   const proposal = cycle.proposals[0];
@@ -65,7 +67,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
               {cycle.reference}
               {proposal ? ` · v${proposal.version}` : ""}
             </div>
-            <div className="stamp mt-1">{fmtDate(proposal?.createdAt ?? new Date())}</div>
+            <div className="stamp mt-1">{fmtDateIn(proposal?.createdAt ?? new Date(), zone)}</div>
           </div>
         </header>
 
@@ -169,7 +171,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
                   {proposal.signerTitle && <span className="text-muted">, {proposal.signerTitle}</span>}
                 </div>
                 <div className="stamp mt-0.5">
-                  Signed electronically {fmtDateTime(proposal.decidedAt)}
+                  Signed electronically {fmtDateTime(proposal.decidedAt, zone)}
                   {proposal.signerIp && ` · from ${proposal.signerIp}`}
                 </div>
               </>

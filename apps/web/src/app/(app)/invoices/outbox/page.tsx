@@ -3,15 +3,8 @@ import { api, type Data } from "@/lib/api";
 import type { InvoicesService } from "api/invoices/invoices.service";
 import { EMAIL_KINDS, EMAIL_STATUSES } from "@iinone/core/domain";
 import { ResendButton } from "@/components/ResendButton";
-import {
-  Breadcrumb,
-  Callout,
-  Empty,
-  fmtDate,
-  PageHeader,
-  STATUS_PEN,
-  Tag,
-} from "@/components/ui";
+import { Breadcrumb, Callout, Empty, PageHeader, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Email outbox" };
 
@@ -23,6 +16,7 @@ export const metadata = { title: "Email outbox" };
  * PENDING and this page shows exactly what would have gone out.
  */
 export default async function OutboxPage() {
+  const { zone } = await currentActor();
   const { messages, configured } = await api<Data<InvoicesService["outbox"]>>("/invoices/outbox");
   const failed = messages.filter((m) => m.status === "FAILED").length;
 
@@ -32,8 +26,8 @@ export default async function OutboxPage() {
 
       <PageHeader
         eyebrow="Correspondence"
-        title={`${messages.length} message${messages.length === 1 ? "" : "s"}`}
-        lead="Every invoice, reminder and receipt this system has attempted to send. Recorded before the transport is called, so a failed send is visible rather than lost."
+        title="Outbox"
+        lead={`${messages.length} message${messages.length === 1 ? "" : "s"} sent or attempted`}
       />
 
       {!configured && (
@@ -72,7 +66,7 @@ export default async function OutboxPage() {
               <tbody>
                 {messages.map((m) => (
                   <tr key={m.id}>
-                    <td className="num">{fmtDate(m.sentAt ?? m.createdAt)}</td>
+                    <td className="num">{fmtDateIn(m.sentAt ?? m.createdAt, zone)}</td>
                     <td className="font-sans">
                       {EMAIL_KINDS[m.kind as keyof typeof EMAIL_KINDS] ?? m.kind}
                     </td>

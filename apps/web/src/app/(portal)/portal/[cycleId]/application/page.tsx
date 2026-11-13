@@ -8,7 +8,7 @@ import type { FormSchema } from "@iinone/core/forms";
 import { prefillApplication } from "@iinone/core/bridge";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
-import { fmtDate, Tag } from "@/components/ui";
+import { Tag, fmtDateIn } from "@/components/ui";
 
 export const metadata = { title: "Application" };
 
@@ -19,7 +19,7 @@ export default async function PortalApplicationPage({
 
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
-  const { cycle } = loaded;
+  const { cycle, actor } = loaded;
 
   const { template, issuer } = await api<Data<PortalService["template"]>>(`/portal/cycles/${cycleId}/templates/${APPLICATION_KEY}`);
 
@@ -44,7 +44,7 @@ export default async function PortalApplicationPage({
             ? "Your application is with our review team. This is what you sent."
             : "Tell us about your organisation so we can size and plan your audit."}
         </p>
-        {record?.submittedAt && <Tag pen="green">Submitted {fmtDate(record.submittedAt)}</Tag>}
+        {record?.submittedAt && <Tag pen="green">Submitted {fmtDateIn(record.submittedAt, actor.zone)}</Tag>}
       </div>
 
       {record?.submittedAt ? (
@@ -56,7 +56,7 @@ export default async function PortalApplicationPage({
             title: template.name,
             reference: cycle.reference,
             client: cycle.organization.name,
-            meta: `Submitted ${fmtDate(record.submittedAt)}`,
+            meta: `Submitted ${fmtDateIn(record.submittedAt, actor.zone)}`,
           }}
         />
       ) : (

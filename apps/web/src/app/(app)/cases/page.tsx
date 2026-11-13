@@ -46,7 +46,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       <PageHeader
         eyebrow="ISO 17021-1 §9.7 and §9.8"
         title="Appeals and complaints"
-        lead="Every appeal against a decision and every complaint, from anyone, recorded here. Each is acknowledged, handled and decided by people not involved in its subject, and closed with a formal notice."
+        lead="Handled and decided by people not involved in the matter."
       />
 
       <StatRow>
@@ -58,7 +58,6 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Record an appeal or complaint</h2>
-          <span className="stamp">Received by phone, email or in person</span>
         </div>
         <NewCaseForm
           action={createCase}

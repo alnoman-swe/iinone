@@ -6,12 +6,14 @@ import { AreaChart, CountUp } from "@/components/platform/Charts";
 import { fmtValue } from "@/components/platform/format";
 import { ShareBars, Trend } from "@/components/platform/Figures";
 import { SuspendControl, UserControls } from "@/components/platform/AccountControls";
-import { Breadcrumb, Callout, Empty, PageHeader, Tag, fmtDate, fmtDateTime } from "@/components/ui";
+import { Breadcrumb, Callout, Empty, PageHeader, Tag, fmtDateTime, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Tenant" };
 
 export default async function TenantPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const { zone } = await currentActor();
   const { body, users, logs, activity, states, collected, openInvoices } = await api<Data<PlatformService["body"]>>(
     `/platform/bodies/${id}`,
   );
@@ -31,21 +33,21 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
     <div className="space-y-6">
       <Breadcrumb items={[{ href: "/platform/tenants", label: "Tenants" }, { label: name }]} />
       <PageHeader
-        eyebrow={`/${body.slug}${body.country ? ` · ${body.country}` : ""} · joined ${fmtDate(body.createdAt)}`}
+        eyebrow={`/${body.slug}${body.country ? ` · ${body.country}` : ""} · joined ${fmtDateIn(body.createdAt, zone)}`}
         title={
           <span className="flex flex-wrap items-center gap-3">
             {name}
             {body.suspendedAt ? <Tag pen="red">Suspended</Tag> : <Tag pen="green">Active</Tag>}
           </span>
         }
-        lead={[body.legalName !== name && body.legalName, body.email, body.accreditationBody && `Accredited by ${body.accreditationBody}`]
+        lead={[`/${body.slug}`, body.country, `joined ${fmtDateIn(body.createdAt, zone)}`, body.legalName !== name && body.legalName, body.email, body.accreditationBody && `Accredited by ${body.accreditationBody}`]
           .filter(Boolean)
           .join(" · ")}
         actions={<SuspendControl id={body.id} name={name} suspended={!!body.suspendedAt} />}
       />
 
       {body.suspendedAt && (
-        <Callout tone="danger" title={`Suspended ${fmtDate(body.suspendedAt)}`}>
+        <Callout tone="danger" title={`Suspended ${fmtDateIn(body.suspendedAt, zone)}`}>
           {body.suspendReason || "No reason recorded."} Nobody in this body can sign in until it is reactivated.
         </Callout>
       )}
@@ -94,7 +96,6 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
       <section className="reveal panel overflow-hidden">
         <div className="panel-head flex-wrap gap-y-2">
           <h2 className="panel-title">People</h2>
-          <span className="stamp">Staff and portal clients</span>
         </div>
         <div className="overflow-x-auto">
           <table className="data">
@@ -126,7 +127,7 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
                       .join(" · ") || "No role"}
                   </td>
                   <td className="num whitespace-nowrap text-muted">
-                    {u.invited ? <Tag pen="amber">Invited</Tag> : u.lastSeen ? fmtDateTime(u.lastSeen) : "—"}
+                    {u.invited ? <Tag pen="amber">Invited</Tag> : u.lastSeen ? fmtDateTime(u.lastSeen, zone) : "—"}
                   </td>
                   <td>
                     <UserControls id={u.id} name={u.name} canImpersonate={!u.superAdmin && !body.suspendedAt} />
@@ -149,7 +150,7 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
           <ol className="divide-y divide-outline-variant">
             {logs.map((l) => (
               <li key={l.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-6 py-3 text-sm">
-                <span className="num w-36 shrink-0 text-xs text-muted">{fmtDateTime(l.at)}</span>
+                <span className="num w-36 shrink-0 text-xs text-muted">{fmtDateTime(l.at, zone)}</span>
                 <span className={`font-medium ${l.action.startsWith("Platform:") ? "text-pen-indigo" : "text-ink"}`}>{l.action}</span>
                 {l.detail && <span className="min-w-0 flex-1 truncate text-muted">{l.detail}</span>}
                 {l.actor && <span className="stamp">{l.actor.name}</span>}

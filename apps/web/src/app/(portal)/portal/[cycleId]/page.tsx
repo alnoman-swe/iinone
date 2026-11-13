@@ -21,6 +21,7 @@ import { fmtDate, fmtDateTime, fmtDay, fmtMoney } from "@/components/ui";
 import { Journey, JourneyMeter } from "@/components/Journey";
 import { ProposalDecision } from "@/components/PortalForms";
 import { WhatsComing } from "@/components/WhatsComing";
+import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Overview" };
 
@@ -29,7 +30,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
   const { cycleId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
-  const { cycle } = loaded;
+  const { cycle, actor } = loaded;
 
   const reached = reachedAt(
     await api<Data<PortalService["milestones"]>>(`/portal/cycles/${cycleId}/milestones`),
@@ -38,7 +39,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
   const liveProposal = cycle.proposals.find((p) => p.status === "SENT");
   const signed = cycle.proposals.find((p) => p.status === "ACCEPTED" && p.signature);
   const openFindings = cycle.auditEvents.flatMap((a) => a.findings).filter((f) => f.status === "OPEN");
-  const coming = whatsComing(cycle);
+  const coming = whatsComing(cycle, todayIn(actor.bodyZone));
   const nextAudit = coming.find((i) => i.type !== "EXPIRY");
   const nextBooked = nextAudit?.visit?.plannedStart;
 
@@ -89,7 +90,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
               <CaretDown size={14} aria-hidden className="transition-transform group-open:rotate-180" />
             </summary>
             <div className="mt-4 border-t border-outline-variant pt-5">
-              <Journey state={cycle.state} reached={reached} />
+              <Journey state={cycle.state} reached={reached} zone={actor.zone} />
             </div>
           </details>
         </div>
@@ -175,7 +176,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
               </p>
             </div>
             <p className="text-xs text-muted">
-              Signed electronically {fmtDateTime(signed.decidedAt)}
+              Signed electronically {fmtDateTime(signed.decidedAt, actor.zone)}
               <br />
               {fmtMoney(signed.total, signed.currency)}
             </p>
@@ -183,7 +184,7 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
         </section>
       )}
 
-      <WhatsComing items={coming} />
+      <WhatsComing items={coming} now={todayIn(actor.bodyZone)} />
 
       <section className="panel">
         <div className="panel-head">

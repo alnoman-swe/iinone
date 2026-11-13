@@ -5,6 +5,8 @@ import { addMonths, programmeOf } from "@iinone/core/schedule";
 import { Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
 import { DUE_STATUSES } from "@iinone/core/domain";
 import { AuditNoticesButton } from "@/components/AuditNoticesButton";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Surveillance schedule" };
 
@@ -15,9 +17,11 @@ const PEN_HEX: Record<string, string> = {
 };
 
 export default async function SchedulePage() {
+  const { bodyZone } = await currentActor();
   const cycles = await api<Data<WorkService["schedule"]>>("/schedule");
 
-  const now = new Date();
+  // The office's calendar date: every programme date is one, so the chart is in UTC days.
+  const now = todayIn(bodyZone);
   const start = addMonths(now, -6);
   const end = addMonths(now, 18);
   const span = end.getTime() - start.getTime();
@@ -35,14 +39,13 @@ export default async function SchedulePage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Surveillance horizon"
-        title="Every certified client on one axis"
-        lead="Dates are derived from each decision date, so they cannot drift out of step with the record. Anything left of the marked line is already late."
+        title="Surveillance horizon"
+        lead="Anything left of the marked line is already late."
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted">
-          Clients are written to six months, three months, one month and one week before each surveillance
-          and recertification audit falls due, with the agreed days listed. Each notice goes once.
+          Clients get a notice 6 months, 3 months, 1 month and 1 week before each audit is due.
         </p>
         <AuditNoticesButton />
       </div>
@@ -80,7 +83,7 @@ export default async function SchedulePage() {
                     className="stamp absolute top-1.5 -translate-x-1/2"
                     style={{ left: `${pct(t)}%` }}
                   >
-                    {t.toLocaleDateString("en-GB", { month: "short", year: "2-digit" })}
+                    {t.toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" })}
                   </span>
                 ))}
               </div>

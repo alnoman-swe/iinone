@@ -6,13 +6,16 @@ import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { nextDue } from "@iinone/core/schedule";
 import { ClientDetails } from "@/components/ClientForms";
 import { InvitePortal } from "@/components/InvitePortal";
-import { Callout, Empty, fmtDate, Tag } from "@/components/ui";
+import { Callout, Empty, Tag, fmtDateIn } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Client" };
 
 /** The client at a glance, and the details themselves, editable in place. */
 export default async function ClientOverview({ params }: PageProps<"/clients/[id]">) {
   const { id } = await params;
+  const { zone, bodyZone } = await currentActor();
 
   const client = await api<Data<ClientsService["overview"]>>(`/clients/${id}`);
 
@@ -22,7 +25,7 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
     .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED");
 
   const overdue = client.cycles
-    .map((c) => ({ cycle: c, due: nextDue(c) }))
+    .map((c) => ({ cycle: c, due: nextDue(c, todayIn(bodyZone)) }))
     .filter((r) => r.due?.status === "OVERDUE");
 
   return (
@@ -48,11 +51,10 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
         </Callout>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Client details</h2>
-            <span className="stamp">Reaches every document we send them</span>
           </div>
           <ClientDetails client={client} />
         </section>
@@ -140,7 +142,7 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
                   <li key={a.id} className="border-b border-outline-variant px-6 py-3.5 last:border-b-0">
                     <div className="text-sm font-medium">{a.title}</div>
                     <div className="stamp mt-0.5">
-                      {fmtDate(a.start)}
+                      {fmtDateIn(a.start, zone)}
                       {a.owner && ` · ${a.owner.name}`}
                     </div>
                   </li>

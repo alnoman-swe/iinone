@@ -6,7 +6,7 @@ import { addRisk, addSite, recordReview, removeSite } from "@/app/actions";
 import { sampleSize } from "@iinone/core/manday";
 import Link from "next/link";
 import { CASE_KINDS, CASE_OUTCOMES, CASE_STATES } from "@iinone/core/cases";
-import { Callout, Empty, fmtDate, fmtMoneyExact, Hint, Req, STATUS_PEN, Tag } from "@/components/ui";
+import { Callout, Empty, fmtMoneyExact, Hint, Req, STATUS_PEN, Tag, fmtDateIn } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
@@ -20,7 +20,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
   const satellites = permanent.filter((s) => !s.isHeadOffice).length;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div className="space-y-6">
         {overdue.length > 0 && (
           <Callout
@@ -39,7 +39,6 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Scope</h2>
-            <span className="stamp">Appears verbatim on the certificate</span>
           </div>
           <p className="px-6 py-4 text-base leading-relaxed">
             {cycle.scopeStatement || (
@@ -147,7 +146,6 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Impartiality risk register</h2>
-            <span className="stamp">ISO 17021-1 §5.2</span>
           </div>
           {cycle.risks.length === 0 ? (
             <Empty>
@@ -265,7 +263,6 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Reviews and decisions</h2>
-            <span className="stamp">ISO 17021-1 §9.5</span>
           </div>
           {cycle.reviews.length === 0 ? (
             <Empty>No reviews recorded yet.</Empty>
@@ -280,7 +277,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
                     <Tag pen={STATUS_PEN[r.outcome] ?? "muted"}>{REVIEW_OUTCOMES[r.outcome as keyof typeof REVIEW_OUTCOMES] ?? r.outcome}</Tag>
                   </div>
                   <div className="stamp mt-0.5">
-                    {r.reviewer.name} · {fmtDate(r.completedAt)}
+                    {r.reviewer.name} · {fmtDateIn(r.completedAt, actor.zone)}
                   </div>
                   {r.comments && <p className="mt-1 text-sm text-muted">{r.comments}</p>}
                 </li>
@@ -327,7 +324,6 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Audit trail</h2>
-            <span className="stamp">Append-only</span>
           </div>
           {cycle.auditLogs.length === 0 ? (
             <Empty>Nothing has happened on this cycle yet.</Empty>
@@ -335,7 +331,7 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
             <ol className="divide-y divide-outline-variant">
               {cycle.auditLogs.map((l) => (
                 <li key={l.id} className="flex gap-3 px-6 py-3">
-                  <span className="num shrink-0 text-xs text-faint">{fmtDate(l.at)}</span>
+                  <span className="num shrink-0 text-xs text-faint">{fmtDateIn(l.at, actor.zone)}</span>
                   <span className="min-w-0 text-sm">
                     {l.action}
                     {l.actor && <span className="text-muted"> · {l.actor.name}</span>}

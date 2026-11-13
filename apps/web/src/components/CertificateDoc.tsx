@@ -245,7 +245,7 @@ export function CertificateDoc({
             </div>
 
             <div className="h-[11cqw] w-[11cqw]">
-              <Seal number={cert.number} year={cert.issueDate.getFullYear()} />
+              <Seal number={cert.number} year={cert.issueDate.getUTCFullYear()} />
             </div>
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-[1cqw] gap-y-[0.25cqw] text-left font-sans text-[0.85cqw]">

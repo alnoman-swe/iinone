@@ -102,7 +102,7 @@ async function seedInvoices(
         ...(issueDate
           ? {
               status: "ISSUED",
-              number: `GRS/INV/${issueDate.getFullYear()}/${String(seq++).padStart(4, "0")}`,
+              number: `GRS/INV/${issueDate.getUTCFullYear()}/${String(seq++).padStart(4, "0")}`,
               issueDate,
               dueDate: dueDateFrom(issueDate),
             }
@@ -137,7 +137,7 @@ async function seedInvoices(
           kind: "CREDIT_NOTE",
           creditsInvoiceId: invoice.id,
           status: "ISSUED",
-          number: `GRS/CN/${creditDate.getFullYear()}/${String(creditSeq++).padStart(4, "0")}`,
+          number: `GRS/CN/${creditDate.getUTCFullYear()}/${String(creditSeq++).padStart(4, "0")}`,
           issueDate: creditDate,
           title: note.title,
           currency: note.currency,
@@ -155,7 +155,7 @@ async function seedInvoices(
           invoiceId: invoice.id,
           amount: Math.min(creditTotal, totals(invoice.lines, [], 1).total),
           method: "OFFSET",
-          reference: `GRS/CN/${creditDate.getFullYear()}/${String(creditSeq - 1).padStart(4, "0")}`,
+          reference: `GRS/CN/${creditDate.getUTCFullYear()}/${String(creditSeq - 1).padStart(4, "0")}`,
           receivedAt: creditDate,
         },
       });

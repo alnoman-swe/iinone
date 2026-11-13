@@ -15,7 +15,7 @@ import { CopyLink } from "@/components/CopyLink";
 import { Checks, Text } from "@/components/SettingsUI";
 import { SaveBar, SettingsForm, Submit } from "@/components/SettingsForm";
 import { ZoneSelect } from "@/components/ZoneSelect";
-import { Breadcrumb, Callout, Empty, fmtDate, Tag } from "@/components/ui";
+import { Breadcrumb, Callout, Empty, fmtDate, Tag, fmtDateIn } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "Person" };
@@ -136,7 +136,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     <p className="text-sm font-medium">{d.organization.name}</p>
                     <p className="help mt-0.5">
                       {REASONS[d.reason as keyof typeof REASONS] ?? d.reason}
-                      {d.detail && ` — ${d.detail}`} · declared {fmtDate(d.declaredAt)}
+                      {d.detail && ` — ${d.detail}`} · declared {fmtDateIn(d.declaredAt, actor.zone)}
                     </p>
                   </div>
                   <Tag pen={active ? "red" : "muted"}>

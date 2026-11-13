@@ -56,4 +56,5 @@ export const fmtMoney = (n: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
 
 export const fmtDate = (d: Date | null | undefined) =>
-  d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+  // Every date on an invoice is a calendar date (UTC midnight): read it in UTC, never the server's zone.
+  d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—";

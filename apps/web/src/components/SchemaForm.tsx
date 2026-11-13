@@ -43,6 +43,7 @@ export function SchemaForm({
   schema: FormSchema;
   initialData: Data;
   canEdit: boolean;
+  /** Formatted on the server in the reader's zone (fmtDateIn), so server and browser render the same text. */
   submittedAt: string | null;
   submitLabel?: string;
   /** Builder preview: fully interactive, but nothing is written back. */
@@ -228,7 +229,7 @@ export function SchemaForm({
 
         {submittedAt && !previewOnly && (
           <ActionForm action={reopenForm.bind(null, cycleId, templateKey, scope)} success="Reopened for editing" className="mt-3">
-            <p className="stamp">Submitted {new Date(submittedAt).toLocaleDateString("en-GB")}</p>
+            <p className="stamp">Submitted {submittedAt}</p>
             <Submit className="btn btn-quiet mt-2 w-full justify-center" busyText="Reopening…">
               Reopen for editing
             </Submit>

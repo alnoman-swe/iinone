@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CaretLeft, CaretRight, CheckCircle, Info, Tray, Warning, WarningCircle } from "@/components/icons";
+import { dateTimeIn, formatIn, timeIn } from "@iinone/core/timezone";
 
 /** Plotter-pen semantics, used identically everywhere in the product. */
 export const PEN = {
@@ -101,22 +102,22 @@ export function Empty({ children }: { children: ReactNode }) {
  * is in the same place on every screen.
  */
 export function PageHeader({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   lead,
   actions,
 }: {
-  eyebrow: string;
+  /** Kept for call sites; no longer printed — the nav already says where you are. */
+  eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-b border-outline-variant pb-6">
+    <header className="flex flex-col gap-x-8 gap-y-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 max-w-2xl">
-        <p className="eyebrow">{eyebrow}</p>
-        <h1 className="page-title mt-2">{title}</h1>
-        {lead && <p className="mt-2.5 text-sm leading-relaxed text-muted">{lead}</p>}
+        <h1 className="page-title">{title}</h1>
+        {lead && <p className="mt-1 text-sm leading-relaxed text-muted">{lead}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -176,12 +177,12 @@ export function Stat({
   tone?: "alert";
 }) {
   return (
-    <div className="rounded-xl border border-outline-variant bg-surface-container px-5 py-4">
-      <dt className="eyebrow">{label}</dt>
-      <dd className={`num mt-1.5 text-2xl font-semibold ${tone === "alert" ? "text-error" : "text-ink"}`}>
+    <div className="min-w-0 rounded-xl border border-outline-variant bg-surface-container px-4 py-3.5 sm:px-5 sm:py-4">
+      <dt className="truncate text-xs font-medium text-muted">{label}</dt>
+      <dd className={`num mt-1 truncate text-xl font-semibold sm:text-2xl ${tone === "alert" ? "text-error" : "text-ink"}`}>
         {value}
       </dd>
-      {note && <p className="stamp mt-1 whitespace-normal">{note}</p>}
+      {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
     </div>
   );
 }
@@ -223,9 +224,14 @@ export function Callout({
   );
 }
 
+/**
+ * A calendar date (due, issue, expiry, audit day): stored as UTC midnight, so
+ * read in UTC — the same date for every reader and on server and browser alike.
+ * Never pass an instant with a clock time here; use fmtDateTime with a zone.
+ */
 export const fmtDate = (d: Date | string | null | undefined) =>
   d
-    ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+    ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })
     : "—";
 
 /**
@@ -301,21 +307,17 @@ export const STATUS_PEN: Record<string, Pen> = {
   NO_SHOW: "red",
 };
 
-/**
- * Date and time together. Appointments are the only records in this product
- * where the hour is load-bearing — everything else is a date.
- */
-export const fmtDateTime = (d: Date | string | null | undefined) =>
-  d
-    ? new Date(d).toLocaleString("en-GB", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      })
-    : "—";
+/** The date of an instant (submitted, signed, sent) as read in `zone` — the reader's, `actor.zone`. */
+export const fmtDateIn = (d: Date | string | null | undefined, zone: string) =>
+  d ? formatIn(zone, new Date(d), { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
-export const fmtTime = (d: Date | string) =>
-  new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+/**
+ * An instant (something happened, or will, at a clock time), read in `zone` —
+ * the reader's zone, `actor.zone`. Server-rendered only: Node and browsers
+ * punctuate en-GB differently, so a client component takes the string as a prop.
+ */
+export const fmtDateTime = (d: Date | string | null | undefined, zone: string) =>
+  d ? dateTimeIn(zone, new Date(d)) : "—";
+
+/** `HH:MM` of an instant in `zone`. Digits and a colon only, so safe to render on both sides. */
+export const fmtTime = (d: Date | string, zone: string) => timeIn(zone, new Date(d));

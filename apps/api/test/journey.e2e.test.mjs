@@ -303,9 +303,9 @@ test("Stage 2: a major is raised, the client answers it in the portal, it is clo
 });
 
 test("impartiality: the auditor cannot review, the reviewer cannot decide", async () => {
-  await refused("POST", `/cycles/${cycleId}/reviews`, { type: "TECHNICAL" }, "kamal", /TECHNICAL_REVIEWER/);
+  await refused("POST", `/cycles/${cycleId}/reviews`, { type: "TECHNICAL" }, "kamal", /Technical Reviewer role/);
   await move("DECISION", "tanvir");
-  await refused("POST", `/cycles/${cycleId}/reviews`, { type: "DECISION" }, "tanvir", /DECISION_MAKER/);
+  await refused("POST", `/cycles/${cycleId}/reviews`, { type: "DECISION" }, "tanvir", /Decision Maker role/);
   await refused("POST", `/cycles/${cycleId}/transition`, { to: "CERTIFIED" }, "rashed", /certification decision/);
   await ok("POST", `/cycles/${cycleId}/reviews`, { type: "DECISION", outcome: "APPROVED", comments: "Grant ISO 9001" }, "rashed");
   await move("CERTIFIED", "rashed");

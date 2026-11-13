@@ -7,7 +7,7 @@ import { Certificate, ClipboardText, DownloadSimple, FileText, ShieldCheck } fro
 import { requireClientCycle } from "@/lib/portal-server";
 import { APPLICATION_KEY } from "@iinone/core/workflow";
 import { AUDIT_TYPES, CERTIFICATE_STATUSES } from "@iinone/core/domain";
-import { Empty, fmtDate, fmtSize, Tag } from "@/components/ui";
+import { Empty, fmtDate, fmtSize, Tag, fmtDateIn } from "@/components/ui";
 import { DeleteFile, FileUpload } from "@/components/PortalForms";
 
 export const metadata = { title: "Documents" };
@@ -46,7 +46,7 @@ export default async function PortalDocuments({
 
   const issued: { href: string; icon: typeof FileText; title: string; meta: string }[] = [
     ...(application
-      ? [{ href: `/portal/${cycle.id}/application`, icon: ClipboardText, title: "Application for certification", meta: `Submitted ${fmtDate(application.submittedAt)}` }]
+      ? [{ href: `/portal/${cycle.id}/application`, icon: ClipboardText, title: "Application for certification", meta: `Submitted ${fmtDateIn(application.submittedAt, actor.zone)}` }]
       : []),
     ...reports.map((r) => {
       const audit = auditOf.get(r.scope)!;
@@ -54,7 +54,7 @@ export default async function PortalDocuments({
         href: `/portal/${cycle.id}/documents/${r.id}`,
         icon: ShieldCheck,
         title: `Audit report, ${AUDIT_TYPES[audit.type as keyof typeof AUDIT_TYPES] ?? audit.type}`,
-        meta: `Signed off ${fmtDate(r.submittedAt)}`,
+        meta: `Signed off ${fmtDateIn(r.submittedAt, actor.zone)}`,
       };
     }),
   ];
@@ -103,7 +103,6 @@ export default async function PortalDocuments({
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">From us</h2>
-          <span className="stamp">Reports and records issued to you</span>
         </div>
         {issued.length === 0 && cycle.documents.length === 0 ? (
           <Empty>Nothing issued yet. Your submitted application and audit reports appear here once signed off.</Empty>
@@ -131,7 +130,7 @@ export default async function PortalDocuments({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{d.title}</span>
                   <span className="block text-xs text-muted">
-                    Version {d.version}, issued {fmtDate(d.createdAt)}
+                    Version {d.version}, issued {fmtDateIn(d.createdAt, actor.zone)}
                   </span>
                 </span>
               </li>
@@ -143,7 +142,6 @@ export default async function PortalDocuments({
       <section className="panel" id="upload">
         <div className="panel-head">
           <h2 className="panel-title">Send us files</h2>
-          <span className="stamp">Your auditor sees them straight away</span>
         </div>
         <FileUpload
           cycleId={cycle.id}
@@ -165,7 +163,7 @@ export default async function PortalDocuments({
                   <span className="block text-xs text-muted">
                     {f.findingId ? `Evidence for ${refOf.get(f.findingId) ?? "a finding"}` : CATEGORY[f.category] ?? f.category}
                     {", "}
-                    {fmtSize(f.size)}, {f.uploadedByName || "you"}, {fmtDate(f.createdAt)}
+                    {fmtSize(f.size)}, {f.uploadedByName || "you"}, {fmtDateIn(f.createdAt, actor.zone)}
                   </span>
                   {f.note && <span className="mt-0.5 block text-xs">{f.note}</span>}
                 </span>

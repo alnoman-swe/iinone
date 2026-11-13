@@ -21,7 +21,8 @@ const lead = NOTICE_STEPS.map((s) => s.lead).join(", ").replace(/, ([^,]*)$/, " 
  * and — once agreed — exactly which days, since audit days need not run back
  * to back.
  */
-export function WhatsComing({ items, now = new Date() }: { items: Upcoming[]; now?: Date }) {
+/** `now` is the office's calendar date, todayIn(bodyZone): every date here is a calendar date. */
+export function WhatsComing({ items, now }: { items: Upcoming[]; now: Date }) {
   if (items.length === 0) return null;
 
   return (

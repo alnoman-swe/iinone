@@ -6,6 +6,7 @@ import { requireClientCycle } from "@/lib/portal-server";
 import { AUDIT_TYPES } from "@iinone/core/domain";
 import { Callout, Empty } from "@/components/ui";
 import { FindingResponse } from "@/components/PortalForms";
+import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Findings" };
 
@@ -13,6 +14,7 @@ export default async function PortalFindings({ params }: PageProps<"/portal/[cyc
   const { cycleId } = await params;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
+  const today = todayIn(loaded.actor.bodyZone);
 
   const groups = loaded.cycle.auditEvents
     .map((a) => ({ audit: a, findings: a.findings }))
@@ -66,6 +68,7 @@ export default async function PortalFindings({ params }: PageProps<"/portal/[cyc
                     rootCause: f.rootCause,
                     correctiveAction: f.correctiveAction,
                     dueDate: f.dueDate?.toISOString() ?? null,
+                    overdue: Boolean(f.dueDate && f.status !== "CLOSED" && f.dueDate < today),
                   }}
                   evidence={files.filter((x) => x.findingId === f.id)}
                   uploadHref={`/portal/${cycleId}/documents?finding=${f.id}#upload`}

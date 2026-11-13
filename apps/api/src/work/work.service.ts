@@ -4,6 +4,7 @@ import { AUDIT_TYPES, FINDING_TYPES, REVIEW_TYPES, SCHEME_NAMES, STATES, type St
 import { isClient } from "@iinone/core/portal";
 import { DESTINATIONS, rank, type Hit } from "@iinone/core/search";
 import { impartialityBlock } from "@iinone/core/workflow";
+import { DAY_MS, todayIn } from "@iinone/core/timezone";
 import { dueIn, triage, within, type Diaried, type Task, type WorkCycle } from "@iinone/core/worklist";
 import type { Actor } from "../auth/auth.guard.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
@@ -116,7 +117,8 @@ export class WorkService {
    * Work that never moves `state`: an unapproved APR, an invoice past due, an
    * unconfirmed appointment, a finding whose evidence waits to be checked.
    */
-  async tasks(db: ScopedPrisma, now = new Date()): Promise<Task[]> {
+  /** `today` is the office's calendar date: every due date here is a calendar date. */
+  async tasks(db: ScopedPrisma, today: Date, bodyZone: string): Promise<Task[]> {
   const [aprs, findings, appointments, proposals, leads, invoices] = await Promise.all([
     db.apr.findMany({
       where: { status: "DRAFT" },
@@ -146,7 +148,7 @@ export class WorkService {
   ]);
 
   const out: Task[] = [];
-  const push = (t: Omit<Task, "dueIn">) => out.push({ ...t, dueIn: dueIn(t.due, now) });
+  const push = (t: Omit<Task, "dueIn">) => out.push({ ...t, dueIn: dueIn(t.due, today) });
 
   for (const a of aprs)
     push({
@@ -184,7 +186,8 @@ export class WorkService {
       detail: `${a.organization?.name ?? (a.contactName || "New enquiry")} · requested`,
       href: "/appointments",
       roles: ["ADMIN", "SALES"],
-      due: a.start,
+      // The office's date of the meeting, so it counts as due today all day.
+      due: todayIn(bodyZone, a.start),
     });
 
   for (const p of proposals)
@@ -232,6 +235,9 @@ export class WorkService {
   /** Appointments and audit visits inside the next week, on one strip. */
   async thisWeek(db: ScopedPrisma, actor: Actor, now = new Date()): Promise<Diaried[]> {
   const horizon = new Date(now.getTime() + 8 * 86_400_000);
+  // Audit days are calendar dates (UTC midnight): an audit starting today is
+  // today's, whatever the hour. Compare them with the office's date, not the instant.
+  const today = todayIn(actor.bodyZone, now);
 
   const [appointments, audits] = await Promise.all([
     db.appointment.findMany({
@@ -239,7 +245,7 @@ export class WorkService {
       include: { organization: { select: { name: true } } },
     }),
     db.auditEvent.findMany({
-      where: { plannedStart: { gte: now, lte: horizon }, status: { not: "COMPLETE" } },
+      where: { plannedStart: { gte: today, lte: new Date(today.getTime() + 7 * DAY_MS) }, status: { not: "COMPLETE" } },
       include: {
         cycle: { include: { organization: { select: { name: true } } } },
         team: { select: { userId: true } },
@@ -268,7 +274,10 @@ export class WorkService {
     })),
   ];
 
-  return within(rows, now, 7);
+  // Appointments are windowed by instant, audits by date; `within` would drop today's audit.
+  return [...within(rows.filter((r) => r.kind === "APPOINTMENT"), now, 7), ...rows.filter((r) => r.kind === "AUDIT")].sort(
+    (a, b) => a.at.getTime() - b.at.getTime(),
+  );
   }
 
   /** Reviews the workflow waits on, with this actor's eligibility already decided. */
@@ -313,7 +322,7 @@ export class WorkService {
   async board(actor: Actor) {
     const db = this.db(actor);
     const now = new Date();
-    const [cycles, taskList, week] = await Promise.all([this.openCycles(db), this.tasks(db, now), this.thisWeek(db, actor, now)]);
+    const [cycles, taskList, week] = await Promise.all([this.openCycles(db), this.tasks(db, todayIn(actor.bodyZone, now), actor.bodyZone), this.thisWeek(db, actor, now)]);
     return { ...triage(cycles, actor, now), tasks: taskList, week };
   }
 

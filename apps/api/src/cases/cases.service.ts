@@ -12,6 +12,7 @@ import {
 import { renderCaseEmail, type CaseStep } from "@iinone/core/email-render";
 import { isClient, isStaff, ownsCycle } from "@iinone/core/portal";
 import { signInUrl } from "@iinone/core/routes";
+import { safeZone, todayIn } from "@iinone/core/timezone";
 import { need, type Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
@@ -124,7 +125,8 @@ export class CasesService {
     if (cycleId) organizationId = (await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { organizationId: true } })).organizationId;
     else if (organizationId) await db.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { id: true } });
 
-    const year = new Date().getFullYear();
+    const body = await db.certificationBody.findFirst({ select: { timeZone: true } });
+    const year = todayIn(safeZone(body?.timeZone)).getUTCFullYear();
     const prefix = caseReference(kind, year, 0).slice(0, -3);
     for (let attempt = 0; attempt < 5; attempt++) {
       const seq = (await db.case.count({ where: { reference: { startsWith: prefix } } })) + 1 + attempt;

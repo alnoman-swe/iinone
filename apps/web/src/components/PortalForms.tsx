@@ -62,6 +62,8 @@ export type PortalFinding = {
   rootCause: string;
   correctiveAction: string;
   dueDate: string | null;
+  /** Computed on the server against the office's date (todayIn(bodyZone)). */
+  overdue: boolean;
 };
 
 /**
@@ -81,7 +83,7 @@ export function FindingResponse({
   const [open, setOpen] = useState(f.status === "OPEN");
   const { pending, error, run } = useAction();
   const answered = f.status !== "OPEN";
-  const overdue = f.dueDate && f.status !== "CLOSED" && new Date(f.dueDate) < new Date();
+  const overdue = f.overdue;
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

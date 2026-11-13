@@ -6,7 +6,7 @@ import type { AuditInput, Site } from "@iinone/core/manday/types";
 import { AprWorkbench } from "@/components/AprWorkbench";
 import { ApproveApr } from "@/components/ApproveApr";
 import { PrintButton } from "@/components/PrintButton";
-import { Callout, fmtDate, Tag } from "@/components/ui";
+import { Callout, Tag, fmtDateIn } from "@/components/ui";
 import { feeBookOf } from "@iinone/core/issuer";
 import { APR_STATUSES } from "@iinone/core/domain";
 
@@ -102,7 +102,7 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
             <>
               <span className="stamp">
                 v{latest.version}
-                {latest.approvedBy && ` · ${latest.approvedBy.name} · ${fmtDate(latest.approvedAt)}`}
+                {latest.approvedBy && ` · ${latest.approvedBy.name} · ${fmtDateIn(latest.approvedAt, actor.zone)}`}
               </span>
               {latest.status === "DRAFT" && <ApproveApr aprId={latest.id} />}
             </>
@@ -135,7 +135,7 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
                   </td>
                   <td className="text-right">{JSON.parse(a.derivation).initial.toFixed(1)}</td>
                   <td className="font-sans">{a.approvedBy?.name ?? "—"}</td>
-                  <td>{fmtDate(a.approvedAt ?? a.createdAt)}</td>
+                  <td>{fmtDateIn(a.approvedAt ?? a.createdAt, actor.zone)}</td>
                 </tr>
               ))}
             </tbody>

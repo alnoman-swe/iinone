@@ -277,3 +277,17 @@ test("a credit note is not counted twice against receivables", () => {
   assert.equal(r.overdue, 800);
   assert.ok(r.outstanding >= r.overdue, "outstanding can never be less than overdue");
 });
+
+test("an invoice turns overdue at the office's midnight, not the server's", async () => {
+  const { todayIn } = await import("./timezone.ts");
+  const t = { subtotal: 100, taxByRate: [], tax: 0, total: 100, paid: 0, balance: 100, baseTotal: 100 };
+  const inv = { status: "ISSUED", issueDate: d("2026-10-13"), dueDate: d("2026-11-12") };
+  // 23:59 on the due date in Dhaka (17:59 UTC): still due today.
+  assert.equal(statusOf(inv, t, todayIn("Asia/Dhaka", new Date("2026-11-12T17:59:00Z"))), "ISSUED");
+  // 00:01 the next day in Dhaka (18:01 UTC, still 12 Nov in UTC): overdue by one day.
+  const after = todayIn("Asia/Dhaka", new Date("2026-11-12T18:01:00Z"));
+  assert.equal(statusOf(inv, t, after), "OVERDUE");
+  assert.equal(daysOverdue(inv.dueDate, after), 1);
+  // Same instant in Los Angeles is still 12 Nov: not overdue.
+  assert.equal(statusOf(inv, t, todayIn("America/Los_Angeles", new Date("2026-11-12T18:01:00Z"))), "ISSUED");
+});

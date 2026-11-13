@@ -4,6 +4,8 @@ import { programmeOf } from "@iinone/core/schedule";
 import { CertificateDoc } from "@/components/CertificateDoc";
 import { CertificateSummary } from "@/components/CertificateSummary";
 import { Empty, fmtDate, STATUS_PEN, Tag } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Certificate" };
 
@@ -14,6 +16,7 @@ const when = (days: number) =>
 
 export default async function CertificatePage({ params }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
+  const { bodyZone } = await currentActor();
   const { issuer, cycle, verifyUrl } = await api<Data<CyclesService["certificate"]>>(`/cycles/${id}/certificate`);
 
   const cert = cycle.certificate;
@@ -22,7 +25,6 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Certificate</h2>
-          <span className="stamp">Issued on the certification decision</span>
         </div>
         <Empty>
           No certificate yet. It is generated automatically when the decision maker grants
@@ -35,12 +37,12 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
   // Only a certificate in force has a programme to keep.
   const due =
     cert.status === "ACTIVE"
-      ? programmeOf({ decisionDate: cert.issueDate, expiryDate: cert.expiryDate, auditEvents: cycle.auditEvents })
+      ? programmeOf({ decisionDate: cert.issueDate, expiryDate: cert.expiryDate, auditEvents: cycle.auditEvents }, todayIn(bodyZone))
       : [];
 
   return (
     <div className="space-y-6">
-      <CertificateSummary cert={cert} verifyUrl={verifyUrl} />
+      <CertificateSummary cert={cert} verifyUrl={verifyUrl} now={todayIn(bodyZone)} />
 
       <CertificateDoc
         issuer={issuer}
@@ -55,7 +57,6 @@ export default async function CertificatePage({ params }: PageProps<"/cycles/[id
         <section className="no-print panel mx-auto max-w-275">
           <div className="panel-head">
             <h2 className="panel-title">What keeps it in force</h2>
-            <span className="stamp">Derived from the decision date</span>
           </div>
           <ol className="divide-y divide-outline-variant">
             {due.map((item) => (

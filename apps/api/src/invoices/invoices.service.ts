@@ -17,6 +17,7 @@ import { computeFees } from "@iinone/core/manday/fees";
 import { mintToken, provider, providerByKey } from "@iinone/core/payments";
 import { isStaff, ownsCycle } from "@iinone/core/portal";
 import { payUrl } from "@iinone/core/routes";
+import { safeZone, todayIn } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import type { Prisma } from "../generated/prisma/client.js";
@@ -90,12 +91,16 @@ export class InvoicesService {
    * unique constraint on `number` turns it into a failed write, never a
    * duplicated document.
    */
-  private async nextNumber(db: ScopedPrisma, kind: string, prefix: string) {
-    const year = new Date().getFullYear();
+  private async nextNumber(db: ScopedPrisma, kind: string, prefix: string, year: number) {
     const tag = kind === "CREDIT_NOTE" ? "CN" : "INV";
     const head = numberHead(prefix, "INV");
     const used = await db.invoice.count({ where: { kind, number: { not: null, startsWith: `${head}/${tag}/${year}/` } } });
     return `${head}/${tag}/${year}/${String(used + 1).padStart(4, "0")}`;
+  }
+
+  /** The office's calendar date, for callers that hold a scoped client but no actor. */
+  private async today(db: ScopedPrisma) {
+    return todayIn(safeZone((await this.settings.body(db)).timeZone));
   }
 
   /** The decorated shape every invoice screen renders: totals and status computed once. */
@@ -109,7 +114,8 @@ export class InvoicesService {
         cycle: { include: { organization: true } },
       },
     });
-    const now = new Date();
+    // Overdue turns at the office's midnight: due dates are calendar dates.
+    const now = await this.today(db);
     return invoices.map((invoice) => {
       const t = totals(invoice.lines, invoice.payments, invoice.fxRate);
       return { invoice, totals: t, status: statusOf(invoice, t, now), daysLate: daysOverdue(invoice.dueDate, now) };
@@ -334,9 +340,9 @@ export class InvoicesService {
     if (invoice.kind === "CREDIT_NOTE" && t.total >= 0)
       throw new BadRequestException("A credit note must be for a negative amount.");
 
-    const issueDate = new Date();
+    const issueDate = todayIn(actor.bodyZone);
     const billing = await this.settings.billing(db);
-    const number = await this.nextNumber(db, invoice.kind, billing.prefix);
+    const number = await this.nextNumber(db, invoice.kind, billing.prefix, issueDate.getUTCFullYear());
     await db.invoice.update({
       where: { id: invoiceId },
       data: {
@@ -394,7 +400,7 @@ export class InvoicesService {
         amount: p.amount,
         method: p.method || "BANK_TRANSFER",
         reference: p.reference ?? "",
-        receivedAt: p.receivedAt ? new Date(p.receivedAt) : new Date(),
+        receivedAt: p.receivedAt ? new Date(p.receivedAt) : todayIn(actor.bodyZone),
       },
     });
     await this.log(db, actor, invoice.cycleId, `Payment recorded on ${invoice.number}`, `${p.amount.toFixed(2)} ${invoice.currency}`);
@@ -459,7 +465,7 @@ export class InvoicesService {
       where: { kind: "INVOICE", status: "ISSUED" },
       include: { ...WITH_MONEY, reminders: true, cycle: { include: { organization: true } } },
     });
-    const now = new Date();
+    const now = todayIn(actor.bodyZone);
     const [{ steps }, issuer] = await Promise.all([this.settings.billing(db), this.settings.issuer(db)]);
     let sent = 0;
 
@@ -586,6 +592,7 @@ export class InvoicesService {
    * webhook delivered twice finds SUCCEEDED and creates nothing.
    */
   private async settleIntent(db: ScopedPrisma, externalId: string, amount: number) {
+    const receivedAt = await this.today(db);
     try {
       return await db.$transaction(async (tx) => {
         const intent = await tx.paymentIntent.findFirst({ where: { externalId }, include: { invoice: true } });
@@ -593,7 +600,7 @@ export class InvoicesService {
         if (intent.status === "SUCCEEDED") return { ok: true as const, already: true };
         const now = new Date();
         await tx.payment.create({
-          data: { invoiceId: intent.invoiceId, amount, method: "CARD", reference: externalId, intentId: intent.id, receivedAt: now },
+          data: { invoiceId: intent.invoiceId, amount, method: "CARD", reference: externalId, intentId: intent.id, receivedAt },
         });
         await tx.paymentIntent.update({ where: { id: intent.id }, data: { status: "SUCCEEDED", settledAt: now } });
         return { ok: true as const, already: false, invoiceId: intent.invoiceId };

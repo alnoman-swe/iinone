@@ -5,10 +5,13 @@ import { MAIN_PATH, SCHEME_NAMES, STATES, type State } from "@iinone/core/domain
 import { nextDue } from "@iinone/core/schedule";
 import { Callout, fmtDate, fmtMoney, PageHeader, Stat, StatRow, Tag } from "@/components/ui";
 import { NewCycleForm } from "@/components/NewCycleForm";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Certifications" };
 
 export default async function RegisterPage() {
+  const { bodyZone } = await currentActor();
   const cycles = await api<Data<WorkService["register"]>>("/register");
 
   const rows = cycles.map((c) => ({
@@ -16,7 +19,7 @@ export default async function RegisterPage() {
     openMajors: c.auditEvents
       .flatMap((a) => a.findings)
       .filter((f) => f.type === "MAJOR" && f.status !== "CLOSED").length,
-    due: nextDue(c),
+    due: nextDue(c, todayIn(bodyZone)),
   }));
 
   const counts = new Map<string, number>();
@@ -42,8 +45,7 @@ export default async function RegisterPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Certification body register"
-        title={`${cycles.length} cycle${cycles.length === 1 ? "" : "s"} on the books`}
-        lead="Every client from first enquiry to issued certificate, on one register. Dates derive from the decision date, so the programme cannot drift out of step with the record."
+        title="Certifications"
         actions={<NewCycleForm trigger="btn" />}
       />
 
@@ -99,15 +101,14 @@ export default async function RegisterPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">Lifecycle position</h2>
-          <span className="stamp">Lead → certified</span>
         </div>
-        <ol className="flex gap-2 overflow-x-auto px-6 pb-6">
+        <ol className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2 px-5 pb-5 sm:px-6 sm:pb-6">
           {MAIN_PATH.map((s) => {
             const n = counts.get(s) ?? 0;
             return (
               <li
                 key={s}
-                className={`min-w-[8.5rem] flex-1 rounded-lg border px-4 py-3.5 transition-colors duration-150 ${
+                className={`rounded-lg border px-3.5 py-3 transition-colors duration-150 ${
                   n > 0
                     ? "border-forest-300 bg-secondary-container text-on-secondary-container"
                     : "border-outline-variant bg-surface text-outline"
@@ -124,7 +125,6 @@ export default async function RegisterPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">All cycles</h2>
-          <span className="stamp">ISO 17021-1 §8.5 register</span>
         </div>
         <div className="overflow-x-auto">
           <table className="data">

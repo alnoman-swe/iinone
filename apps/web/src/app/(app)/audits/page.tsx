@@ -4,6 +4,8 @@ import { api, type Data } from "@/lib/api";
 import type { WorkService } from "api/work/work.service";
 import { AUDIT_STATUSES, AUDIT_TYPES, TEAM_ROLES } from "@iinone/core/domain";
 import { Callout, Empty, fmtDate, PageHeader, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Audits" };
 
@@ -19,9 +21,11 @@ const DAY = 86_400_000;
  * find by opening thirty cycles.
  */
 export default async function AuditsPage() {
+  const { bodyZone } = await currentActor();
   const events = await api<Data<WorkService["audits"]>>("/audits");
 
-  const now = new Date();
+  // plannedStart is a calendar date: compare with the office's date, so today's audit is not "late".
+  const now = todayIn(bodyZone);
   const open = events.filter((e) => e.status !== "COMPLETE");
   const done = events
     .filter((e) => e.status === "COMPLETE")
@@ -43,8 +47,7 @@ export default async function AuditsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Audit visits"
-        title={`${open.length} visit${open.length === 1 ? "" : "s"} on the books`}
-        lead="Real visits, as planned and as carried out. What will fall due in future is derived from the decision dates — see the surveillance horizon."
+        title="Audits"
         actions={
           <Link href="/schedule" className="btn btn-quiet">
             Surveillance horizon
@@ -89,7 +92,6 @@ export default async function AuditsPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">Planned and in progress</h2>
-          <span className="stamp">Soonest first</span>
         </div>
 
         {open.length === 0 ? (
@@ -156,7 +158,6 @@ export default async function AuditsPage() {
       <section className="reveal panel">
         <div className="panel-head">
           <h2 className="panel-title">Carried out</h2>
-          <span className="stamp">Most recent 40</span>
         </div>
 
         {done.length === 0 ? (

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { addDays, addMonthsKey, diaryParams, isDayKey, layoutDay, monthGrid, weekStart } from "./calendar.ts";
+import { addDays, addMonthsKey, diaryParams, fmtKey, isDayKey, layoutDay, monthGrid, weekStart } from "./calendar.ts";
 
 test("day arithmetic crosses months, years and leap days", () => {
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
@@ -51,4 +51,11 @@ test("the diary reads its view and day from the URL, and ignores junk", () => {
   assert.deepEqual(diaryParams({ view: "year", date: "2026-13-01" }), { initialView: undefined, initialDate: undefined });
   assert.deepEqual(diaryParams({ view: ["week", "day"], date: ["2026-11-12"] }), { initialView: undefined, initialDate: undefined });
   assert.deepEqual(diaryParams({}), { initialView: undefined, initialDate: undefined });
+});
+
+test("day headings carry no runtime-specific punctuation", () => {
+  assert.equal(fmtKey("2026-11-18", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), "Wednesday 18 November 2026");
+  assert.equal(fmtKey("2026-11-18", { month: "long", year: "numeric" }), "November 2026");
+  assert.equal(fmtKey("2026-11-18", { day: "numeric", month: "short", year: "numeric" }), "18 Nov 2026");
+  assert.equal(fmtKey("2026-11-18", { weekday: "short" }), "Wed");
 });

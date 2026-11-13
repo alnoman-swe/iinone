@@ -115,3 +115,12 @@ test("the zone list is the platform's own, not a hand-kept shortlist", () => {
   for (const z of ["Asia/Dhaka", "America/New_York", "Africa/Lagos", "Pacific/Auckland"])
     assert.ok(zones.includes(z), `${z} missing`);
 });
+
+test("todayIn is the office's date, not the server's or UTC's", async () => {
+  const { todayIn } = await import("./timezone.ts");
+  // 05:30 in Dhaka on 13 Nov is still 12 Nov in UTC.
+  const early = new Date("2026-11-12T23:30:00Z");
+  assert.equal(todayIn("Asia/Dhaka", early).toISOString(), "2026-11-13T00:00:00.000Z");
+  assert.equal(todayIn("UTC", early).toISOString(), "2026-11-12T00:00:00.000Z");
+  assert.equal(todayIn("America/Los_Angeles", early).toISOString(), "2026-11-12T00:00:00.000Z");
+});

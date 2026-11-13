@@ -6,6 +6,8 @@ import { requireClientCycle } from "@/lib/portal-server";
 import { CertificateDoc } from "@/components/CertificateDoc";
 import { CertificateSummary } from "@/components/CertificateSummary";
 import { BackLink, Empty } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Certificate" };
 
@@ -16,6 +18,7 @@ export const metadata = { title: "Certificate" };
  */
 export default async function PortalCertificate({ params }: PageProps<"/portal/[cycleId]">) {
   const { cycleId } = await params;
+  const { bodyZone } = await currentActor();
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
   const { cycle } = loaded;
@@ -26,7 +29,6 @@ export default async function PortalCertificate({ params }: PageProps<"/portal/[
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Certificate</h2>
-          <span className="stamp">Issued on the certification decision</span>
         </div>
         <Empty>
           Your certificate appears here as soon as certification is granted. You will be able to view, print
@@ -46,7 +48,7 @@ export default async function PortalCertificate({ params }: PageProps<"/portal/[
         <BackLink href={`/portal/${cycle.id}/documents`}>All documents</BackLink>
       </div>
 
-      <CertificateSummary cert={cert} verifyUrl={verifyUrl} printLabel="Download PDF" />
+      <CertificateSummary cert={cert} verifyUrl={verifyUrl} printLabel="Download PDF" now={todayIn(bodyZone)} />
 
       <CertificateDoc
         issuer={issuer}

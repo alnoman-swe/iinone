@@ -21,6 +21,7 @@ export function NotificationBell({
   unread,
   seenAt,
   actorId,
+  zone,
 }: {
   /** Unique per instance: the spine and the mobile strip each render one. */
   id: string;
@@ -28,6 +29,8 @@ export function NotificationBell({
   unread: number;
   seenAt: Date | null;
   actorId: string;
+  /** The reader's zone, actor.zone. */
+  zone: string;
 }) {
   return (
     <>
@@ -64,7 +67,7 @@ export function NotificationBell({
                       {isUnread(e, seenAt, actorId) && <span className="sr-only">New: </span>}
                       {describe(e)}
                     </span>
-                    <span className="num shrink-0 text-xs text-muted">{fmtTime(e.at)}</span>
+                    <span className="num shrink-0 text-xs text-muted">{fmtTime(e.at, zone)}</span>
                   </span>
                   <span className="stamp mt-0.5 block whitespace-normal">
                     {e.actorName ?? "Public form"}

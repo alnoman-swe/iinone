@@ -7,7 +7,7 @@ import { AUDIT_STATUSES, AUDIT_TYPES, PLAN_STATUSES, TEAM_ROLES } from "@iinone/
 import { AUDIT_PLAN_KEY, planStatus } from "@iinone/core/workflow";
 import { PortalPlanAnswer } from "@/components/PortalPlanAnswer";
 import { daySpan } from "@iinone/core/audit-reminders";
-import { Callout, Empty, fmtDate, fmtDay, Tag } from "@/components/ui";
+import { Callout, Empty, fmtDay, Tag, fmtDateIn } from "@/components/ui";
 
 export const metadata = { title: "Audits" };
 
@@ -24,7 +24,6 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">Audits</h2>
-        <span className="stamp">Who is coming, when, and what they found</span>
       </div>
 
       {audits.length === 0 ? (
@@ -101,6 +100,7 @@ export default async function PortalAudits({ params }: PageProps<"/portal/[cycle
 
               <PlanBlock
                 visit={a}
+                zone={loaded.actor.zone}
                 planHref={(() => {
                   const plan = loaded.cycle.forms.find((f) => f.templateKey === AUDIT_PLAN_KEY && f.scope === a.id && f.submittedAt);
                   return plan ? `/portal/${cycleId}/documents/${plan.id}` : null;
@@ -127,7 +127,9 @@ const PEN = { NOT_NEEDED: "muted", NOT_SENT: "muted", AWAITING_CLIENT: "amber", 
 function PlanBlock({
   visit,
   planHref,
+  zone,
 }: {
+  zone: string;
   visit: {
     id: string;
     type: string;
@@ -147,7 +149,7 @@ function PlanBlock({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <p className="eyebrow">Audit plan</p>
         <Tag pen={PEN[status]}>{status === "AWAITING_CLIENT" ? "Waiting for your agreement" : PLAN_STATUSES[status]}</Tag>
-        {visit.planAgreedAt && <span className="stamp">Agreed {fmtDate(visit.planAgreedAt)}</span>}
+        {visit.planAgreedAt && <span className="stamp">Agreed {fmtDateIn(visit.planAgreedAt, zone)}</span>}
         {planHref && (
           <Link href={planHref} className="btn btn-quiet btn-sm ml-auto">
             Read the plan
@@ -162,7 +164,7 @@ function PlanBlock({
       )}
       {status === "OBJECTED" && (
         <Callout tone="warn">
-          You objected on {fmtDate(visit.planObjectedAt)}: &ldquo;{visit.planObjection}&rdquo;. We will consider it and
+          You objected on {fmtDateIn(visit.planObjectedAt, zone)}: &ldquo;{visit.planObjection}&rdquo;. We will consider it and
           send you a revised plan, or explain why it stands.
         </Callout>
       )}

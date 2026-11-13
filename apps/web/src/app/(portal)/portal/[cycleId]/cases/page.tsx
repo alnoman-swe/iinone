@@ -4,7 +4,8 @@ import type { CasesService } from "api/cases/cases.service";
 import { requireClientCycle } from "@/lib/portal-server";
 import { CASE_KINDS, CASE_OUTCOMES, CASE_STATES } from "@iinone/core/cases";
 import { PortalCaseForm } from "@/components/PortalCaseForm";
-import { Empty, fmtDate, Tag } from "@/components/ui";
+import { Empty, fmtDate, Tag, fmtDateIn } from "@/components/ui";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Appeals and complaints" };
 
@@ -15,6 +16,7 @@ export const metadata = { title: "Appeals and complaints" };
  */
 export default async function PortalCases({ params }: { params: Promise<{ cycleId: string }> }) {
   const { cycleId } = await params;
+  const { zone } = await currentActor();
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
   const cases = await api<Data<CasesService["portalList"]>>(`/portal/cycles/${cycleId}/cases`);
@@ -52,8 +54,8 @@ export default async function PortalCases({ params }: { params: Promise<{ cycleI
                 </div>
                 <p className="stamp">
                   Received {fmtDate(c.receivedAt)}
-                  {c.decidedAt && ` · decided ${fmtDate(c.decidedAt)}`}
-                  {c.closedAt && ` · closed ${fmtDate(c.closedAt)}`}
+                  {c.decidedAt && ` · decided ${fmtDateIn(c.decidedAt, zone)}`}
+                  {c.closedAt && ` · closed ${fmtDateIn(c.closedAt, zone)}`}
                 </p>
                 {c.decision && (
                   <div className="border-l-2 border-outline-variant pl-3 text-sm">

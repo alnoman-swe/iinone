@@ -6,6 +6,7 @@ import { NewCycleForm } from "@/components/NewCycleForm";
 import { PipelineBoard, type LeadView } from "@/components/PipelineBoard";
 import { StageManager, type StageRow } from "@/components/StageManager";
 import { Callout, Empty, PageHeader } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Pipeline" };
 
@@ -27,9 +28,11 @@ export default async function PipelinePage() {
     leadCount: held.get(s.id) ?? 0,
   }));
 
+  // Calendar dates on the board (next action) are compared with the office's today.
+  const today = todayIn(actor.bodyZone);
   const onBoard = cycles.filter((c) => {
     const stage = byId.get(c.stageId!);
-    return stage ? visibleOnBoard(c, stage) : false;
+    return stage ? visibleOnBoard(c, stage, today) : false;
   });
 
   const leads: LeadView[] = onBoard.map((c) => ({
@@ -87,6 +90,7 @@ export default async function PipelinePage() {
           leads={leads}
           users={users.map((u) => ({ id: u.id, name: u.name }))}
           canEdit={canEdit}
+          todayKey={today.toISOString().slice(0, 10)}
           actions={
             <>
               <StageManager stages={stageRowsWithCounts} />

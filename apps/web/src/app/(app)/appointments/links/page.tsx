@@ -47,7 +47,7 @@ export default async function BookingLinksPage() {
       <PageHeader
         eyebrow="Diary"
         title="Booking links"
-        lead={`${live} live link${live === 1 ? "" : "s"}, ${booked} booking${booked === 1 ? "" : "s"} taken. Share a link and clients pick their own time; what they book lands straight on the diary.`}
+        lead={`${live} live, ${booked} booked. Clients pick their own time.`}
       />
 
       <BookingLinks links={linkRows} owners={owners} bodyZone={officeZone} />
@@ -55,7 +55,6 @@ export default async function BookingLinksPage() {
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Your new-lead link</h2>
-          <span className="stamp">Public enquiry form</span>
         </div>
         <div className="space-y-3 px-6 pb-6 pt-1">
           <p className="max-w-prose text-sm leading-relaxed text-muted">

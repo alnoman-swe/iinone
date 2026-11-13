@@ -3,13 +3,13 @@ import { stepsFrom } from "@iinone/core/dunning";
 import { issuerOf } from "@iinone/core/issuer";
 import { resolveTables } from "@iinone/core/manday/resolve";
 import { declarationBlocks } from "@iinone/core/settings-access";
-import type { ScopedPrisma } from "../prisma/prisma.service.js";
+import type { ScopedPrisma, ScopedTx } from "../prisma/prisma.service.js";
 
 /** Reads of the body's own configuration that the workflow, invoicing and documents share. */
 @Injectable()
 export class SettingsService {
   /** The signed-in tenant's own row; the scoped client supplies the id. */
-  body(db: ScopedPrisma) {
+  body(db: ScopedTx) {
     return db.certificationBody.findFirstOrThrow();
   }
 
@@ -24,7 +24,7 @@ export class SettingsService {
   }
 
   /** Everything the invoicing side needs from configuration, in one read. */
-  async billing(db: ScopedPrisma) {
+  async billing(db: ScopedTx) {
     const b = await this.body(db);
     return {
       currency: b.baseCurrency,

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import {
+  createContext,
   useActionState,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useOptimistic,
@@ -100,8 +102,15 @@ const compact = (n: number) => {
   return `$${v.toFixed(unit ? 1 : 0).replace(/\.0$/, "")}${unit}`;
 };
 
+/** nextActionAt is a calendar date (UTC midnight): read in UTC so it is the same day on server and browser. */
 const shortDate = (d: Date) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(d);
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
+
+/**
+ * The office's calendar date, from the server. Due and overdue are decided
+ * against it, never the browser's clock or zone, so server and client agree.
+ */
+const Today = createContext(new Date(0));
 
 const initials = (name: string) =>
   name
@@ -121,12 +130,15 @@ export function PipelineBoard({
   leads,
   users,
   canEdit,
+  todayKey,
   actions,
 }: {
   stages: BoardStage[];
   leads: LeadView[];
   users: { id: string; name: string }[];
   canEdit: boolean;
+  /** `YYYY-MM-DD`, the office's date: todayIn(actor.bodyZone). */
+  todayKey: string;
   /** The commands that change the board's shape: edit columns, add a lead. */
   actions?: React.ReactNode;
 }) {
@@ -151,6 +163,7 @@ export function PipelineBoard({
   const railRef = useRef<HTMLDivElement>(null);
 
   const byStage = useMemo(() => new Map(stages.map((s) => [s.id, s])), [stages]);
+  const today = useMemo(() => new Date(`${todayKey}T00:00:00Z`), [todayKey]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -158,26 +171,26 @@ export function PipelineBoard({
       if (owner === "none" ? l.ownerId !== null : owner && l.ownerId !== owner) return false;
       if (onlyStale) {
         const stage = l.stageId ? byStage.get(l.stageId) : undefined;
-        if (!stage || !staleReason(l, stage)) return false;
+        if (!stage || !staleReason(l, stage, today)) return false;
       }
       if (!q) return true;
       return `${l.client} ${l.reference} ${l.nextAction} ${l.ownerName ?? ""} ${l.sector}`
         .toLowerCase()
         .includes(q);
     });
-  }, [shownLeads, query, owner, onlyStale, byStage]);
+  }, [shownLeads, query, owner, onlyStale, byStage, today]);
 
   const cols = useMemo(
     () =>
       stages.map((s) => {
-        const c = summarise(s, filtered);
+        const c = summarise(s, filtered, today);
         return { ...c, leads: sortLeads(c.leads, sort) };
       }),
-    [stages, filtered, sort],
+    [stages, filtered, sort, today],
   );
 
   // The readout is always the whole board, whatever the filters show.
-  const totals = useMemo(() => board(stages, shownLeads), [stages, shownLeads]);
+  const totals = useMemo(() => board(stages, shownLeads, today), [stages, shownLeads, today]);
 
   const narrowed = filtered.length !== shownLeads.length;
   const active = useMemo(
@@ -238,6 +251,7 @@ export function PipelineBoard({
   }, []);
 
   return (
+    <Today.Provider value={today}>
     <div className="board">
       <header className="flex flex-none flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
@@ -370,6 +384,7 @@ export function PipelineBoard({
         onMove={(stageId) => active && move(active.id, stageId)}
       />
     </div>
+    </Today.Provider>
   );
 }
 
@@ -485,14 +500,15 @@ function Lane({
 
 /** The card's first line: what is late, what is due, or how long it has sat. Words, in one colour when it matters. */
 function When({ lead, stage }: { lead: LeadView; stage: BoardStage }) {
-  const stale = staleReason(lead, stage);
+  const today = useContext(Today);
+  const stale = staleReason(lead, stage, today);
   if (stale)
     return (
       <p className="lead-when" data-tone="overdue">
         {stale}
       </p>
     );
-  const days = dueIn(lead);
+  const days = dueIn(lead, today);
   if (days !== null && lead.nextActionAt && stage.kind === "OPEN")
     return (
       <p className="lead-when" data-tone={days === 0 ? "today" : undefined}>
@@ -503,7 +519,7 @@ function When({ lead, stage }: { lead: LeadView; stage: BoardStage }) {
             : `Due ${shortDate(lead.nextActionAt)}`}
       </p>
     );
-  const age = ageInDays(lead.stageEnteredAt);
+  const age = ageInDays(lead.stageEnteredAt, today);
   return <p className="lead-when">{age === 0 ? "Arrived today" : `${age}d in column`}</p>;
 }
 
@@ -681,6 +697,7 @@ function LeadSheet({
   onMove: (stageId: string) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const today = useContext(Today);
 
   useEffect(() => {
     const d = ref.current;
@@ -721,7 +738,7 @@ function LeadSheet({
               {[
                 ["Value", compact(lead.estimatedValue)],
                 ["Weighted", stage ? compact(weightedValue(lead, stage)) : "–"],
-                ["In column", `${ageInDays(lead.stageEnteredAt)}d`],
+                ["In column", `${ageInDays(lead.stageEnteredAt, today)}d`],
                 ["Next action", lead.nextActionAt ? shortDate(lead.nextActionAt) : "Not set"],
               ].map(([k, v]) => (
                 <div key={k} className="min-w-0">

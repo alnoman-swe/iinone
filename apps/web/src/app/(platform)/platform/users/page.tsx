@@ -5,11 +5,13 @@ import { ROLES, parseRoles } from "@iinone/core/domain";
 import { UserControls } from "@/components/platform/AccountControls";
 import { Empty, PageHeader, Tag, fmtDateTime } from "@/components/ui";
 import { MagnifyingGlass } from "@/components/icons";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "People" };
 
 export default async function PlatformUsersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
+  const { zone } = await currentActor();
   const rows = await api<Data<PlatformService["users"]>>(`/platform/users?q=${encodeURIComponent(q)}`);
 
   return (
@@ -17,7 +19,7 @@ export default async function PlatformUsersPage({ searchParams }: { searchParams
       <PageHeader
         eyebrow="Platform console"
         title="People"
-        lead="Everyone with a sign-in, across every tenant. Search by name, email or tenant; the first 60 matches are shown."
+        lead="Everyone with a sign-in, across every tenant."
       />
 
       <form className="flex max-w-md items-center gap-2" role="search">
@@ -72,7 +74,7 @@ export default async function PlatformUsersPage({ searchParams }: { searchParams
                         .map((r) => ROLES[r])
                         .join(" · ") || "No role"}
                     </td>
-                    <td className="num whitespace-nowrap text-muted">{u.sessions[0] ? fmtDateTime(u.sessions[0].createdAt) : "—"}</td>
+                    <td className="num whitespace-nowrap text-muted">{u.sessions[0] ? fmtDateTime(u.sessions[0].createdAt, zone) : "—"}</td>
                     <td>
                       {/* The API refuses operators and suspended bodies anyway; hiding the button saves the round trip. */}
                       <UserControls id={u.id} name={u.name} canImpersonate={!u.body.suspendedAt} />

@@ -12,6 +12,7 @@ import type { Request } from "express";
 import { hashToken } from "@iinone/core/auth";
 import { parseRoles, type Role } from "@iinone/core/domain";
 import { isSuperAdmin } from "@iinone/core/platform";
+import { safeZone } from "@iinone/core/timezone";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 export const SESSION_COOKIE = "session";
@@ -26,6 +27,10 @@ export type Actor = {
   /** Set for CLIENT users. Every portal query is scoped to it. */
   organizationId: string | null;
   timeZone: string;
+  /** The zone this person reads clock times in: their own, else the body's. */
+  zone: string;
+  /** The office's zone. What "today" means for every calendar date (todayIn(bodyZone)). */
+  bodyZone: string;
   activitySeenAt: Date | null;
   /** A platform operator (SUPER_ADMIN_EMAILS). Sees every body through /platform. */
   superAdmin: boolean;
@@ -72,7 +77,7 @@ export class SessionGuard implements CanActivate {
     if (!token) throw new UnauthorizedException();
     const s = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token) },
-      include: { user: { include: { body: { select: { suspendedAt: true } } } } },
+      include: { user: { include: { body: { select: { suspendedAt: true, timeZone: true } } } } },
     });
     if (!s || s.expiresAt < new Date()) throw new UnauthorizedException();
 
@@ -88,6 +93,8 @@ export class SessionGuard implements CanActivate {
       bodyId: u.bodyId,
       organizationId: u.organizationId,
       timeZone: u.timeZone,
+      zone: safeZone(u.timeZone, safeZone(u.body.timeZone)),
+      bodyZone: safeZone(u.body.timeZone),
       activitySeenAt: u.activitySeenAt,
       superAdmin,
     };

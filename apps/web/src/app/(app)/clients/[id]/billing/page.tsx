@@ -5,6 +5,8 @@ import type { ClientsService } from "api/clients/clients.service";
 import { statusOf, totals } from "@iinone/core/invoice";
 import { INVOICE_KINDS } from "@iinone/core/domain";
 import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, STATUS_PEN, Tag } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
+import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Client billing" };
 
@@ -15,10 +17,12 @@ export const metadata = { title: "Client billing" };
  */
 export default async function ClientBilling({ params }: PageProps<"/clients/[id]/billing">) {
   const { id } = await params;
+  const { bodyZone } = await currentActor();
 
   const { currency, invoices } = await api<Data<ClientsService["billing"]>>(`/clients/${id}/billing`);
 
-  const now = new Date();
+  // Due dates are calendar dates: overdue turns at the office's midnight.
+  const now = todayIn(bodyZone);
   const rows = invoices.map((inv) => {
     const t = totals(inv.lines, inv.payments, inv.fxRate);
     return { inv, t, status: statusOf(inv, t, now) };
@@ -47,7 +51,6 @@ export default async function ClientBilling({ params }: PageProps<"/clients/[id]
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">Billing history</h2>
-          <span className="stamp">Across every certification</span>
         </div>
 
         {rows.length === 0 ? (

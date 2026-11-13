@@ -105,9 +105,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 const dateRange = (from: Date | null, to: Date | null) => {
   if (!from) return "";
-  const f = from.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  // Audit dates are calendar dates (UTC midnight): read them in UTC, never the server's zone.
+  const f = from.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   if (!to || iso(to) === iso(from)) return f;
-  return `${from.toLocaleDateString("en-GB", { day: "numeric" })}–${to.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+  return `${from.toLocaleDateString("en-GB", { day: "numeric", timeZone: "UTC" })}–${to.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`;
 };
 
 /** A blank audit report starts from the visit it documents. */
@@ -115,7 +116,8 @@ export function prefillAuditReport(
   visit: VisitLike,
   schemeNames: string[],
   sites: { id: string; name: string; employees: number }[],
-  today = new Date(),
+  /** The office's calendar date (`todayIn(bodyZone)`): the report is dated where it is written. */
+  today: Date,
 ): FormData {
   const start = visit.actualStart ?? visit.plannedStart;
   const end = visit.actualEnd ?? visit.plannedEnd;
@@ -157,7 +159,8 @@ export function prefillAuditPlan(
   sites: { id: string; name: string; employees: number }[],
   scopeStatement: string,
 ): FormData {
-  const base = prefillAuditReport(visit, schemeNames, sites);
+  // A plan carries no report date, so the date passed here is never read.
+  const base = prefillAuditReport(visit, schemeNames, sites, new Date(0));
   const siteName = new Map(sites.map((s) => [s.id, s.name]));
   const visited = (base.sitesVisited as { site: string }[]).map((s) => s.site);
   const leader = visit.team.find((t) => t.role === "TEAM_LEADER");

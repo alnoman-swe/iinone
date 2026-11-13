@@ -155,3 +155,10 @@ test("dueIn", async () => {
   assert.equal(dueIn(lead({ nextActionAt: days(-2) }), NOW), 2);
   assert.equal(dueIn(lead(), NOW), null);
 });
+
+test("ages count from the office's today: a card moved this morning is 0 days old, an action due today is not overdue", () => {
+  assert.equal(ageInDays(new Date("2026-08-30T09:00:00Z"), NOW), 0);
+  assert.equal(ageInDays(new Date("2026-08-29T09:00:00Z"), NOW), 1);
+  assert.equal(staleReason(lead({ nextActionAt: NOW }), stage(), NOW), null);
+  assert.match(staleReason(lead({ nextActionAt: days(1) }), stage(), NOW) ?? "", /1 days overdue/);
+});

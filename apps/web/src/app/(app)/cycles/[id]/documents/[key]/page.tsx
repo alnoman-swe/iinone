@@ -10,7 +10,8 @@ import { AUDIT_TYPES, SCHEME_NAMES } from "@iinone/core/domain";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
 import { PrintButton } from "@/components/PrintButton";
-import { BackLink, Callout, fmtDate, Tag } from "@/components/ui";
+import { BackLink, Callout, Tag, fmtDateIn } from "@/components/ui";
+import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Document" };
 
@@ -53,7 +54,7 @@ export default async function DocumentPage({
       : event && key === AUDIT_PLAN_KEY
         ? prefillAuditPlan(event, schemeNames, cycle.organization.sites, cycle.scopeStatement)
         : event
-          ? prefillAuditReport(event, schemeNames, cycle.organization.sites)
+          ? prefillAuditReport(event, schemeNames, cycle.organization.sites, todayIn(actor.bodyZone))
           : {};
 
   const isDocument = view === "document";
@@ -72,7 +73,7 @@ export default async function DocumentPage({
           <span className="stamp">v{record?.submittedAt ? record.templateVersion : template.version}</span>
           {record?.submittedAt && (
             <Tag pen="green">
-              Submitted {fmtDate(record.submittedAt)}
+              Submitted {fmtDateIn(record.submittedAt, actor.zone)}
               {record.submittedBy ? ` · ${record.submittedBy}` : ""}
             </Tag>
           )}
@@ -123,12 +124,13 @@ export default async function DocumentPage({
             title: visitLabel ? `${template.name} — ${visitLabel}` : template.name,
             reference: cycle.reference,
             client: cycle.organization.name,
-            meta: record?.submittedAt ? `Submitted ${fmtDate(record.submittedAt)}` : "Draft",
+            meta: record?.submittedAt ? `Submitted ${fmtDateIn(record.submittedAt, actor.zone)}` : "Draft",
           }}
           signature={{
             by: record?.submittedBy ?? "",
             at: record?.submittedAt ?? null,
             version: record?.submittedAt ? record.templateVersion : template.version,
+            zone: actor.zone,
           }}
         />
       ) : (
@@ -139,7 +141,7 @@ export default async function DocumentPage({
           schema={schema}
           initialData={data}
           canEdit={canEdit}
-          submittedAt={record?.submittedAt?.toISOString() ?? null}
+          submittedAt={record?.submittedAt ? fmtDateIn(record.submittedAt, actor.zone) : null}
           submitLabel={key === APPLICATION_KEY ? "Submit application" : key === AUDIT_PLAN_KEY ? "Submit and send to client" : "Submit"}
         />
       )}

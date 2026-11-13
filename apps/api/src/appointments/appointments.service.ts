@@ -6,7 +6,7 @@ import { issuerOf } from "@iinone/core/issuer";
 import { mintToken } from "@iinone/core/payments";
 import { isClient, ownsCycle } from "@iinone/core/portal";
 import { appointmentUrl } from "@iinone/core/routes";
-import { DEFAULT_ZONE, dateTimeIn, instantOf, isValidZone, safeZone, zoneOffsetLabel } from "@iinone/core/timezone";
+import { DAY_MS, DEFAULT_ZONE, dateTimeIn, instantOf, isValidZone, safeZone, todayIn, zoneOffsetLabel } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import { LeadsService } from "../leads/leads.service.js";
@@ -364,7 +364,8 @@ export class AppointmentsService {
     });
     if (!cert) throw new NotFoundException("No certificate with that number.");
     const { cycle, ...rest } = cert;
-    const lapsed = rest.status === "ACTIVE" && rest.expiryDate < new Date();
+    // Same rule as the expiry sweep: lapsed from the start of its expiry date at the office.
+    const lapsed = rest.status === "ACTIVE" && rest.expiryDate <= todayIn(safeZone(body.timeZone));
     return { ...rest, status: lapsed ? "EXPIRED" : rest.status, organization: cycle.organization.name, issuer: issuerOf(body) };
   }
 
@@ -425,7 +426,8 @@ export class AppointmentsService {
           standards: f.standards ?? [],
           ownerId: link.ownerId,
           nextAction: `Hold the ${link.name.toLowerCase()}`,
-          nextActionAt: start,
+          // A calendar date: the office's date of the meeting, not its instant.
+          nextActionAt: todayIn(await this.bodyZone(db), start),
           via: `via the public booking page /${body.slug}/book/${link.slug}`,
         });
         organizationId = created.org.id;
@@ -522,7 +524,7 @@ export class AppointmentsService {
       scopeStatement: cut(f.message, 2000),
       source: cut(f.src, 80) || "Website enquiry",
       nextAction: "Acknowledge the enquiry",
-      nextActionAt: new Date(Date.now() + 86_400_000),
+      nextActionAt: new Date(todayIn(await this.bodyZone(db)).getTime() + DAY_MS),
       via: "via the public enquiry form",
     });
   }

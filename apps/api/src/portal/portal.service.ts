@@ -12,6 +12,7 @@ import {
 import { issuerOf } from "@iinone/core/issuer";
 import { verifyUrl } from "@iinone/core/routes";
 import type { Actor } from "../auth/auth.guard.js";
+import { CyclesService } from "../cycles/cycles.service.js";
 import { AppointmentsService } from "../appointments/appointments.service.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
@@ -36,6 +37,7 @@ export class PortalService {
     private readonly settings: SettingsService,
     private readonly invoices: InvoicesService,
     private readonly appts: AppointmentsService,
+    private readonly cycles: CyclesService,
   ) {}
 
   private db(actor: Actor) {
@@ -106,7 +108,8 @@ export class PortalService {
         orderBy: { createdAt: "desc" },
         select: { id: true, reference: true, schemes: true },
       }),
-      db.invoice.findMany({ where: { cycleId, kind: "INVOICE" }, include: { lines: true, payments: true } }),
+      // Never a draft: what is still being prepared is not the client's to read.
+      db.invoice.findMany({ where: { cycleId, kind: "INVOICE", status: { not: "DRAFT" } }, include: { lines: true, payments: true } }),
       this.settings.issuer(db),
     ]);
     return { siblings, invoices, issuer };
@@ -150,7 +153,7 @@ export class PortalService {
     const db = await this.own(actor, cycleId);
     const [rows, body] = await Promise.all([
       db.invoice.findMany({
-        where: { cycleId },
+        where: { cycleId, status: { not: "DRAFT" } },
         include: {
           lines: { orderBy: { order: "asc" } },
           payments: true,
@@ -267,6 +270,7 @@ export class PortalService {
       const generated = await this.invoices.generateFromAcceptedProposal(db, proposal.cycleId);
       if ("created" in generated && (generated.created ?? 0) > 0)
         await this.log(db, actor, proposal.cycleId, `${generated.created} invoice(s) drafted from the accepted proposal`);
+      await this.cycles.contractOnAcceptance(actor, proposal.cycleId);
     }
     return { cycleId: proposal.cycleId };
   }

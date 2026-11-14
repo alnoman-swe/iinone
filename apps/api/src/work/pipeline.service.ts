@@ -107,19 +107,19 @@ export class PipelineService {
   }
 
   async createStage(actor: Actor, f: StageFields) {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.sales(actor, "configure the board for");
     const last = await db.pipelineStage.findFirst({ orderBy: { order: "desc" } });
     const stage = await db.pipelineStage.create({ data: { ...stageData(f), order: (last?.order ?? 0) + 1 } });
     return { id: stage.id };
   }
 
   async updateStage(actor: Actor, id: string, f: StageFields) {
-    await this.prisma.scoped(actor.bodyId).pipelineStage.update({ where: { id }, data: stageData(f) });
+    await this.sales(actor, "configure the board for").pipelineStage.update({ where: { id }, data: stageData(f) });
   }
 
   /** Swaps order with the neighbour, so the board never has duplicate positions. */
   async reorderStage(actor: Actor, id: string, direction: "up" | "down") {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.sales(actor, "configure the board for");
     const stages = await db.pipelineStage.findMany({ where: { archived: false }, orderBy: { order: "asc" } });
     const i = stages.findIndex((s) => s.id === id);
     const j = direction === "up" ? i - 1 : i + 1;
@@ -131,7 +131,7 @@ export class PipelineService {
   }
 
   async archiveStage(actor: Actor, id: string) {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.sales(actor, "configure the board for");
     const held = await db.certificationCycle.count({ where: { stageId: id } });
     if (held > 0) throw new BadRequestException(`${held} lead(s) sit in this column. Move them out before removing it.`);
     const remaining = await db.pipelineStage.count({ where: { archived: false } });

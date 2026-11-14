@@ -104,6 +104,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
+            <CommandTrigger />
             <NotificationBell id="notif-strip" {...bell} />
             <ThemeToggle />
             <form action={logout}>

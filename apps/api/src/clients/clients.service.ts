@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { statusOf, totals } from "@iinone/core/invoice";
 import { safeZone, todayIn } from "@iinone/core/timezone";
-import type { Actor } from "../auth/auth.guard.js";
+import { need, type Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
 import { LeadsService } from "../leads/leads.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
@@ -355,6 +355,7 @@ export class ClientsService {
    * it is checked across every body.
    */
   async invite(actor: Actor, organizationId: string) {
+    need(actor, ["ADMIN", "SALES", "SCHEME_MANAGER"], "Inviting a client to the portal");
     const db = this.prisma.scoped(actor.bodyId);
     const org = found(await db.organization.findUnique({ where: { id: organizationId } }));
     const email = org.contactEmail.trim().toLowerCase();

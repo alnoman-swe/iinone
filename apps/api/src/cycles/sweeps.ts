@@ -18,6 +18,7 @@ const HOUR = 3_600_000;
 export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger("Sweeps");
   private timer?: NodeJS.Timeout;
+  private first?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -27,6 +28,8 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
 
   onApplicationBootstrap() {
     this.timer = setInterval(() => void this.run(), HOUR).unref();
+    // A deployment restarted more often than hourly would otherwise never sweep.
+    this.first = setTimeout(() => void this.run(), 60_000).unref();
     void this.ensureTemplates().catch((e) => this.logger.error(`templates: ${(e as Error).message}`));
   }
 
@@ -47,6 +50,7 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
 
   onApplicationShutdown() {
     clearInterval(this.timer);
+    clearTimeout(this.first);
   }
 
   async run() {
@@ -55,12 +59,17 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
       const zone = safeZone(timeZone);
       // An empty id logs as "the system" (actorId null), never as a person.
       const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "", zone, bodyZone: zone, activitySeenAt: null, superAdmin: false };
-      try {
-        await this.invoices.runDunning(actor);
-        await this.cycles.runAuditNotices(actor);
-        await this.cycles.expireCertificates(actor);
-      } catch (e) {
-        this.logger.error(`body ${id}: ${(e as Error).message}`);
+      // Each on its own: one bad invoice must not stop certificates expiring.
+      for (const [name, sweep] of [
+        ["dunning", () => this.invoices.runDunning(actor)],
+        ["audit notices", () => this.cycles.runAuditNotices(actor)],
+        ["certificate expiry", () => this.cycles.expireCertificates(actor)],
+      ] as const) {
+        try {
+          await sweep();
+        } catch (e) {
+          this.logger.error(`body ${id}, ${name}: ${(e as Error).message}`);
+        }
       }
     }
   }

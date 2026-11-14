@@ -3,10 +3,11 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Buildings, CreditCard, Receipt, Ruler, Users } from "@/components/icons";
+import { Buildings, CreditCard, FlowArrow, Receipt, Ruler, Users } from "@/components/icons";
 
 const LINKS = [
   { href: "/settings/body", label: "Certification body", icon: Buildings, hint: "Identity and accreditation" },
+  { href: "/settings/workflow", label: "Workflow", icon: FlowArrow, hint: "Deadlines and handoff emails" },
   { href: "/settings/billing", label: "Billing", icon: CreditCard, hint: "Currency, terms, reminders" },
   { href: "/settings/fees", label: "Fee book", icon: Receipt, hint: "Rates that seed every APR" },
   { href: "/settings/schemes", label: "Duration tables", icon: Ruler, hint: "IAF tables and sign-off" },

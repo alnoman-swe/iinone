@@ -51,6 +51,17 @@ export async function saveBilling(_: Prev, formData: FormData): Promise<ActionRe
   );
 }
 
+export async function saveWorkflow(_: Prev, formData: FormData): Promise<ActionResult> {
+  return done(
+    await send("PUT", "/settings/workflow", {
+      majorNcDays: num(formData, "majorNcDays", 60),
+      minorNcDays: num(formData, "minorNcDays", 90),
+      proposalValidDays: num(formData, "proposalValidDays", 60),
+      notifyStaff: formData.get("notifyStaff") === "on",
+    }),
+  );
+}
+
 export async function saveFees(_: Prev, formData: FormData): Promise<ActionResult> {
   const keys = ["dayRate", "travelDayRate", "travelDaysPerVisit", "expensesPerVisit", "annualFee", "applicationFee", "certificateFee", "annualIncreasePercent"];
   return done(await send("PUT", "/settings/fees", Object.fromEntries(keys.map((k) => [k, num(formData, k)]))));

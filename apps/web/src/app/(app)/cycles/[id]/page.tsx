@@ -12,8 +12,18 @@ import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "Certification overview" };
 
-export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">) {
+/** The review this stage is waiting for, so the form opens on it rather than on the first in the list. */
+const REVIEW_AT: Record<string, string> = {
+  APPLICATION_REVIEW: "APPLICATION",
+  TECHNICAL_REVIEW: "TECHNICAL",
+  DECISION: "DECISION",
+  SURVEILLANCE: "DECISION",
+  RECERTIFICATION: "DECISION",
+};
+
+export default async function OverviewPage({ params, searchParams }: PageProps<"/cycles/[id]">) {
   const { id } = await params;
+  const { review } = await searchParams;
   const [{ cycle, overdue }, actor] = await Promise.all([api<Data<CyclesService["overview"]>>(`/cycles/${id}`), currentActor()]);
 
   const permanent = cycle.organization.sites.filter((s) => !s.temporary);
@@ -290,7 +300,12 @@ export default async function OverviewPage({ params }: PageProps<"/cycles/[id]">
               <label className="label" htmlFor="type">
                 Record a review as {actor.name}
               </label>
-              <select id="type" name="type" className="input">
+              <select
+                id="type"
+                name="type"
+                className="input"
+                defaultValue={typeof review === "string" && review in REVIEW_TYPES ? review : (REVIEW_AT[cycle.state] ?? "PRIMARY")}
+              >
                 {Object.entries(REVIEW_TYPES).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}

@@ -98,6 +98,8 @@ export class SessionGuard implements CanActivate {
       activitySeenAt: u.activitySeenAt,
       superAdmin,
     };
+    // Removing every role is how a person is deactivated; it has to mean something.
+    if (req.actor.roles.length === 0) throw new ForbiddenException("This account has been deactivated.");
     if (meta("platform") && !superAdmin) throw new ForbiddenException();
     if (req.actor.roles.includes("CLIENT") && !meta("clients")) throw new ForbiddenException();
     return true;

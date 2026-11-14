@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
-import { AUDIT_TYPES, SCHEME_NAMES, TEAM_ROLES, type State } from "@iinone/core/domain";
-import { renderAuditNoticeEmail, renderAuditPlanEmail, renderExpiryEmail } from "@iinone/core/email-render";
+import { AUDIT_TYPES, parseRoles, SCHEME_NAMES, STATES, TEAM_ROLES, type State } from "@iinone/core/domain";
+import { renderAuditNoticeEmail, renderAuditPlanEmail, renderExpiryEmail, renderHandoffEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
 import { computeAudit, siteSample } from "@iinone/core/manday";
 import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
@@ -13,7 +13,7 @@ import { issuerOf } from "@iinone/core/issuer";
 import { signInUrl, verifyUrl } from "@iinone/core/routes";
 import { addMonths, expiryOf, renewedExpiry } from "@iinone/core/schedule";
 import { todayIn } from "@iinone/core/timezone";
-import { APPLICATION_KEY, AUDIT_PLAN_KEY, check, findingCloseBlock, planBlock, reviewBlock } from "@iinone/core/workflow";
+import { APPLICATION_KEY, AUDIT_PLAN_KEY, check, findingCloseBlock, nextActors, planBlock, reviewBlock, TRANSITIONS, visitToPlan } from "@iinone/core/workflow";
 import { need, type Actor } from "../auth/auth.guard.js";
 import { ClientsService, type SiteInput } from "../clients/clients.service.js";
 import { EmailService } from "../email/email.service.js";
@@ -59,6 +59,8 @@ const formKey = (cycleId: string, templateKey: string, scope: string) => ({
 
 @Injectable()
 export class CyclesService {
+  private readonly logger = new Logger("Cycles");
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
@@ -88,16 +90,85 @@ export class CyclesService {
   }
 
   /** The record header: the cycle with everything the workflow guards read. */
-  header(actor: Actor, id: string) {
-    return this.db(actor).certificationCycle.findUniqueOrThrow({
-      where: { id },
-      include: {
-        ...WORKFLOW_INCLUDE,
-        organization: true,
-        owner: true,
-        auditLogs: { where: { toState: { not: "" } }, select: { toState: true, at: true } },
-      },
+  async header(actor: Actor, id: string) {
+    const db = this.db(actor);
+    const [cycle, staff] = await Promise.all([
+      db.certificationCycle.findUniqueOrThrow({
+        where: { id },
+        include: {
+          ...WORKFLOW_INCLUDE,
+          organization: true,
+          owner: true,
+          auditLogs: { where: { toState: { not: "" } }, select: { toState: true, at: true } },
+        },
+      }),
+      this.staff(db),
+    ]);
+    // Whose desk it is on, by name: a stage with a role nobody holds is a stuck file.
+    const next = nextActors(cycle, staff);
+    return { ...cycle, waitingOn: { roles: next.roles, people: next.people.map((p) => p.name) } };
+  }
+
+  /** Everyone on the body's side of the table, roles parsed. */
+  private async staff(db: ScopedPrisma) {
+    const users = await db.user.findMany({
+      where: { organizationId: null },
+      select: { id: true, name: true, email: true, roles: true },
+      orderBy: { name: "asc" },
     });
+    return users.map((u) => ({ ...u, roles: parseRoles(u.roles) }));
+  }
+
+  /**
+   * Tells the people whose stage this now is, so a file does not sit until
+   * somebody happens to open the work board. Those kept out by impartiality
+   * are not asked, and neither is whoever made the move. Runs after the
+   * transition has committed and never fails it.
+   */
+  private async handoff(actor: Actor, cycleId: string, to: State) {
+    try {
+      const db = this.db(actor);
+      const body = await this.settings.body(db);
+      if (!body.notifyStaff) return;
+      const [cycle, staff] = await Promise.all([
+        db.certificationCycle.findUniqueOrThrow({
+          where: { id: cycleId },
+          include: { ...WORKFLOW_INCLUDE, organization: { select: { name: true } } },
+        }),
+        this.staff(db),
+      ]);
+      const next = nextActors(cycle, staff);
+      // A stage the client can move is waiting on the client, not on a colleague.
+      if (next.roles.includes("CLIENT")) return;
+      const people = next.people.filter((p) => p.id !== actor.id && p.email);
+      if (people.length === 0) return;
+      const issuer = issuerOf(body);
+      const actions = TRANSITIONS[to].filter((t) => !t.destructive).map((t) => t.action);
+      await Promise.all(
+        people.map((p) =>
+          this.email.send(actor.bodyId, {
+            to: p.email,
+            kind: "HANDOFF",
+            message: renderHandoffEmail(
+              {
+                recipientName: p.name,
+                clientName: cycle.organization.name,
+                cycleReference: cycle.reference,
+                stage: STATES[to],
+                actions,
+                movedBy: isStaff(actor.roles) ? actor.name : "",
+                issuerName: issuer.name,
+                issuerFooter: issuer.footer,
+              },
+              signInUrl(`/cycles/${cycleId}`),
+            ),
+          }),
+        ),
+      );
+      await this.log(db, actor, cycleId, `Handed to ${people.map((p) => p.name).join(", ")}`, "", "", STATES[to]);
+    } catch (e) {
+      this.logger.error(`handoff ${cycleId}: ${(e as Error).message}`);
+    }
   }
 
   async overview(actor: Actor, id: string) {
@@ -162,7 +233,7 @@ export class CyclesService {
           certificate: true,
         },
       }),
-      db.user.findMany({ orderBy: { name: "asc" } }),
+      db.user.findMany({ where: { organizationId: null }, orderBy: { name: "asc" } }),
       // The documents each visit owes. One report per audit, never one per cycle.
       db.formTemplate.findMany({ where: { archived: false, category: "AUDIT" }, orderBy: { name: "asc" } }),
     ]);
@@ -311,14 +382,19 @@ export class CyclesService {
             throw new BadRequestException("This cycle has just been moved by someone else. Refresh to see where it stands.");
           await this.certificateFollows(tx, cycle, to, todayIn(actor.bodyZone));
           await this.log(tx, actor, cycleId, `Moved to ${to}`, cycle.state, to);
+          // The stage's own visit is opened with it: one click fewer, and no
+          // surveillance can be closed on the strength of last year's audit.
+          const owed = visitToPlan(cycle, to);
+          if (owed) await this.planVisit(tx, actor, cycleId, owed);
         });
-        return;
+        break;
       } catch (e) {
         // Two decisions in the same instant read the same highest certificate number.
         // The loser's transaction rolled back whole; run it again and it takes the next one.
         if ((e as { code?: string }).code !== "P2002" || attempt === 3) throw e;
       }
     }
+    await this.handoff(actor, cycleId, to);
   }
 
   /** What a transition does to the certificate: issue, reissue, reinstate, suspend or withdraw. */
@@ -367,9 +443,11 @@ export class CyclesService {
    * it is still open. The one write entry point staff and clients share.
    */
   private async formAccess(db: ScopedPrisma, actor: Actor, cycleId: string, templateKey: string, scope: string) {
+    // Read first, for everyone: the scoped client confines reads to this body,
+    // but a create takes whatever cycle id it is handed.
+    const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { organizationId: true } });
     if (isStaff(actor.roles)) return;
     if (!clientMayEditForm(templateKey) || scope !== "") throw new ForbiddenException();
-    const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { organizationId: true } });
     if (!ownsCycle(actor, cycle)) throw new ForbiddenException();
     const record = await db.formRecord.findUnique({ where: formKey(cycleId, templateKey, scope), select: { submittedAt: true } });
     if (record?.submittedAt)
@@ -403,6 +481,11 @@ export class CyclesService {
   async submitForm(actor: Actor, cycleId: string, templateKey: string, scope = "") {
     const db = this.db(actor);
     await this.formAccess(db, actor, cycleId, templateKey, scope);
+    if (templateKey === APPLICATION_KEY) {
+      const { state } = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { state: true } });
+      // Before anything is frozen: a form locked on a file that never reached review helps nobody.
+      if (state === "LEAD") throw new BadRequestException("This enquiry has not been opened as an application yet.");
+    }
     const [template, record] = await Promise.all([
       db.formTemplate.findFirstOrThrow({ where: { key: templateKey } }),
       db.formRecord.findUniqueOrThrow({ where: formKey(cycleId, templateKey, scope) }),
@@ -434,7 +517,8 @@ export class CyclesService {
         await db.certificationCycle.update({ where: { id: cycleId }, data: patch });
         await this.log(db, actor, cycleId, "Scope and standards taken from the application");
       }
-      await this.transition(actor, cycleId, "APPLICATION_REVIEW");
+      // Resubmitted after being reopened during review, it is already where it belongs.
+      if (cycle.state === "APPLICATION") await this.transition(actor, cycleId, "APPLICATION_REVIEW");
     }
   }
 
@@ -516,7 +600,10 @@ export class CyclesService {
     const apr = await db.apr.findFirst({ where: { cycleId, status: "APPROVED" }, orderBy: { version: "desc" } });
     if (!apr) throw new BadRequestException("Approve an audit programme before issuing a proposal.");
     const fees = computeFees(JSON.parse(apr.derivation), JSON.parse(apr.feeInput));
-    const last = await db.proposal.findFirst({ where: { cycleId }, orderBy: { version: "desc" } });
+    const [last, body] = await Promise.all([
+      db.proposal.findFirst({ where: { cycleId }, orderBy: { version: "desc" } }),
+      this.settings.body(db),
+    ]);
     const proposal = await db.proposal.create({
       data: {
         cycleId,
@@ -524,7 +611,7 @@ export class CyclesService {
         version: (last?.version ?? 0) + 1,
         currency: fees.currency,
         total: fees.total,
-        validUntil: new Date(todayIn(actor.bodyZone).getTime() + 60 * 86_400_000),
+        validUntil: new Date(todayIn(actor.bodyZone).getTime() + body.proposalValidDays * 86_400_000),
       },
     });
     await this.log(db, actor, cycleId, `Proposal v${proposal.version} drafted`);
@@ -564,8 +651,23 @@ export class CyclesService {
       const generated = await this.invoicing.generateFromAcceptedProposal(db, proposal.cycleId);
       if ("created" in generated && (generated.created ?? 0) > 0)
         await this.log(db, actor, proposal.cycleId, `${generated.created} invoice(s) drafted from the accepted proposal`);
+      await this.contractOnAcceptance(actor, proposal.cycleId);
     }
     return { cycleId: proposal.cycleId };
+  }
+
+  /**
+   * An accepted proposal is the contract, so the cycle moves on by itself —
+   * whoever recorded the acceptance, the client in the portal included. If
+   * something is still owed (the impartiality assessment), it stays where it
+   * is and the header says why.
+   */
+  async contractOnAcceptance(actor: Actor, cycleId: string) {
+    try {
+      await this.transition({ ...actor, roles: ["ADMIN"] }, cycleId, "CONTRACTED");
+    } catch (e) {
+      if (!(e instanceof BadRequestException)) throw e;
+    }
   }
 
   async addRisk(
@@ -575,6 +677,7 @@ export class CyclesService {
   ) {
     need(actor, ["APP_REVIEWER", "SCHEME_MANAGER"], "Recording an impartiality risk");
     const db = this.db(actor);
+    await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { id: true } });
     await db.risk.create({
       data: {
         cycleId,
@@ -590,7 +693,11 @@ export class CyclesService {
 
   async planAudit(actor: Actor, cycleId: string, type: string) {
     need(actor, ["SCHEME_MANAGER", "ADMIN"], "Planning an audit");
-    const db = this.db(actor);
+    await this.planVisit(this.db(actor), actor, cycleId, type);
+  }
+
+  /** The visit itself, sized from the approved APR and sampled across the sites. */
+  private async planVisit(db: ScopedTx, actor: Actor, cycleId: string, type: string) {
     const [apr, cycle] = await Promise.all([
       db.apr.findFirst({ where: { cycleId, status: "APPROVED" }, orderBy: { version: "desc" } }),
       db.certificationCycle.findUniqueOrThrow({
@@ -932,9 +1039,10 @@ export class CyclesService {
     need(actor, ["AUDITOR", "SCHEME_MANAGER"], "Raising a finding");
     const db = this.db(actor);
     const type = input.type ?? "MINOR";
-    const [count, event] = await Promise.all([
+    const [count, event, body] = await Promise.all([
       db.finding.count({ where: { auditEventId } }),
       db.auditEvent.findUniqueOrThrow({ where: { id: auditEventId } }),
+      this.settings.body(db),
     ]);
     const prefix = { STAGE1: "S1", STAGE2: "S2", RECERTIFICATION: "RC" }[event.type] ?? "SV";
     await db.finding.create({
@@ -945,7 +1053,7 @@ export class CyclesService {
         type,
         description: input.description ?? "",
         evidence: input.evidence ?? "",
-        dueDate: type === "OFI" ? null : new Date(todayIn(actor.bodyZone).getTime() + (type === "MAJOR" ? 60 : 90) * 86_400_000),
+        dueDate: type === "OFI" ? null : new Date(todayIn(actor.bodyZone).getTime() + (type === "MAJOR" ? body.majorNcDays : body.minorNcDays) * 86_400_000),
       },
     });
     await this.log(db, actor, event.cycleId, `${type} finding raised on ${event.type}`);
@@ -959,9 +1067,10 @@ export class CyclesService {
   ) {
     need(actor, ["AUDITOR", "SCHEME_MANAGER"], "Verifying or closing a finding");
     const db = this.db(actor);
-    const status = input.status ?? "OPEN";
+    const current = await db.finding.findUniqueOrThrow({ where: { id: findingId } });
+    // Left out means unchanged: a partial save never reopens a closed finding.
+    const status = input.status ?? current.status;
     if (status === "CLOSED") {
-      const current = await db.finding.findUniqueOrThrow({ where: { id: findingId } });
       const blocked = findingCloseBlock({
         type: current.type,
         correction: input.correction ?? current.correction,
@@ -978,7 +1087,9 @@ export class CyclesService {
         correction: input.correction,
         rootCause: input.rootCause,
         correctiveAction: input.correctiveAction,
-        closedAt: status === "CLOSED" ? new Date() : null,
+        // The date it was first closed stands: correcting a typo later must not
+        // push a Stage 2 major past its six months.
+        closedAt: status === "CLOSED" ? (current.closedAt ?? new Date()) : null,
       },
       include: { auditEvent: true },
     });
@@ -997,6 +1108,8 @@ export class CyclesService {
     const blocked = reviewBlock({ cycle, actor }, type);
     if (blocked) throw new BadRequestException(blocked);
     await this.settings.assertNoConflict(db, actor.id, cycleId);
+    if (input.auditEventId && !cycle.auditEvents.some((a) => a.id === input.auditEventId))
+      throw new BadRequestException("That audit is not part of this certification cycle.");
     await db.review.create({
       data: {
         cycleId,

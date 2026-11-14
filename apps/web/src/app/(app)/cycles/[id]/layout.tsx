@@ -2,7 +2,7 @@ import { api, type Data } from "@/lib/api";
 import type { CyclesService } from "api/cycles/cycles.service";
 import { currentActor } from "@/lib/session";
 import { offers, reachedAt } from "@iinone/core/workflow";
-import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
+import { ROLES, SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { TransitionBar } from "@/components/TransitionBar";
 import { Stepper } from "@/components/Journey";
 import { Breadcrumb, fmtDate, Tag } from "@/components/ui";
@@ -21,6 +21,9 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
     destructive: o.transition.destructive,
   }));
 
+  const { waitingOn } = cycle;
+  const onClient = waitingOn.roles.includes("CLIENT");
+
   const schemes: { scheme: string }[] = JSON.parse(cycle.schemes || "[]");
   const reached = reachedAt(cycle.auditLogs);
   const openMajors = cycle.auditEvents
@@ -32,7 +35,7 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
       <Breadcrumb
         items={[
           { href: "/register", label: "Register" },
-          { label: cycle.organization.name },
+          { href: `/clients/${cycle.organization.id}`, label: cycle.organization.name },
         ]}
       />
 
@@ -78,6 +81,20 @@ export default async function CycleLayout({ children, params }: LayoutProps<"/cy
         </div>
 
         <div className="mt-6 rounded-xl border border-outline-variant bg-surface px-5 py-4">
+          {waitingOn.roles.length > 0 && (
+            <p className="mb-3 text-xs text-muted">
+              Waiting on{" "}
+              <span className="font-semibold text-ink">{waitingOn.roles.map((r) => ROLES[r]).join(" or ")}</span>
+              {onClient ? null : waitingOn.people.length > 0 ? (
+                <> · {waitingOn.people.join(", ")}</>
+              ) : (
+                <span className="font-semibold text-error">
+                  {" "}
+                  · nobody free to act holds this role. Add one in Settings › People.
+                </span>
+              )}
+            </p>
+          )}
           <TransitionBar cycleId={cycle.id} offers={list} />
         </div>
       </header>

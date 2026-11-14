@@ -82,8 +82,9 @@ const visitOf = async (type) =>
  * Stage 1, §9.2.3) → (findings) → report complete → submit report.
  */
 async function runAudit(type, { days, findings = [] } = {}) {
-  await ok("POST", `/cycles/${cycleId}/audits`, { type }, "farhana");
+  // Entering the stage planned the visit; nobody had to remember to.
   const visit = await visitOf(type);
+  assert.equal(visit.status, "PLANNED", `${type} visit opened with its stage`);
   await ok("POST", `/audits/${visit.id}/team`, { userId: ids.kamal, role: "TEAM_LEADER" }, "farhana");
   for (const d of days) await ok("POST", `/audits/${visit.id}/days`, { date: isoDay(d), days: 1 }, "farhana");
   if (type !== "STAGE1") {
@@ -271,7 +272,7 @@ test("the first invoice is issued, emailed with a pay link, and the client pays 
 // ---------------------------------------------------------- initial audits
 
 test("Stage 1: planned with a team leader, audited, reported", async () => {
-  await refused("POST", `/cycles/${cycleId}/transition`, { to: "STAGE1" }, "farhana", /Plan the Stage 1/);
+  await refused("POST", `/cycles/${cycleId}/transition`, { to: "STAGE1" }, "farhana", /Appoint a team leader/);
   const visit = await runAudit("STAGE1", { days: [-30], findings: [{ type: "OFI", clause: "7.5", description: "Document control could be digitised" }] });
   await move("STAGE1", "farhana");
   await refused("POST", `/cycles/${cycleId}/transition`, { to: "STAGE2" }, "kamal", /not been reported as complete/);
@@ -289,6 +290,12 @@ test("Stage 2: a major is raised, the client answers it in the portal, it is clo
   });
   await report(visit, "Conforms subject to closure of S2-01");
   await move("TECHNICAL_REVIEW", "kamal");
+  // The file is handed to the reviewer by name; the auditor who moved it is not asked.
+  const handoffs = await db.emailMessage.findMany({ where: { kind: "HANDOFF", subject: { contains: "Technical review" } } });
+  const reviewers = await db.user.findMany({ where: { id: { in: [ids.tanvir, ids.kamal] } } });
+  const emailOf = (id) => reviewers.find((u) => u.id === id).email;
+  assert.ok(handoffs.some((m) => m.to === emailOf(ids.tanvir)), "technical reviewer emailed");
+  assert.ok(!handoffs.some((m) => m.to === emailOf(ids.kamal)), "the audit team is not asked to review itself");
 
   const finding = await db.finding.findFirstOrThrow({ where: { auditEventId: visit.id } });
   assert.equal(finding.reference, "S2-01");
@@ -337,6 +344,8 @@ test("the certificate is issued, public to verify, and visible in the portal", a
 for (const [n, offset] of [[1, -10], [2, -5]]) {
   test(`surveillance ${n}: opened, audited, reported, closed`, async () => {
     await move("SURVEILLANCE", "farhana");
+    // Last year's completed surveillance does not close this year's.
+    await refused("POST", `/cycles/${cycleId}/transition`, { to: "CERTIFIED" }, "farhana", /not been reported as complete/);
     const findings = n === 2 ? [{ type: "MINOR", clause: "9.2", description: "Internal audit plan missed one process" }] : [];
     const visit = await runAudit("SURVEILLANCE", { days: [offset], findings });
     await report(visit, `Surveillance ${n}: system maintained`);

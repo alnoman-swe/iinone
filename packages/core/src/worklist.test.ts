@@ -181,3 +181,19 @@ test("the week window excludes the past and anything beyond the horizon", () => 
 
   assert.deepEqual(rows.map((r) => r.id), ["tomorrow", "soon"]);
 });
+
+test("a certified client is work only when its next audit is coming due", () => {
+  const sm = actor(["SCHEME_MANAGER"]);
+  const certified = (due: WorkCycle["due"]) => cycle({ state: "CERTIFIED", due });
+  const far = { type: "SURVEILLANCE", dueDate: daysAhead(200), daysRemaining: 200 };
+  const near = { type: "SURVEILLANCE", dueDate: daysAhead(40), daysRemaining: 40 };
+  const lapsing = { type: "EXPIRY", dueDate: daysAhead(30), daysRemaining: 30 };
+
+  assert.deepEqual(triage([certified(undefined), certified(far)], sm, NOW).actionable, []);
+
+  const soon = triage([certified(near)], sm, NOW).actionable;
+  assert.deepEqual(soon.map((a) => a.to), ["SURVEILLANCE"]);
+  assert.equal(soon[0].due, near.dueDate);
+
+  assert.deepEqual(triage([certified(lapsing)], sm, NOW).actionable.map((a) => a.to), ["RECERTIFICATION"]);
+});

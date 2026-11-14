@@ -82,7 +82,7 @@ export default async function ReviewsPage() {
                     <span>{r.blockedFor}</span>
                   </p>
                 ) : (
-                  <Link href={`/cycles/${r.cycleId}`} className="stamp mt-1 block hover:text-ink">
+                  <Link href={`/cycles/${r.cycleId}?review=${r.type}#type`} className="stamp mt-1 block hover:text-ink">
                     Record the {r.typeLabel.toLowerCase()} →
                   </Link>
                 )}

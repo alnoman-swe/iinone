@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
-import { IsArray, IsNumber, IsObject, IsOptional, IsString } from "class-validator";
+import { IsArray, IsBoolean, IsNumber, IsObject, IsOptional, IsString } from "class-validator";
 import type { FormSchema } from "@iinone/core/forms";
 import { CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { SettingsAdminService } from "./admin.service.js";
@@ -36,6 +36,13 @@ class FeesDto {
   @IsOptional() @IsNumber() applicationFee?: number;
   @IsOptional() @IsNumber() certificateFee?: number;
   @IsOptional() @IsNumber() annualIncreasePercent?: number;
+}
+
+class WorkflowDto {
+  @IsOptional() @IsNumber() majorNcDays?: number;
+  @IsOptional() @IsNumber() minorNcDays?: number;
+  @IsOptional() @IsNumber() proposalValidDays?: number;
+  @IsOptional() @IsBoolean() notifyStaff?: boolean;
 }
 
 class BandsDto {
@@ -92,6 +99,12 @@ export class SettingsController {
   @HttpCode(204)
   billing(@CurrentActor() a: Actor, @Body() dto: BillingDto) {
     return this.admin.saveBilling(a, dto);
+  }
+
+  @Put("workflow")
+  @HttpCode(204)
+  workflow(@CurrentActor() a: Actor, @Body() dto: WorkflowDto) {
+    return this.admin.saveWorkflow(a, dto);
   }
 
   @Get("fees")

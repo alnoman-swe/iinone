@@ -23,7 +23,7 @@ export type SendArgs = {
   to: string;
   cc?: string;
   invoiceId?: string;
-  kind: "INVOICE" | "REMINDER" | "RECEIPT" | "CREDIT_NOTE" | "APPOINTMENT" | "AUTH" | "AUDIT_REMINDER" | "AUDIT_PLAN" | "CASE" | "CERTIFICATE_EXPIRED";
+  kind: "INVOICE" | "REMINDER" | "RECEIPT" | "CREDIT_NOTE" | "APPOINTMENT" | "AUTH" | "AUDIT_REMINDER" | "AUDIT_PLAN" | "CASE" | "CERTIFICATE_EXPIRED" | "HANDOFF";
   message: { subject: string; bodyHtml: string };
   attachment?: { filename: string; content: Buffer };
 };

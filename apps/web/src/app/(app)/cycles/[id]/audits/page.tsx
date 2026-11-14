@@ -30,6 +30,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
   const conflict = impartialityBlock({ cycle, actor }, "TECHNICAL");
   const siteName = new Map(cycle.organization.sites.map((s) => [s.id, s.name]));
   const multiSite = cycle.organization.sites.filter((s) => !s.temporary).length > 1;
+  // The standards a team leader or auditor on this cycle must be competent in (ISO 17021-1 §7.1).
+  const needed = (JSON.parse(cycle.schemes || "[]") as { scheme: string }[]).map((s) => s.scheme);
 
   return (
     <div className="space-y-4">
@@ -175,6 +177,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                   {auditors.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.name}
+                      {/* Said here rather than discovered by refusal: experts and observers need none. */}
+                      {needed.every((s) => u.competences.split(",").includes(s)) ? "" : " — expert or observer only (no competence recorded)"}
                     </option>
                   ))}
                 </select>

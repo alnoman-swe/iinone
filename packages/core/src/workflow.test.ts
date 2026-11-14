@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { check, findingCloseBlock, offers, planBlock, reachedAt, reviewBlock, type Ctx, type WorkflowCycle } from "./workflow.ts";
+import { check, findingCloseBlock, nextActors, offers, visitToPlan, planBlock, reachedAt, reviewBlock, type Ctx, type WorkflowCycle } from "./workflow.ts";
 import type { Role } from "./domain.ts";
 
 const cycle = (o: Partial<WorkflowCycle> = {}): WorkflowCycle => ({
@@ -119,9 +119,12 @@ test("a minor with the client's plan in does not block the decision", () => {
 });
 
 test("contracting requires a documented impartiality risk assessment", () => {
-  const base = { state: "PROPOSAL", proposals: [{ status: "SENT" }] };
+  const base = { state: "PROPOSAL", proposals: [{ status: "ACCEPTED" }] };
   const without = ctx(base, "u1", ["SALES"]);
   assert.match(check(without, "CONTRACTED") ?? "", /impartiality risk assessment/);
+  // Sent is not accepted: acceptance is what drafts the invoices.
+  const sent = ctx({ state: "PROPOSAL", proposals: [{ status: "SENT" }], risks: [{ status: "OPEN" }] }, "u1", ["SALES"]);
+  assert.match(check(sent, "CONTRACTED") ?? "", /has not accepted the proposal/);
 
   const withRisk = ctx({ ...base, risks: [{ status: "OPEN" }] }, "u1", ["SALES"]);
   assert.equal(check(withRisk, "CONTRACTED"), null);
@@ -152,7 +155,13 @@ test("an application cannot be submitted before the form is started", () => {
     "u1",
     ["SALES"],
   );
-  assert.equal(check(started, "APPLICATION_REVIEW"), null);
+  assert.match(check(started, "APPLICATION_REVIEW") ?? "", /Submit the application form/);
+  const submitted = ctx(
+    { state: "APPLICATION", forms: [{ templateKey: "application", scope: "", submittedAt: new Date() }] },
+    "u1",
+    ["SALES"],
+  );
+  assert.equal(check(submitted, "APPLICATION_REVIEW"), null);
 });
 
 test("a different template does not satisfy the application gate", () => {
@@ -244,7 +253,7 @@ test("a blocked offer says where on the record the gate is cleared", () => {
   assert.equal(offer.where, "/audits");
 
   // A guard can point somewhere other than its transition's default tab.
-  const p = ctx({ state: "PROPOSAL", proposals: [{ status: "SENT" }] }, "u1", ["SALES"]);
+  const p = ctx({ state: "PROPOSAL", proposals: [{ status: "ACCEPTED" }] }, "u1", ["SALES"]);
   const contracted = offers(p).find((o) => o.transition.to === "CONTRACTED")!;
   assert.match(contracted.blockedBy ?? "", /impartiality/);
   assert.equal(contracted.where, "");
@@ -301,13 +310,15 @@ test("an expired certificate cannot be reinstated from suspension", () => {
 });
 
 test("only an independent person may record the technical review or decision", () => {
-  const audited = { auditEvents: [audit("STAGE2", ["alice"])] };
+  const audited = { state: "TECHNICAL_REVIEW", auditEvents: [audit("STAGE2", ["alice"])] };
   assert.match(reviewBlock(ctx(audited, "alice", ["TECHNICAL_REVIEWER"]), "TECHNICAL") ?? "", /member of the audit team/);
+  // Recorded before the stage, it would approve an audit that has not happened.
+  assert.match(reviewBlock(ctx({ state: "CONTRACTED" }, "bob", ["TECHNICAL_REVIEWER"]), "TECHNICAL") ?? "", /recorded at "Technical review"/);
   assert.match(reviewBlock(ctx(audited, "bob", ["SALES"]), "TECHNICAL") ?? "", /Requires the Technical Reviewer role/);
   assert.equal(reviewBlock(ctx(audited, "bob", ["TECHNICAL_REVIEWER"]), "TECHNICAL"), null);
-  const reviewed = { ...audited, reviews: [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null }] };
+  const reviewed = { ...audited, state: "DECISION", reviews: [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null }] };
   assert.match(reviewBlock(ctx(reviewed, "bob", ["DECISION_MAKER"]), "DECISION") ?? "", /other than the technical reviewer/);
-  assert.equal(reviewBlock(ctx(audited, "alice", ["APP_REVIEWER"]), "APPLICATION"), null);
+  assert.equal(reviewBlock(ctx({ ...audited, state: "APPLICATION_REVIEW" }, "alice", ["APP_REVIEWER"]), "APPLICATION"), null);
   assert.match(reviewBlock(ctx({}, "x", ["ADMIN"]), "BOGUS") ?? "", /Unknown review type/);
 });
 
@@ -411,4 +422,38 @@ test("an audit after Stage 1 needs a plan the client agreed (§9.2.3)", () => {
   assert.match(planBlock(v("STAGE2", false, false)) ?? "", /Submit the audit plan/);
   assert.match(planBlock(v("SURVEILLANCE", true, false)) ?? "", /not agreed/);
   assert.equal(planBlock(v("RECERTIFICATION", true, true)), null);
+});
+
+test("entering a stage plans the visit it owes, once", () => {
+  const visit = (type: string, status: string) => ({ id: type, type, status, team: [], findings: [] });
+  assert.equal(visitToPlan({ auditEvents: [] }, "CONTRACTED"), "STAGE1");
+  assert.equal(visitToPlan({ auditEvents: [] }, "TECHNICAL_REVIEW"), null);
+  // Returned from technical review: the Stage 2 already carried out stands.
+  assert.equal(visitToPlan({ auditEvents: [visit("STAGE2", "COMPLETE")] }, "STAGE2"), null);
+  // Year two owes its own surveillance; one already booked ahead is the one.
+  assert.equal(visitToPlan({ auditEvents: [visit("SURVEILLANCE", "COMPLETE")] }, "SURVEILLANCE"), "SURVEILLANCE");
+  assert.equal(
+    visitToPlan({ auditEvents: [visit("SURVEILLANCE", "COMPLETE"), visit("SURVEILLANCE", "PLANNED")] }, "SURVEILLANCE"),
+    null,
+  );
+});
+
+test("the next actors are the role holders impartiality leaves free", () => {
+  const person = (id: string, ...roles: Role[]) => ({ id, roles });
+  const people = [
+    person("kamal", "AUDITOR", "TECHNICAL_REVIEWER"),
+    person("tanvir", "TECHNICAL_REVIEWER"),
+    person("rashed", "DECISION_MAKER"),
+    person("sara", "SALES"),
+  ];
+  const audited = { id: "a", type: "STAGE2", status: "COMPLETE", team: [{ userId: "kamal", role: "TEAM_LEADER" }], findings: [] };
+
+  const review = nextActors(cycle({ state: "TECHNICAL_REVIEW", auditEvents: [audited] }), people);
+  assert.deepEqual(review.roles, ["TECHNICAL_REVIEWER"]);
+  assert.deepEqual(review.people.map((p) => p.id), ["tanvir"]);
+
+  const reviews = [{ type: "TECHNICAL", outcome: "APPROVED", reviewerId: "rashed", auditEventId: null }];
+  assert.deepEqual(nextActors(cycle({ state: "DECISION", auditEvents: [audited], reviews }), people).people, []);
+
+  assert.deepEqual(nextActors(cycle({ state: "CERTIFIED" }), people), { roles: [], people: [] });
 });

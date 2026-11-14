@@ -136,7 +136,11 @@ export default async function WorkPage() {
                       <span className="hidden shrink-0 text-xs text-muted sm:block">
                         {STATES[a.state as State] ?? a.state}
                       </span>
-                      {a.waiting > 0 && <span className="stamp shrink-0">{a.waiting}d</span>}
+                      {a.due ? (
+                        <span className="stamp shrink-0">due {fmtDate(a.due)}</span>
+                      ) : (
+                        a.waiting > 0 && <span className="stamp shrink-0">{a.waiting}d</span>
+                      )}
                       <ArrowRight
                         size={16}
                         className="work-arrow shrink-0 text-primary"

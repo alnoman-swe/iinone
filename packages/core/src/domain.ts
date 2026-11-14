@@ -196,6 +196,9 @@ export const EMAIL_KINDS = {
   APPOINTMENT: "Appointment confirmation",
   AUDIT_PLAN: "Audit plan",
   CASE: "Appeal or complaint",
+  AUDIT_REMINDER: "Audit notice",
+  CERTIFICATE_EXPIRED: "Certificate expiry",
+  HANDOFF: "Staff notification",
 } as const;
 
 /**

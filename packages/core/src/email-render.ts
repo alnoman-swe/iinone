@@ -475,3 +475,34 @@ export function renderAuthEmail(a: RenderAuthLink, url: string): Rendered {
     }, { name: a.issuerName, footer: a.issuerFooter }),
   };
 }
+
+// ------------------------------------------------------------- staff handoffs
+
+export type RenderHandoff = {
+  recipientName: string;
+  clientName: string;
+  cycleReference: string;
+  /** The stage the cycle has just reached, in words. */
+  stage: string;
+  /** What can be done from here, e.g. "Technical review passed". */
+  actions: string[];
+  /** Who moved it. Blank for the client or a scheduled sweep. */
+  movedBy: string;
+  issuerName: string;
+  issuerFooter: string;
+};
+
+/** To a colleague: a file has reached the stage your role acts on. */
+export function renderHandoffEmail(h: RenderHandoff, url?: string): Rendered {
+  const first = h.recipientName.trim().split(/\s+/)[0] ?? "";
+  const body = `
+    <p style="font-size:14px;line-height:1.6">${first ? `${esc(first)}, ` : ""}<strong>${esc(h.clientName)}</strong> (${esc(h.cycleReference)}) has reached <strong>${esc(h.stage)}</strong>${h.movedBy ? `, moved there by ${esc(h.movedBy)}` : ""}. It is now waiting on your role.</p>
+    ${h.actions.length ? `<p style="font-size:14px;line-height:1.6">Next: ${h.actions.map(esc).join(" · ")}.</p>` : ""}`;
+  return {
+    subject: `${h.clientName}: ${h.stage} — waiting on you`,
+    bodyHtml: shell("A file is waiting on you", body, url ? { label: "Open the file", url } : undefined, {
+      name: h.issuerName,
+      footer: h.issuerFooter,
+    }),
+  };
+}

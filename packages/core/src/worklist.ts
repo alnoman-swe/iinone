@@ -21,6 +21,23 @@ export type WorkCycle = WorkflowCycle & {
   reference: string;
   clientName: string;
   updatedAt: Date;
+  /** The next programme date of a certified cycle (`nextDue`). Left out, nothing is due. */
+  due?: { type: string; dueDate: Date; daysRemaining: number } | null;
+};
+
+/**
+ * How far ahead a certified client's next audit becomes work. Opening it is
+ * always *allowed*; it is only worth a row on somebody's desk once it is near.
+ */
+export const OPEN_AHEAD_DAYS = 90;
+
+/** Opening surveillance or recertification is work only when the programme says it is coming. */
+const comingDue = (cycle: WorkCycle, to: string) => {
+  if (cycle.state !== "CERTIFIED") return true;
+  const due = cycle.due;
+  if (!due || due.daysRemaining > OPEN_AHEAD_DAYS) return false;
+  // Past the recertification date the next item is the expiry itself: still recertification's job.
+  return to === (due.type === "EXPIRY" ? "RECERTIFICATION" : due.type);
 };
 
 /** A move this actor can make right now. */
@@ -33,6 +50,8 @@ export type Actionable = {
   to: string;
   /** Days since the cycle last moved — how long it has been sitting on you. */
   waiting: number;
+  /** The programme date this move answers to, for a certified client's next audit. */
+  due?: Date;
 };
 
 /** A cycle nobody can move until something is put right. */
@@ -71,7 +90,9 @@ export function triage(
   const blocked: Blocker[] = [];
 
   for (const cycle of cycles) {
-    const constructive = offers({ cycle, actor }).filter((o) => !o.transition.destructive);
+    const constructive = offers({ cycle, actor }).filter(
+      (o) => !o.transition.destructive && comingDue(cycle, o.transition.to),
+    );
     if (constructive.length === 0) continue;
 
     const waiting = daysSince(cycle.updatedAt, now);
@@ -85,7 +106,12 @@ export function triage(
 
     const open = constructive.filter((o) => o.blockedBy === null);
     for (const o of open)
-      actionable.push({ ...label, action: o.transition.action, to: o.transition.to });
+      actionable.push({
+        ...label,
+        action: o.transition.action,
+        to: o.transition.to,
+        ...(cycle.state === "CERTIFIED" && cycle.due ? { due: cycle.due.dueDate } : {}),
+      });
 
     if (open.length === 0) {
       const reasons = [

@@ -166,6 +166,8 @@ export class InvoicesService {
         take: 200,
         include: { invoice: { select: { id: true, number: true, cycleId: true } } },
       })
+      // A sign-in link in the outbox is a way into somebody else's account.
+      .then((rows) => rows.map((m) => (m.kind === "AUTH" && !actor.roles.includes("ADMIN") ? { ...m, bodyHtml: "" } : m)))
       .then((messages) => ({ messages, configured: Boolean(process.env.RESEND_API_KEY) }));
   }
 
@@ -581,7 +583,7 @@ export class InvoicesService {
       throw new BadRequestException("This payment link has expired. Please contact us for a new one.");
     if (intent.provider !== "manual")
       throw new BadRequestException("This invoice is collected through an external payment provider.");
-    const settled = await this.settleIntent(db, intent.externalId, intent.amount);
+    const settled = await this.settleIntent(db, intent.externalId);
     if ("error" in settled) throw new BadRequestException(settled.error);
     return { cycleId: intent.invoice.cycleId, already: false };
   }
@@ -591,19 +593,25 @@ export class InvoicesService {
    * write share one transaction, and that is the whole replay defence: a
    * webhook delivered twice finds SUCCEEDED and creates nothing.
    */
-  private async settleIntent(db: ScopedPrisma, externalId: string, amount: number) {
+  private async settleIntent(db: ScopedPrisma, externalId: string, via?: string) {
     const receivedAt = await this.today(db);
     try {
       return await db.$transaction(async (tx) => {
         const intent = await tx.paymentIntent.findFirst({ where: { externalId }, include: { invoice: true } });
         if (!intent) return { error: "Unknown payment reference." as const };
+        if (via && intent.provider !== via) return { error: "Unknown payment reference." as const };
         if (intent.status === "SUCCEEDED") return { ok: true as const, already: true };
-        const now = new Date();
-        await tx.payment.create({
-          data: { invoiceId: intent.invoiceId, amount, method: "CARD", reference: externalId, intentId: intent.id, receivedAt },
+        // Claimed, not read-then-written: two deliveries at once bank one payment.
+        const { count } = await tx.paymentIntent.updateMany({
+          where: { id: intent.id, status: "PENDING" },
+          data: { status: "SUCCEEDED", settledAt: new Date() },
         });
-        await tx.paymentIntent.update({ where: { id: intent.id }, data: { status: "SUCCEEDED", settledAt: now } });
-        return { ok: true as const, already: false, invoiceId: intent.invoiceId };
+        if (count === 0) return { ok: true as const, already: true };
+        // The amount the intent was raised for, never one a caller names.
+        await tx.payment.create({
+          data: { invoiceId: intent.invoiceId, amount: intent.amount, method: "CARD", reference: externalId, intentId: intent.id, receivedAt },
+        });
+        return { ok: true as const, already: false, invoiceId: intent.invoiceId, amount: intent.amount };
       });
     } catch (e) {
       return { error: e instanceof Error ? e.message : "Settlement failed." };
@@ -616,7 +624,8 @@ export class InvoicesService {
    */
   async webhook(key: string, rawBody: string, signature: string | null): Promise<[number, string]> {
     const adapter = providerByKey(key);
-    if (!adapter) return [404, "Unknown provider"];
+    // Only the provider in force: the unsigned local adapter must not answer once a real one is configured.
+    if (!adapter || provider().key !== key) return [404, "Unknown provider"];
     const event = adapter.verifyWebhook(rawBody, signature);
     if (!event) return [400, "Rejected"];
     if (event.status !== "SUCCEEDED") return [200, "Acknowledged"];
@@ -630,12 +639,12 @@ export class InvoicesService {
     const bodyId = intent.invoice.bodyId;
     const db = this.prisma.scoped(bodyId);
 
-    const result = await this.settleIntent(db, event.externalId, event.amount);
+    const result = await this.settleIntent(db, event.externalId, key);
     if ("error" in result) return [422, String(result.error)];
     if (!result.already && result.invoiceId) {
       try {
         const { to, shape } = await this.emailShape(db, result.invoiceId);
-        if (to) await this.email.send(bodyId, { to, invoiceId: result.invoiceId, kind: "RECEIPT", message: renderReceiptEmail(shape, event.amount) });
+        if (to) await this.email.send(bodyId, { to, invoiceId: result.invoiceId, kind: "RECEIPT", message: renderReceiptEmail(shape, result.amount ?? event.amount) });
       } catch {
         /* recorded in the outbox as FAILED; the money is already banked */
       }

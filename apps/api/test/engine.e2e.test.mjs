@@ -64,6 +64,10 @@ test("an auditor cannot record the technical review, nor leave the team once it 
   const visit = await db.auditEvent.create({ data: { cycleId: id, type: "STAGE2" } });
   const member = await db.auditTeamMember.create({ data: { auditEventId: visit.id, userId: me.id, role: "TEAM_LEADER" } });
 
+  // A review belongs to its stage: not before the audit it reviews.
+  const early = await call("POST", `/cycles/${id}/reviews`, { type: "TECHNICAL" });
+  assert.match((await early.json()).message, /recorded at "Technical review"/);
+  await db.certificationCycle.update({ where: { id }, data: { state: "TECHNICAL_REVIEW" } });
   const review = await call("POST", `/cycles/${id}/reviews`, { type: "TECHNICAL" });
   assert.equal(review.status, 400);
   assert.match((await review.json()).message, /member of the audit team/);

@@ -109,7 +109,8 @@ export class SettingsAdminService {
     // With no transport the outbox is the only copy of an invite, so hand it
     // over — until an email was actually delivered, when it is nobody else's.
     let pendingLink: string | null = null;
-    if (!passwordHash) {
+    // The link is a way into the account: only for whoever may administer people.
+    if (!passwordHash && canEditSettings(actor.roles)) {
       const last = await db.emailMessage.findFirst({
         where: { kind: "AUTH", to: user.email },
         orderBy: { createdAt: "desc" },
@@ -181,6 +182,26 @@ export class SettingsAdminService {
       dunningOffsets: ascending ? JSON.stringify(offsets) : "",
     });
     await this.log(db, actor, "Billing settings changed", `Terms ${terms} days`);
+  }
+
+  /** The journey's clocks and whether colleagues are emailed at a handoff. */
+  async saveWorkflow(actor: Actor, f: { majorNcDays?: number; minorNcDays?: number; proposalValidDays?: number; notifyStaff?: boolean }) {
+    const db = this.admin(actor);
+    // A deadline of zero days is one the client has already missed.
+    const days = (n: number | undefined, fallback: number) => Math.min(730, Math.max(1, Math.round(Number.isFinite(n) ? n! : fallback)));
+    const data = {
+      majorNcDays: days(f.majorNcDays, 60),
+      minorNcDays: days(f.minorNcDays, 90),
+      proposalValidDays: days(f.proposalValidDays, 60),
+      notifyStaff: f.notifyStaff ?? true,
+    };
+    await this.saveBody(db, data);
+    await this.log(
+      db,
+      actor,
+      "Workflow settings changed",
+      `Major NC ${data.majorNcDays}d, minor ${data.minorNcDays}d, proposal ${data.proposalValidDays}d, handoff emails ${data.notifyStaff ? "on" : "off"}`,
+    );
   }
 
   async saveFees(actor: Actor, f: Record<string, number | undefined>) {
@@ -317,6 +338,8 @@ export class SettingsAdminService {
       },
     });
     await this.log(db, actor, "User updated", `${user.name}: ${roles.join(", ") || "no roles"}`);
+    // Deactivated means signed out now, not when the session happens to lapse.
+    if (roles.length === 0) await this.prisma.session.deleteMany({ where: { userId: id } });
     if (competences && competences.join(",") !== before.competences)
       await this.log(db, actor, "Competence updated", `${user.name}: ${competences.map((s) => SCHEME_NAMES[s]).join(", ") || "none"} (ISO 17021-1 §7.1)`);
   }
@@ -359,7 +382,7 @@ export class SettingsAdminService {
 
   /** The builder lints as you type; this is the same check at the trust boundary. */
   async saveTemplate(actor: Actor, key: string, schema: FormSchema, name: string) {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.tables(actor);
     const issues = lintSchema(schema);
     if (hasErrors(issues)) throw new BadRequestException(issues.filter((i) => i.level === "error").map((i) => i.message).join(" "));
     const { id } = await db.formTemplate.findFirstOrThrow({ where: { key }, select: { id: true } });
@@ -368,7 +391,7 @@ export class SettingsAdminService {
   }
 
   async createTemplate(actor: Actor, name: string, category = "GENERAL") {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.tables(actor);
     const clean = name.trim();
     if (!clean) throw new BadRequestException("A template needs a name.");
     const base = slug(clean);
@@ -379,7 +402,7 @@ export class SettingsAdminService {
   }
 
   async duplicateTemplate(actor: Actor, key: string) {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.tables(actor);
     const source = await db.formTemplate.findFirstOrThrow({ where: { key } });
     const copyKey = `${source.key}-copy`;
     if (await db.formTemplate.findFirst({ where: { key: copyKey }, select: { id: true } }))
@@ -391,7 +414,7 @@ export class SettingsAdminService {
   }
 
   async archiveTemplate(actor: Actor, key: string) {
-    const db = this.prisma.scoped(actor.bodyId);
+    const db = this.tables(actor);
     const inUse = await db.formRecord.count({ where: { templateKey: key } });
     if (inUse > 0) throw new BadRequestException(`${inUse} record(s) already use this template, so it cannot be removed. Archive it instead.`);
     const { id } = await db.formTemplate.findFirstOrThrow({ where: { key }, select: { id: true } });

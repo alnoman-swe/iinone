@@ -4,6 +4,7 @@ import { AUDIT_TYPES, FINDING_TYPES, REVIEW_TYPES, SCHEME_NAMES, STATES, type St
 import { isClient } from "@iinone/core/portal";
 import { DESTINATIONS, rank, type Hit } from "@iinone/core/search";
 import { impartialityBlock } from "@iinone/core/workflow";
+import { nextDue } from "@iinone/core/schedule";
 import { DAY_MS, todayIn } from "@iinone/core/timezone";
 import { dueIn, triage, within, type Diaried, type Task, type WorkCycle } from "@iinone/core/worklist";
 import type { Actor } from "../auth/auth.guard.js";
@@ -74,7 +75,8 @@ export class WorkService {
     return this.prisma.scoped(actor.bodyId);
   }
 
-  async openCycles(db: ScopedPrisma): Promise<WorkCycle[]> {
+  /** `today` is the office's calendar date; with it, certified cycles carry their next programme date. */
+  async openCycles(db: ScopedPrisma, today?: Date): Promise<WorkCycle[]> {
   const rows = await db.certificationCycle.findMany({
     where: { state: { in: LIVE_STATES } },
     include: {
@@ -87,13 +89,14 @@ export class WorkService {
           id: true,
           type: true,
           status: true,
+          actualEnd: true,
           team: { select: { userId: true, role: true } },
-          findings: { select: { type: true, status: true } },
+          findings: { select: { type: true, status: true, closedAt: true } },
         },
       },
-      reviews: { select: { type: true, outcome: true, reviewerId: true, auditEventId: true } },
+      reviews: { select: { type: true, outcome: true, reviewerId: true, auditEventId: true, createdAt: true } },
       risks: { select: { status: true } },
-      certificate: { select: { status: true } },
+      certificate: { select: { status: true, expiryDate: true } },
     },
   });
 
@@ -110,6 +113,7 @@ export class WorkService {
     reviews: c.reviews,
     risks: c.risks,
     certificate: c.certificate,
+    due: today && c.decisionDate ? nextDue(c, today) : null,
   }));
   }
 
@@ -322,7 +326,8 @@ export class WorkService {
   async board(actor: Actor) {
     const db = this.db(actor);
     const now = new Date();
-    const [cycles, taskList, week] = await Promise.all([this.openCycles(db), this.tasks(db, todayIn(actor.bodyZone, now), actor.bodyZone), this.thisWeek(db, actor, now)]);
+    const today = todayIn(actor.bodyZone, now);
+    const [cycles, taskList, week] = await Promise.all([this.openCycles(db, today), this.tasks(db, today, actor.bodyZone), this.thisWeek(db, actor, now)]);
     return { ...triage(cycles, actor, now), tasks: taskList, week };
   }
 

@@ -1,4 +1,4 @@
-import { ROLES, type Role, type State } from "./domain.ts";
+import { ROLES, STATES, type Role, type State } from "./domain.ts";
 import { addMonths } from "./schedule.ts";
 
 /** The two template keys the workflow itself knows about. */
@@ -248,10 +248,13 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       // applications taken by phone or email on the client's behalf.
       roles: ["CLIENT", "SALES", "ADMIN"],
       where: TAB.documents,
-      guard: (c) =>
-        c.cycle.forms.some((f) => f.templateKey === APPLICATION_KEY)
-          ? null
-          : "No application form has been started for this cycle.",
+      // Submitted, not merely started: submission is what freezes the form and
+      // carries its scope and standards onto the cycle.
+      guard: (c) => {
+        const form = c.cycle.forms.find((f) => f.templateKey === APPLICATION_KEY && f.scope === "");
+        if (!form) return "No application form has been started for this cycle.";
+        return form.submittedAt ? null : "Submit the application form first.";
+      },
     },
   ],
 
@@ -290,8 +293,11 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       roles: ["SALES", "ADMIN"],
       where: TAB.proposal,
       guard: (c) => {
-        const sent = c.cycle.proposals.some((p) => p.status === "SENT" || p.status === "ACCEPTED");
-        if (!sent) return "No proposal has been sent to the client.";
+        // Acceptance is its own act: it is what drafts the invoices and checks the validity date.
+        if (!c.cycle.proposals.some((p) => p.status === "ACCEPTED"))
+          return c.cycle.proposals.some((p) => p.status === "SENT")
+            ? "The client has not accepted the proposal yet. Record their acceptance on the proposal."
+            : "No proposal has been sent to the client.";
         return impartialityDocumented(c);
       },
     },
@@ -440,6 +446,14 @@ export const REVIEWERS: Record<string, Role[]> = {
   DECISION: ["DECISION_MAKER"],
 };
 
+/** The stages at which each review may be recorded. A primary review has none. */
+const REVIEW_STAGES: Record<string, State[]> = {
+  APPLICATION: ["APPLICATION_REVIEW"],
+  TECHNICAL: ["TECHNICAL_REVIEW"],
+  // Every decision on a certificate, not only the first (ISO 17021-1 §9.5.1.1).
+  DECISION: ["DECISION", "CERTIFIED", "SURVEILLANCE", "RECERTIFICATION", "SUSPENDED"],
+};
+
 /**
  * Null if the actor may record this review, otherwise why not. The gate that
  * matters is here, not only on the transition: a team leader who records the
@@ -449,6 +463,11 @@ export function reviewBlock(ctx: Ctx, type: string): string | null {
   const roles = REVIEWERS[type];
   if (!roles) return `Unknown review type ${type}.`;
   if (!roles.some((r) => ctx.actor.roles.includes(r))) return `Requires the ${roles.map((r) => ROLES[r]).join(" or ")} role.`;
+  // A review is of the file as it stands at its stage. Recorded early, it
+  // would approve an audit that had not happened, by someone not yet barred.
+  const stages = REVIEW_STAGES[type];
+  if (stages && !stages.includes(ctx.cycle.state as State))
+    return `This review is recorded at "${STATES[stages[0]]}"; the file is at "${STATES[ctx.cycle.state as State] ?? ctx.cycle.state}".`;
   if (type === "TECHNICAL" || type === "DECISION") return impartialityBlock(ctx, type);
   return null;
 }
@@ -535,4 +554,58 @@ export function planStatus(visit: {
   if (visit.planObjectedAt) return "OBJECTED";
   if (visit.planSentAt) return "AWAITING_CLIENT";
   return visit.type === "STAGE1" ? "NOT_NEEDED" : "NOT_SENT";
+}
+
+/** The audit visit a stage cannot be left without. */
+const VISIT_FOR: Partial<Record<State, string>> = {
+  CONTRACTED: "STAGE1",
+  STAGE2: "STAGE2",
+  SURVEILLANCE: "SURVEILLANCE",
+  RECERTIFICATION: "RECERTIFICATION",
+};
+
+/**
+ * The visit to plan as a cycle enters `to`, or null when it already has one.
+ * Stage 1 and Stage 2 happen once, so any existing visit will do (a return
+ * from technical review does not owe a second Stage 2). Surveillance and
+ * recertification recur: each opening owes a visit of its own, which is also
+ * what stops last year's completed surveillance closing this year's.
+ */
+export function visitToPlan(cycle: Pick<WorkflowCycle, "auditEvents">, to: State): string | null {
+  const type = VISIT_FOR[to];
+  if (!type) return null;
+  const same = cycle.auditEvents.filter((a) => a.type === type);
+  if (same.some((a) => a.status !== "COMPLETE")) return null;
+  if ((type === "STAGE1" || type === "STAGE2") && same.length > 0) return null;
+  return type;
+}
+
+/** States where nothing is waiting on anybody: live certificates and dead ends. */
+const AT_REST: string[] = ["CERTIFIED", "SUSPENDED", "WITHDRAWN", "REFUSED"];
+
+/**
+ * Whose desk the cycle is on: the roles that can take it forward, and the
+ * people holding one who are not kept out by impartiality. An empty `people`
+ * with roles named is a file nobody in the body can move.
+ */
+export function nextActors<P extends Actor>(cycle: WorkflowCycle, people: P[]): { roles: Role[]; people: P[] } {
+  if (AT_REST.includes(cycle.state)) return { roles: [], people: [] };
+  const moves = (TRANSITIONS[cycle.state as State] ?? []).filter((t) => !t.destructive);
+  const roles = [...new Set(moves.flatMap((t) => t.roles))];
+  const free = (actor: P, held: Role[]) => {
+    const ctx = { cycle, actor };
+    // Someone who holds another qualifying role is not acting as reviewer or decider.
+    if (held.every((r) => r === "TECHNICAL_REVIEWER")) return impartialityBlock(ctx, "TECHNICAL") === null;
+    if (held.every((r) => r === "DECISION_MAKER")) return impartialityBlock(ctx, "DECISION") === null;
+    return true;
+  };
+  return {
+    roles,
+    people: people.filter((p) =>
+      moves.some((t) => {
+        const held = t.roles.filter((r) => p.roles.includes(r));
+        return held.length > 0 && free(p, held);
+      }),
+    ),
+  };
 }

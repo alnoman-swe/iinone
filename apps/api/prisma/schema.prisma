@@ -144,6 +144,9 @@ model CertificationCycle {
   cases        Case[]
 
   @@unique([bodyId, reference])
+
+  @@index([bodyId, state])
+  @@index([organizationId])
 }
 
 /// A column on the sales board. Fully user-defined: sales teams name their own
@@ -313,6 +316,8 @@ model AuditEvent {
   findings Finding[]
   reviews  Review[]
   days     AuditDay[]
+
+  @@index([cycleId])
 }
 
 /// One day of auditing within a visit. A visit's mandays need not be
@@ -365,6 +370,8 @@ model Finding {
   createdAt        DateTime  @default(now())
 
   auditEvent AuditEvent @relation(fields: [auditEventId], references: [id], onDelete: Cascade)
+
+  @@index([auditEventId])
 }
 
 /// Application review, primary review, technical review and the certification
@@ -383,6 +390,8 @@ model Review {
   cycle      CertificationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   auditEvent AuditEvent?        @relation(fields: [auditEventId], references: [id])
   reviewer   User               @relation(fields: [reviewerId], references: [id])
+
+  @@index([cycleId])
 }
 
 model Certificate {
@@ -585,7 +594,7 @@ model EmailMessage {
   bodyHtml   String
   /// PENDING | SENT | FAILED
   status     String            @default("PENDING")
-  /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE | APPOINTMENT | AUTH | AUDIT_REMINDER
+  /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE | APPOINTMENT | AUTH | AUDIT_REMINDER | HANDOFF …
   kind      String            @default("INVOICE")
   provider   String            @default("")
   externalId String            @default("")
@@ -653,6 +662,9 @@ model AuditLog {
   cycle        CertificationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
   organization Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   actor        User?               @relation(fields: [actorId], references: [id])
+
+  @@index([bodyId, at])
+  @@index([cycleId, at])
 }
 
 /// The certification body itself, as opposed to the client Organizations it
@@ -700,6 +712,14 @@ model CertificationBody {
   applicationFee        Float @default(0)
   certificateFee        Float @default(0)
   annualIncreasePercent Float @default(0)
+
+  /// The journey's own clocks. Every body sets these in its procedures; the
+  /// defaults are the values the code used to hardcode.
+  majorNcDays       Int     @default(60)
+  minorNcDays       Int     @default(90)
+  proposalValidDays Int     @default(60)
+  /// Email the staff who act next when a cycle reaches their stage.
+  notifyStaff       Boolean @default(true)
 
   /// Platform console. A suspended body cannot sign in; its data is untouched.
   suspendedAt   DateTime?

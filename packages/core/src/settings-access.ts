@@ -32,6 +32,7 @@ export function deleteBlockedBy(counts: {
   approvedAprs: number;
   handledCases?: number;
   decidedCases?: number;
+  earnings?: number;
 }): string | null {
   const held: string[] = [];
   if (counts.ownedCycles) held.push(`owns ${counts.ownedCycles} cycle(s)`);
@@ -40,6 +41,7 @@ export function deleteBlockedBy(counts: {
   if (counts.approvedAprs) held.push(`approved ${counts.approvedAprs} APR(s)`);
   const cases = (counts.handledCases ?? 0) + (counts.decidedCases ?? 0);
   if (cases) held.push(`handled or decided ${cases} appeal(s) or complaint(s)`);
+  if (counts.earnings) held.push(`has ${counts.earnings} payout line(s)`);
 
   return held.length === 0
     ? null

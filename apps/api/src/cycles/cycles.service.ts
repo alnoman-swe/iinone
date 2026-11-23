@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
+import { parseIafCodes, uncovered } from "@iinone/core/competence";
 import { AUDIT_TYPES, parseRoles, SCHEME_NAMES, STATES, TEAM_ROLES, type State } from "@iinone/core/domain";
 import { renderAuditNoticeEmail, renderAuditPlanEmail, renderExpiryEmail, renderHandoffEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
@@ -233,7 +234,11 @@ export class CyclesService {
           certificate: true,
         },
       }),
-      db.user.findMany({ where: { organizationId: null }, orderBy: { name: "asc" } }),
+      db.user.findMany({
+        where: { organizationId: null },
+        orderBy: { name: "asc" },
+        include: { allocations: { where: { withdrawnAt: null, function: "AUDIT" } } },
+      }),
       // The documents each visit owes. One report per audit, never one per cycle.
       db.formTemplate.findMany({ where: { archived: false, category: "AUDIT" }, orderBy: { name: "asc" } }),
     ]);
@@ -1097,6 +1102,24 @@ export class CyclesService {
     return { cycleId: finding.auditEvent.cycleId };
   }
 
+  /**
+   * IAF MD 2: whoever reviews the report or decides must hold the client's IAF
+   * codes for each standard. Checked only once the client's codes are on file,
+   * so a body that has not started allocating codes is not stopped by it.
+   */
+  private async assertReviewCompetence(db: ScopedPrisma, actor: Actor, cycleId: string) {
+    const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { schemes: true, organization: { select: { iafCodes: true } } } });
+    const codes = parseIafCodes(cycle.organization.iafCodes);
+    if (!codes.length) return;
+    const schemes = (JSON.parse(cycle.schemes || "[]") as { scheme: string }[]).map((s) => s.scheme);
+    const allocs = await db.iafAllocation.findMany({ where: { userId: actor.id } });
+    const gaps = uncovered(schemes, codes, allocs, "REVIEW");
+    if (gaps.length)
+      throw new BadRequestException(
+        `You are not allocated ${gaps.map((g) => `IAF ${g.iafCode} for ${SCHEME_NAMES[g.scheme] ?? g.scheme}`).join(", ")} for technical review and decision (IAF MD 2). Ask the scheme manager to allocate it under Competence, or pass the review to someone who holds it.`,
+      );
+  }
+
   async recordReview(
     actor: Actor,
     cycleId: string,
@@ -1108,6 +1131,7 @@ export class CyclesService {
     const blocked = reviewBlock({ cycle, actor }, type);
     if (blocked) throw new BadRequestException(blocked);
     await this.settings.assertNoConflict(db, actor.id, cycleId);
+    if (type === "TECHNICAL" || type === "DECISION") await this.assertReviewCompetence(db, actor, cycleId);
     if (input.auditEventId && !cycle.auditEvents.some((a) => a.id === input.auditEventId))
       throw new BadRequestException("That audit is not part of this certification cycle.");
     await db.review.create({

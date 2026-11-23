@@ -1,3 +1,4 @@
+import { parseIafCodes } from "@iinone/core/competence";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { statusOf, totals } from "@iinone/core/invoice";
 import { safeZone, todayIn } from "@iinone/core/timezone";
@@ -22,12 +23,17 @@ export type OrgFields = {
   website?: string;
   sector?: string;
   naceCode?: string;
+  iafCodes?: string;
   contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
   billingEmail?: string;
   baseCurrency?: string;
 };
+
+/** Codes arrive as typed ("4, 12"); they are stored canonical, or left alone when not sent. */
+const cleanCodes = <T extends { iafCodes?: string }>(f: T): T =>
+  f.iafCodes === undefined ? f : { ...f, iafCodes: parseIafCodes(f.iafCodes).join(",") };
 
 export type SiteInput = { name: string; address?: string; employees?: number; kind?: string; processes?: string };
 
@@ -239,7 +245,8 @@ export class ClientsService {
     input: OrgFields & { employees?: number; openLead?: boolean; standards?: string[]; source?: string },
   ) {
     const db = this.prisma.scoped(actor.bodyId);
-    const { employees: raw, openLead, standards, source, ...fields } = input;
+    const { employees: raw, openLead, standards, source, ...given } = input;
+    const fields = cleanCodes(given);
     const name = fields.name.trim();
     if (!name) throw new BadRequestException("A client needs a registered name.");
     const employees = Math.max(1, Number(raw ?? 1));
@@ -270,7 +277,7 @@ export class ClientsService {
     const db = this.prisma.scoped(actor.bodyId);
     const name = fields.name.trim();
     if (!name) throw new BadRequestException("A client needs a registered name.");
-    await db.organization.update({ where: { id }, data: { ...fields, name } });
+    await db.organization.update({ where: { id }, data: { ...cleanCodes(fields), name } });
     await this.logForClient(db, actor, id, "Client details updated");
   }
 

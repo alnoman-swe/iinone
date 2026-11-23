@@ -41,6 +41,15 @@ export default async function WorkflowPage() {
         </Group>
 
         <Group
+          title="Competence monitoring"
+          hint="How often each auditor is witnessed on site and each assessed person is evaluated (ISO 17021-1 §7.2.10). Drives the flags on the competence register."
+          cols={2}
+        >
+          <Text name="witnessIntervalMonths" label="Witness assessment every (months)" type="number" min="1" step="1" defaultValue={body.witnessIntervalMonths} required />
+          <Text name="evaluationIntervalMonths" label="Performance evaluation every (months)" type="number" min="1" step="1" defaultValue={body.evaluationIntervalMonths} required />
+        </Group>
+
+        <Group
           title="Handoff emails"
           hint="When a file reaches a new stage, the people whose role acts next are emailed. Anyone kept out by impartiality is not asked."
           cols={1}

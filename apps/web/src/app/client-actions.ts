@@ -20,6 +20,7 @@ const orgFields = (fd: FormData) => ({
   website: str(fd, "website"),
   sector: str(fd, "sector"),
   naceCode: str(fd, "naceCode"),
+  iafCodes: fd.getAll("iafCodes").map(String).join(","),
   contactName: str(fd, "contactName"),
   contactEmail: str(fd, "contactEmail"),
   contactPhone: str(fd, "contactPhone"),

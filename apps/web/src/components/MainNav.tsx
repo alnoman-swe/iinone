@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   AddressBook,
+  Award,
   CalendarDots,
   Certificate,
   Flag,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Tray,
+  Wallet,
   type Icon,
 } from "@/components/icons";
 
@@ -56,6 +58,8 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       { href: "/audits", label: "Audits", icon: ShieldCheck, also: ["/schedule"] },
       { href: "/findings", label: "Findings", icon: Flag, also: [] },
       { href: "/appointments", label: "Diary", icon: CalendarDots, also: [] },
+      // Who may audit or review what, and the evidence behind it (ISO 17021-1 §7).
+      { href: "/competence", label: "Competence", icon: Award, also: [] },
     ],
   },
   {
@@ -63,6 +67,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     links: [
       { href: "/pipeline", label: "Pipeline", icon: Kanban, also: [] },
       { href: "/invoices", label: "Receivables", icon: Receipt, also: [] },
+      { href: "/payouts", label: "Payouts", icon: Wallet, also: [] },
     ],
   },
   {

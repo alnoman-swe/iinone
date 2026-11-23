@@ -7,7 +7,7 @@ import { Buildings, CreditCard, FlowArrow, Receipt, Ruler, Users } from "@/compo
 
 const LINKS = [
   { href: "/settings/body", label: "Certification body", icon: Buildings, hint: "Identity and accreditation" },
-  { href: "/settings/workflow", label: "Workflow", icon: FlowArrow, hint: "Deadlines and handoff emails" },
+  { href: "/settings/workflow", label: "Workflow", icon: FlowArrow, hint: "Deadlines, monitoring, handoffs" },
   { href: "/settings/billing", label: "Billing", icon: CreditCard, hint: "Currency, terms, reminders" },
   { href: "/settings/fees", label: "Fee book", icon: Receipt, hint: "Rates that seed every APR" },
   { href: "/settings/schemes", label: "Duration tables", icon: Ruler, hint: "IAF tables and sign-off" },

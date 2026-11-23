@@ -10,6 +10,7 @@ class ClientDto {
   @IsOptional() @IsString() website?: string;
   @IsOptional() @IsString() sector?: string;
   @IsOptional() @IsString() naceCode?: string;
+  @IsOptional() @IsString() iafCodes?: string;
   @IsOptional() @IsString() contactName?: string;
   @IsOptional() @IsString() contactEmail?: string;
   @IsOptional() @IsString() contactPhone?: string;

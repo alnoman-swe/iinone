@@ -14,28 +14,34 @@ datasource db {
 
 model User {
   /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
-  bodyId         String            @default("")
-  body           CertificationBody @relation(fields: [bodyId], references: [id])
-  id             String            @id @default(cuid())
-  name           String
-  email          String            @unique
+  bodyId            String            @default("")
+  body              CertificationBody @relation(fields: [bodyId], references: [id])
+  id                String            @id @default(cuid())
+  name              String
+  email             String            @unique
   /// scrypt `salt:hash`. Null until an invited person sets one.
-  passwordHash   String?
+  passwordHash      String?
   /// Comma-separated Role codes.
-  roles          String
+  roles             String
   /// Set for CLIENT users. Scopes every portal query to this organization.
-  organizationId String?
+  organizationId    String?
   /// IANA zone this person reads times in. Blank inherits the body's, which is
   /// right for everyone in the office and wrong for an auditor who has moved.
-  timeZone       String            @default("")
+  timeZone          String            @default("")
   /// When this person last opened the activity feed. Unread is derived from it
   /// rather than stored: a Notification row per user per event would buy
   /// per-item read state that nothing in this product needs.
-  activitySeenAt DateTime?
+  activitySeenAt    DateTime?
   /// Standards this person is qualified to audit (ISO 17021-1 §7.1), comma
   /// separated scheme codes like `roles`. Checked when they join an audit team
   /// as team leader or auditor; experts and observers need none.
-  competences    String            @default("")
+  competences       String            @default("")
+  /// What this person is paid. Never selected unless asked for by name (see
+  /// PrismaService), so a colleague's rate cannot leak through an audit screen.
+  auditDayRate      Float             @default(0)
+  reviewFee         Float             @default(0)
+  /// Percent of cash received on cycles this person owns.
+  commissionPercent Float             @default(0)
 
   ownedCycles  CertificationCycle[] @relation("CycleOwner")
   teamRoles    AuditTeamMember[]
@@ -50,8 +56,14 @@ model User {
   appointments   Appointment[]
   sessions       Session[]
   authTokens     AuthToken[]
-  handledCases   Case[]               @relation("CaseHandler")
-  decidedCases   Case[]               @relation("CaseDecider")
+  handledCases   Case[]                    @relation("CaseHandler")
+  decidedCases   Case[]                    @relation("CaseDecider")
+
+  allocations        IafAllocation[]    @relation("AllocationHolder")
+  grantedAllocations IafAllocation[]    @relation("AllocationGrantor")
+  competenceRecords  CompetenceRecord[] @relation("CompetenceSubject")
+  assessedRecords    CompetenceRecord[] @relation("CompetenceAssessor")
+  earnings           Earning[]
 }
 
 model Organization {
@@ -65,6 +77,9 @@ model Organization {
   website      String            @default("")
   sector       String            @default("")
   naceCode     String            @default("")
+  /// IAF codes the client's activities fall in, comma separated ("4,12").
+  /// The audit team and the technical reviewer must hold them (IAF MD 2).
+  iafCodes     String            @default("")
   contactName  String            @default("")
   contactEmail String            @default("")
   contactPhone String            @default("")
@@ -125,26 +140,25 @@ model CertificationCycle {
   nextActionAt   DateTime?
   lostReason     String    @default("")
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  owner        User?          @relation("CycleOwner", fields: [ownerId], references: [id])
-  stage        PipelineStage? @relation(fields: [stageId], references: [id])
-  forms        FormRecord[]
-  certificate  Certificate?
-  aprs         Apr[]
-  proposals    Proposal[]
-  auditEvents  AuditEvent[]
-  reviews      Review[]
-  risks        Risk[]
-  documents    Document[]
-  files        ClientFile[]
-  invoices     Invoice[]
-  auditLogs    AuditLog[]
-  appointments Appointment[]
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner          User?           @relation("CycleOwner", fields: [ownerId], references: [id])
+  stage          PipelineStage?  @relation(fields: [stageId], references: [id])
+  forms          FormRecord[]
+  certificate    Certificate?
+  aprs           Apr[]
+  proposals      Proposal[]
+  auditEvents    AuditEvent[]
+  reviews        Review[]
+  risks          Risk[]
+  documents      Document[]
+  files          ClientFile[]
+  invoices       Invoice[]
+  auditLogs      AuditLog[]
+  appointments   Appointment[]
   auditReminders AuditReminder[]
-  cases        Case[]
+  cases          Case[]
 
   @@unique([bodyId, reference])
-
   @@index([bodyId, state])
   @@index([organizationId])
 }
@@ -595,7 +609,7 @@ model EmailMessage {
   /// PENDING | SENT | FAILED
   status     String            @default("PENDING")
   /// INVOICE | REMINDER | RECEIPT | CREDIT_NOTE | APPOINTMENT | AUTH | AUDIT_REMINDER | HANDOFF …
-  kind      String            @default("INVOICE")
+  kind       String            @default("INVOICE")
   provider   String            @default("")
   externalId String            @default("")
   error      String            @default("")
@@ -715,11 +729,14 @@ model CertificationBody {
 
   /// The journey's own clocks. Every body sets these in its procedures; the
   /// defaults are the values the code used to hardcode.
-  majorNcDays       Int     @default(60)
-  minorNcDays       Int     @default(90)
-  proposalValidDays Int     @default(60)
+  majorNcDays              Int     @default(60)
+  minorNcDays              Int     @default(90)
+  proposalValidDays        Int     @default(60)
   /// Email the staff who act next when a cycle reaches their stage.
-  notifyStaff       Boolean @default(true)
+  notifyStaff              Boolean @default(true)
+  /// Competence monitoring clocks (ISO 17021-1 §7.2.10).
+  witnessIntervalMonths    Int     @default(36)
+  evaluationIntervalMonths Int     @default(12)
 
   /// Platform console. A suspended body cannot sign in; its data is untouched.
   suspendedAt   DateTime?
@@ -741,6 +758,7 @@ model CertificationBody {
   invoices      Invoice[]
   certificates  Certificate[]
   cases         Case[]
+  earnings      Earning[]
 }
 
 /// Sign-off and deliberate deviation for one IAF duration table. A missing row
@@ -901,17 +919,17 @@ model AuthToken {
 /// packages/core/src/cases.ts. Its history is the AuditLog rows carrying its id.
 model Case {
   /// Tenant. Injected by the scoped client; never set by hand.
-  bodyId         String            @default("")
-  body           CertificationBody @relation(fields: [bodyId], references: [id])
-  id             String            @id @default(cuid())
+  bodyId    String            @default("")
+  body      CertificationBody @relation(fields: [bodyId], references: [id])
+  id        String            @id @default(cuid())
   /// APL-2026-003 / CMP-2026-014, unique within the body.
-  reference      String
+  reference String
   /// APPEAL | COMPLAINT
-  kind           String
+  kind      String
   /// RECEIVED | INVESTIGATING | DECIDED | CLOSED
-  status         String            @default("RECEIVED")
+  status    String            @default("RECEIVED")
   /// STAFF | PORTAL | PUBLIC
-  channel        String            @default("STAFF")
+  channel   String            @default("STAFF")
 
   organizationId String?
   cycleId        String?
@@ -920,28 +938,28 @@ model Case {
 
   // --- Who raised it. Plain columns: a member of the public has no account.
   raisedByName   String
-  raisedByEmail  String            @default("")
+  raisedByEmail  String  @default("")
   raisedByUserId String?
 
   /// A complaint about a client the body certifies (§9.8.3), as opposed to
   /// one about the body's own work. Drives the referral in §9.8.4.
-  aboutClient    Boolean           @default(false)
+  aboutClient   Boolean @default(false)
   /// A staff member the complaint names. Kept out of handling and deciding.
-  subjectUserId  String?
+  subjectUserId String?
 
-  handlerId      String?
-  investigation  String            @default("")
+  handlerId          String?
+  investigation      String    @default("")
   /// UPHELD | PARTLY_UPHELD | NOT_UPHELD | NOT_VALID
-  outcome        String            @default("")
-  decision       String            @default("")
-  correctiveAction String          @default("")
-  decidedById    String?
-  decidedAt      DateTime?
+  outcome            String    @default("")
+  decision           String    @default("")
+  correctiveAction   String    @default("")
+  decidedById        String?
+  decidedAt          DateTime?
   referredToClientAt DateTime?
   /// AGREED | NOT_AGREED (§9.8.11). Blank until decided.
-  publicDisclosure String          @default("")
+  publicDisclosure   String    @default("")
 
-  receivedAt     DateTime          @default(now())
+  receivedAt     DateTime  @default(now())
   acknowledgedAt DateTime?
   closedAt       DateTime?
 
@@ -952,4 +970,91 @@ model Case {
 
   @@unique([bodyId, reference])
   @@index([cycleId])
+}
+
+/// IAF MD 2 code allocation: one person, one standard, one IAF code, one
+/// function. Withdrawn rather than deleted, so the file shows what they held
+/// when they audited.
+model IafAllocation {
+  id              String    @id @default(cuid())
+  userId          String
+  scheme          String
+  iafCode         Int
+  /// AUDIT | REVIEW
+  function        String    @default("AUDIT")
+  /// How competence was demonstrated: qualifications, audits, sector experience.
+  basis           String    @default("")
+  grantedAt       DateTime  @default(now())
+  grantedById     String?
+  expiresAt       DateTime?
+  withdrawnAt     DateTime?
+  withdrawnReason String    @default("")
+
+  user      User  @relation("AllocationHolder", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy User? @relation("AllocationGrantor", fields: [grantedById], references: [id])
+
+  @@index([userId])
+}
+
+/// The evidence behind a person's competence: induction, training, witness
+/// assessments and performance evaluations, one row each.
+model CompetenceRecord {
+  id           String    @id @default(cuid())
+  userId       String
+  /// INDUCTION | TRAINING | WITNESS | EVALUATION
+  kind         String
+  title        String
+  date         DateTime
+  expiresAt    DateTime?
+  provider     String    @default("")
+  hours        Float     @default(0)
+  scheme       String    @default("")
+  iafCode      Int?
+  /// Witness: SATISFACTORY | IMPROVE | UNSATISFACTORY.
+  outcome      String    @default("")
+  /// Evaluation: 1 to 5.
+  rating       Int?
+  /// Who witnessed or evaluated.
+  assessorId   String?
+  /// The audit visit witnessed, when it was one of ours.
+  auditEventId String?
+  notes        String    @default("")
+  createdAt    DateTime  @default(now())
+
+  user     User  @relation("CompetenceSubject", fields: [userId], references: [id], onDelete: Cascade)
+  assessor User? @relation("CompetenceAssessor", fields: [assessorId], references: [id])
+
+  @@index([userId, kind])
+}
+
+/// One line the body owes a person. Raised automatically from completed work
+/// (the source key stops it being raised twice) or by hand for an expense or
+/// adjustment. Amount is qty * rate and is not stored.
+model Earning {
+  /// Tenant. Injected by the scoped client in src/lib/db.ts; never set by hand.
+  bodyId        String            @default("")
+  body          CertificationBody @relation(fields: [bodyId], references: [id])
+  id            String            @id @default(cuid())
+  userId        String
+  /// AUDIT | REVIEW | COMMISSION | EXPENSE | ADJUSTMENT
+  kind          String
+  sourceKey     String
+  cycleId       String?
+  description   String
+  qty           Float             @default(1)
+  rate          Float             @default(0)
+  currency      String
+  earnedAt      DateTime
+  /// PENDING | APPROVED | PAID | VOID
+  status        String            @default("PENDING")
+  approvedAt    DateTime?
+  paidAt        DateTime?
+  paidReference String            @default("")
+  voidReason    String            @default("")
+  createdAt     DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([bodyId, sourceKey])
+  @@index([bodyId, userId, status])
 }

@@ -14,6 +14,8 @@ import { Callout, Empty, fmtDay, Hint, STATUS_PEN, Tag, fmtDateIn } from "@/comp
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { todayIn } from "@iinone/core/timezone";
+import { COVERING_ROLES, parseIafCodes, uncovered } from "@iinone/core/competence";
+import { SCHEME_NAMES } from "@iinone/core/domain";
 
 export const metadata = { title: "Audits" };
 
@@ -32,6 +34,11 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
   const multiSite = cycle.organization.sites.filter((s) => !s.temporary).length > 1;
   // The standards a team leader or auditor on this cycle must be competent in (ISO 17021-1 §7.1).
   const needed = (JSON.parse(cycle.schemes || "[]") as { scheme: string }[]).map((s) => s.scheme);
+  // The client's IAF sectors, which the team as a whole must cover (IAF MD 2).
+  const codes = parseIafCodes(cycle.organization.iafCodes);
+  const allocsOf = new Map(auditors.map((u) => [u.id, u.allocations]));
+  const teamGaps = (team: { userId: string; role: string }[]) =>
+    uncovered(needed, codes, team.filter((m) => COVERING_ROLES.includes(m.role)).flatMap((m) => allocsOf.get(m.userId) ?? []), "AUDIT");
 
   return (
     <div className="space-y-4">
@@ -168,6 +175,8 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                 </ul>
               )}
 
+              {codes.length > 0 && <TeamCoverage gaps={teamGaps(event.team)} codes={codes} empty={event.team.length === 0} />}
+
               <ActionForm
                 action={assignTeamMember.bind(null, event.id)}
                 success="Appointed to the team"
@@ -179,6 +188,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                       {u.name}
                       {/* Said here rather than discovered by refusal: experts and observers need none. */}
                       {needed.every((s) => u.competences.split(",").includes(s)) ? "" : " — expert or observer only (no competence recorded)"}
+                      {codes.length > 0 && uncovered(needed, codes, u.allocations, "AUDIT").length > 0 ? " — not allocated all client IAF codes" : ""}
                     </option>
                   ))}
                 </select>
@@ -363,5 +373,18 @@ function PlanPanel({
         <p className="help">The team is fixed while the plan is with the client. Reopen the plan to change it.</p>
       )}
     </div>
+  );
+}
+
+/** Whether the appointed team between them hold every client IAF code for every standard. */
+function TeamCoverage({ gaps, codes, empty }: { gaps: { scheme: string; iafCode: number }[]; codes: number[]; empty: boolean }) {
+  if (empty) return null;
+  return gaps.length === 0 ? (
+    <p className="mt-3 text-xs text-pen-green">Team covers IAF {codes.join(", ")} for every standard on this cycle.</p>
+  ) : (
+    <p className="mt-3 text-xs text-pen-amber">
+      Not covered by the team: {gaps.map((g) => `IAF ${g.iafCode} · ${SCHEME_NAMES[g.scheme] ?? g.scheme}`).join(", ")}. Add a team member or technical
+      expert allocated these codes (IAF MD 2).
+    </p>
   );
 }

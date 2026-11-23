@@ -32,6 +32,9 @@ async function reset() {
   await prisma.session.deleteMany();
   await prisma.authToken.deleteMany();
   await prisma.auditLog.deleteMany();
+  await prisma.earning.deleteMany();
+  await prisma.competenceRecord.deleteMany();
+  await prisma.iafAllocation.deleteMany();
   await prisma.case.deleteMany();
   await prisma.document.deleteMany();
   await prisma.risk.deleteMany();
@@ -224,17 +227,18 @@ async function seedDemo(bodyId: string) {
 
   const users = await Promise.all(
     [
-      { name: "Sara Ahmed", email: "sara@grs.example", roles: "SALES" },
+      { name: "Sara Ahmed", email: "sara@grs.example", roles: "SALES", commissionPercent: 5 },
       { name: "Imran Hossain", email: "imran@grs.example", roles: "APP_REVIEWER,ADMIN" },
       { name: "Farhana Rahman", email: "farhana@grs.example", roles: "SCHEME_MANAGER,APP_REVIEWER" },
-      { name: "Kamal Uddin", email: "kamal@grs.example", roles: "AUDITOR", competences: "ISO9001,ISO14001,ISO22000,ISO27001" },
+      { name: "Kamal Uddin", email: "kamal@grs.example", roles: "AUDITOR", competences: "ISO9001,ISO14001,ISO22000,ISO27001", auditDayRate: 250 },
       // Working out of the London office: her diary reads in her own clock.
-      { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London", competences: "ISO9001,ISO22000,ISO27001,ISO45001" },
-      { name: "Tanvir Chowdhury", email: "tanvir@grs.example", roles: "TECHNICAL_REVIEWER" },
+      { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London", competences: "ISO9001,ISO22000,ISO27001,ISO45001", auditDayRate: 220 },
+      { name: "Tanvir Chowdhury", email: "tanvir@grs.example", roles: "TECHNICAL_REVIEWER", reviewFee: 120 },
       { name: "Rashed Karim", email: "rashed@grs.example", roles: "DECISION_MAKER" },
     ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),
   );
   const [sara, imran, farhana, kamal, nadia, tanvir, rashed] = users;
+  await seedCompetence({ farhana, kamal, nadia, tanvir, rashed });
 
   // Three signed off, three not: the QMS and EMS tables have been checked
   // against a controlled copy, ISO 45001 carries a deliberate deviation that
@@ -263,6 +267,7 @@ async function seedDemo(bodyId: string) {
       address: "Plot 42, Savar EPZ, Dhaka",
       sector: "Textile manufacturing",
       naceCode: "13.20",
+      iafCodes: "4",
       contactName: "Anwar Kabir",
       contactEmail: "anwar@meghnatex.example",
       contactPhone: "+880 2 555 0140",
@@ -303,6 +308,7 @@ async function seedDemo(bodyId: string) {
       address: "Bhaluka Industrial Area, Mymensingh",
       sector: "Food processing",
       naceCode: "10.39",
+      iafCodes: "3",
       contactName: "Shirin Akter",
       contactEmail: "shirin@bengalagro.example",
       contactPhone: "+880 2 555 0188",
@@ -674,6 +680,7 @@ async function seedDemo(bodyId: string) {
       address: "Level 8, Bashundhara Tower, Dhaka",
       sector: "Software and managed services",
       naceCode: "62.01",
+      iafCodes: "33",
       contactName: "Rifat Zaman",
       contactEmail: "rifat@deltasystems.example",
       contactPhone: "+880 2 555 0202",
@@ -1038,6 +1045,45 @@ async function seedDemo(bodyId: string) {
   console.log(
     `Delta Systems programme: ${deltaDerivation.initial} mandays, ${deltaFees.currency} ${deltaFees.total}`,
   );
+}
+
+/**
+ * Competence files that are worth opening: Kamal's is in order, Nadia's
+ * witness is overdue and a course has lapsed, Tanvir reviews but has never
+ * been evaluated, Rashed has not been inducted.
+ */
+async function seedCompetence(p: Record<"farhana" | "kamal" | "nadia" | "tanvir" | "rashed", { id: string }>) {
+  const d = (s: string) => new Date(`${s}T00:00:00Z`);
+  const allocate = (userId: string, scheme: string, codes: number[], fn: string, basis: string) =>
+    prisma.iafAllocation.createMany({ data: codes.map((iafCode) => ({ userId, scheme, iafCode, function: fn, basis, grantedById: p.farhana.id, grantedAt: d("2025-02-01") })) });
+  await allocate(p.kamal.id, "ISO9001", [3, 4, 17, 33], "AUDIT", "Lead auditor since 2016; 40+ audits in textiles and food; sector work history reviewed by panel.");
+  await allocate(p.kamal.id, "ISO14001", [4, 12], "AUDIT", "EMS lead auditor course 2019; 12 witnessed audits in textile dyeing.");
+  await allocate(p.kamal.id, "ISO22000", [3], "AUDIT", "Food safety lead auditor; 6 years QA in food processing.");
+  await allocate(p.kamal.id, "ISO27001", [33], "AUDIT", "ISMS lead auditor 2021; IT background.");
+  await allocate(p.nadia.id, "ISO9001", [3, 33, 35], "AUDIT", "QMS lead auditor; consultancy background in services.");
+  await allocate(p.nadia.id, "ISO27001", [33], "AUDIT", "ISMS lead auditor 2022.");
+  await allocate(p.nadia.id, "ISO22000", [3], "AUDIT", "FSMS lead auditor; HACCP practitioner.");
+  await allocate(p.tanvir.id, "ISO9001", [3, 4, 33], "REVIEW", "15 years auditing; former scheme lead for QMS.");
+  await allocate(p.tanvir.id, "ISO22000", [3], "REVIEW", "Food technologist; FSMS lead auditor.");
+  await allocate(p.tanvir.id, "ISO27001", [33], "REVIEW", "ISMS lead auditor; reviewed 30+ ISMS reports.");
+  await allocate(p.rashed.id, "ISO9001", [3, 4, 33], "REVIEW", "Certification committee member since 2018.");
+  await allocate(p.rashed.id, "ISO22000", [3], "REVIEW", "Certification committee; food sector.");
+  await allocate(p.rashed.id, "ISO27001", [33], "REVIEW", "Certification committee; ISMS.");
+
+  await prisma.competenceRecord.createMany({
+    data: [
+      { userId: p.kamal.id, kind: "INDUCTION", title: "GRS induction: procedures, impartiality, confidentiality", date: d("2016-03-01"), hours: 16 },
+      { userId: p.kamal.id, kind: "TRAINING", title: "ISO 9001:2015 lead auditor (CQI/IRCA)", date: d("2016-05-20"), provider: "Bureau Training BD", hours: 40, scheme: "ISO9001" },
+      { userId: p.kamal.id, kind: "TRAINING", title: "Annual auditor calibration", date: d("2026-02-10"), hours: 6, expiresAt: d("2027-02-10") },
+      { userId: p.kamal.id, kind: "WITNESS", title: "Stage 2 witness, ISO 9001", date: d("2025-04-14"), outcome: "SATISFACTORY", assessorId: p.farhana.id, scheme: "ISO9001", iafCode: 4, notes: "Sound sampling, clear NC wording." },
+      { userId: p.kamal.id, kind: "EVALUATION", title: "Annual review 2026", date: d("2026-05-30"), rating: 4, assessorId: p.farhana.id, notes: "6 audits, two TR comments, no complaints." },
+      { userId: p.nadia.id, kind: "INDUCTION", title: "GRS induction: procedures, impartiality, confidentiality", date: d("2021-09-01"), hours: 16 },
+      { userId: p.nadia.id, kind: "TRAINING", title: "Annual auditor calibration", date: d("2024-11-01"), hours: 6, expiresAt: d("2025-11-01") },
+      { userId: p.nadia.id, kind: "WITNESS", title: "Surveillance witness, ISO 27001", date: d("2022-06-08"), outcome: "IMPROVE", assessorId: p.farhana.id, scheme: "ISO27001", iafCode: 33, notes: "Strengthen Annex A sampling." },
+      { userId: p.nadia.id, kind: "EVALUATION", title: "Annual review 2026", date: d("2026-01-15"), rating: 3, assessorId: p.farhana.id },
+      { userId: p.tanvir.id, kind: "INDUCTION", title: "GRS induction: procedures, impartiality, confidentiality", date: d("2019-01-07"), hours: 16 },
+    ],
+  });
 }
 
 /** Wipes every body and loads the demo. Used by `pnpm seed` and the dev-only reset endpoint. */

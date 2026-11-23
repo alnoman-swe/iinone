@@ -11,9 +11,10 @@ import { PlatformModule } from "./platform/platform.module.js";
 import { PortalModule } from "./portal/portal.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { SettingsModule } from "./settings/settings.module.js";
+import { StaffModule } from "./staff/staff.module.js";
 import { WorkModule } from "./work/work.module.js";
 
 @Module({
-  imports: [PrismaModule, EmailModule, SettingsModule, AuthModule, LeadsModule, InvoicesModule, ClientsModule, CyclesModule, WorkModule, AppointmentsModule, PortalModule, PlatformModule, CasesModule],
+  imports: [PrismaModule, EmailModule, SettingsModule, AuthModule, LeadsModule, InvoicesModule, ClientsModule, CyclesModule, WorkModule, AppointmentsModule, PortalModule, PlatformModule, CasesModule, StaffModule],
 })
 export class AppModule {}

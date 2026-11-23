@@ -17,8 +17,12 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     super({
       adapter: new PrismaPg({ connectionString: url }, { schema }),
       // Never sent anywhere unless a query asks for it by name: the hash only to
-      // the login check, a file's bytes only to its download.
-      omit: { user: { passwordHash: true }, clientFile: { data: true } },
+      // the login check, a file's bytes only to its download, a person's pay
+      // only to the payouts screens.
+      omit: {
+        user: { passwordHash: true, auditDayRate: true, reviewFee: true, commissionPercent: true },
+        clientFile: { data: true },
+      },
     });
   }
 

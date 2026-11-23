@@ -2,6 +2,8 @@ import { forwardRef } from "react";
 import { HugeiconsIcon, type HugeiconsProps, type IconSvgElement } from "@hugeicons/react";
 import {
   Alert02Icon,
+  Award01Icon,
+  Wallet01Icon,
   AlertCircleIcon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -126,6 +128,8 @@ const glyph = (data: IconSvgElement, name: string) => {
 // Navigation and registers
 export const Tray = glyph(InboxIcon, "Tray");
 export const Gavel = glyph(Legal01Icon, "Gavel");
+export const Award = glyph(Award01Icon, "Award");
+export const Wallet = glyph(Wallet01Icon, "Wallet");
 export const ShieldCheck = glyph(ShieldCheckIcon, "ShieldCheck");
 export const Flag = glyph(Flag02Icon, "Flag");
 export const AddressBook = glyph(ContactBookIcon, "AddressBook");

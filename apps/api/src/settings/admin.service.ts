@@ -100,7 +100,7 @@ export class SettingsAdminService {
         omit: { passwordHash: false },
         include: {
           declarations: { include: { organization: true }, orderBy: { declaredAt: "desc" } },
-          _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true } },
+          _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, earnings: true } },
         },
       }),
       db.organization.findMany({ orderBy: { name: "asc" } }),
@@ -185,7 +185,10 @@ export class SettingsAdminService {
   }
 
   /** The journey's clocks and whether colleagues are emailed at a handoff. */
-  async saveWorkflow(actor: Actor, f: { majorNcDays?: number; minorNcDays?: number; proposalValidDays?: number; notifyStaff?: boolean }) {
+  async saveWorkflow(
+    actor: Actor,
+    f: { majorNcDays?: number; minorNcDays?: number; proposalValidDays?: number; notifyStaff?: boolean; witnessIntervalMonths?: number; evaluationIntervalMonths?: number },
+  ) {
     const db = this.admin(actor);
     // A deadline of zero days is one the client has already missed.
     const days = (n: number | undefined, fallback: number) => Math.min(730, Math.max(1, Math.round(Number.isFinite(n) ? n! : fallback)));
@@ -194,13 +197,15 @@ export class SettingsAdminService {
       minorNcDays: days(f.minorNcDays, 90),
       proposalValidDays: days(f.proposalValidDays, 60),
       notifyStaff: f.notifyStaff ?? true,
+      witnessIntervalMonths: Math.min(60, Math.max(1, Math.round(f.witnessIntervalMonths ?? 36))),
+      evaluationIntervalMonths: Math.min(60, Math.max(1, Math.round(f.evaluationIntervalMonths ?? 12))),
     };
     await this.saveBody(db, data);
     await this.log(
       db,
       actor,
       "Workflow settings changed",
-      `Major NC ${data.majorNcDays}d, minor ${data.minorNcDays}d, proposal ${data.proposalValidDays}d, handoff emails ${data.notifyStaff ? "on" : "off"}`,
+      `Major NC ${data.majorNcDays}d, minor ${data.minorNcDays}d, proposal ${data.proposalValidDays}d, handoff emails ${data.notifyStaff ? "on" : "off"}, witness every ${data.witnessIntervalMonths}m, evaluation every ${data.evaluationIntervalMonths}m`,
     );
   }
 
@@ -349,7 +354,7 @@ export class SettingsAdminService {
     if (id === actor.id) throw new BadRequestException("You cannot delete your own account.");
     const user = await db.user.findUniqueOrThrow({
       where: { id },
-      include: { _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, handledCases: true, decidedCases: true } } },
+      include: { _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, handledCases: true, decidedCases: true, earnings: true } } },
     });
     const blocked = deleteBlockedBy(user._count);
     if (blocked) throw new BadRequestException(blocked);

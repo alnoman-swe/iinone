@@ -37,6 +37,9 @@ export const SCOPE = {
   PaymentIntent: ["invoice", "bodyId"],
   Reminder: ["invoice", "bodyId"],
   Case: ["bodyId"],
+  Earning: ["bodyId"],
+  IafAllocation: ["user", "bodyId"],
+  CompetenceRecord: ["user", "bodyId"],
   Session: null,
   AuthToken: null,
 } as const satisfies Record<string, readonly string[] | null>;

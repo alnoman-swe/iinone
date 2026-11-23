@@ -11,6 +11,7 @@ import {
   updateClient,
 } from "@/app/client-actions";
 import { SCHEME_NAMES } from "@iinone/core/domain";
+import { IAF_CODES, parseIafCodes } from "@iinone/core/competence";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
 import { Callout, Spinner, Req, Hint } from "@/components/ui";
@@ -44,6 +45,29 @@ function IdentityFields({ client }: { client?: ClientRecord }) {
           <input id="naceCode" name="naceCode" className="input" defaultValue={client?.naceCode} />
         </div>
       </div>
+
+      <fieldset>
+        <legend className="label">
+          IAF codes
+          <Hint text="The IAF sectors this client's activities fall in. The audit team and the technical reviewer must be allocated these codes for the client's standards (IAF MD 2)." />
+        </legend>
+        <div className="mt-1 grid max-h-44 grid-cols-1 gap-x-3 overflow-y-auto rounded-lg border border-outline-variant px-3 py-2 sm:grid-cols-2">
+          {Object.entries(IAF_CODES).map(([code, name]) => (
+            <label key={code} className="flex cursor-pointer items-start gap-2 py-1 text-sm">
+              <input
+                type="checkbox"
+                name="iafCodes"
+                value={code}
+                defaultChecked={parseIafCodes(client?.iafCodes).includes(Number(code))}
+                className="mt-0.5 accent-primary"
+              />
+              <span>
+                <span className="num font-medium">{code}</span> {name}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -234,6 +258,7 @@ export type ClientRecord = {
   website: string;
   sector: string;
   naceCode: string;
+  iafCodes: string;
   contactName: string;
   contactEmail: string;
   contactPhone: string;

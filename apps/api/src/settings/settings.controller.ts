@@ -43,6 +43,8 @@ class WorkflowDto {
   @IsOptional() @IsNumber() minorNcDays?: number;
   @IsOptional() @IsNumber() proposalValidDays?: number;
   @IsOptional() @IsBoolean() notifyStaff?: boolean;
+  @IsOptional() @IsNumber() witnessIntervalMonths?: number;
+  @IsOptional() @IsNumber() evaluationIntervalMonths?: number;
 }
 
 class BandsDto {

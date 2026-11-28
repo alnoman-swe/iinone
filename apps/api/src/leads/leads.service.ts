@@ -24,6 +24,8 @@ export type LeadInput = {
   contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  /** Defaults to the body's own base currency. */
+  baseCurrency?: string;
   employees?: number;
   source?: string;
   estimatedValue?: number;
@@ -73,6 +75,7 @@ export class LeadsService {
         contactName: input.contactName ?? "",
         contactEmail: input.contactEmail ?? "",
         contactPhone: input.contactPhone ?? "",
+        baseCurrency: input.baseCurrency || (await db.certificationBody.findFirstOrThrow({ select: { baseCurrency: true } })).baseCurrency,
         sites: {
           create: { name: "Head office", employees: Math.max(1, Number(input.employees ?? 1)), isHeadOffice: true },
         },

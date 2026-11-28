@@ -14,7 +14,7 @@ import { SCHEME_NAMES } from "@iinone/core/domain";
 import { IAF_CODES, parseIafCodes } from "@iinone/core/competence";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
-import { Callout, Spinner, Req, Hint } from "@/components/ui";
+import { Callout, CurrencySelect, Spinner, Req, Hint } from "@/components/ui";
 import { SettingsForm, Submit } from "@/components/SettingsForm";
 
 type Result = ActionResult | null;
@@ -267,22 +267,17 @@ export type ClientRecord = {
 };
 
 /** The record's own details, edited in place. */
-export function ClientDetails({ client }: { client: ClientRecord }) {
+export function ClientDetails({ client, currencies }: { client: ClientRecord; currencies: [code: string, name: string][] }) {
   // SettingsForm: a save toasts, a refusal toasts, and the typed values survive it.
   return (
     <SettingsForm action={updateClient.bind(null, client.id)} success="Client details saved" className="space-y-5 px-6 pb-6 pt-2">
       <IdentityFields client={client} />
 
-      <div className="w-40">
+      <div className="max-w-xs">
         <label className="label" htmlFor="baseCurrency">
           Reported in
         </label>
-        <input
-          id="baseCurrency"
-          name="baseCurrency"
-          className="input"
-          defaultValue={client.baseCurrency}
-        />
+        <CurrencySelect id="baseCurrency" options={currencies} defaultValue={client.baseCurrency} />
       </div>
 
       <div className="flex items-center gap-3">

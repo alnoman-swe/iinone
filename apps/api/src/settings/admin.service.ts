@@ -175,7 +175,7 @@ export class SettingsAdminService {
     // Out-of-order offsets would let a final demand precede its own reminder.
     const ascending = offsets.every((o, i) => i === 0 || o > offsets[i - 1]);
     await this.saveBody(db, {
-      baseCurrency: t(f.baseCurrency).toUpperCase() || "USD",
+      baseCurrency: t(f.baseCurrency).toUpperCase() || "AUD",
       invoicePrefix: t(f.invoicePrefix),
       paymentTermsDays: terms,
       remitTo: t(f.remitTo),

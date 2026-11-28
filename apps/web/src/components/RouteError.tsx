@@ -11,7 +11,9 @@ import { Callout, Spinner } from "@/components/ui";
  */
 export function RouteError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const [pending, start] = useTransition();
-  useEffect(() => console.error(error), [error]);
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
 
   return (
     <div className="mx-auto max-w-xl py-16">

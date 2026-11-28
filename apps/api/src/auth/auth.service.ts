@@ -88,7 +88,7 @@ export class AuthService {
           tradingName: bodyName,
           legalName: bodyName,
           country: input.country?.trim() ?? "",
-          baseCurrency: input.currency?.trim() || "USD",
+          baseCurrency: input.currency?.trim() || "AUD",
         },
       });
       // The founder wears every hat until they invite colleagues.

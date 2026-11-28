@@ -7,7 +7,8 @@ import { STEPS } from "@iinone/core/dunning";
 import { PAYMENT_TERMS_DAYS } from "@iinone/core/invoice";
 import { Area, Group, Text } from "@/components/SettingsUI";
 import { SaveBar, SettingsForm } from "@/components/SettingsForm";
-import { Tag, Req } from "@/components/ui";
+import { CurrencySelect, Tag, Req } from "@/components/ui";
+import { CURRENCIES } from "@/lib/currencies";
 
 export const metadata = { title: "Billing settings" };
 
@@ -51,18 +52,8 @@ export default async function BillingPage() {
               Base currency
               <Req />
             </label>
-            <input
-              id="baseCurrency"
-              name="baseCurrency"
-              defaultValue={body.baseCurrency}
-              placeholder="USD"
-              required
-              maxLength={3}
-              pattern="[A-Za-z]{3}"
-              title="A three-letter currency code, e.g. USD"
-              className="input uppercase"
-            />
-            <p className="help">Three-letter code, e.g. USD, EUR, BDT.</p>
+            <CurrencySelect id="baseCurrency" options={CURRENCIES} defaultValue={body.baseCurrency} />
+            <p className="help">New clients and fee schedules start in this currency.</p>
           </div>
           <Text
             name="invoicePrefix"

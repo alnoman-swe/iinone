@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
-import { IsArray, IsBoolean, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
+import { IsArray, IsBoolean, IsIn, IsInt, IsISO4217CurrencyCode, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
 import { CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { ClientsService } from "./clients.service.js";
 
@@ -15,7 +15,7 @@ class ClientDto {
   @IsOptional() @IsString() contactEmail?: string;
   @IsOptional() @IsString() contactPhone?: string;
   @IsOptional() @IsString() billingEmail?: string;
-  @IsOptional() @IsString() baseCurrency?: string;
+  @IsOptional() @IsISO4217CurrencyCode() baseCurrency?: string;
 }
 
 class NewClientDto extends ClientDto {

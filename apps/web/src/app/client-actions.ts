@@ -25,7 +25,7 @@ const orgFields = (fd: FormData) => ({
   contactEmail: str(fd, "contactEmail"),
   contactPhone: str(fd, "contactPhone"),
   billingEmail: str(fd, "billingEmail"),
-  baseCurrency: str(fd, "baseCurrency") || "USD",
+  baseCurrency: str(fd, "baseCurrency") || undefined,
 });
 
 // ponytail: a client's details and sites feed every cycle it holds, its portal

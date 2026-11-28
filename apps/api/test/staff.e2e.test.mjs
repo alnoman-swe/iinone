@@ -131,8 +131,8 @@ test("completed work accrues once; lines are approved by someone else, then paid
   assert.equal((await call("POST", `/payouts/${ids.aud}/lines`, { kind: "ADJUSTMENT", description: "Over-claimed day", amount: -50 })).status, 204);
 
   const st = await (await call("GET", `/payouts/${ids.aud}`)).json();
-  assert.deepEqual(st.totals.paid, [{ currency: "USD", amount: 600 }]);
-  assert.deepEqual(st.totals.pending, [{ currency: "USD", amount: -50 }]);
+  assert.deepEqual(st.totals.paid, [{ currency: "AUD", amount: 600 }]);
+  assert.deepEqual(st.totals.pending, [{ currency: "AUD", amount: -50 }]);
 });
 
 test("commission is raised on cash received for the cycle's owner", async () => {

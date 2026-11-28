@@ -250,6 +250,7 @@ export class ClientsService {
     const name = fields.name.trim();
     if (!name) throw new BadRequestException("A client needs a registered name.");
     const employees = Math.max(1, Number(raw ?? 1));
+    fields.baseCurrency ||= (await db.certificationBody.findFirstOrThrow({ select: { baseCurrency: true } })).baseCurrency;
 
     if (openLead) {
       const { org } = await this.leads.createLead(db, {

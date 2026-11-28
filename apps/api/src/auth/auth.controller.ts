@@ -12,7 +12,7 @@ import {
   Res,
   UnauthorizedException,
 } from "@nestjs/common";
-import { IsOptional, IsString, MaxLength } from "class-validator";
+import { IsISO4217CurrencyCode, IsOptional, IsString, MaxLength } from "class-validator";
 import type { Request, Response } from "express";
 import { hashToken, verifyPassword } from "@iinone/core/auth";
 import { isSuperAdmin } from "@iinone/core/platform";
@@ -33,7 +33,7 @@ class SignupDto {
   @IsString() password!: string;
   @IsOptional() @IsString() slug?: string;
   @IsOptional() @IsString() country?: string;
-  @IsOptional() @IsString() currency?: string;
+  @IsOptional() @IsISO4217CurrencyCode() currency?: string;
 }
 
 class ForgotDto {

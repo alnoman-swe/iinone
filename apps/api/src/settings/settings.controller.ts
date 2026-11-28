@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
-import { IsArray, IsBoolean, IsISO8601, IsNumber, IsObject, IsOptional, IsString, ValidateIf } from "class-validator";
+import { IsArray, IsISO4217CurrencyCode, IsBoolean, IsISO8601, IsNumber, IsObject, IsOptional, IsString, ValidateIf } from "class-validator";
 import type { FormSchema } from "@iinone/core/forms";
 import { CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { SettingsAdminService } from "./admin.service.js";
@@ -20,7 +20,7 @@ class IdentityDto {
 }
 
 class BillingDto {
-  @IsOptional() @IsString() baseCurrency?: string;
+  @IsOptional() @IsISO4217CurrencyCode() baseCurrency?: string;
   @IsOptional() @IsString() invoicePrefix?: string;
   @IsOptional() @IsNumber() paymentTermsDays?: number;
   @IsOptional() @IsString() remitTo?: string;

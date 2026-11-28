@@ -18,7 +18,10 @@ export function SettingsNav() {
   const pathname = usePathname();
   const activeRef = useRef<HTMLAnchorElement>(null);
   // On a phone the tabs scroll sideways; keep the current one in view.
-  useEffect(() => activeRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" }), [pathname]);
+  // Block body: newer Chrome returns a Promise from scrollIntoView, which React would call as a cleanup.
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [pathname]);
 
   return (
     <nav aria-label="Settings" className="-mx-6 shrink-0 lg:sticky lg:mx-0 lg:top-6 lg:w-60 lg:self-start">

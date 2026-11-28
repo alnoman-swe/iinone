@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 
 import type { ActionResult } from "@/lib/action-result";
-import { Callout, Spinner } from "@/components/ui";
+import { Callout, CurrencySelect, Spinner } from "@/components/ui";
 
 type Result = ActionResult | null;
 
@@ -114,15 +114,6 @@ export function LoginForm({ next = "" }: { next?: string }) {
     </form>
   );
 }
-
-const CURRENCIES = [
-  ["USD", "US dollar"],
-  ["EUR", "Euro"],
-  ["GBP", "British pound"],
-  ["BDT", "Bangladeshi taka"],
-  ["INR", "Indian rupee"],
-  ["AED", "UAE dirham"],
-];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -254,7 +245,7 @@ function PasswordMeter({ value }: { value: string }) {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ currencies }: { currencies: [code: string, name: string][] }) {
   const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/signup", form(fd)), null as Result);
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -286,22 +277,7 @@ export function SignupForm() {
             <label className="label" htmlFor="currency">
               Currency
             </label>
-            <div className="relative">
-              <select id="currency" name="currency" className="input appearance-none pr-10" defaultValue="USD">
-                {CURRENCIES.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {code} · {name}
-                  </option>
-                ))}
-              </select>
-              <svg
-                aria-hidden
-                viewBox="0 0 20 20"
-                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-muted"
-              >
-                <path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
+            <CurrencySelect options={currencies} />
           </div>
         </div>
       </Section>

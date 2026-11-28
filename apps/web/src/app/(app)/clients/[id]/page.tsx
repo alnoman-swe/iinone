@@ -5,6 +5,7 @@ import type { ClientsService } from "api/clients/clients.service";
 import { SCHEME_NAMES, STATES, type State } from "@iinone/core/domain";
 import { nextDue } from "@iinone/core/schedule";
 import { ClientDetails } from "@/components/ClientForms";
+import { CURRENCIES } from "@/lib/currencies";
 import { InvitePortal } from "@/components/InvitePortal";
 import { Callout, Empty, Tag, fmtDateIn } from "@/components/ui";
 import { todayIn } from "@iinone/core/timezone";
@@ -56,7 +57,7 @@ export default async function ClientOverview({ params }: PageProps<"/clients/[id
           <div className="panel-head">
             <h2 className="panel-title">Client details</h2>
           </div>
-          <ClientDetails client={client} />
+          <ClientDetails client={client} currencies={CURRENCIES} />
         </section>
 
         <div className="space-y-6">

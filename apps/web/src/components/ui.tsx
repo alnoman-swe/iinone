@@ -321,3 +321,32 @@ export const fmtDateTime = (d: Date | string | null | undefined, zone: string) =
 
 /** `HH:MM` of an instant in `zone`. Digits and a colon only, so safe to render on both sides. */
 export const fmtTime = (d: Date | string, zone: string) => timeIn(zone, new Date(d));
+
+/** A currency picker. `options` comes from lib/currencies on the server; a stored code missing from it is kept selectable. */
+export function CurrencySelect({
+  options,
+  defaultValue = "AUD",
+  id = "currency",
+  name = id,
+}: {
+  options: [code: string, name: string][];
+  defaultValue?: string;
+  id?: string;
+  name?: string;
+}) {
+  const list = options.some(([c]) => c === defaultValue) ? options : [[defaultValue, defaultValue] as [string, string], ...options];
+  return (
+    <div className="relative">
+      <select id={id} name={name} className="input appearance-none pr-10" defaultValue={defaultValue}>
+        {list.map(([code, label]) => (
+          <option key={code} value={code}>
+            {code} · {label}
+          </option>
+        ))}
+      </select>
+      <svg aria-hidden viewBox="0 0 20 20" className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-muted">
+        <path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}

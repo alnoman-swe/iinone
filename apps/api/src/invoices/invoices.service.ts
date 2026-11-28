@@ -14,7 +14,7 @@ import {
   type LineInput,
 } from "@iinone/core/invoice";
 import { computeFees } from "@iinone/core/manday/fees";
-import { mintToken, provider, providerByKey } from "@iinone/core/payments";
+import { manual, mintToken, provider, providerByKey } from "@iinone/core/payments";
 import { isStaff, ownsCycle } from "@iinone/core/portal";
 import { payUrl } from "@iinone/core/routes";
 import { safeZone, todayIn } from "@iinone/core/timezone";
@@ -312,6 +312,12 @@ export class InvoicesService {
       .map((l, i) => ({ order: i, label: l.label.trim(), qty: num(l.qty), unit: num(l.unit), taxRate: num(l.taxRate), taxLabel: label }))
       .filter((l) => l.label);
     const fxRate = edit.fxRate ?? 1;
+    const currency = (edit.currency ?? invoice.currency).trim().toUpperCase();
+    try {
+      new Intl.NumberFormat("en", { style: "currency", currency });
+    } catch {
+      throw new BadRequestException("Use a three-letter ISO 4217 currency code, such as USD or EUR.");
+    }
     await db.$transaction([
       db.invoiceLine.deleteMany({ where: { invoiceId } }),
       db.invoice.update({
@@ -319,7 +325,7 @@ export class InvoicesService {
         data: {
           title: edit.title ?? "",
           notes: edit.notes ?? "",
-          currency: edit.currency ?? invoice.currency,
+          currency,
           fxRate: fxRate > 0 ? fxRate : 1,
           defaultTaxRate: edit.defaultTaxRate ?? 0,
           defaultTaxLabel: edit.defaultTaxLabel ?? "VAT",
@@ -342,19 +348,42 @@ export class InvoicesService {
     if (invoice.kind === "CREDIT_NOTE" && t.total >= 0)
       throw new BadRequestException("A credit note must be for a negative amount.");
 
+    if (invoice.kind === "CREDIT_NOTE" && invoice.creditsInvoiceId) {
+      // Never more credit than the invoice was for, and never against a voided one.
+      const parent = await db.invoice.findUniqueOrThrow({
+        where: { id: invoice.creditsInvoiceId },
+        include: { lines: true, creditNotes: { where: { status: "ISSUED" }, include: { lines: true } } },
+      });
+      if (parent.status !== "ISSUED") throw new BadRequestException("The invoice this credits is no longer issued.");
+      const credited = parent.creditNotes.reduce((n, c) => n - totals(linesOf(c), [], c.fxRate).total, 0);
+      if (credited - t.total > totals(linesOf(parent), [], parent.fxRate).total + 0.005)
+        throw new BadRequestException("This would credit more than the invoice was for.");
+    }
+
     const issueDate = todayIn(actor.bodyZone);
     const billing = await this.settings.billing(db);
-    const number = await this.nextNumber(db, invoice.kind, billing.prefix, issueDate.getUTCFullYear());
-    await db.invoice.update({
-      where: { id: invoiceId },
-      data: {
-        status: "ISSUED",
-        number,
-        issueDate,
-        // A credit note is not chased, so it carries no due date.
-        dueDate: invoice.kind === "CREDIT_NOTE" ? null : dueDateFrom(issueDate, billing.paymentTermsDays),
-      },
-    });
+    let number = "";
+    // Two issues at once can count the same next number; the unique index
+    // refuses the second, which takes the one after.
+    for (let attempt = 0; ; attempt++) {
+      number = await this.nextNumber(db, invoice.kind, billing.prefix, issueDate.getUTCFullYear());
+      try {
+        const { count } = await db.invoice.updateMany({
+          where: { id: invoiceId, status: "DRAFT" },
+          data: {
+            status: "ISSUED",
+            number,
+            issueDate,
+            // A credit note is not chased, so it carries no due date.
+            dueDate: invoice.kind === "CREDIT_NOTE" ? null : dueDateFrom(issueDate, billing.paymentTermsDays),
+          },
+        });
+        if (!count) throw new BadRequestException("This document has already been issued.");
+        break;
+      } catch (e) {
+        if ((e as { code?: string }).code !== "P2002" || attempt >= 9) throw e;
+      }
+    }
 
     // Issuing a credit note settles the parent by that much, recorded as a
     // payment so the balance falls, dunning stops and reconciliation sees it.
@@ -381,6 +410,8 @@ export class InvoicesService {
     if (invoice.payments.length > 0)
       throw new BadRequestException("Payments have been recorded against this invoice. Raise a credit note instead.");
     await db.invoice.update({ where: { id: invoiceId }, data: { status: "VOID", voidReason: reason.trim() || "No reason given" } });
+    // A pay link already sent must stop working.
+    await db.paymentIntent.updateMany({ where: { invoiceId, status: "PENDING" }, data: { status: "EXPIRED" } });
     await this.log(db, actor, invoice.cycleId, `${invoice.number ?? "Draft invoice"} voided`, reason);
     return { cycleId: invoice.cycleId };
   }
@@ -411,6 +442,10 @@ export class InvoicesService {
 
   async deletePayment(actor: Actor, paymentId: string) {
     const db = this.billing(actor);
+    const held = await db.payment.findUniqueOrThrow({ where: { id: paymentId } });
+    // These mirror another record (an issued credit note, a settled card payment) that would stay behind.
+    if (held.method === "OFFSET" || held.intentId)
+      throw new BadRequestException("This payment comes from a credit note or a card settlement and cannot be removed.");
     const payment = await db.payment.delete({ where: { id: paymentId }, include: { invoice: true } });
     await this.log(db, actor, payment.invoice.cycleId, `Payment removed from ${payment.invoice.number}`);
     return { cycleId: payment.invoice.cycleId };
@@ -488,7 +523,8 @@ export class InvoicesService {
       } catch {
         continue;
       }
-      const intent = await this.ensureIntent(db, invoice.id);
+      // A provider outage sends the chase without a pay link rather than burning the claimed step.
+      const intent = await this.ensureIntent(db, invoice.id).catch(() => null);
       const message = renderReminderEmail(shapeOf(invoice, t, issuer), step, intent?.url);
       const result = await this.email.send(actor.bodyId, { to, invoiceId: invoice.id, kind: "REMINDER", message });
       // The claim stands even when the transport failed: a broken mailbox must
@@ -510,15 +546,17 @@ export class InvoicesService {
     const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
     if (t.balance <= 0.005) return null;
 
+    // A link minted under another provider (say, the local one before Stripe) is not reused.
+    const p = provider();
+    if (!p) return null;
     const now = new Date();
     const slug = (await this.settings.body(db)).slug;
     const live = await db.paymentIntent.findFirst({
-      where: { invoiceId, status: "PENDING", expiresAt: { gt: now } },
+      where: { invoiceId, provider: p.key, status: "PENDING", expiresAt: { gt: now } },
       orderBy: { createdAt: "desc" },
     });
     if (live) return { url: payUrl(slug, live.token) };
 
-    const p = provider();
     const token = await mintToken();
     const created = await p.createIntent({
       invoiceId,
@@ -581,7 +619,7 @@ export class InvoicesService {
     if (intent.status !== "PENDING") throw new BadRequestException("This payment link is no longer active.");
     if (intent.expiresAt && intent.expiresAt < new Date())
       throw new BadRequestException("This payment link has expired. Please contact us for a new one.");
-    if (intent.provider !== "manual")
+    if (intent.provider !== "manual" || !manual.ready())
       throw new BadRequestException("This invoice is collected through an external payment provider.");
     const settled = await this.settleIntent(db, intent.externalId);
     if ("error" in settled) throw new BadRequestException(settled.error);
@@ -601,6 +639,18 @@ export class InvoicesService {
         if (!intent) return { error: "Unknown payment reference." as const };
         if (via && intent.provider !== via) return { error: "Unknown payment reference." as const };
         if (intent.status === "SUCCEEDED") return { ok: true as const, already: true };
+        // A local link on a voided or settled invoice is dead. A real provider
+        // has already taken the money, so that is banked and shows as a credit to refund.
+        let amount = intent.amount;
+        if (intent.provider === "manual") {
+          const inv = await tx.invoice.findUniqueOrThrow({ where: { id: intent.invoiceId }, include: WITH_MONEY });
+          const { balance } = totals(linesOf(inv), inv.payments, inv.fxRate);
+          amount = Math.min(amount, Math.round(balance * 100) / 100);
+          if (inv.status !== "ISSUED" || balance <= 0.005) {
+            await tx.paymentIntent.updateMany({ where: { id: intent.id, status: "PENDING" }, data: { status: "EXPIRED" } });
+            return { error: "This invoice has nothing left to pay." as const };
+          }
+        }
         // Claimed, not read-then-written: two deliveries at once bank one payment.
         const { count } = await tx.paymentIntent.updateMany({
           where: { id: intent.id, status: "PENDING" },
@@ -609,9 +659,9 @@ export class InvoicesService {
         if (count === 0) return { ok: true as const, already: true };
         // The amount the intent was raised for, never one a caller names.
         await tx.payment.create({
-          data: { invoiceId: intent.invoiceId, amount: intent.amount, method: "CARD", reference: externalId, intentId: intent.id, receivedAt },
+          data: { invoiceId: intent.invoiceId, amount, method: "CARD", reference: externalId, intentId: intent.id, receivedAt },
         });
-        return { ok: true as const, already: false, invoiceId: intent.invoiceId, amount: intent.amount };
+        return { ok: true as const, already: false, invoiceId: intent.invoiceId, amount };
       });
     } catch (e) {
       return { error: e instanceof Error ? e.message : "Settlement failed." };
@@ -625,7 +675,7 @@ export class InvoicesService {
   async webhook(key: string, rawBody: string, signature: string | null): Promise<[number, string]> {
     const adapter = providerByKey(key);
     // Only the provider in force: the unsigned local adapter must not answer once a real one is configured.
-    if (!adapter || provider().key !== key) return [404, "Unknown provider"];
+    if (!adapter || provider()?.key !== key) return [404, "Unknown provider"];
     const event = adapter.verifyWebhook(rawBody, signature);
     if (!event) return [400, "Rejected"];
     if (event.status !== "SUCCEEDED") return [200, "Acknowledged"];

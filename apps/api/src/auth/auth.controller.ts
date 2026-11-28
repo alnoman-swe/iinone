@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
+  HttpStatus,
   NotFoundException,
   Param,
   Post,
@@ -10,7 +12,7 @@ import {
   Res,
   UnauthorizedException,
 } from "@nestjs/common";
-import { IsEmail, IsOptional, IsString } from "class-validator";
+import { IsOptional, IsString, MaxLength } from "class-validator";
 import type { Request, Response } from "express";
 import { hashToken, verifyPassword } from "@iinone/core/auth";
 import { isSuperAdmin } from "@iinone/core/platform";
@@ -19,7 +21,8 @@ import { ClientsAllowed, CurrentActor, Public, SESSION_COOKIE, type Actor } from
 import { AuthService, homeFor, RESERVED_SLUGS, slugify } from "./auth.service.js";
 
 class LoginDto {
-  @IsEmail() email!: string;
+  // Any stored address must be able to sign in; login trims and compares.
+  @IsString() @MaxLength(320) email!: string;
   @IsString() password!: string;
 }
 
@@ -51,6 +54,30 @@ const devOnly = () => {
   if (process.env.NODE_ENV !== "development") throw new NotFoundException();
 };
 
+/**
+ * At most `limit` hits per key per window, then 429 until it passes. Keyed by
+ * email, not IP: every request reaches us from the Next server's address.
+ * ponytail: per-process memory; move to the database or Redis when running
+ * more than one API instance.
+ */
+function limiter(limit: number, windowMs: number) {
+  const hits = new Map<string, number[]>();
+  return {
+    blocked(key: string) {
+      const now = Date.now();
+      const recent = (hits.get(key) ?? []).filter((t) => t > now - windowMs);
+      hits.set(key, recent);
+      if (hits.size > 50_000) hits.clear();
+      return recent.length >= limit;
+    },
+    hit: (key: string) => hits.set(key, [...(hits.get(key) ?? []), Date.now()]),
+    clear: (key: string) => hits.delete(key),
+  };
+}
+const TOO_MANY = () => new HttpException("Too many attempts. Wait 15 minutes and try again.", HttpStatus.TOO_MANY_REQUESTS);
+const failedLogins = limiter(10, 15 * 60_000);
+const resetMails = limiter(5, 60 * 60_000);
+
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -62,14 +89,19 @@ export class AuthController {
   @Post("login")
   @HttpCode(200)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
+    const email = dto.email.trim().toLowerCase();
+    if (failedLogins.blocked(email)) throw TOO_MANY();
     const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.trim().toLowerCase() },
+      where: { email },
       omit: { passwordHash: false },
       include: { body: { select: { suspendedAt: true } } },
     });
     // One message for both failures: which half was wrong is not the caller's business.
-    if (!user || !(await verifyPassword(dto.password, user.passwordHash)))
+    if (!user || !(await verifyPassword(dto.password, user.passwordHash))) {
+      failedLogins.hit(email);
       throw new UnauthorizedException("Email or password is incorrect.");
+    }
+    failedLogins.clear(email);
     // Said only after the password checks out, so it reveals nothing to a guesser.
     if (user.body.suspendedAt && !isSuperAdmin(user.email, process.env.SUPER_ADMIN_EMAILS))
       throw new UnauthorizedException("This account is suspended. Contact support to restore access.");
@@ -101,7 +133,11 @@ export class AuthController {
   @Post("forgot")
   @HttpCode(204)
   async forgot(@Body() dto: ForgotDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email.trim().toLowerCase() } });
+    const email = dto.email.trim().toLowerCase();
+    // Silently: a 429 here would say the address is being asked about.
+    if (resetMails.blocked(email)) return;
+    resetMails.hit(email);
+    const user = await this.prisma.user.findUnique({ where: { email } });
     // Identical either way: the form must not reveal which addresses have accounts.
     if (user) await this.auth.sendAuthLink(user.id, "RESET");
   }

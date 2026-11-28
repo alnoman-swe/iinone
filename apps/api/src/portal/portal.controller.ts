@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, Res, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
-import { IsBoolean, IsOptional, IsString, IsNumber } from "class-validator";
+import { IsBoolean, IsInt, IsOptional, IsString, IsNumber, Max, Min } from "class-validator";
 import type { Request, Response } from "express";
 import { ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { PortalService, type Upload } from "./portal.service.js";
@@ -39,7 +39,7 @@ class ContactDto {
 class SiteDto {
   @IsOptional() @IsString() name?: string;
   @IsOptional() @IsString() address?: string;
-  @IsOptional() @IsNumber() employees?: number;
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000) employees?: number;
   @IsOptional() @IsString() processes?: string;
 }
 

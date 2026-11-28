@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
-import { IsArray, IsIn, IsNumber, IsObject, IsOptional, IsString } from "class-validator";
+import { IsArray, IsISO8601, IsIn, IsNumber, IsObject, IsOptional, IsString, ValidateIf } from "class-validator";
 import { FINDING_STATES, FINDING_TYPES, REVIEW_OUTCOMES, REVIEW_TYPES, STATES, TEAM_ROLES, type State } from "@iinone/core/domain";
 import type { FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput } from "@iinone/core/manday/types";
@@ -18,7 +18,7 @@ class NewCycleDto {
   @IsOptional() @IsNumber() estimatedValue?: number;
   @IsOptional() @IsArray() @IsString({ each: true }) standards?: string[];
   @IsOptional() @IsString() nextAction?: string;
-  @IsOptional() @IsString() nextActionAt?: string;
+  @ValidateIf((o) => !!o.nextActionAt) @IsISO8601({ strict: true }, { message: "Enter a real date." }) nextActionAt?: string;
 }
 
 class TransitionDto {

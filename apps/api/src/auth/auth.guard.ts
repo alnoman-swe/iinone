@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   CanActivate,
   createParamDecorator,
   ExecutionContext,
@@ -16,6 +17,15 @@ import { safeZone } from "@iinone/core/timezone";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 export const SESSION_COOKIE = "session";
+
+/**
+ * Operator rights follow the email, so no request may claim an allowlisted
+ * address it does not already hold. An operator signs up first, then is
+ * added to SUPER_ADMIN_EMAILS.
+ */
+export function refuseOperatorEmail(email: string) {
+  if (isSuperAdmin(email, process.env.SUPER_ADMIN_EMAILS)) throw new BadRequestException("That email address is reserved.");
+}
 
 export type Actor = {
   id: string;

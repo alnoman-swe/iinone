@@ -63,12 +63,16 @@ export const sitesLocked = (aprs: { status: string }[]) =>
 
 /** Only a proposal that has actually been issued can be decided, and only these two ways. */
 export function clientProposalDecision(
-  proposal: { status: string },
+  proposal: { status: string; validUntil?: Date | null },
   decision: string,
+  now = new Date(),
 ): { status: "ACCEPTED" | "DECLINED" } | { error: string } {
   if (proposal.status !== "SENT") return { error: "This proposal is not awaiting your decision." };
   if (decision !== "ACCEPTED" && decision !== "DECLINED")
     return { error: "A proposal can only be accepted or declined." };
+  // validUntil is a calendar day; it stands until that day is over wherever the client is.
+  if (decision === "ACCEPTED" && proposal.validUntil && proposal.validUntil.getTime() + 38 * 3_600_000 < now.getTime())
+    return { error: "This proposal has passed its validity date. Ask us for a new version to accept." };
   return { status: decision };
 }
 

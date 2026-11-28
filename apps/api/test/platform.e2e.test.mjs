@@ -14,7 +14,6 @@ import { setup } from "../dist/setup.js";
 const schema = `test_platform_${process.pid}`;
 const base0 = process.env.DATABASE_URL;
 process.env.DATABASE_URL = `${base0}${base0.includes("?") ? "&" : "?"}schema=${schema}`;
-process.env.SUPER_ADMIN_EMAILS = "ops@platform.example";
 execSync("pnpm exec prisma migrate deploy", { env: process.env, stdio: "ignore" });
 
 let app;
@@ -49,6 +48,8 @@ let tenant;
 
 test("only an operator reaches the console", async () => {
   ops = await signup("Platform HQ", "ops@platform.example");
+  // An operator account exists first; then it is named in the environment.
+  process.env.SUPER_ADMIN_EMAILS = "ops@platform.example";
   tenant = await signup("Tenant Cert", "boss@tenant.example");
 
   assert.equal((await get("/platform/overview")).status, 401);

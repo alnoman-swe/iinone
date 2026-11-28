@@ -8,7 +8,7 @@ import { issuerOf } from "@iinone/core/issuer";
 import { appUrl } from "@iinone/core/routes";
 import { EmailService } from "../email/email.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { SESSION_COOKIE } from "./auth.guard.js";
+import { refuseOperatorEmail, SESSION_COOKIE } from "./auth.guard.js";
 
 /**
  * The front door: accounts, sessions and single-use links.
@@ -76,6 +76,7 @@ export class AuthService {
       throw new BadRequestException(`Use a password of at least ${MIN_PASSWORD} characters.`);
     if (await this.prisma.user.findUnique({ where: { email } }))
       throw new BadRequestException("That email already has an account. Sign in instead.");
+    refuseOperatorEmail(email);
     if (await this.prisma.certificationBody.findUnique({ where: { slug } }))
       throw new BadRequestException("That web address is taken. Choose another.");
 

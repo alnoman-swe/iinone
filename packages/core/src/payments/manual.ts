@@ -13,7 +13,9 @@ import type { IntentArgs, Provider, WebhookResult } from "./provider.ts";
 export const manual: Provider = {
   key: "manual",
 
-  ready: () => true,
+  // Unsigned and moves no money: anyone holding a link could mark an invoice
+  // paid. Never live in production; there an invoice simply carries no pay link.
+  ready: () => process.env.NODE_ENV !== "production",
 
   async createIntent(_args: IntentArgs) {
     const { randomBytes } = await import("node:crypto");

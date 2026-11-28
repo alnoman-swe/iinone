@@ -345,6 +345,11 @@ export function computeAudit(
       warnings.push(`Override of ${o.target} ignored: no justification recorded.`);
       continue;
     }
+    // Typed into a form: nothing below half a day is an audit.
+    if (!(Number.isFinite(o.value) && o.value >= 0.5)) {
+      warnings.push(`Override of ${o.target} ignored: ${o.value} is not a duration (at least 0.5 days).`);
+      continue;
+    }
     const before = o.target === "TOTAL" ? v : stages[o.target];
     push(
       steps,
@@ -358,6 +363,9 @@ export function computeAudit(
       o.value,
     );
     warnings.push(`${o.target} manually overridden by ${o.by}: ${o.justification}`);
+    // IAF MD 5 caps reductions at 30%; an override past that needs the scheme manager's eyes, not silence.
+    if (o.target === "TOTAL" && o.value < round05(v * 0.7))
+      warnings.push(`TOTAL override (${o.value}d) is more than 30% below the calculated ${v}d — below the IAF MD 5 reduction floor.`);
     if (o.target === "TOTAL") {
       v = o.value;
       stages = split(v);

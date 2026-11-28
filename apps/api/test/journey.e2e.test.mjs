@@ -196,6 +196,17 @@ test("the client is invited to the portal and submits the application themselves
     },
   }, "laila");
   await refused("PUT", `/cycles/${cycleId}/forms/audit-report`, { data: {} }, "laila");
+  // The server, not only the browser, holds the client to the required fields.
+  await refused("POST", `/cycles/${cycleId}/forms/application/submit`, {}, "laila", /required fields/);
+  const record = await db.formRecord.findFirstOrThrow({ where: { cycleId, templateKey: "application" } });
+  const { bodyId } = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
+  const { schema } = await db.formTemplate.findFirstOrThrow({ where: { key: "application", bodyId } });
+  const data = JSON.parse(record.data);
+  const sample = { number: 1, date: "2026-01-01", boolean: true, table: [{}] };
+  for (const f of JSON.parse(schema).sections.flatMap((s) => s.fields))
+    if (f.required && (data[f.id] === undefined || data[f.id] === ""))
+      data[f.id] = f.options?.length ? (f.type === "multiselect" ? [f.options[0]] : f.options[0]) : (sample[f.type] ?? "Stated");
+  await ok("PUT", `/cycles/${cycleId}/forms/application`, { data }, "laila");
   await ok("POST", `/cycles/${cycleId}/forms/application/submit`, {}, "laila");
   assert.equal(await state(), "APPLICATION_REVIEW");
   await refused("PUT", `/cycles/${cycleId}/forms/application`, { data: { legalName: "Changed" } }, "laila", /submitted/);

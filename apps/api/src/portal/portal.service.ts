@@ -10,6 +10,7 @@ import {
   type SignatureInput,
 } from "@iinone/core/portal";
 import { issuerOf } from "@iinone/core/issuer";
+import { APPLICATION_KEY } from "@iinone/core/workflow";
 import { verifyUrl } from "@iinone/core/routes";
 import type { Actor } from "../auth/auth.guard.js";
 import { CyclesService } from "../cycles/cycles.service.js";
@@ -51,8 +52,10 @@ export class PortalService {
       include: {
         organization: { include: { sites: true } },
         forms: true,
-        aprs: true,
-        proposals: { orderBy: { version: "desc" } },
+        // Status only: enough to say whether sites are locked, nothing of the working.
+        aprs: { select: { status: true } },
+        // A draft is the body's working, as a draft invoice is.
+        proposals: { where: { status: { not: "DRAFT" } }, orderBy: { version: "desc" } },
         auditEvents: {
           include: {
             findings: true,
@@ -61,11 +64,17 @@ export class PortalService {
           },
         },
         certificate: true,
-        documents: { orderBy: { createdAt: "desc" } },
+        documents: { orderBy: { createdAt: "desc" }, omit: { snapshot: true } },
       },
     });
     if (!ownsCycle(actor, cycle)) throw new ForbiddenException();
-    return cycle;
+    // The client's own application, and records of their visits (plan, report).
+    // Technical review, decision and the like are internal (ISO 17021-1 §8.4).
+    const visits = new Set(cycle.auditEvents.map((a) => a.id));
+    const forms = cycle.forms.filter((f) => f.templateKey === APPLICATION_KEY || (visits.has(f.scope) && f.submittedAt));
+    const shown = new Set(forms.map((f) => `FORM:${f.templateKey}`));
+    const documents = cycle.documents.filter((d) => !d.type.startsWith("FORM:") || shown.has(d.type));
+    return { ...cycle, forms, documents };
   }
 
   private async own(actor: Actor, cycleId: string) {
@@ -94,7 +103,7 @@ export class PortalService {
     if (!actor.organizationId) return [];
     return this.db(actor).certificationCycle.findMany({
       where: { organizationId: actor.organizationId },
-      include: { forms: true, proposals: true, auditEvents: { include: { findings: true } }, certificate: true },
+      include: { forms: { where: { templateKey: APPLICATION_KEY } }, proposals: { where: { status: { not: "DRAFT" } } }, auditEvents: { include: { findings: true } }, certificate: true },
       orderBy: { createdAt: "desc" },
     });
   }
@@ -158,7 +167,7 @@ export class PortalService {
           lines: { orderBy: { order: "asc" } },
           payments: true,
           // A live payment link, if one has been sent: the same token as the email.
-          intents: { where: { status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 1 },
+          intents: { where: { status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 1, select: { token: true, expiresAt: true } },
         },
         orderBy: { issueDate: "desc" },
       }),
@@ -196,7 +205,10 @@ export class PortalService {
   async respondToFinding(actor: Actor, findingId: string, f: { correction?: string; rootCause?: string; correctiveAction?: string }) {
     const finding = await this.db(actor).finding.findUniqueOrThrow({ where: { id: findingId }, include: { auditEvent: true } });
     const db = await this.own(actor, finding.auditEvent.cycleId);
-    if (finding.status === "CLOSED") throw new BadRequestException("This finding is closed and can no longer be answered.");
+    // Once the auditor has verified or closed it, an answer would undo their decision.
+    if (!["OPEN", "RESPONDED"].includes(finding.status)) throw new BadRequestException("This finding has been reviewed and can no longer be answered.");
+    if (![f.correction, f.rootCause, f.correctiveAction].some((s) => s?.trim()))
+      throw new BadRequestException("Describe the correction, its root cause or the corrective action.");
     await db.finding.update({
       where: { id: findingId },
       data: clientFindingPatch({ correction: f.correction ?? "", rootCause: f.rootCause ?? "", correctiveAction: f.correctiveAction ?? "" }),

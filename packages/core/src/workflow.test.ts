@@ -102,11 +102,11 @@ test("closing the major unblocks the decision", () => {
   assert.equal(check(c, "CERTIFIED"), null);
 });
 
-test("a minor with the client's plan in does not block the decision", () => {
+test("a minor whose plan we have verified does not block the decision", () => {
   const c = ctx(
     {
       state: "DECISION",
-      auditEvents: [audit("STAGE2", ["alice"], [{ type: "MINOR", status: "RESPONDED" }])],
+      auditEvents: [audit("STAGE2", ["alice"], [{ type: "MINOR", status: "VERIFIED" }])],
       reviews: [
         { type: "TECHNICAL", outcome: "APPROVED", reviewerId: "bob", auditEventId: null },
         { type: "DECISION", outcome: "APPROVED", reviewerId: "carol", auditEventId: null },
@@ -301,6 +301,9 @@ test("recertification needs a decision recorded after its own audit", () => {
   assert.match(check(ctx({ ...base, reviews: [old] }, "dan", ["DECISION_MAKER"]), "CERTIFIED") ?? "", /recertification decision/);
   const fresh = { ...old, createdAt: at("2027-11-05") };
   assert.equal(check(ctx({ ...base, reviews: [old, fresh] }, "dan", ["DECISION_MAKER"]), "CERTIFIED"), null);
+  // Decided after the audit days but before the report existed: not a decision on the report (§9.5.1).
+  const lateReport = { ...base, forms: [{ ...reportOf("RECERTIFICATION"), submittedAt: at("2027-11-10") }] };
+  assert.match(check(ctx({ ...lateReport, reviews: [fresh] }, "dan", ["DECISION_MAKER"]), "CERTIFIED") ?? "", /recertification decision/);
 });
 
 test("an expired certificate cannot be reinstated from suspension", () => {
@@ -364,8 +367,11 @@ const decidable = (o: Partial<WorkflowCycle>) =>
 test("a minor without the client's correction plan blocks the decision (§9.5.2 c)", () => {
   const visit = audit("STAGE2", ["kamal"], [{ type: "MINOR", status: "OPEN" }]);
   assert.match(check(decidable({ auditEvents: [visit] }), "CERTIFIED") ?? "", /no correction plan/);
+  // The client's answer is not enough: the body accepts the plan (§9.5.2 c).
   const answered = audit("STAGE2", ["kamal"], [{ type: "MINOR", status: "RESPONDED" }]);
-  assert.equal(check(decidable({ auditEvents: [answered] }), "CERTIFIED"), null);
+  assert.match(check(decidable({ auditEvents: [answered] }), "CERTIFIED") ?? "", /no correction plan accepted/);
+  const verified = audit("STAGE2", ["kamal"], [{ type: "MINOR", status: "VERIFIED" }]);
+  assert.equal(check(decidable({ auditEvents: [verified] }), "CERTIFIED"), null);
 });
 
 test("a Stage 2 major verified more than six months after the audit means a new Stage 2 (§9.5.3.2)", () => {

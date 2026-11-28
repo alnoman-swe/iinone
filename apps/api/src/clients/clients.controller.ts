@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
-import { IsArray, IsBoolean, IsIn, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsArray, IsBoolean, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
 import { CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { ClientsService } from "./clients.service.js";
 
@@ -19,7 +19,7 @@ class ClientDto {
 }
 
 class NewClientDto extends ClientDto {
-  @IsOptional() @IsNumber() employees?: number;
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000) employees?: number;
   @IsOptional() @IsBoolean() openLead?: boolean;
   @IsOptional() @IsArray() @IsString({ each: true }) standards?: string[];
   @IsOptional() @IsString() source?: string;
@@ -35,7 +35,7 @@ class OpenCycleDto {
 class SiteDto {
   @IsString() name!: string;
   @IsOptional() @IsString() address?: string;
-  @IsOptional() @IsNumber() employees?: number;
+  @IsOptional() @IsInt() @Min(0) @Max(1_000_000) employees?: number;
   @IsOptional() @IsIn(["HEAD_OFFICE", "SATELLITE", "TEMPORARY"]) kind?: string;
   @IsOptional() @IsString() processes?: string;
 }

@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { isOffered, linkSlug, minutesOf, normaliseWindows, openSlots, type Busy } from "@iinone/core/booking";
+import { isOffered, linkSlug, overlaps, minutesOf, normaliseWindows, openSlots, type Busy } from "@iinone/core/booking";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import { renderAppointmentEmail } from "@iinone/core/email-render";
 import { issuerOf } from "@iinone/core/issuer";
@@ -118,7 +118,8 @@ export class AppointmentsService {
     return db.appointment.findMany({
       where: {
         status: { in: ACTIVE },
-        start: { gte: new Date() },
+        // A meeting already under way still blocks the rest of its slot; overlaps() decides.
+        start: { gte: new Date(Date.now() - DAY_MS) },
         ...(exclude ? { id: { not: exclude } } : {}),
         ...(link.ownerId ? { ownerId: link.ownerId } : { bookingLinkId: link.id }),
       },
@@ -235,10 +236,15 @@ export class AppointmentsService {
   async create(actor: Actor, f: ApptInput) {
     const db = this.prisma.scoped(actor.bodyId);
     const fields = await this.fields(actor, db, f);
-    const organizationId = f.organizationId || null;
+    let organizationId = f.organizationId || null;
     const cycleId = f.cycleId || null;
     if (organizationId) await db.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { id: true } });
-    if (cycleId) await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { id: true } });
+    if (cycleId) {
+      // The cycle decides the client: another organisation would see, and could cancel, this meeting.
+      const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { organizationId: true } });
+      if (organizationId && organizationId !== cycle.organizationId) throw new BadRequestException("That cycle belongs to another client.");
+      organizationId = cycle.organizationId;
+    }
     const appt = await db.appointment.create({
       data: { ...fields, organizationId, cycleId, status: "CONFIRMED", token: await mintToken() },
     });
@@ -455,6 +461,17 @@ export class AppointmentsService {
         token: await mintToken(),
       },
     });
+    // Two bookers can pass isOffered() at once. Both rows now exist, so both
+    // see the clash; the later one (createdAt, then id) withdraws.
+    const rivals = await db.appointment.findMany({
+      where: { id: { not: appt.id }, status: { in: ACTIVE }, ...(link.ownerId ? { ownerId: link.ownerId } : { bookingLinkId: link.id }) },
+      select: { id: true, start: true, durationMins: true, createdAt: true },
+    });
+    const first = (r: { createdAt: Date; id: string }) => r.createdAt < appt.createdAt || (+r.createdAt === +appt.createdAt && r.id < appt.id);
+    if (rivals.some((r) => first(r) && overlaps(r, appt))) {
+      await db.appointment.delete({ where: { id: appt.id } });
+      throw new BadRequestException("That time is not available. Please choose another.");
+    }
     await this.confirmByEmail(db, body.id, appt.id);
     if (f.cycleId && cycleId) await this.log(db, actor!.id, cycleId, `Appointment booked: ${link.name}`);
     return { token: appt.token, cycleId };
@@ -477,6 +494,8 @@ export class AppointmentsService {
     const appt = await db.appointment.findUnique({ where: { token } });
     if (!appt) throw new BadRequestException("This booking could not be found.");
     if (appt.status === "CANCELLED") return { cycleId: appt.cycleId };
+    if (!ACTIVE.includes(appt.status) || appt.start < new Date())
+      throw new BadRequestException("Only an upcoming appointment can be cancelled.");
     await db.appointment.update({
       where: { token },
       data: { status: "CANCELLED", cancelledAt: new Date(), cancelReason: cut(reason, 500) || "Cancelled by the client" },

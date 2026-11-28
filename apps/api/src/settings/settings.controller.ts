@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
-import { IsArray, IsBoolean, IsNumber, IsObject, IsOptional, IsString } from "class-validator";
+import { IsArray, IsBoolean, IsISO8601, IsNumber, IsObject, IsOptional, IsString, ValidateIf } from "class-validator";
 import type { FormSchema } from "@iinone/core/forms";
 import { CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { SettingsAdminService } from "./admin.service.js";
@@ -69,7 +69,7 @@ class DeclarationDto {
   @IsString() organizationId!: string;
   @IsString() reason!: string;
   @IsOptional() @IsString() detail?: string;
-  @IsOptional() @IsString() expiresAt?: string;
+  @ValidateIf((o) => !!o.expiresAt) @IsISO8601({ strict: true }, { message: "Enter a real date." }) expiresAt?: string;
 }
 
 class TemplateDto {

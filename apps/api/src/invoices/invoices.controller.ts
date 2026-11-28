@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Put, Req, Res, type RawBodyRequest } from "@nestjs/common";
 import { Type } from "class-transformer";
-import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
+import { IsArray, IsISO8601, IsNumber, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
 import type { Request, Response } from "express";
 import { ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
 import { InvoicesService } from "./invoices.service.js";
@@ -30,7 +30,7 @@ class PaymentDto {
   @IsNumber() amount!: number;
   @IsOptional() @IsString() method?: string;
   @IsOptional() @IsString() reference?: string;
-  @IsOptional() @IsString() receivedAt?: string;
+  @ValidateIf((o) => !!o.receivedAt) @IsISO8601({ strict: true }, { message: "Enter a real date." }) receivedAt?: string;
 }
 
 @Controller()

@@ -2,7 +2,7 @@ import { parseIafCodes } from "@iinone/core/competence";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { statusOf, totals } from "@iinone/core/invoice";
 import { safeZone, todayIn } from "@iinone/core/timezone";
-import { need, type Actor } from "../auth/auth.guard.js";
+import { need, refuseOperatorEmail, type Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
 import { LeadsService } from "../leads/leads.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
@@ -369,6 +369,7 @@ export class ClientsService {
     if (!email.includes("@")) throw new BadRequestException("Add a contact email address to the client first.");
     if (await this.prisma.user.findUnique({ where: { email } }))
       throw new BadRequestException("That email address already has an account.");
+    refuseOperatorEmail(email);
 
     const user = await db.user.create({
       data: { name: org.contactName || org.name, email, roles: "CLIENT", organizationId },

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
-import { IsArray, IsInt, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsArray, IsISO8601, IsInt, IsNumber, IsOptional, IsString, ValidateIf } from "class-validator";
 import { CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { CompetenceService } from "./competence.service.js";
 import { PayoutsService } from "./payouts.service.js";
@@ -9,7 +9,7 @@ class GrantDto {
   @IsArray() @IsInt({ each: true }) iafCodes!: number[];
   @IsString() function!: string;
   @IsOptional() @IsString() basis?: string;
-  @IsOptional() @IsString() expiresAt?: string;
+  @ValidateIf((o) => !!o.expiresAt) @IsISO8601({ strict: true }, { message: "Enter a real date." }) expiresAt?: string;
 }
 
 class WithdrawDto {
@@ -20,7 +20,7 @@ class RecordDto {
   @IsString() kind!: string;
   @IsString() date!: string;
   @IsOptional() @IsString() title?: string;
-  @IsOptional() @IsString() expiresAt?: string;
+  @ValidateIf((o) => !!o.expiresAt) @IsISO8601({ strict: true }, { message: "Enter a real date." }) expiresAt?: string;
   @IsOptional() @IsString() provider?: string;
   @IsOptional() @IsNumber() hours?: number;
   @IsOptional() @IsString() scheme?: string;

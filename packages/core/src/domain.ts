@@ -119,6 +119,7 @@ export const PROPOSAL_STATUSES = {
   SENT: "Sent",
   ACCEPTED: "Accepted",
   DECLINED: "Declined",
+  SUPERSEDED: "Superseded",
 } as const;
 
 export const EMAIL_STATUSES = {

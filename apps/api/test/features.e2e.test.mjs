@@ -15,7 +15,6 @@ import { setup } from "../dist/setup.js";
 const schema = `test_features_${process.pid}`;
 const base0 = process.env.DATABASE_URL;
 process.env.DATABASE_URL = `${base0}${base0.includes("?") ? "&" : "?"}schema=${schema}`;
-process.env.SUPER_ADMIN_EMAILS = "ops@platform.example";
 execSync("pnpm exec prisma migrate deploy", { env: process.env, stdio: "ignore" });
 
 let app;
@@ -189,6 +188,7 @@ test("platform: every route is refused to a tenant admin", async () => {
 
 test("platform: body detail, user search, reset link, sign-out everywhere", async () => {
   const sign = await call("POST", "/auth/signup", { bodyName: "Platform HQ", name: "Ops", email: "ops@platform.example", password: "password1" });
+  process.env.SUPER_ADMIN_EMAILS = "ops@platform.example";
   const ops = cookieOf(sign);
   assert.equal((await (await call("GET", "/auth/me", undefined, ops)).json()).superAdmin, true);
 

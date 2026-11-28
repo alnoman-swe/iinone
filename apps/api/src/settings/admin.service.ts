@@ -8,7 +8,7 @@ import { TABLES } from "@iinone/core/manday/tables";
 import type { AuditInput } from "@iinone/core/manday/types";
 import { canEditSettings, canSignOffTables, deleteBlockedBy } from "@iinone/core/settings-access";
 import { isValidZone } from "@iinone/core/timezone";
-import type { Actor } from "../auth/auth.guard.js";
+import { refuseOperatorEmail, type Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
 import { SettingsService } from "./settings.service.js";
@@ -302,6 +302,7 @@ export class SettingsAdminService {
     if (roles.length === 0) throw new BadRequestException("Give the person at least one role.");
     if (await this.prisma.user.findUnique({ where: { email }, select: { id: true } }))
       throw new BadRequestException("That email address already has an account.");
+    refuseOperatorEmail(email);
     const user = await db.user.create({
       data: { name, email, roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId), timeZone: zoneOr(f.timeZone, ""), competences: (f.competences ?? []).filter((c) => c in SCHEME_NAMES).join(",") },
     });
@@ -331,6 +332,7 @@ export class SettingsAdminService {
     if (id === actor.id && !roles.includes("ADMIN")) throw new BadRequestException("You cannot remove your own administrator role.");
     const clash = await this.prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (clash && clash.id !== id) throw new BadRequestException("That email address already has an account.");
+    if (!clash) refuseOperatorEmail(email);
     const before = await db.user.findUniqueOrThrow({ where: { id }, select: { competences: true } });
     const user = await db.user.update({
       where: { id },

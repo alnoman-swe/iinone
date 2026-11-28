@@ -27,8 +27,12 @@ export type FeeYear = {
 
 export type FeeSchedule = { currency: string; years: FeeYear[]; total: number };
 
-/** Half-up to cents. Exported so invoices round exactly as the proposal did. */
-export const money = (n: number) => Math.round(n * 100) / 100;
+/**
+ * Half away from zero to cents, so a credit note mirrors its invoice exactly.
+ * toPrecision strips float noise first: 1.005 * 100 is 100.49999999999999.
+ * Exported so invoices round exactly as the proposal did.
+ */
+export const money = (n: number) => Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(12))) / 100 || 0;
 
 const SCHEDULE: { year: number; stage: AuditStage; label: string }[] = [
   { year: 1, stage: "STAGE1", label: "Stage 1 audit" },

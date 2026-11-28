@@ -147,6 +147,13 @@ test("cycle lifecycle through the workflow guards", async () => {
   assert.equal((await call("PUT", `/cycles/${id}/forms/application`, { data: { name: "Gamma" } }, client)).status, 204);
   assert.equal((await call("PUT", `/cycles/${id}/forms/audit-report`, { data: {} }, client)).status, 403);
   assert.equal((await call("GET", `/cycles/${id}`, undefined, client)).status, 403);
+  // Incomplete: the server refuses it, as the browser would. Then every required field is answered.
+  assert.equal((await call("POST", `/cycles/${id}/forms/application/submit`, {}, client)).status, 400);
+  const { schema } = await db.formTemplate.findFirstOrThrow({ where: { key: "application", bodyId } });
+  const filled = { name: "Gamma" };
+  for (const f of JSON.parse(schema).sections.flatMap((s) => s.fields))
+    if (f.required) filled[f.id] = f.options?.length ? (f.type === "multiselect" ? [f.options[0]] : f.options[0]) : ({ number: 1, date: "2026-01-01", boolean: true, table: [{}] }[f.type] ?? "Stated");
+  assert.equal((await call("PUT", `/cycles/${id}/forms/application`, { data: filled }, client)).status, 204);
   assert.equal((await call("POST", `/cycles/${id}/forms/application/submit`, {}, client)).status, 204);
   assert.equal((await call("PUT", `/cycles/${id}/forms/application`, { data: {} }, client)).status, 400);
   assert.equal((await (await call("GET", `/cycles/${id}/header`)).json()).state, "APPLICATION_REVIEW");

@@ -38,6 +38,8 @@ export type NewCase = {
 
 const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
+const DECIDED: string[] = ["CERTIFIED", "SUSPENDED", "WITHDRAWN", "REFUSED"];
+
 /** The parts of a case and its certification that independence and closing read. */
 const CASE_INCLUDE = {
   organization: { select: { id: true, name: true, contactName: true, contactEmail: true, billingEmail: true } },
@@ -48,6 +50,8 @@ const CASE_INCLUDE = {
       state: true,
       auditEvents: { select: { team: { select: { userId: true } } } },
       reviews: { select: { type: true, reviewerId: true } },
+      // Whoever granted, suspended, withdrew or refused decided it too (§9.5.1.1).
+      auditLogs: { where: { toState: { in: DECIDED }, actorId: { not: null } }, select: { actorId: true } },
     },
   },
   handler: { select: { id: true, name: true } },

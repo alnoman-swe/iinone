@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from "@nestjs/common";
-import { IsArray, IsIn, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsArray, IsISO8601, IsIn, IsNumber, IsOptional, IsString, ValidateIf } from "class-validator";
 import { ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { PipelineService } from "./pipeline.service.js";
 import { WorkService } from "./work.service.js";
@@ -20,7 +20,7 @@ class LeadDto {
   @IsOptional() @IsNumber() estimatedValue?: number;
   @IsOptional() @IsString() source?: string;
   @IsOptional() @IsString() nextAction?: string;
-  @IsOptional() @IsString() nextActionAt?: string;
+  @ValidateIf((o) => !!o.nextActionAt) @IsISO8601({ strict: true }, { message: "Enter a real date." }) nextActionAt?: string;
   @IsOptional() @IsString() lostReason?: string;
   @IsOptional() @IsString() scopeStatement?: string;
   @IsOptional() @IsArray() @IsString({ each: true }) standards?: string[];

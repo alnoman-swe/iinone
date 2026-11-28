@@ -160,6 +160,20 @@ const lastEnded = (type: string) => (c: Ctx) =>
     .at(-1);
 
 /**
+ * When the latest report on visits of a type was submitted. A real instant,
+ * unlike actualEnd (a calendar day anyone can type): a decision recorded
+ * before it was taken without the report (ISO 17021-1 §9.5.1).
+ */
+const lastReported = (c: Ctx, visits: { id: string; actualEnd?: Date | null }[]) =>
+  [
+    ...c.cycle.forms.filter((f) => f.templateKey === AUDIT_REPORT_KEY && visits.some((v) => v.id === f.scope)).map((f) => f.submittedAt),
+    ...visits.map((v) => v.actualEnd),
+  ]
+    .filter((d): d is Date => !!d)
+    .sort((a, b) => a.getTime() - b.getTime())
+    .at(-1);
+
+/**
  * ISO 17021-1 §9.5.1.1 covers every decision on a certificate — refusing,
  * suspending, restoring, withdrawing — not only granting it. The same people
  * are kept out of all of them.
@@ -171,12 +185,13 @@ const decidedImpartially: Guard = (c) => impartialityBlock(c, "DECISION");
  * the client's plan for correction and corrective action is in and accepted.
  */
 const minorsHavePlan: Guard = (c) => {
+  // A client's answer is not acceptance: the body verifies the plan (§9.5.2 c).
   const n = c.cycle.auditEvents
     .flatMap((a) => a.findings)
-    .filter((f) => f.type === "MINOR" && f.status === "OPEN").length;
+    .filter((f) => f.type === "MINOR" && (f.status === "OPEN" || f.status === "RESPONDED")).length;
   return n === 0
     ? null
-    : { reason: `${n} minor non-conformity(ies) have no correction plan from the client yet (ISO 17021-1 §9.5.2).`, where: TAB.audits };
+    : { reason: `${n} minor non-conformity(ies) have no correction plan accepted by us yet. Verify the client's plan first (ISO 17021-1 §9.5.2).`, where: TAB.audits };
 };
 
 /**
@@ -226,7 +241,7 @@ const surveillanceMajorReviewed: Guard = (c) => {
     .sort((a, b) => a.actualEnd!.getTime() - b.actualEnd!.getTime())
     .at(-1);
   if (!latest?.findings.some((f) => f.type === "MAJOR")) return null;
-  return reviewDone(c, "DECISION", latest.actualEnd)
+  return reviewDone(c, "DECISION", lastReported(c, [latest]))
     ? null
     : {
         reason: "This surveillance raised a major non-conformity. A decision maker who was not on the audit team must record a decision before it is closed (ISO 17021-1 §9.6.1).",
@@ -346,7 +361,14 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       action: "Submit for technical review",
       roles: ["AUDITOR", "SCHEME_MANAGER"],
       where: TAB.audits,
-      guard: (c) => reported(c, "STAGE2"),
+      guard: (c) => {
+        const done = reported(c, "STAGE2");
+        if (done) return done;
+        // §9.3.1: Stage 2 follows Stage 1, never the other way round.
+        const s1 = lastEnded("STAGE1")(c);
+        const s2 = lastEnded("STAGE2")(c);
+        return s1 && s2 && s2 < s1 ? "The Stage 2 audit is dated before Stage 1 ended. Correct the audit dates." : null;
+      },
     },
   ],
 
@@ -415,7 +437,7 @@ export const TRANSITIONS: Record<State, Transition[]> = {
         noOpenMajors(c) ??
         minorsHavePlan(c) ??
         // ISO 17021-1 §9.6.3.2.2: recertification is decided on its own audit's results.
-        reviewRecorded("DECISION", "recertification decision", lastEnded("RECERTIFICATION"))(c),
+        reviewRecorded("DECISION", "recertification decision", (c) => lastReported(c, auditsOf(c, "RECERTIFICATION")))(c),
     },
     { to: "WITHDRAWN", action: "Do not recertify", roles: ["DECISION_MAKER"], destructive: true, guard: decidedImpartially },
   ],
@@ -427,7 +449,7 @@ export const TRANSITIONS: Record<State, Transition[]> = {
       roles: ["DECISION_MAKER"],
       guard: (c) =>
         impartialityBlock(c, "DECISION") ??
-        (c.cycle.certificate?.status === "EXPIRED"
+        (c.cycle.certificate?.status === "EXPIRED" || (c.cycle.certificate?.expiryDate && c.cycle.certificate.expiryDate <= new Date())
           ? "The certificate expired while suspended. It cannot be reinstated; withdraw it and start a new application."
           : noOpenMajors(c)),
     },

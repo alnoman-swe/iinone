@@ -64,6 +64,8 @@ export type CaseSubject = {
   cycle?: {
     auditEvents: { team: { userId: string }[] }[];
     reviews: { type: string; reviewerId: string }[];
+    /** State changes, so a suspension or withdrawal counts as a decision taken. */
+    auditLogs?: { actorId: string | null }[];
   } | null;
 };
 
@@ -77,6 +79,7 @@ export function involvedIn(subject: CaseSubject): Set<string> {
   for (const a of subject.cycle?.auditEvents ?? []) for (const t of a.team) ids.add(t.userId);
   for (const r of subject.cycle?.reviews ?? [])
     if (r.type === "TECHNICAL" || r.type === "DECISION") ids.add(r.reviewerId);
+  for (const l of subject.cycle?.auditLogs ?? []) if (l.actorId) ids.add(l.actorId);
   if (subject.subjectUserId) ids.add(subject.subjectUserId);
   return ids;
 }

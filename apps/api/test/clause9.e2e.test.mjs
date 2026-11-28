@@ -121,8 +121,10 @@ test("the audit plan is sent, objected to, changed, agreed — and only then can
   assert.ok(agreed.planAgreedAt);
   assert.equal(agreed.planAgreement, "Agreed in the client portal");
   assert.ok(agreed.planAgreedBy, "the agreeing account is named");
-  await ok("POST", `/audits/${visit.id}/complete`, {}, "kamal");
-  await refused("POST", `/cycles/${cycle.id}/forms/audit-plan/reopen`, { scope: visit.id }, "farhana", /part of the record/);
+  // The logged day is ahead; the audit is reported as held today (a future end is refused).
+  const today = new Date().toISOString().slice(0, 10);
+  await ok("POST", `/audits/${visit.id}/complete`, { actualStart: today, actualEnd: today }, "kamal");
+  await refused("POST", `/cycles/${cycle.id}/forms/audit-plan/reopen`, { scope: visit.id }, "farhana", /part of the (record|file)/);
 });
 
 // --------------------------------------------------------------- §9.7

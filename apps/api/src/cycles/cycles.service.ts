@@ -2,14 +2,15 @@ import { createHash } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
-import { parseIafCodes, uncovered } from "@iinone/core/competence";
+import { COVERING_ROLES, parseIafCodes, uncovered } from "@iinone/core/competence";
 import { AUDIT_TYPES, parseRoles, SCHEME_NAMES, STATES, TEAM_ROLES, type State } from "@iinone/core/domain";
 import { renderAuditNoticeEmail, renderAuditPlanEmail, renderExpiryEmail, renderHandoffEmail } from "@iinone/core/email-render";
 import { numberHead } from "@iinone/core/invoice";
+import { missingFields, type FormData, type FormSchema } from "@iinone/core/forms";
 import { computeAudit, siteSample } from "@iinone/core/manday";
 import { computeFees, type FeeInput } from "@iinone/core/manday/fees";
 import type { AuditInput, AuditStage } from "@iinone/core/manday/types";
-import { clientMayEditForm, isStaff, ownsCycle } from "@iinone/core/portal";
+import { clientMayEditForm, isStaff, ownsCycle, sitesLocked } from "@iinone/core/portal";
 import { issuerOf } from "@iinone/core/issuer";
 import { signInUrl, verifyUrl } from "@iinone/core/routes";
 import { addMonths, expiryOf, renewedExpiry } from "@iinone/core/schedule";
@@ -374,6 +375,21 @@ export class CyclesService {
     const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, include: WORKFLOW_INCLUDE });
     const blocked = check({ cycle, actor }, to);
     if (blocked) throw new BadRequestException(blocked);
+    // ISO 17021-1 §9.6.5.3: a suspension not resolved in time ends in withdrawal or a reduced scope.
+    // ponytail: fixed six months; make it a body setting if a body needs another limit.
+    if (cycle.state === "SUSPENDED" && to === "CERTIFIED") {
+      const since = await db.auditLog.findFirst({ where: { cycleId, toState: "SUSPENDED" }, orderBy: { at: "desc" }, select: { at: true } });
+      if (since && addMonths(since.at, 6) < todayIn(actor.bodyZone))
+        throw new BadRequestException("This certificate has been suspended for more than six months. Withdraw it, or reduce the scope, rather than lifting the suspension.");
+    }
+    // A declared relationship bars the decision itself, not only the review
+    // recorded for it (ISO 17021-1 §5.2.2, §9.5); so does missing IAF competence.
+    const move = TRANSITIONS[cycle.state as State]?.find((t) => t.to === to);
+    const deciding = (r: string) => r === "DECISION_MAKER" || r === "TECHNICAL_REVIEWER";
+    if (actor.id && move?.roles.some(deciding)) {
+      await this.settings.assertNoConflict(db, actor.id, cycleId);
+      if (move.roles.every(deciding)) await this.assertReviewCompetence(db, actor, cycleId);
+    }
 
     // One transaction: the state, the certificate and the log land together or not
     // at all, so a failure can never leave a certified client with no certificate.
@@ -439,8 +455,9 @@ export class CyclesService {
         await db.certificate.updateMany({ where: { cycleId }, data: { status: "ACTIVE" } });
       }
     }
-    if (to === "SUSPENDED" || to === "WITHDRAWN")
-      await db.certificate.updateMany({ where: { cycleId }, data: { status: to } });
+    // A lapsed certificate stays EXPIRED when suspended, so lifting cannot revive it.
+    if (to === "SUSPENDED") await db.certificate.updateMany({ where: { cycleId, status: { not: "EXPIRED" } }, data: { status: to } });
+    if (to === "WITHDRAWN") await db.certificate.updateMany({ where: { cycleId }, data: { status: to } });
   }
 
   /**
@@ -451,12 +468,23 @@ export class CyclesService {
     // Read first, for everyone: the scoped client confines reads to this body,
     // but a create takes whatever cycle id it is handed.
     const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, select: { organizationId: true } });
-    if (isStaff(actor.roles)) return;
-    if (!clientMayEditForm(templateKey) || scope !== "") throw new ForbiddenException();
-    if (!ownsCycle(actor, cycle)) throw new ForbiddenException();
+    const staff = isStaff(actor.roles);
+    if (!staff && (!clientMayEditForm(templateKey) || scope !== "" || !ownsCycle(actor, cycle))) throw new ForbiddenException();
+    await this.visitOf(db, cycleId, scope);
+    // Submitted is frozen for everyone: the live record must match its snapshot. Reopen to change it.
     const record = await db.formRecord.findUnique({ where: formKey(cycleId, templateKey, scope), select: { submittedAt: true } });
     if (record?.submittedAt)
-      throw new BadRequestException("Your application has been submitted and can no longer be edited.");
+      throw new BadRequestException(
+        staff ? "This record has been submitted. Reopen it to make changes." : "Your application has been submitted and can no longer be edited.",
+      );
+  }
+
+  /** A per-visit form's scope must be a visit of this cycle, not of another client's. */
+  private async visitOf(db: ScopedPrisma, cycleId: string, scope: string) {
+    if (!scope) return null;
+    const visit = await db.auditEvent.findFirst({ where: { id: scope, cycleId } });
+    if (!visit) throw new BadRequestException("That audit is not part of this certification cycle.");
+    return visit;
   }
 
   /** `scope` is "" for a cycle-level document and an audit visit id for a per-visit one. */
@@ -495,6 +523,11 @@ export class CyclesService {
       db.formTemplate.findFirstOrThrow({ where: { key: templateKey } }),
       db.formRecord.findUniqueOrThrow({ where: formKey(cycleId, templateKey, scope) }),
     ]);
+    // The browser checks this for everyone; the server for the client, whose
+    // requests are the untrusted ones. Staff may lodge an application taken by phone.
+    const missing = isStaff(actor.roles) ? [] : missingFields(JSON.parse(template.schema) as FormSchema, JSON.parse(record.data) as FormData);
+    if (missing.length)
+      throw new BadRequestException(`Complete the required fields first: ${missing.map((f) => f.label).join(", ")}.`);
     const submittedAt = new Date();
     await db.formRecord.update({
       where: { id: record.id },
@@ -529,10 +562,12 @@ export class CyclesService {
 
   /** Reopening unfreezes: the draft follows the live template again. */
   async reopenForm(actor: Actor, cycleId: string, templateKey: string, scope = "") {
+    if (!isStaff(actor.roles)) throw new ForbiddenException();
     const db = this.db(actor);
+    const visit = await this.visitOf(db, cycleId, scope);
+    // A reported audit's plan and report are the record the decision was taken on.
+    if (visit?.status === "COMPLETE") throw new BadRequestException("This audit is reported complete, so its records are part of the file.");
     if (templateKey === AUDIT_PLAN_KEY && scope) {
-      const visit = await db.auditEvent.findUniqueOrThrow({ where: { id: scope } });
-      if (visit.status === "COMPLETE") throw new BadRequestException("This audit is reported complete, so its plan is part of the record.");
       // A reopened plan is no longer the one the client agreed: they agree again.
       await db.auditEvent.update({
         where: { id: scope },
@@ -640,6 +675,12 @@ export class CyclesService {
     });
     await this.log(db, actor, proposal.cycleId, `Proposal v${proposal.version} ${status.toLowerCase()}`);
     if (status === "SENT") {
+      // One live offer: an older version can no longer be accepted at its old price.
+      const { count } = await db.proposal.updateMany({
+        where: { cycleId: proposal.cycleId, version: { lt: proposal.version }, status: { in: ["DRAFT", "SENT"] } },
+        data: { status: "SUPERSEDED" },
+      });
+      if (count) await this.log(db, actor, proposal.cycleId, `Earlier proposal version(s) superseded by v${proposal.version}`);
       // What the client was quoted, frozen with the APR basis it was priced from.
       const apr = await db.apr.findUniqueOrThrow({ where: { id: proposal.aprId } });
       const derivation = JSON.parse(apr.derivation) as Parameters<typeof computeFees>[0];
@@ -881,17 +922,28 @@ export class CyclesService {
     return { expired };
   }
 
+  /** The approved programme was sized on these sites: change them through a new APR version. */
+  private async sitesOpen(db: ScopedPrisma, cycleId: string) {
+    const cycle = await db.certificationCycle.findUniqueOrThrow({
+      where: { id: cycleId },
+      include: { aprs: { orderBy: { version: "desc" }, take: 1, select: { status: true } } },
+    });
+    if (sitesLocked(cycle.aprs))
+      throw new BadRequestException("The approved audit programme was sized on these sites. Start a new APR version, then change them.");
+    return cycle;
+  }
+
   /** Sites are editable up to the point an APR is approved; the rules are the client file's. */
   async addSite(actor: Actor, cycleId: string, input: SiteInput) {
     const db = this.db(actor);
-    const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
+    const cycle = await this.sitesOpen(db, cycleId);
     const site = await this.clients.addSite(db, cycle.organizationId, input);
     await this.log(db, actor, cycleId, `Site added: ${site.name}`);
   }
 
   async removeSite(actor: Actor, cycleId: string, siteId: string) {
     const db = this.db(actor);
-    const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
+    const cycle = await this.sitesOpen(db, cycleId);
     const site = await this.clients.removeSite(db, cycle.organizationId, siteId);
     await this.log(db, actor, cycleId, `Site removed: ${site.name}`);
   }
@@ -950,16 +1002,51 @@ export class CyclesService {
     if (visit.status === "COMPLETE") throw new BadRequestException("This audit is already reported complete.");
     // ISO 17021-1 §9.2.2: every audit has a named leader who answers for the report.
     if (!visit.team.some((t) => t.role === "TEAM_LEADER")) throw new BadRequestException("Appoint a team leader before reporting the audit complete.");
+    // IAF MD 2 / §7.1.2: the team as a whole holds the client's IAF codes. Checked
+    // here rather than on appointment, so a team can be built up a member at a time.
+    const scope = await db.certificationCycle.findUniqueOrThrow({ where: { id: visit.cycleId }, select: { schemes: true, organization: { select: { iafCodes: true } } } });
+    const codes = parseIafCodes(scope.organization.iafCodes);
+    if (codes.length) {
+      const covering = visit.team.filter((m) => COVERING_ROLES.includes(m.role)).map((m) => m.userId);
+      const allocs = await db.iafAllocation.findMany({ where: { userId: { in: covering } } });
+      const schemes = (JSON.parse(scope.schemes || "[]") as { scheme: string }[]).map((s) => s.scheme);
+      const gaps = uncovered(schemes, codes, allocs, "AUDIT");
+      if (gaps.length)
+        throw new BadRequestException(
+          `The audit team is not allocated ${gaps.map((g) => `IAF ${g.iafCode} for ${SCHEME_NAMES[g.scheme] ?? g.scheme}`).join(", ")} (IAF MD 2). Add a team member or technical expert who holds it.`,
+        );
+    }
     const noPlan = planBlock(visit);
     if (noPlan) throw new BadRequestException(noPlan);
     // Left blank, the actual window is the logged days, not today.
     const span = daySpan(await db.auditDay.findMany({ where: { auditEventId }, select: { date: true, days: true } }));
+    const today = todayIn(actor.bodyZone);
+    const day = (s: string | undefined, fallback: Date) => {
+      if (!s) return fallback;
+      const d = new Date(s);
+      // Strict: "2026-02-30" must not roll over into March.
+      if (Number.isNaN(d.getTime()) || (/^\d{4}-\d{2}-\d{2}$/.test(s) && d.toISOString().slice(0, 10) !== s))
+        throw new BadRequestException(`"${s}" is not a date.`);
+      return d;
+    };
+    const actualStart = day(input.actualStart, span?.first ?? today);
+    const actualEnd = day(input.actualEnd, span?.last ?? today);
+    // The six-month window and the surveillance programme are counted from these dates.
+    if (actualEnd > today) throw new BadRequestException("An audit cannot be reported complete with an end date in the future.");
+    if (actualEnd < actualStart) throw new BadRequestException("The audit cannot end before it starts.");
+    // §9.3.1: Stage 2 is reported only once Stage 1 is, and does not predate it.
+    if (visit.type === "STAGE2") {
+      const stage1 = await db.auditEvent.findMany({ where: { cycleId: visit.cycleId, type: "STAGE1" }, select: { status: true, actualEnd: true } });
+      if (stage1.some((s) => s.status !== "COMPLETE")) throw new BadRequestException("Report the Stage 1 audit complete before Stage 2.");
+      if (stage1.some((s) => s.actualEnd && actualStart < s.actualEnd))
+        throw new BadRequestException("Stage 2 cannot start before Stage 1 ended (ISO 17021-1 §9.3.1).");
+    }
     const event = await db.auditEvent.update({
       where: { id: auditEventId },
       data: {
         status: "COMPLETE",
-        actualStart: input.actualStart ? new Date(input.actualStart) : (span?.first ?? todayIn(actor.bodyZone)),
-        actualEnd: input.actualEnd ? new Date(input.actualEnd) : (span?.last ?? todayIn(actor.bodyZone)),
+        actualStart,
+        actualEnd,
         conclusion: input.conclusion ?? "",
         recommendation: input.recommendation ?? "",
       },

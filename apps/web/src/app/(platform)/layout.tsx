@@ -4,7 +4,6 @@ import { currentActor } from "@/lib/session";
 import { logout } from "@/app/auth-actions";
 import { PlatformNav } from "@/components/platform/PlatformNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowUUpLeft } from "@/components/icons";
 
 export const metadata = { title: { template: "%s · Platform console", default: "Platform console" } };
 
@@ -46,10 +45,6 @@ export default async function PlatformLayout({ children }: { children: React.Rea
             </div>
             <ThemeToggle />
           </div>
-          <Link href="/work" className="pc-nav-link">
-            <ArrowUUpLeft size={16} aria-hidden />
-            Back to my workspace
-          </Link>
           <form action={logout}>
             <button className="btn btn-sm btn-quiet w-full" type="submit">
               Sign out
@@ -61,9 +56,11 @@ export default async function PlatformLayout({ children }: { children: React.Rea
       <header className="sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
           <span className="font-display text-[0.9375rem] font-semibold tracking-tight text-white">Platform console</span>
-          <Link href="/work" className="btn btn-sm btn-quiet ml-auto">
-            Workspace
-          </Link>
+          <form action={logout} className="ml-auto">
+            <button className="btn btn-sm btn-quiet" type="submit">
+              Sign out
+            </button>
+          </form>
           <ThemeToggle />
         </div>
         <div className="border-t border-spine-line px-3 py-2">

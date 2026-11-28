@@ -186,10 +186,16 @@ test("platform: every route is refused to a tenant admin", async () => {
     assert.equal((await call(m, p, m === "GET" ? undefined : { reason: "x" }, admin)).status, 403, `${m} ${p}`);
 });
 
+const operator = async () => {
+  process.env.SUPER_ADMIN_EMAIL = "root@platform.example";
+  process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
+  return cookieOf(await call("POST", "/auth/login", { email: "root@platform.example", password: "operator-secret" }));
+};
+
 test("platform: body detail, user search, reset link, sign-out everywhere", async () => {
-  const sign = await call("POST", "/auth/signup", { bodyName: "Platform HQ", name: "Ops", email: "ops@platform.example", password: "password1" });
-  process.env.SUPER_ADMIN_EMAILS = "ops@platform.example";
-  const ops = cookieOf(sign);
+  // A plain tenant; later tests use it as one.
+  await call("POST", "/auth/signup", { bodyName: "Platform HQ", name: "Ops", email: "ops@platform.example", password: "password1" });
+  const ops = await operator();
   assert.equal((await (await call("GET", "/auth/me", undefined, ops)).json()).superAdmin, true);
 
   const { bodyId } = await db.user.findUniqueOrThrow({ where: { email: "fay@feat.example" } });
@@ -216,7 +222,7 @@ test("platform: body detail, user search, reset link, sign-out everywhere", asyn
 });
 
 test("an operator impersonating keeps the console, and logout ends it", async () => {
-  const ops = await login("ops@platform.example");
+  const ops = await operator();
   const fay = await db.user.findUniqueOrThrow({ where: { email: "fay@feat.example" } });
   const as = cookieOf(await call("POST", `/platform/users/${fay.id}/impersonate`, undefined, ops));
   assert.equal((await call("GET", "/platform/overview", undefined, as)).status, 403);

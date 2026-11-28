@@ -46,10 +46,31 @@ const signup = async (bodyName, email) =>
 let ops;
 let tenant;
 
+test("the operator signs in from the environment, not from an account", async () => {
+  process.env.SUPER_ADMIN_EMAIL = "ops@platform.example";
+  process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
+  assert.equal((await post("/auth/login", { email: "ops@platform.example", password: "wrong" })).status, 401);
+  const res = await post("/auth/login", { email: " OPS@platform.example", password: "operator-secret" });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).home, "/platform");
+  ops = cookieOf(res);
+  assert.equal(await db.user.count({ where: { email: "ops@platform.example" } }), 0, "no user row behind it");
+
+  const me = await (await get("/auth/me", ops)).json();
+  assert.equal(me.superAdmin, true);
+  assert.equal(me.bodyId, "");
+  // Belongs to no body, so no tenant route will take it.
+  assert.equal((await get("/settings/body", ops)).status, 403);
+  // Forged or stale tokens get nothing; changing the password revokes the cookie.
+  assert.equal((await get("/platform/overview", "session=op.9999999999999.forged")).status, 401);
+  process.env.SUPER_ADMIN_PASSWORD = "rotated";
+  assert.equal((await get("/platform/overview", ops)).status, 401);
+  process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
+  // The address cannot be taken by a tenant account either.
+  assert.equal((await post("/auth/signup", { bodyName: "Evil", name: "E", email: "ops@platform.example", password: "password1" })).status, 400);
+});
+
 test("only an operator reaches the console", async () => {
-  ops = await signup("Platform HQ", "ops@platform.example");
-  // An operator account exists first; then it is named in the environment.
-  process.env.SUPER_ADMIN_EMAILS = "ops@platform.example";
   tenant = await signup("Tenant Cert", "boss@tenant.example");
 
   assert.equal((await get("/platform/overview")).status, 401);
@@ -58,7 +79,7 @@ test("only an operator reaches the console", async () => {
   assert.equal((await get("/auth/me", tenant).then((r) => r.json())).superAdmin, false);
 
   const o = await (await get("/platform/overview", ops)).json();
-  assert.equal(o.totals.bodies, 2);
+  assert.equal(o.totals.bodies, 1);
   assert.equal(o.activity.length, 30);
   assert.equal(o.cyclesByMonth.length, 12);
 
@@ -88,13 +109,11 @@ test("suspension signs everyone out and refuses login until reactivated", async 
   assert.equal(trail.length, 2);
 });
 
-test("an operator can sign in as a tenant user, never as another operator", async () => {
+test("an operator can sign in as a tenant user", async () => {
   const user = await db.user.findUniqueOrThrow({ where: { email: "boss@tenant.example" } });
   const res = await post(`/platform/users/${user.id}/impersonate`, {}, ops);
   assert.equal(res.status, 200);
   const me = await (await get("/auth/me", cookieOf(res))).json();
   assert.equal(me.email, "boss@tenant.example");
 
-  const opsUser = await db.user.findUniqueOrThrow({ where: { email: "ops@platform.example" } });
-  assert.equal((await post(`/platform/users/${opsUser.id}/impersonate`, {}, ops)).status, 400);
 });

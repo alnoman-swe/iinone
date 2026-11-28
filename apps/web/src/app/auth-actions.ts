@@ -22,7 +22,7 @@ export async function logout() {
  */
 export async function bounceIfSignedIn(next = "") {
   const a = await sessionActor();
-  if (a) redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(a.roles.join(",")));
+  if (a) redirect(next.startsWith("/") && !next.startsWith("//") ? next : a.superAdmin ? "/platform" : homeFor(a.roles.join(",")));
 }
 
 /**

@@ -117,11 +117,6 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
                     <div className="stamp">{u.email}</div>
                   </td>
                   <td className="max-w-xs text-xs text-muted">
-                    {u.superAdmin && (
-                      <span className="mb-1 block">
-                        <Tag pen="blue">Operator</Tag>
-                      </span>
-                    )}
                     {parseRoles(u.roles)
                       .map((r) => ROLES[r])
                       .join(" · ") || "No role"}
@@ -130,7 +125,7 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
                     {u.invited ? <Tag pen="amber">Invited</Tag> : u.lastSeen ? fmtDateTime(u.lastSeen, zone) : "—"}
                   </td>
                   <td>
-                    <UserControls id={u.id} name={u.name} canImpersonate={!u.superAdmin && !body.suspendedAt} />
+                    <UserControls id={u.id} name={u.name} canImpersonate={!body.suspendedAt} />
                   </td>
                 </tr>
               ))}

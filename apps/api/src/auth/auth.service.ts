@@ -30,6 +30,15 @@ export const RESERVED_SLUGS = new Set(
   "api activity appointments audits cases clients cycles findings forms invoices pipeline register reviews schedule settings work forgot login set-password signup platform portal pay book".split(" "),
 );
 
+export const setSessionCookie = (res: Response, token: string, expires: Date) =>
+  res.cookie(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    expires,
+  });
+
 export const homeFor = (roles: string) => (roles.includes("CLIENT") ? "/portal" : "/work");
 
 export type SignupInput = {
@@ -53,13 +62,7 @@ export class AuthService {
     const { token, hash } = mintToken();
     const expires = tokenExpiry("SESSION");
     await this.prisma.session.create({ data: { tokenHash: hash, userId, expiresAt: expires } });
-    res.cookie(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      expires,
-    });
+    setSessionCookie(res, token, expires);
   }
 
   async signup(input: SignupInput) {

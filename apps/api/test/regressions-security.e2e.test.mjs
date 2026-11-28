@@ -15,7 +15,8 @@ import { setup } from "../dist/setup.js";
 const schema = `test_zzsec_${process.pid}`;
 const base0 = process.env.DATABASE_URL;
 process.env.DATABASE_URL = `${base0}${base0.includes("?") ? "&" : "?"}schema=${schema}`;
-process.env.SUPER_ADMIN_EMAILS = "ops@platform.example,ops2@platform.example";
+process.env.SUPER_ADMIN_EMAIL = "ops@platform.example";
+process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
 delete process.env.PAYMENT_PROVIDER;
 execSync("pnpm exec prisma migrate deploy", { env: process.env, stdio: "ignore" });
 
@@ -70,7 +71,7 @@ after(async () => {
 
 // ---------------------------------------------------------------- platform takeover
 
-test("CRIT: anyone can sign up with an unclaimed SUPER_ADMIN_EMAILS address and become platform operator", async () => {
+test("CRIT: anyone can sign up with an unclaimed SUPER_ADMIN_EMAIL address and become platform operator", async () => {
   const res = await req("POST", "/auth/signup", { bodyName: "Evil Co", name: "Mallory", email: "OPS@platform.example ", password: "password1" });
   assert.equal(res.status, 400, "an unclaimed operator address cannot be signed up for");
 });
@@ -79,7 +80,7 @@ test("CRIT: a tenant ADMIN can rename themselves to an operator email and gain /
   const res = await req("POST", "/auth/signup", { bodyName: "Rogue Cert", name: "Rex", email: "rex@rogue.example", password: "password1" });
   const rex = cookieOf(res);
   const me = await (await req("GET", "/auth/me", undefined, rex)).json();
-  const put = await req("PUT", `/settings/people/${me.id}`, { name: "Rex", email: "ops2@platform.example", roles: me.roles }, rex);
+  const put = await req("PUT", `/settings/people/${me.id}`, { name: "Rex", email: "ops@platform.example", roles: me.roles }, rex);
   assert.equal(put.status, 400, "an admin cannot rename themselves to an operator address");
   const victim = await db.user.findUniqueOrThrow({ where: { email: "fay@sec.example" } });
   const imp = await req("POST", `/platform/users/${victim.id}/impersonate`, {}, rex);

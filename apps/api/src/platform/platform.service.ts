@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import type { Response } from "express";
-import { bucket, isSuperAdmin } from "@iinone/core/platform";
+import { bucket } from "@iinone/core/platform";
 import { AuthService } from "../auth/auth.service.js";
 import type { Actor } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -183,7 +183,6 @@ export class PlatformService {
         ...u,
         invited: !passwordHash,
         lastSeen: sessions[0]?.createdAt ?? null,
-        superAdmin: isSuperAdmin(u.email, process.env.SUPER_ADMIN_EMAILS),
       })),
       logs,
       activity: bucket(activity.map((a) => ({ at: a.at })), "day", 90, now),
@@ -260,8 +259,6 @@ export class PlatformService {
       where: { id: userId },
       include: { body: { select: { suspendedAt: true } } },
     });
-    if (isSuperAdmin(u.email, process.env.SUPER_ADMIN_EMAILS))
-      throw new BadRequestException("Operators cannot sign in as another operator.");
     if (u.body.suspendedAt) throw new BadRequestException("This account is suspended. Reactivate it first.");
     await this.log(u.bodyId, op, "support signed in as", u.email);
     await this.auth.startSession(res, u.id);

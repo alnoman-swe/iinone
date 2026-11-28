@@ -15,10 +15,9 @@ import {
 import { IsISO4217CurrencyCode, IsOptional, IsString, MaxLength } from "class-validator";
 import type { Request, Response } from "express";
 import { hashToken, verifyPassword } from "@iinone/core/auth";
-import { isSuperAdmin } from "@iinone/core/platform";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { ClientsAllowed, CurrentActor, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
-import { AuthService, homeFor, RESERVED_SLUGS, slugify } from "./auth.service.js";
+import { ClientsAllowed, CurrentActor, OperatorAllowed, operatorLogin, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
+import { AuthService, homeFor, RESERVED_SLUGS, setSessionCookie, slugify } from "./auth.service.js";
 
 class LoginDto {
   // Any stored address must be able to sign in; login trims and compares.
@@ -91,6 +90,12 @@ export class AuthController {
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
     const email = dto.email.trim().toLowerCase();
     if (failedLogins.blocked(email)) throw TOO_MANY();
+    const op = operatorLogin(email, dto.password);
+    if (op) {
+      failedLogins.clear(email);
+      setSessionCookie(res, op.token, op.expires);
+      return { home: "/platform" };
+    }
     const user = await this.prisma.user.findUnique({
       where: { email },
       omit: { passwordHash: false },
@@ -103,7 +108,7 @@ export class AuthController {
     }
     failedLogins.clear(email);
     // Said only after the password checks out, so it reveals nothing to a guesser.
-    if (user.body.suspendedAt && !isSuperAdmin(user.email, process.env.SUPER_ADMIN_EMAILS))
+    if (user.body.suspendedAt)
       throw new UnauthorizedException("This account is suspended. Contact support to restore access.");
     await this.auth.startSession(res, user.id);
     return { home: homeFor(user.roles) };
@@ -161,6 +166,7 @@ export class AuthController {
   }
 
   @ClientsAllowed()
+  @OperatorAllowed()
   @Get("me")
   me(@CurrentActor() actor: Actor) {
     return actor;

@@ -860,9 +860,13 @@ html {
     position: relative;
   }
   /* Safety net: nothing stray (a hidden tooltip near the edge) can make a phone scroll sideways.
-     clip, not hidden: no scroll container, so sticky headers keep working. */
+     On body, not #main: #main is as wide as its fields, so clipping there cut
+     the sides off their focus rings. Body's overflow goes to the viewport,
+     so the sticky headers keep working. */
   :where(#main) {
     position: relative;
+  }
+  body {
     overflow-x: clip;
   }
   table.data {
